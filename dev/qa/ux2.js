@@ -1,6 +1,6 @@
 // UX Runde 2: Multiplayer-Setup, Spiele mit 2/4/8 Spielern (lange Namen), Bot-Spiel, Siegerscreen, Statistik-Tabs
 const { chromium } = require('playwright');
-const SH = __dirname + '/shots2/';
+const SH = require('../test/env').out('ux2');
 const VPS = [[360, 740], [390, 844], [430, 932], [1280, 800]];
 const THEMES = ['dark', 'light', null];
 const NAMES = ['Maximilian-Alexander', 'Bartholomäus Schmid', 'Anna-Lena Wüstenrot', 'Ö', 'Jean-Baptiste Kowal', 'Wolfgang Amadeus M', 'X'];

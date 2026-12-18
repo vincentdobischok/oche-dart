@@ -1,6 +1,6 @@
 // UX-Check: Screens × Viewports × Themes → Screenshots, Overflow, Touch-Ziele, abgeschnittene Texte, Konsolenfehler
 const { chromium } = require('playwright');
-const SH = __dirname + '/shots/';
+const SH = require('../test/env').out('ux');
 const VPS = [[360, 740], [390, 844], [430, 932], [1280, 800]];
 const THEMES = ['dark', 'light', null];
 const res = []; const ok = (n, c, x='') => res.push((c?'PASS ':'FAIL ')+n+(x?' – '+x:''));

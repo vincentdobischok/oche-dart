@@ -5,9 +5,10 @@ Regeln:
  (c) Gerader Rest ≤ 40 → klassischer Split auf ein kleineres Doppel (40 → S20 D10), bei ungerader Hälfte ein Setup-Single (38 → S6 D16).
  (b) Sonst ein anderer sinnvoller Weg: anderer erster Dart oder anderes Ziel-Doppel; beliebte Doppel und robuste Setups bevorzugt.
 """
-import json, itertools
+import json, itertools, pathlib
+DATA = pathlib.Path(__file__).resolve().parent.parent / "data"
 has_bull = lambda rt: any(s in ('BULL', '25') for s in rt)
-MAIN = {int(k): v.split() for k, v in json.load(open('checkouts.json')).items()}
+MAIN = {int(k): v.split() for k, v in json.load(open(DATA / 'checkouts.json')).items()}
 SEGS = [f'{m}{n}' for m in 'SDT' for n in range(1, 21)] + ['25', 'BULL']
 def val(s):
     if s == 'BULL': return 50
@@ -83,7 +84,7 @@ for maxd in (3, 2):
             assert not has_bull(a)
             t[str(r)] = ' '.join(a)
     out[str(maxd)] = t
-json.dump(out, open('checkouts_alt.json', 'w'), separators=(',', ':'))
+json.dump(out, open(DATA / 'checkouts_alt.json', 'w'), separators=(',', ':'))
 for r in [170, 167, 164, 161, 160, 141, 121, 110, 101, 100, 99, 81, 61, 50, 40, 38, 32, 25, 3]:
     print(f"{r:>3}: {' '.join(MAIN.get(r, ['–'])):<14} | oder: {out['3'].get(str(r), '–'):<14} | 2 Darts: {out['2'].get(str(r), '–')}")
 print('Alternativen (3 Darts):', len(out['3']), ' (2 Darts):', len(out['2']), ' alle verifiziert')

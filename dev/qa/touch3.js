@@ -5,7 +5,7 @@ const R = []; const ok = (n, c, x = '') => R.push((c ? 'PASS ' : 'FAIL ') + n + 
 (async () => {
   const srv = await serve();
   const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
   const p = await ctx.newPage();
   await p.addInitScript(() => { if (!localStorage.getItem('oche.v1')) localStorage.setItem('oche.v1', JSON.stringify({ v: 1, profile: { name: 'QA', settings: { theme: 'dark' } } })); });
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
@@ -60,7 +60,7 @@ const R = []; const ok = (n, c, x = '') => R.push((c ? 'PASS ' : 'FAIL ') + n + 
   await p.mouse.click(c7.x, c7.y).catch(() => {}); await wait(200);
   ok('Long-Press 3. Dart (Bust) öffnet Doppel-Dialog', dlgOpen === 1, 'unter Finger: ' + under);
   ok('Klick nach Long-Press beantwortet Dialog NICHT', await p.locator('.dbl-dlg').count() === 1, 'Rest ' + (await p.locator('.x01 .rest').count() ? await rest() : '?'));
-  await p.screenshot({ path: __dirname + '/shots3/touch-bust-dialog.png' });
+  await p.screenshot({ path: require('../test/env').out('touch3') + 'touch-bust-dialog.png' });
   // Zurück → Zustand wie vorher (Rest 20, zwei Darts S10,S10 in der Aufnahme)
   await p.locator('.dbl-dlg [data-back]').tap(); await wait(250);
   ok('Zurück: Rest 20, Aufnahme S10,S10 unverändert', await rest() === 20 && /10,10/.test(await slots()), (await rest()) + ' ' + await slots());

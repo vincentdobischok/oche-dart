@@ -1,10 +1,10 @@
 // Feature-Runde 2: Statistik pro Modus, Multiplayer, Bots, alte Spielstände
 const { chromium } = require('playwright');
-const SH = '/tmp/claude-0/s/054306745619/scratchpad/team/shots2/';
+const SH = require('./env').out('match');
 // Über http statt file:// – Chromium verliert bei file:// unter Last localStorage-Schreibvorgänge über einen Reload
 const http = require('http'), fs = require('fs');
-let URL = 'file:///home/user/dartapp/index.html';
-const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); fs.createReadStream('/home/user/dartapp/index.html').pipe(r); });
+const env = require('./env');
+let URL;
 const results = [];
 const ok = (name, cond, extra = '') => { results.push((cond ? 'PASS ' : 'FAIL ') + name + (extra ? ' – ' + extra : '')); };
 const DAY = 864e5;
@@ -165,11 +165,9 @@ async function run(w, h, theme, tag) {
   await b.close();
 }
 (async () => {
-  await new Promise(r => server.listen(0, '127.0.0.1', r));
-  URL = 'http://127.0.0.1:' + server.address().port + '/index.html';
+  URL = (await env.serve()).url;
   try { await run(390, 844, 'dark', 'w390-dark');
   await run(360, 740, 'light', 'w360-light'); } catch (e) { results.push('FAIL Abbruch – ' + e.message.split('\n')[0]); }
-  server.close();
   console.log(results.join('\n'));
   const f = results.filter(r => r.startsWith('FAIL')).length;
   console.log(f ? f + ' FAIL' : 'ALLE PASS (' + results.length + ')');

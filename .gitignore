@@ -1,0 +1,7 @@
+# Test- und Build-Ausgaben
+dev/qa/out/
+dev/dist/
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store

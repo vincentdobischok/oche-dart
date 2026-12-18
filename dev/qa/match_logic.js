@@ -4,7 +4,7 @@ const results = []; const ok = (n, c, x = '') => results.push((c ? 'PASS ' : 'FA
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto(require('./harness').testHtml()); await p.waitForTimeout(400);
+  await p.goto(await require('./harness').testHtml()); await p.waitForTimeout(400);
   const r = await p.evaluate(() => {
     const { mkState, applyEv, summarize, matchStats, botAim, botThrow, calibrateBot, mulberry32, CHECKOUTS, segVal, isDbl } = window.T;
     const R = {};

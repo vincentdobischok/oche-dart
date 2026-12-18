@@ -1,0 +1,33 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.49.1-jammy
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [quick, ux]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Playwright-Paket installieren
+        run: npm init -y >/dev/null && npm install --no-save playwright@1.49.1
+      - name: Build (Artifact + PWA)
+        run: bash dev/tools/build_all.sh
+      - name: Gebaute PWA ist eingecheckt
+        if: matrix.suite == 'quick'
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE" && git diff --exit-code -- index.html sw.js manifest.webmanifest
+      - name: Tests
+        run: |
+          if [ "${{ matrix.suite }}" = "quick" ]; then bash dev/test/run_all.sh quick; else bash dev/test/run_all.sh ux; fi
+      - name: Screenshots und Logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-out-${{ matrix.suite }}
+          path: dev/qa/out/
+          if-no-files-found: ignore

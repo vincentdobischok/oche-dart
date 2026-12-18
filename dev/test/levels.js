@@ -1,5 +1,6 @@
 const { chromium } = require('playwright');
-const SH = '/tmp/claude-0/s/054306745619/scratchpad/team/shots/';
+const env = require('./env');
+const SH = env.out('levels');
 const res = []; const ok = (n, c, x='') => res.push((c?'PASS ':'FAIL ')+n+(x?' â€“ '+x:''));
 (async () => {
   const b = await chromium.launch();
@@ -17,7 +18,7 @@ const res = []; const ok = (n, c, x='') => res.push((c?'PASS ':'FAIL ')+n+(x?' â
     await act('nav','path'); await wait(200); await p.locator(`#node-${n} button.hit`).click(); await wait(300); await act('startLevel', String(n)); await wait(200);
   };
   const passed = async (n) => { await wait(1100); const s = await state(); return s.levels[n] && s.levels[n].passed ? s.levels[n].stars : 0; };
-  await p.goto('file:///home/user/dartapp/index.html'); await wait(500);
+  await p.goto((await env.serve()).url); await wait(500);
   // L5 Checkout 30, 41, 29
   await startLvl(5);
   await dart('D', 15); await p.screenshot({ path: SH + 'lv5.png' });

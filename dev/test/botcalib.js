@@ -3,8 +3,8 @@ const fs = require('fs'), vm = require('vm'), path = require('path');
 const T = path.join(__dirname, '..');
 const core = fs.readFileSync(T + '/src/core.js', 'utf8');
 const head = core.slice(0, core.indexOf('ZUSTAND & PERSISTENZ'));
-const code = 'const CHECKOUTS = ' + fs.readFileSync(T + '/checkouts.json', 'utf8') + ';\n' +
-  fs.readFileSync(T + '/proto/board.js', 'utf8') + '\n' + head.replace(/\/\*[=\s]*$/, '') + '\n' +
+const code = 'const CHECKOUTS = ' + fs.readFileSync(T + '/data/checkouts.json', 'utf8') + ';\n' +
+  fs.readFileSync(T + '/src/board.js', 'utf8') + '\n' + head.replace(/\/\*[=\s]*$/, '') + '\n' +
   fs.readFileSync(T + '/src/bot.js', 'utf8') + '\nthis.API = { BOT_PRESETS, calibrateBot, botSimStats, botDqFor, segAt, botAim };';
 const ctx = { console, Math, Date }; vm.createContext(ctx); vm.runInContext(code, ctx);
 const A = ctx.API;

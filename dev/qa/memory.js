@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto(require('./harness').testHtml()); await p.waitForTimeout(400);
+  await p.goto(await require('./harness').testHtml()); await p.waitForTimeout(400);
   const r = await p.evaluate(() => {
     const { mkState, applyEv, summarize, compact, getS, migrate } = window.T;
     const S = getS();

@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Baut die PWA-Version von Oche.
 
-Liest  /home/user/dartapp/index.html  (oder --src)
-und schreibt  <pwa-root>/index.html  plus die VERSION/ASSETS in sw.js.
+Liest  dev/dist/artifact.html  (oder --src, gebaut von dev/tools/build.py)
+und schreibt in den Repo-Root (GitHub Pages):  index.html, sw.js und manifest.webmanifest.
+Vorlagen fuer sw.js und manifest.webmanifest liegen neben diesem Skript (dev/pwa/);
+VERSION und ASSETS setzt das Skript in die Kopie im Root.
 
 Idempotent: alles, was das Skript einfuegt, steht zwischen
 <!-- pwa:... --> Markern und wird vor dem Einfuegen wieder entfernt.
 Die Google-Fonts werden lokal unter fonts/ vorgehalten; aendert sich die
 Google-Fonts-URL im Quell-HTML, laedt das Skript die woff2-Dateien neu.
 
-Aufruf:  python3 tools/build-pwa.py [--src PFAD] [--refresh-fonts]
+Aufruf:  python3 dev/pwa/build-pwa.py [--src PFAD] [--refresh-fonts]
 """
 import argparse
 import hashlib
@@ -19,8 +21,9 @@ import sys
 import urllib.request
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_SRC = Path('/home/user/dartapp/index.html')
+HERE = Path(__file__).resolve().parent            # dev/pwa (Vorlagen)
+ROOT = HERE.parent.parent                         # Repo-Root = ausgelieferte PWA
+DEFAULT_SRC = ROOT / 'dev' / 'dist' / 'artifact.html'
 FONT_DIR = ROOT / 'fonts'
 FONT_CSS = FONT_DIR / 'fonts.css'
 FONT_SRC_URL = FONT_DIR / 'source-url.txt'
@@ -43,14 +46,14 @@ HEAD_BLOCK = """<!-- pwa:head -->
 <meta name="theme-color" content="#F3EFE6" media="(prefers-color-scheme: light)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Oche">
 <meta name="application-name" content="Oche">
 {preload}<style id="pwa-fonts">
 {fontcss}</style>
 <style id="pwa-ui">
-.pwa-toast{{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom, 0px));z-index:2147483000;
-  transform:translate(-50%,140%);opacity:0;transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .2s;
+.pwa-toast{{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top, 0px));z-index:2147483000;
+  transform:translate(-50%,-140%);opacity:0;transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .2s;
   display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);padding:12px 16px 12px 14px;
   border-radius:var(--r-pill,999px);background:var(--surface-2,#1C2220);color:var(--chalk,#EEE9DD);
   border:1px solid var(--line-strong,#3A4440);box-shadow:0 10px 30px rgba(0,0,0,.45);
@@ -80,9 +83,16 @@ BODY_BLOCK = """<!-- pwa:body -->
   /* Service Worker + Update-Hinweis */
   try {
     if (!('serviceWorker' in navigator)) return;
-    var refreshing = false;
+    var refreshing = false, asked = false, pending = null;
+    /* Nie im Spiel oder auf dem Ergebnis-Screen (ein Tipp auf den Toast laedt neu);
+       die App meldet ihre Route per Event 'oche:route' und body[data-route]. */
+    function busy() {
+      var r = document.body && document.body.getAttribute('data-route');
+      return r === 'game' || r === 'result';
+    }
     function toast(reg) {
       try {
+        if (busy()) { pending = reg; return; }
         if (document.querySelector('.pwa-toast')) return;
         var t = document.createElement('button');
         t.type = 'button';
@@ -90,14 +100,21 @@ BODY_BLOCK = """<!-- pwa:body -->
         t.setAttribute('role', 'status');
         t.innerHTML = '<span class="dot"></span><span><b>Neue Version</b> \\u2013 tippen zum Aktualisieren</span>';
         t.addEventListener('click', function () {
+          asked = true;
           t.textContent = 'Wird aktualisiert\\u2026';
           var w = reg.waiting;
           if (w) w.postMessage({ type: 'SKIP_WAITING' }); else location.reload();
         });
+        t._reg = reg;
         document.body.appendChild(t);
         requestAnimationFrame(function () { requestAnimationFrame(function () { t.classList.add('show'); }); });
       } catch (e) {}
     }
+    window.addEventListener('oche:route', function () {
+      var t = document.querySelector('.pwa-toast');
+      if (busy()) { if (t && !asked) { pending = t._reg; t.remove(); } return; }
+      if (pending) { var r = pending; pending = null; toast(r); }
+    });
     function watch(reg) {
       if (reg.waiting && navigator.serviceWorker.controller) toast(reg);
       reg.addEventListener('updatefound', function () {
@@ -110,7 +127,7 @@ BODY_BLOCK = """<!-- pwa:body -->
     }
     navigator.serviceWorker.addEventListener('controllerchange', function () {
       if (refreshing) return;
-      if (!document.querySelector('.pwa-toast')) return; /* erster Install: kein Reload */
+      if (!asked) return; /* erster Install oder nicht angetippt: kein Reload */
       refreshing = true;
       location.reload();
     });
@@ -226,7 +243,7 @@ def transform(html, fontcss):
 
 def update_sw(version):
     sw = ROOT / 'sw.js'
-    src = sw.read_text(encoding='utf-8')
+    src = (HERE / 'sw.js').read_text(encoding='utf-8')
     fonts = sorted(f'./fonts/{p.name}' for p in FONT_DIR.glob('*.woff2'))
     assets = ['./', './index.html', './manifest.webmanifest'] + [f'./{i}' for i in ICONS if (ROOT / i).exists()] + fonts
     new, n1 = re.subn(r"^const VERSION = .*?;$", f"const VERSION = '{version}';", src, count=1, flags=re.M)
@@ -245,6 +262,7 @@ def main():
     a = ap.parse_args()
 
     html = a.src.read_text(encoding='utf-8')
+    (ROOT / 'manifest.webmanifest').write_text((HERE / 'manifest.webmanifest').read_text(encoding='utf-8'), encoding='utf-8')
     fontcss = ensure_fonts(html, a.refresh_fonts)
     out = transform(html, fontcss)
     (ROOT / 'index.html').write_text(out, encoding='utf-8')

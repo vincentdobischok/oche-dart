@@ -1,6 +1,7 @@
-import json, itertools, sys
-MAIN = {int(k): v.split() for k, v in json.load(open('checkouts.json')).items()}
-ALT = json.load(open('checkouts_alt.json'))
+import json, itertools, sys, pathlib
+DATA = pathlib.Path(__file__).resolve().parent.parent / 'data'
+MAIN = {int(k): v.split() for k, v in json.load(open(DATA / 'checkouts.json')).items()}
+ALT = json.load(open(DATA / 'checkouts_alt.json'))
 SEGS = [f'{m}{n}' for m in 'SDT' for n in range(1, 21)] + ['25', 'BULL']
 val = lambda s: 50 if s == 'BULL' else 25 if s == '25' else {'S':1,'D':2,'T':3}[s[0]]*int(s[1:])
 dbl = lambda s: s == 'BULL' or s[0] == 'D'

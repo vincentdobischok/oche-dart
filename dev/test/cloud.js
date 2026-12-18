@@ -8,13 +8,15 @@ const fake = (mode) => `
     if (n === 'db') return { doc: (p) => ({ get: async () => { window.__path = p; await new Promise(r=>setTimeout(r,300)); return remote ? { exists: true, data: () => remote } : { exists: false, data: () => null }; }, set: async (o) => { window.__sets.push(o); } }) };
     if (n === 'dictation') return { start: () => { window.__started++; return Promise.resolve(); }, stop: () => Promise.resolve(), onFinal: (cb) => { window.__final = cb; }, onState: (cb) => { window.__state = cb; } };
     return null; } };`;
+let URL;
 (async () => {
+  URL = (await require('./env').serve()).url;
   const b = await chromium.launch();
   // 1) Cloud neuer → übernehmen
   let ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
   let p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.addInitScript(fake('remote'));
-  await p.goto('file:///home/user/dartapp/index.html'); await p.waitForTimeout(900);
+  await p.goto(URL); await p.waitForTimeout(900);
   ok('Cloud-Pfad privat', (await p.evaluate(() => window.__path)) === 'data/users/u1/oche/state');
   ok('Cloud-Stand übernommen', (await p.textContent('.topbar .eyebrow')).includes('Cloud'));
   ok('Kein Upload bei neuerem Cloud-Stand', (await p.evaluate(() => window.__sets.length)) === 0);
@@ -38,7 +40,7 @@ const fake = (mode) => `
   ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
   p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
   await p.addInitScript(fake('empty'));
-  await p.goto('file:///home/user/dartapp/index.html'); await p.waitForTimeout(150);
+  await p.goto(URL); await p.waitForTimeout(150);
   ok('Kein localStorage-Write vor Cloud-Antwort', (await p.evaluate(() => localStorage.getItem('oche.v1'))) === null);
   await p.waitForTimeout(2800);
   ok('Kein Cloud-Write von Startdaten', (await p.evaluate(() => window.__sets.length)) === 0);

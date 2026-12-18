@@ -1,4 +1,5 @@
-import json, math
+import json, math, pathlib
+DATA = pathlib.Path(__file__).resolve().parent.parent / "data"
 BOGEY={169,168,166,165,163,162,159}
 def A(n): return 26+47*(n-1)/299
 def pD(a): return 0.06+0.0038*(a-26)
@@ -125,6 +126,5 @@ def level(n):
     g=gen(n)
     return {"n":n,"type":g["type"],"title":g["title"],"desc":g["desc"],"params":g["params"],"pass":g["pass_"]}
 L=[level(n) for n in range(1,301)]
-json.dump(L,open("levels.json","w"),ensure_ascii=False,separators=(",",":"))
-json.dump(L[:30],open("levels_first30.json","w"),ensure_ascii=False,indent=None,separators=(",",":"))
+json.dump(L,open(DATA / "levels.json","w"),ensure_ascii=False,separators=(",",":"))
 for l in L[:30]+L[45:50]+L[145:150]+L[290:300]: print(l["n"],l["type"],l["title"])

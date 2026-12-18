@@ -1,12 +1,12 @@
 // QA Runde 3: UX-Matrix (360/390/430/1280 × dark/light/system) – Doppel-/Checkout-Dialog, 2-Spieler-Karten, 3+ Spieler, Bot
 const { chromium } = require('playwright');
 const serve = require('./serve');
-const SH = __dirname + '/shots3/';
+const SH = require('../test/env').out('ux3');
 const R = []; const ok = (n, c, x = '') => R.push((c ? 'PASS ' : 'FAIL ') + n + (x !== '' ? ' – ' + x : ''));
 async function run(url, w, h, theme, tag) {
   const b = await chromium.launch();
   const mobile = w < 800;
-  const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: mobile, isMobile: mobile, colorScheme: theme === 'system' ? 'light' : 'dark' });
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: mobile, isMobile: mobile, colorScheme: theme === 'system' ? 'light' : 'dark' });
   const p = await ctx.newPage();
   await p.addInitScript(th => { window.__ocheBotDelay = 5; if (!localStorage.getItem('oche.v1')) localStorage.setItem('oche.v1', JSON.stringify({ v: 1, profile: { name: 'WWWWWWWWWWWWWWWWWWWW', settings: { theme: th } } })); }, theme);
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });

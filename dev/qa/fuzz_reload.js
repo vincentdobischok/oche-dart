@@ -1,0 +1,46 @@
+// Reload-Fuzz: zufällig spielen, dann Seite neu laden → Spiel muss identisch weiterlaufen (Events, Rest, Spieler am Zug).
+const { chromium } = require('playwright'); const { testHtml } = require('./harness');
+(async () => {
+  const URL = await testHtml();
+  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await ctx.newPage();
+  await p.addInitScript(() => { let x = 123456789; Math.random = () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296; }; });   // deterministischer Zufall
+  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.goto(URL); await p.waitForTimeout(400);
+  const finds = []; let seed = 1;
+  for (let round = 0; round < 40; round++) {
+    const before = await p.evaluate(async (seed) => {
+      const T = window.T, R = T.mulberry32(seed), ri = n => Math.floor(R() * n);
+      if (!T.getG() || T.getRoute() !== 'game') {
+        const r = R(); let cfg;
+        if (r < .4) cfg = T.freeCfg('x01', { start: 501 });
+        else if (r < .8) cfg = T.cleanMatchCfg({ mode: 'mp', players: [{ nm: 'Du', k: 'me' }, { nm: 'Bot', k: 'bot', avg: 60 }, { nm: 'Anna', k: 'guest' }], params: { start: 301, dOut: true, fmt: 'bo', legs: 3, sets: 0, first: ri(3) } });
+        else cfg = T.levelCfg(1 + ri(300));
+        T.startGame(cfg);
+      }
+      const n = 3 + ri(25);
+      for (let i = 0; i < n; i++) {
+        const dlg = document.querySelector('#layer .dlg'); let cs;
+        if (dlg) cs = Array.from(dlg.querySelectorAll('button:not(:disabled)')).filter(b => !b.hasAttribute('data-back'));
+        else cs = Array.from(document.querySelectorAll('#view [data-act]:not(:disabled)')).filter(e => e.offsetParent && !/g\.close|g\.mic|nav/.test(e.dataset.act));
+        if (!cs.length) { await new Promise(r => setTimeout(r, 150)); continue; }
+        cs[ri(cs.length)].click(); await new Promise(r => setTimeout(r, R() < .3 ? 400 : 20));
+      }
+      const G = T.getG(); if (!G || T.getRoute() !== 'game' || T.isDone(G.st, G.cfg)) return null;   // beendet → nach Reload korrekt das Ergebnis
+      const a = T.active(G.st, G.cfg);
+      return { nev: G.events.length, rem: a.st.rem, cur: G.st.cur, ev: JSON.stringify(G.events), type: G.cfg.type, hold: !!G.ui.hold };
+    }, seed++);
+    await p.reload(); await p.waitForTimeout(500);
+    const after = await p.evaluate(() => { const T = window.T, G = T.getG(); if (!G) return { route: T.getRoute() }; const a = T.active(G.st, G.cfg); return { nev: G.events.length, rem: a.st.rem, cur: G.st.cur, ev: JSON.stringify(G.events), route: T.getRoute() }; });
+    if (before && (after.ev !== before.ev || after.route !== 'game')) {
+      let diff = "kein Spiel nach Reload"; if (after.ev) { const A = JSON.parse(before.ev), B = JSON.parse(after.ev); const i = A.findIndex((e, j) => JSON.stringify(e) !== JSON.stringify(B[j])); diff = i < 0 ? "gleich" : JSON.stringify(A[i]) + " → " + JSON.stringify(B[i]); }
+      finds.push({ round, type: before.type, hold: before.hold, diff, remBefore: before.rem, remAfter: after.rem, route: after.route });
+    }
+    await p.waitForTimeout(300);
+  }
+  console.log('Funde:', finds.length); finds.slice(0, 10).forEach(x => console.log(JSON.stringify(x)));
+  console.log('pageerrors', errs.length, [...new Set(errs)].slice(0, 5));
+  await b.close();
+  const bad = finds.length + errs.length;
+  console.log(bad ? 'FAIL Reload-Fuzz' : 'PASS Reload-Fuzz (40 Runden)');
+  process.exit(bad ? 1 : 0);
+})();

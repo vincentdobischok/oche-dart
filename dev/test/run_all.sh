@@ -1,0 +1,32 @@
+#!/bin/bash
+# Alle Suiten nacheinander. Exitcode ≠ 0, sobald eine Suite fehlschlägt (Exitcode oder FAIL-Zeile).
+# Aufruf: dev/test/run_all.sh [quick|ux]   (quick = ohne die langen UX-Matrizen, ux = nur diese)
+# Optional: OCHE_HTML=<pfad> testet eine andere gebaute Datei (Standard: dev/dist/artifact.html).
+cd "$(dirname "$0")/.."
+SUITES="test/unit_checkout.js test/smoke.js test/hot.js test/cloud.js test/full.js test/levels.js test/match.js test/botcalib.js test/dblmax.js test/round3.js
+  test/phase_a.js test/migrate_agg.js test/pwa.js
+  qa/logic.js qa/flow.js qa/memory.js qa/contrast.js qa/match_logic.js qa/match_ui.js qa/touch3.js qa/fit3.js
+  qa/repro_dd.js qa/sanity.js qa/fuzz_engine.js qa/fuzz_reload.js qa/fuzz_ui.js"
+UX="qa/ux3.js qa/ux.js qa/ux2.js"
+case "${1:-}" in
+  quick) ;;                       # ohne die langen UX-Matrizen
+  ux) SUITES="$UX" ;;             # nur die UX-Matrizen (CI-Shard)
+  *) SUITES="$SUITES $UX" ;;
+esac
+fail=0; failed=""
+mkdir -p qa/out
+for t in $SUITES; do
+  [ -f "$t" ] || { echo "$t FEHLT"; fail=1; failed="$failed $t"; continue; }
+  s=$(date +%s)
+  out=$(timeout 1500 node "$t" 2>&1); rc=$?
+  echo "$out" > "qa/out/$(basename "$t" .js).log"
+  if [ $rc -eq 0 ] && echo "$out" | grep -qE '^(FAIL|ABBRUCH)'; then rc=99; fi
+  echo "$t rc=$rc ($(( $(date +%s) - s ))s) :: $(echo "$out" | grep -v '^\s*$' | tail -1)"
+  if [ $rc -ne 0 ]; then fail=1; failed="$failed $t"; echo "$out" | grep -E "FAIL|Error|ABBRUCH" | head -8; fi
+done
+[ "${1:-}" = "ux" ] && { [ $fail -ne 0 ] && { echo "FEHLGESCHLAGEN:$failed"; exit 1; }; echo "ALLES GRÜN"; exit 0; }
+alt=$(python3 qa/alt_check.py); rc=$?
+echo "qa/alt_check.py rc=$rc :: $(echo "$alt" | head -1)"
+[ $rc -ne 0 ] && { fail=1; failed="$failed qa/alt_check.py"; }
+if [ $fail -ne 0 ]; then echo "FEHLGESCHLAGEN:$failed"; exit 1; fi
+echo "ALLES GRÜN"

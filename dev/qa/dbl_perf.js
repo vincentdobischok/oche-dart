@@ -1,7 +1,7 @@
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const T = path.join(__dirname, '..');
 const core = fs.readFileSync(T + '/src/core.js', 'utf8');
-const code = 'const CHECKOUTS = ' + fs.readFileSync(T + '/checkouts.json', 'utf8') + ';\nconst LEVELS = [];\n' +
+const code = 'const CHECKOUTS = ' + fs.readFileSync(T + '/data/checkouts.json', 'utf8') + ';\nconst LEVELS = [];\n' +
   core.slice(0, core.indexOf('ZUSTAND & PERSISTENZ')).replace(/\/\*[=\s]*$/, '') + '\nfunction emptySm(){return {dbl:{}}}\n' +
   fs.readFileSync(T + '/src/engine.js', 'utf8') + '\nthis.API = { dblMaxFor, coDartOptions };';
 const ctx = { console, Math, Date }; vm.createContext(ctx); vm.runInContext(code, ctx);

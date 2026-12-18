@@ -1,7 +1,7 @@
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage();
-  await p.goto('file:///home/user/dartapp/index.html'); await p.waitForTimeout(500);
+  await p.goto((await require('./serve')()).url); await p.waitForTimeout(500);
   const r = await p.evaluate(() => {
     const out = {};
     out.has = typeof window.suggestion + ' ' + typeof window.judgeQuiz + ' ' + typeof window.mkState;

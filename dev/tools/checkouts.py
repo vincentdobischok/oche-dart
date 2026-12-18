@@ -1,4 +1,5 @@
-import json
+import json, pathlib
+DATA = pathlib.Path(__file__).resolve().parent.parent / "data"
 T={}
 # 2-40 even + odd small
 for n in range(2,41,2): T[n]=f"D{n//2}"
@@ -31,5 +32,5 @@ for n in range(2,171):
     assert p[-1]=="BULL" or p[-1].startswith("D"),(n,p)
 assert set(T)|BOGEY==set(range(2,171))
 out={str(k):T[k] for k in sorted(T)}
-json.dump(out,open("/tmp/claude-0/s/054306745619/scratchpad/team/checkouts.json","w"),separators=(",",":"))
+json.dump(out,open(DATA / "checkouts.json","w"),separators=(",",":"))
 print("OK",len(out))

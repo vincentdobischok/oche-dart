@@ -1,9 +1,9 @@
 // QA Runde 3: kleine Höhen – wird im Spielbereich (x01 / Match) etwas abgeschnitten oder vom Tastenfeld verdeckt?
-const { chromium } = require('playwright'); const serve = require('./serve');
+const { chromium } = require('playwright'); const serve = require('./serve'); const SHOTS = require('../test/env').out('fit3');
 const R = []; const ok = (n, c, x = '') => R.push((c ? 'PASS ' : 'FAIL ') + n + (x !== '' ? ' – ' + x : ''));
 (async () => { const srv = await serve(); const b = await chromium.launch();
   for (const [w, h] of [[375, 667], [360, 640], [360, 740], [390, 664], [390, 844], [430, 932]]) {
-    const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }); const p = await ctx.newPage();
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 }); const p = await ctx.newPage();
     await p.addInitScript(() => { window.__ocheBotDelay = 5; if (!localStorage.getItem('oche.v1')) localStorage.setItem('oche.v1', JSON.stringify({ v: 1, profile: { name: 'WWWWWWWWWWWWWWWWWWWW', settings: { theme: 'dark' } } })); });
     await p.goto(srv.url); await p.waitForTimeout(500);
     const a = async (x, y) => { await p.locator(`[data-act="${x}"]${y != null ? `[data-arg="${y}"]` : ''}:visible`).first().tap(); await p.waitForTimeout(x === 'g.chip' ? 450 : 150); };
@@ -18,7 +18,7 @@ const R = []; const ok = (n, c, x = '') => R.push((c ? 'PASS ' : 'FAIL ') + n + 
         return { zone: [Math.round(zr.top), Math.round(zr.bottom)], deckTop: Math.round(dr.top), deckBottom: Math.round(d ? d.getBoundingClientRect().bottom : 0), bad: [...new Set(bad)].slice(0, 5) };
       });
       ok(`[${w}x${h}] ${tag}: nichts verdeckt/abgeschnitten`, !r.err && !r.bad.length && r.deckBottom <= h + 1, JSON.stringify(r));
-      await p.screenshot({ path: `shots3/fit-${w}x${h}-${tag}.png` });
+      await p.screenshot({ path: SHOTS + `fit-${w}x${h}-${tag}.png` });
     };
     const quit = async () => { await a('g.close'); await p.locator('.dlg .btn.danger').tap(); await p.waitForTimeout(500); if (await p.locator('[data-act="nav"][data-arg="home"]:visible').count()) await a('nav', 'home'); };
     const vis = async () => { if (await p.locator('.mult-row').count()) await a('g.mode', 'visit'); };

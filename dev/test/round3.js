@@ -1,8 +1,8 @@
 // Runde 3: Long-Press = Triple (echte Touch-Events), Doppel-Frage, zwei Checkout-Wege, 2-Spieler-Karten, alte Stände
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs');
-const SH = '/tmp/claude-0/s/054306745619/scratchpad/team/shots3/';
-const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); fs.createReadStream('/home/user/dartapp/index.html').pipe(r); });
+const SH = require('./env').out('round3');
+const env = require('./env');
 let URL;
 const results = [];
 const ok = (name, cond, extra = '') => results.push((cond ? 'PASS ' : 'FAIL ') + name + (extra !== '' ? ' – ' + extra : ''));
@@ -18,7 +18,7 @@ function round2Save(theme) {
 }
 async function run(w, h, theme, tag) {
   const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
   const p = await ctx.newPage();
   await p.addInitScript(({ save }) => { window.__ocheBotDelay = 5; if (!localStorage.getItem('oche.v1')) localStorage.setItem('oche.v1', JSON.stringify(save)); }, { save: round2Save(theme) });
   const errs = [];
@@ -159,12 +159,10 @@ async function run(w, h, theme, tag) {
   await b.close();
 }
 (async () => {
-  await new Promise(r => server.listen(0, '127.0.0.1', r));
-  URL = 'http://127.0.0.1:' + server.address().port + '/index.html';
+  URL = (await env.serve()).url;
   for (const [w, h, th, tag] of (process.env.ONE ? [[390, 844, 'dark', 'w390-dark']] : [[390, 844, 'dark', 'w390-dark'], [360, 740, 'light', 'w360-light'], [390, 844, 'light', 'w390-light'], [360, 740, 'dark', 'w360-dark']])) {
     try { await run(w, h, th, tag); } catch (e) { if (process.env.ONE) console.error(e.message.slice(0, 600)); results.push(`FAIL [${tag}] Abbruch – ` + e.message.split('\n')[0]); }
   }
-  server.close();
   console.log(results.join('\n'));
   const f = results.filter(r => r.startsWith('FAIL')).length;
   console.log(f ? f + ' FAIL' : 'ALLE PASS (' + results.length + ')');

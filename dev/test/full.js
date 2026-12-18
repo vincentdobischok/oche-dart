@@ -1,6 +1,7 @@
 const { chromium } = require('playwright');
-const SH = '/tmp/claude-0/s/054306745619/scratchpad/team/shots/';
-const URL = 'file:///home/user/dartapp/index.html';
+const env = require('./env');
+const SH = env.out('full');
+let URL;
 const results = [];
 const ok = (name, cond, extra='') => { results.push((cond ? 'PASS ' : 'FAIL ') + name + (extra ? ' – ' + extra : '')); };
 async function run(w, h, tag) {
@@ -176,6 +177,7 @@ async function run(w, h, tag) {
   await b.close();
 }
 (async () => {
+  URL = (await env.serve()).url;
   await run(390, 844, 'w390');
   await run(360, 740, 'w360');
   console.log(results.join('\n'));
