@@ -616,6 +616,8 @@ textarea{ min-height:120px; resize:vertical; font-family:ui-monospace, Menlo, mo
 }
 .toast button{ font:700 14px var(--f-ui); color:var(--brass); min-height:36px; padding:0 4px; white-space:nowrap; }
 @keyframes dlgToast{ from{ opacity:0; transform:translate(-50%,10px) } }
+.toast.top{ bottom:auto; top:var(--toast-t, 64px); animation-name:dlgToastTop; }
+@keyframes dlgToastTop{ from{ opacity:0; transform:translate(-50%,-10px) } }
 .sync{ display:inline-flex; align-items:center; gap:8px; font:600 14px var(--f-ui); color:var(--chalk-2); }
 .sync i{ width:10px; height:10px; border-radius:50%; background:var(--chalk-3); }
 .sync.ok i{ background:var(--hit); box-shadow:0 0 0 3px var(--hit-soft); }
@@ -660,6 +662,149 @@ textarea{ min-height:120px; resize:vertical; font-family:ui-monospace, Menlo, mo
   #app{ border-left:1px solid var(--line); border-right:1px solid var(--line); box-shadow:0 0 60px rgba(0,0,0,.18); }
 }
 
+/* =========================================================
+   MULTIPLAYER, BOTS
+   ========================================================= */
+.icon-btn.sm{ width:44px; height:44px; flex:none; }
+.icon-btn.sm .icon{ width:20px; height:20px; }
+.icon-sp{ width:44px; flex:none; }
+.plist{ list-style:none; display:flex; flex-direction:column; gap:6px; margin-bottom:var(--s3); }
+.prow{ display:flex; align-items:center; gap:4px; padding:4px 0 4px 4px; border-radius:var(--r-md); background:var(--surface-2); }
+.prow .pno{ width:26px; text-align:center; font-size:20px; font-weight:700; color:var(--brass); flex:none; }
+.prow .pnm{ flex:1; min-width:0; display:flex; flex-direction:column; text-align:left; padding:4px 2px; min-height:44px; justify-content:center; }
+.prow .pnm b{ font:700 18px/1.1 var(--f-display); text-transform:uppercase; letter-spacing:.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.prow .pnm small{ font:500 12px/1.3 var(--f-ui); color:var(--chalk-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.prow.bot .pnm b{ color:var(--brass-hi); }
+.prow .icon-btn:disabled{ opacity:.25; }
+.add-row{ display:flex; gap:var(--s2); margin-bottom:var(--s2); }
+.add-row input{ flex:1; min-width:0; height:48px; }
+.add-row .btn{ flex:none; width:auto; padding:0 14px; height:48px; }
+.guest-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:var(--s2); }
+.guest-chips button{ min-height:44px; padding:0 12px 0 8px; border-radius:var(--r-pill); border:1.5px solid var(--line-strong); font:600 15px var(--f-ui); display:inline-flex; align-items:center; gap:4px; max-width:100%; }
+.guest-chips .icon{ width:16px; height:16px; color:var(--brass); }
+.h2h{ font-size:13px; margin-top:8px; }
+.h2h b{ color:var(--chalk); font-variant-numeric:tabular-nums; }
+.field.two{ display:grid; grid-template-columns:1fr 1fr; gap:var(--s3); }
+.field.two .eyebrow{ display:block; margin-bottom:8px; }
+.card .field{ margin-bottom:var(--s3); }
+.card .field > .eyebrow{ display:block; margin-bottom:8px; }
+.card .field .seg{ margin-bottom:6px; }
+.bot-val{ display:flex; align-items:baseline; gap:12px; margin-bottom:6px; }
+.bot-val b{ font-size:48px; font-weight:800; line-height:1; color:var(--brass); }
+.bot-val span{ font:700 18px var(--f-display); text-transform:uppercase; letter-spacing:.04em; color:var(--chalk-2); }
+.range{ -webkit-appearance:none; appearance:none; width:100%; height:44px; background:transparent; padding:0; border:0; }
+.range::-webkit-slider-runnable-track{ height:8px; border-radius:4px; background:var(--surface-3); }
+.range::-moz-range-track{ height:8px; border-radius:4px; background:var(--surface-3); }
+.range::-webkit-slider-thumb{ -webkit-appearance:none; width:28px; height:28px; border-radius:50%; background:var(--brass); margin-top:-10px; box-shadow:0 2px 6px rgb(0 0 0 / .3); }
+.range::-moz-range-thumb{ width:28px; height:28px; border:0; border-radius:50%; background:var(--brass); }
+.range-ends{ display:flex; justify-content:space-between; font:500 12px var(--f-ui); color:var(--chalk-3); margin:-4px 0 12px; }
+.preset-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:var(--s3); }
+.preset-grid button{ min-height:56px; border-radius:var(--r-md); background:var(--surface-2); border:1.5px solid transparent; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:4px; }
+.preset-grid b{ font:700 15px/1.1 var(--f-display); text-transform:uppercase; letter-spacing:.02em; }
+.preset-grid small{ font:600 12px var(--f-ui); color:var(--chalk-3); }
+.preset-grid button[aria-pressed="true"]{ border-color:var(--brass); background:var(--brass-soft); color:var(--brass-hi); }
+.btn.primary-soft{ background:var(--brass-soft); color:var(--brass-hi); border:1.5px solid var(--brass); }
+.my-btn{ width:100%; }
+.my-info{ display:flex; gap:10px; align-items:flex-start; background:var(--surface-2); border-radius:var(--r-md); padding:12px; margin-top:10px; font-size:14px; color:var(--chalk-2); }
+.my-info .icon{ color:var(--brass); flex:none; width:20px; height:20px; }
+.my-info b{ color:var(--chalk); }
+.my-info small{ color:var(--chalk-3); font-size:12px; }
+
+/* Match-Screen */
+.pstrip{ display:grid; grid-template-columns:1fr 1fr; gap:var(--s2); padding:0 var(--s4); flex:none; position:relative; z-index:1; }
+.pstrip.many{ display:flex; overflow-x:auto; scroll-snap-type:x proximity; scrollbar-width:none; padding-bottom:2px; }
+.pstrip.many::-webkit-scrollbar{ display:none; }
+.pstrip.many .pcard{ flex:0 0 116px; scroll-snap-align:center; }
+.pcard{ min-width:0; display:flex; flex-direction:column; gap:2px; padding:8px 10px; border-radius:var(--r-md); background:var(--surface-1); border:1.5px solid var(--line); transition:border-color var(--t-med), background var(--t-med); }
+.pcard .pn{ font:600 13px var(--f-ui); color:var(--chalk-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:4px; }
+.pcard .pn-t{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pcard .pn .icon{ width:14px; height:14px; color:var(--brass); }
+.pcard .pr{ font-size:30px; font-weight:800; line-height:1; }
+.pcard .pm{ font:500 12px var(--f-ui); color:var(--chalk-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums; }
+.pcard .pm b{ color:var(--chalk); font-weight:700; }
+.pcard.on{ border-color:var(--brass); background:var(--brass-soft); box-shadow:0 0 0 3px color-mix(in srgb, var(--brass) 18%, transparent); }
+.pcard.on .pn{ color:var(--brass-hi); }
+.mzone{ flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:var(--s2) var(--s4); position:relative; z-index:1; overflow:hidden; }
+.mzone .rest{ font:800 88px/0.85 var(--f-display); font-variant-numeric:tabular-nums; }
+.mzone{ gap:6px; }
+.mrow{ display:flex; align-items:center; justify-content:center; gap:var(--s4); max-width:100%; }
+.mentry{ min-width:104px; padding:6px 14px 8px; border-radius:var(--r-md); border:1.5px dashed var(--brass); display:flex; flex-direction:column; align-items:center; gap:2px; }
+.mentry .eyebrow{ font-size:11px; color:var(--brass); }
+.mentry .num{ font-size:48px; font-weight:800; line-height:.9; }
+.mentry .num.ph{ color:var(--chalk-3); opacity:.45; }
+.mentry.shake{ animation:shake 240ms; border-color:var(--miss); }
+.mzone.dart .rest{ font-size:80px; }
+.mzone .entry .num{ font-size:52px !important; }
+.mzone .entry .caret{ height:38px !important; }
+.now-throw{ display:flex; align-items:baseline; gap:8px; max-width:100%; }
+.now-throw b{ font:700 22px/1 var(--f-display); text-transform:uppercase; letter-spacing:.03em; color:var(--brass); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.turn-in .now-throw, .turn-in .rest, .turn-in .botzone{ animation:turnIn var(--t-slow) var(--ease-out); }
+@keyframes turnIn{ from{ opacity:0; transform:translateX(24px) } to{ opacity:1; transform:none } }
+.last-visit{ font:500 14px var(--f-ui); color:var(--chalk-3); min-height:20px; text-align:center; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.last-visit b{ color:var(--chalk); font-variant-numeric:tabular-nums; }
+.last-visit b.b{ color:var(--miss); } .last-visit b.c{ color:var(--hit); }
+.botzone{ display:flex; align-items:center; gap:var(--s4); }
+.botzone .mini-board{ width:140px; height:140px; }
+.bz-info{ display:flex; flex-direction:column; gap:8px; align-items:flex-start; min-width:0; }
+.bz-rest{ font-size:64px; font-weight:800; line-height:.9; }
+.bz-info .darts{ gap:4px; }
+.bz-info .dart-slot{ width:52px; height:40px; font-size:18px; }
+.mini-board .mark{ fill:#F5C451; stroke:#1B1407; stroke-width:4; }
+.mini-board .mark.new{ fill:#FFFFFF; animation:markIn 260ms var(--ease-spring); transform-box:fill-box; transform-origin:center; }
+@keyframes markIn{ from{ transform:scale(2.4); opacity:0 } }
+.bot-deck{ display:grid; grid-template-columns:1fr 2fr; gap:var(--s2); }
+.bot-deck .key{ height:64px; font-family:var(--f-ui); font-size:17px; font-weight:700; gap:8px; }
+.scoreline{ font-size:64px; font-weight:800; line-height:1; display:flex; gap:12px; align-items:center; }
+.scoreline span{ color:var(--chalk-3); font-size:40px; }
+.mtable-wrap{ overflow-x:auto; margin:0 -4px; }
+.mtable{ font-size:13px; min-width:100%; }
+.mtable th, .mtable td{ padding:7px 4px; white-space:nowrap; text-align:right; }
+.mtable th:first-child, .mtable tbody th{ text-align:left; width:100%; max-width:0; font:600 14px var(--f-ui); color:var(--chalk); text-transform:none; letter-spacing:0; }
+.mtable .mt-nm, .mtable tbody th small{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mtable tbody th small{ font:500 11px var(--f-ui); color:var(--chalk-3); margin-top:2px; }
+.mtable tbody th .icon{ width:14px; height:14px; color:var(--brass); margin-right:3px; vertical-align:-2px; }
+.mtable tr.win td, .mtable tr.win th{ color:var(--brass-hi); }
+
+/* Statistik: Karriere, Modi, Spiele */
+.seg.tabs{ margin-bottom:var(--s3); }
+.career .card-h .eyebrow{ display:flex; align-items:center; gap:6px; }
+.career .card-h .icon{ width:16px; height:16px; color:var(--brass); }
+.career-top{ display:grid; grid-template-columns:1fr 1fr; gap:var(--s3); margin-bottom:var(--s3); }
+.career-top .big{ display:block; font:800 44px/1 var(--f-display); }
+.career-top .big small{ font-size:22px; color:var(--chalk-3); margin-left:2px; }
+.career-top .eyebrow{ display:block; margin-top:4px; }
+.career-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px 8px; border-top:1px solid var(--line); padding-top:var(--s3); }
+.career-grid b{ display:block; font-size:22px; font-weight:700; line-height:1.1; margin-top:2px; }
+.career-grid b small{ font-size:14px; color:var(--chalk-3); }
+.career-grid .eyebrow{ font-size:11px; letter-spacing:.08em; margin:0; line-height:1.2; }
+.mode-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+.mode-chips button{ min-height:44px; padding:0 12px; border-radius:var(--r-pill); background:var(--surface-2); border:1.5px solid transparent; font:600 14px var(--f-ui); color:var(--chalk-2); display:inline-flex; align-items:center; gap:6px; }
+.mode-chips button small{ font:700 12px var(--f-ui); color:var(--chalk-3); background:var(--surface-1); border-radius:var(--r-pill); padding:1px 7px; }
+.mode-chips button[aria-pressed="true"]{ background:var(--brass-soft); border-color:var(--brass); color:var(--brass-hi); }
+.game-list{ list-style:none; display:flex; flex-direction:column; }
+.game-list li + li{ border-top:1px solid var(--line); }
+.game-list button{ width:100%; min-height:56px; display:flex; align-items:center; gap:10px; text-align:left; padding:6px 0; }
+.game-list .gl-date{ font:600 12px var(--f-ui); color:var(--chalk-3); width:58px; flex:none; font-variant-numeric:tabular-nums; }
+.game-list .gl-body{ flex:1; min-width:0; }
+.game-list .gl-body b{ display:block; font:700 16px/1.1 var(--f-display); text-transform:uppercase; letter-spacing:.02em; }
+.game-list .gl-body small{ display:block; font:500 13px var(--f-ui); color:var(--chalk-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.game-list .gl-res{ font:700 15px var(--f-display); text-align:right; max-width:118px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.game-list .gl-res.ok{ color:var(--hit); } .game-list .gl-res.bad{ color:var(--miss); }
+.game-list .icon{ width:18px; height:18px; color:var(--chalk-3); }
+.vblock{ margin-top:14px; }
+.vblock .eyebrow{ display:block; margin-bottom:6px; }
+.vchips{ display:flex; flex-wrap:wrap; gap:4px; }
+.vchips span{ min-width:34px; height:26px; padding:0 5px; border-radius:6px; display:grid; place-items:center; font:700 14px var(--f-display); background:var(--surface-2); color:var(--chalk-2); font-variant-numeric:tabular-nums; }
+.vchips span.hi{ background:var(--hit-soft); color:var(--hit); }
+.vchips span.b{ background:var(--miss-soft); color:var(--miss); }
+@media (max-height: 760px){
+  .mzone .rest{ font-size:72px; }
+  .pcard .pr{ font-size:26px; }
+  .pcard{ padding:6px 10px; }
+  .botzone .mini-board{ width:118px; height:118px; }
+  .bz-rest{ font-size:52px; }
+}
+
 </style>
 </head>
 <body>
@@ -695,6 +840,10 @@ textarea{ min-height:120px; resize:vertical; font-family:ui-monospace, Menlo, mo
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
   <symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 5l9 7-9 7zM18 5v14"/></symbol>
   <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.5a4 4 0 0 1 0 7.5M22 21v-1a6 6 0 0 0-4-5.6"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><path d="M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4M10 10h4v4h-4z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-fast" viewBox="0 0 24 24"><path d="M4 6l8 6-8 6zM12 6l8 6-8 6z"/></symbol>
   <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M5 21h14M6 7h12M6 7l-3 7h6zM18 7l-3 7h6z"/></symbol>
 </svg>
 
@@ -1115,7 +1264,8 @@ const SUM_CHIPS_X01 = [26, 41, 45, 60, 81, 85, 100, 140, 180];   // + Bust = 2 R
 const HOT_CHIPS = [26, 45, 60];
 const NUM_ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
 const ALL_DOUBLES = Array.from({ length: 20 }, (_, i) => 'D' + (i + 1)).concat(['BULL']);
-const KEEP_SESSIONS = 60;          // Rohdaten nur für die letzten ~60 Sessions
+const KEEP_SESSIONS = 60;
+const BOT_MIN_AVG = 20, BOT_MAX_AVG = 110;          // Rohdaten nur für die letzten ~60 Sessions
 const MAX_DOC_BYTES = 400 * 1024;  // Zielgröße Cloud-Dokument
 const CHAPTERS = [
   { name: 'Am Oche', sub: 'Grundlagen & die Zone um die 20' },
@@ -1174,7 +1324,7 @@ function keyToDate(k) { const [y, m, d] = k.split('-').map(Number); return new D
 function addDays(k, n) { const d = keyToDate(k); d.setDate(d.getDate() + n); return dayKey(d.getTime()); }
 const fmtDate = (ts) => new Date(ts).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit' });
 const fmtDayShort = (k) => { const d = keyToDate(k); return d.getDate() + '.' + (d.getMonth() + 1) + '.'; };
-function vib(p) { try { navigator.vibrate?.(p); } catch (e) { /* ignorieren */ } }
+function vib(p) { try { if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; navigator.vibrate?.(p); } catch (e) { /* ignorieren */ } }
 
 /* Dart-Token: "T20","D16","S5","25","BULL","MISS" */
 function segVal(t) {
@@ -1252,7 +1402,8 @@ function freshState() {
   return {
     v: 1, updatedAt: 0,
     profile: { name: '', xp: 0, settings: { dailyGoal: 150, defaultInput: 'visit', theme: 'system', checkoutHint: true }, placement: null },
-    levels: {}, sessions: [], agg: {}, records: {}, tipsShown: {}, lastTrain: {}
+    levels: {}, sessions: [], agg: {}, records: {}, tipsShown: {}, lastTrain: {},
+    vs: { bots: Object.create(null), guests: Object.create(null) }   // ohne Prototyp: Gastname „__proto__“/„toString“ ist nur ein Name
   };
 }
 /* Eingelesene Daten (localStorage, Cloud, Import) strikt typisieren:
@@ -1262,6 +1413,28 @@ const num = (v, d = 0) => (typeof v === 'number' && isFinite(v)) ? v : d;
 const numN = v => (typeof v === 'number' && isFinite(v)) ? v : null;
 const str = (v, max = 200) => typeof v === 'string' ? v.slice(0, max) : '';
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const AGG_RE = /^\d{4}-\d{2}-\d{2}(\|[a-z0-9]{1,12})?$/;   // alt: nur Tag · neu: Tag|Modus
+const MODE_RE = /^[a-z0-9]{1,12}$/;
+/* Spielernamen: einzeilig, ohne Steuerzeichen, max. 20 Zeichen */
+const cleanName = v => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20) : '';
+const cnt = v => Math.max(0, Math.round(num(v)));
+function cleanX(x) {
+  if (!isObj(x)) return null;
+  return { n: cnt(x.n), vs: num(x.vs), vn: cnt(x.vn), vmax: numN(x.vmax), vmin: numN(x.vmin), w: cnt(x.w), l: cnt(x.l) };
+}
+function cleanMp(a) {
+  if (!Array.isArray(a)) return null;
+  const out = [];
+  for (const p of a.slice(0, 8)) {
+    if (!isObj(p)) continue;
+    const o = { nm: cleanName(p.nm) || 'Spieler', k: ['me', 'guest', 'bot'].includes(p.k) ? p.k : 'guest', w: p.w ? 1 : 0, legs: cnt(p.legs), sets: cnt(p.sets) };
+    for (const k of ['avg', 'f9', 'dq', 'ba']) { const v = numN(p[k]); if (v != null) o[k] = Math.max(0, v); }
+    for (const k of ['h100', 'h140', 'h180', 'hf', 'da', 'dh', 'd']) o[k] = cnt(p[k]);
+    if (Array.isArray(p.v)) o.v = p.v.slice(0, 400).map(x => clamp(Math.round(num(x)), -1, 180));
+    out.push(o);
+  }
+  return out.length ? out : null;
+}
 const DBL_RE = /^(D([1-9]|1\d|20)|BULL)$/;
 function cleanSm(x) {
   const o = emptySm();
@@ -1289,6 +1462,10 @@ function cleanSession(s) {
   o.res = { value: numN(r.value), stars: numN(r.stars), passed: r.passed == null ? null : !!r.passed, label: str(r.label, 60), ab: r.ab ? 1 : 0 };
   if (s.tg != null) o.tg = str(s.tg, 4);
   if (s.lt != null) o.lt = str(s.lt, 20);
+  const mp = cleanMp(s.mp);
+  if (mp) o.mp = mp;
+  if (numN(s.bk) != null) o.bk = clamp(Math.round(s.bk), BOT_MIN_AVG, BOT_MAX_AVG);
+  if (s.mf != null) o.mf = str(s.mf, 40);
   return o;
 }
 function migrate(d) {
@@ -1318,10 +1495,27 @@ function migrate(d) {
     out.levels[n] = o;
   }
   if (Array.isArray(d.sessions)) out.sessions = d.sessions.map(cleanSession).filter(Boolean).sort((a, b) => a.ts - b.ts);
-  if (isObj(d.agg)) for (const k in d.agg) if (DAY_RE.test(k)) out.agg[k] = cleanSm(d.agg[k]);
+  if (isObj(d.agg)) for (const k in d.agg) if (AGG_RE.test(k)) {
+    const a = cleanSm(d.agg[k]), x = cleanX(d.agg[k] && d.agg[k].x);
+    if (x) a.x = x;
+    out.agg[k] = a;
+  }
+  const vs = isObj(d.vs) ? d.vs : {};
+  if (isObj(vs.bots)) for (const k in vs.bots) {
+    const b = vs.bots[k];
+    if (/^\d{2,3}$/.test(k) && isObj(b)) out.vs.bots[k] = { w: cnt(b.w), l: cnt(b.l) };
+  }
+  if (isObj(vs.guests)) {
+    const names = Object.keys(vs.guests).slice(0, 40);
+    for (const k of names) {
+      const g = vs.guests[k], nm = cleanName(k);
+      if (!nm || !isObj(g) || nm.toLowerCase() === 'du') continue;
+      out.vs.guests[nm] = { n: cnt(g.n), w: cnt(g.w), p: cnt(g.p), d: cnt(g.d), hw: cnt(g.hw), hl: cnt(g.hl), ts: num(g.ts) };
+    }
+  }
   if (isObj(d.records)) for (const k in d.records) {
     const r = d.records[k];
-    if (/^\w{1,30}$/.test(k) && isObj(r) && numN(r.v) != null) out.records[k] = { v: r.v, ts: num(r.ts, Date.now()), prev: numN(r.prev) };
+    if (/^\w{1,30}$/.test(k) && k !== '__proto__' && isObj(r) && numN(r.v) != null) out.records[k] = { v: r.v, ts: num(r.ts, Date.now()), prev: numN(r.prev) };
   }
   if (isObj(d.tipsShown)) for (const k in d.tipsShown) if (numN(d.tipsShown[k]) != null) out.tipsShown[k] = d.tipsShown[k];
   if (isObj(d.lastTrain)) for (const k in d.lastTrain) if (typeof d.lastTrain[k] === 'string') out.lastTrain[k] = d.lastTrain[k].slice(0, 40);
@@ -1416,7 +1610,7 @@ async function initCloud() {
    SESSION-ZUSAMMENFASSUNG & AGGREGATE
    ========================================================= */
 function emptySm() {
-  return { d: 0, p: 0, pd: 0, f9p: 0, f9n: 0, sv: 0, lo: 0, n26: 0, b: [0, 0, 0, 0, 0, 0, 0, 0], h60: 0, h100: 0, h140: 0, h180: 0, hv: 0,
+  return { ll: 0, d: 0, p: 0, pd: 0, f9p: 0, f9n: 0, sv: 0, lo: 0, n26: 0, b: [0, 0, 0, 0, 0, 0, 0, 0], h60: 0, h100: 0, h140: 0, h180: 0, hv: 0,
     coL: 0, coD: 0, coC: 0, legs: 0, legD: 0, hf: 0, bu: 0, near: 0, dbl: {}, lv: 0, avgS: 0, avgSd: 0 };
 }
 const BUCKETS = [[0, 25, '0–25'], [26, 40, '26–40'], [41, 59, '41–59'], [60, 80, '60–80'], [81, 99, '81–99'], [100, 139, '100–139'], [140, 179, '140–179'], [180, 180, '180']];
@@ -1442,7 +1636,7 @@ function summarize(log, extra = {}) {
     }
   }
   for (const L of log.legs) {
-    if (L.checked) { sm.legs++; sm.legD += L.darts; }
+    if (L.checked) { sm.legs++; sm.legD += L.darts; } else sm.ll++;
     if (L.start === 501 && L.f9n >= 3) { sm.f9p += L.f9; sm.f9n++; }
   }
   for (const f of log.fin) if (f > sm.hf) sm.hf = f;
@@ -1452,7 +1646,7 @@ function summarize(log, extra = {}) {
 }
 function mergeSm(a, b) {
   if (!b) return a;
-  for (const k of ['d', 'p', 'pd', 'f9p', 'f9n', 'sv', 'lo', 'n26', 'h60', 'h100', 'h140', 'h180', 'coL', 'coD', 'coC', 'legs', 'legD', 'bu', 'near', 'lv', 'avgS', 'avgSd']) a[k] = (a[k] || 0) + (b[k] || 0);
+  for (const k of ['ll', 'd', 'p', 'pd', 'f9p', 'f9n', 'sv', 'lo', 'n26', 'h60', 'h100', 'h140', 'h180', 'coL', 'coD', 'coC', 'legs', 'legD', 'bu', 'near', 'lv', 'avgS', 'avgSd']) a[k] = (a[k] || 0) + (b[k] || 0);
   a.hv = Math.max(a.hv || 0, b.hv || 0);
   a.hf = Math.max(a.hf || 0, b.hf || 0);
   for (let i = 0; i < 8; i++) a.b[i] = (a.b[i] || 0) + ((b.b && b.b[i]) || 0);
@@ -1462,7 +1656,7 @@ function mergeSm(a, b) {
 /* Tagesübersicht: verdichtete Tage + aktuelle Sessions */
 function dayMap() {
   const m = {};
-  for (const k in S.agg) m[k] = mergeSm(emptySm(), S.agg[k]);
+  for (const a in S.agg) { const k = a.slice(0, 10); m[k] = mergeSm(m[k] || emptySm(), S.agg[a]); }
   for (const s of S.sessions) { const k = dayKey(s.ts); m[k] = mergeSm(m[k] || emptySm(), s.sm); }
   return m;
 }
@@ -1479,14 +1673,31 @@ function dblPct(sm) {
   for (const t in sm.dbl) { a += sm.dbl[t][0]; h += sm.dbl[t][1]; }
   return a > 0 ? { p: h / a * 100, a, h } : null;
 }
+/* Ergebnis-Kennzahlen einer Session (für Modus-Statistik, auch nach dem Verdichten) */
+function sessX(s) {
+  const r = s.res || {}, v = r.ab ? null : numN(r.value);
+  const won = s.mode === 'mp' || s.mode === 'bot' ? (r.ab ? null : !!r.passed) : r.passed;
+  return { n: 1, vs: v ?? 0, vn: v != null ? 1 : 0, vmax: v, vmin: v, w: won === true ? 1 : 0, l: won === false ? 1 : 0 };
+}
+function mergeX(a, b) {
+  if (!a) return b ? { ...b } : null;
+  if (!b) return a;
+  a.n += b.n; a.vs += b.vs; a.vn += b.vn; a.w += b.w; a.l += b.l;
+  a.vmax = a.vmax == null ? b.vmax : b.vmax == null ? a.vmax : Math.max(a.vmax, b.vmax);
+  a.vmin = a.vmin == null ? b.vmin : b.vmin == null ? a.vmin : Math.min(a.vmin, b.vmin);
+  return a;
+}
 /* Rohdaten verdichten: älteste Sessions → Tagesaggregate */
 function compact() {
   let keep = KEEP_SESSIONS;
   const squash = () => {
     while (S.sessions.length > keep) {
       const s = S.sessions.shift();
-      const k = dayKey(s.ts);
-      S.agg[k] = mergeSm(S.agg[k] ? mergeSm(emptySm(), S.agg[k]) : emptySm(), s.sm);
+      const k = dayKey(s.ts) + (MODE_RE.test(s.mode) ? '|' + s.mode : '');
+      const old = S.agg[k];
+      const a = mergeSm(old ? mergeSm(emptySm(), old) : emptySm(), s.sm);
+      a.x = mergeX(old && old.x ? { ...old.x } : null, sessX(s));
+      S.agg[k] = a;
     }
   };
   squash();
@@ -1684,7 +1895,7 @@ function coFinishTarget(st, ok, c) {
 
 /* x01-Leg (Level-Typ "leg" und freies 501/301) */
 TYPES.leg = {
-  init: c => ({ rem: c.params.start, darts: 0, visits: [], vd: 0, cur: [], vStart: c.params.start, checked: false, f9: 0, nv: 0 }),
+  init: c => ({ rem: c.params.start, darts: 0, visits: [], vd: 0, cur: [], vStart: c.params.start, checked: false, f9: 0, nv: 0, opened: !c.params.doubleIn }),
   apply(st, ev, c) {
     if (st.checked) return;
     if (ev.k === 'visit') x01Visit(st, ev, c);
@@ -1698,12 +1909,14 @@ function x01Visit(st, ev, c) {
   const pre = st.rem;
   if (CHECKOUTS[pre]) st.log.coC++;
   let s = ev.s | 0;
-  const bust = !!ev.b || s > pre || pre - s === 1;
+  const dOut = c.params.doubleOut !== false;
+  if (!st.opened && s > 0) st.opened = true;
+  const bust = !!ev.b || s > pre || (dOut && pre - s === 1);
   const co = !bust && s === pre;
   const d = co ? clamp(ev.cd || 3, 1, 3) : 3;
   const dd = clamp(ev.dd || 0, 0, 3);
   st.log.coD += dd;
-  const tgt = dblTarget(pre);
+  const tgt = dOut ? dblTarget(pre) : null;
   if (tgt) for (let i = 0; i < dd; i++) st.log.dbl.push([tgt, co && i === dd - 1]);
   if (bust) s = 0;
   st.darts += d; st.log.darts += d;
@@ -1713,9 +1926,12 @@ function x01Dart(st, seg, c) {
   const pre = st.rem;
   if (st.vd === 0) { st.vStart = pre; st.cur = []; if (CHECKOUTS[pre]) st.log.coC++; }
   st.cur.push(seg); st.vd++; st.darts++; st.log.darts++;
-  const tgt = dblTarget(pre);
+  const dOut = c.params.doubleOut !== false;
+  const tgt = dOut && st.opened ? dblTarget(pre) : null;
   if (tgt) { st.log.coD++; st.log.dbl.push([tgt, seg === tgt]); }
-  const nr = pre - segVal(seg), dOut = c.params.doubleOut !== false;
+  let val = segVal(seg);
+  if (!st.opened) { if (isDbl(seg)) st.opened = true; else val = 0; }
+  const nr = pre - val;
   const take = () => { const g = st.cur; st.vd = 0; st.cur = []; return g; };
   if (nr === 0 && (isDbl(seg) || !dOut)) { const g = take(); commitX01(st, { s: st.vStart, d: g.length, b: false, co: true, pre: st.vStart, g }, c); return; }
   if (nr < 0 || (dOut && nr <= 1)) { const g = take(); commitX01(st, { s: 0, d: g.length, b: true, co: false, pre: st.vStart, g }, c); return; }
@@ -1795,8 +2011,74 @@ TYPES.multi = {
   done: (st, c) => st.failed || st.si >= c.params.stages.length,
   metric: (st) => st.failed ? 0 : (st.stg.length ? Math.min(...st.stg.map(s => s.stars == null ? 3 : s.stars)) : 0)
 };
+/* Match: 2–8 Spieler (Du, Gäste, Bots), Legs/Sets, Anwurf wechselt pro Leg.
+   Der Log des Hauptspielers ist st.log → nur seine Würfe fließen in die Statistik. */
+const matchLegCfg = c => ({ type: 'leg', params: { start: c.params.start, maxDarts: 0, doubleOut: c.params.dOut !== false, doubleIn: !!c.params.dIn, input: 'visit' } });
+const legsNeed = p => p.fmt === 'ft' ? p.legs : Math.ceil(p.legs / 2);
+const setsNeed = p => p.sets > 0 ? Math.ceil(p.sets / 2) : 0;
+TYPES.match = {
+  init(c, st) {
+    const n = c.players.length, lc = matchLegCfg(c);
+    const logs = c.players.map(p => p.k === 'me' ? st.log : newLog());
+    const first = clamp(c.params.first | 0, 0, n - 1);
+    return { lc, logs, n, pl: logs.map(l => mkState(lc, l)), legW: Array(n).fill(0), setW: Array(n).fill(0),
+      legStarter: first, setStarter: first, cur: first, legNo: 1, setNo: 1, hist: [], done: false, winner: null, lastV: null, legWins: [] };
+  },
+  apply(st, ev, c) {
+    if (st.done || (ev.k !== 'visit' && ev.k !== 'dart')) return;
+    const i = st.cur, ls = st.pl[i], nv = ls.visits.length;
+    TYPES.leg.apply(ls, ev, st.lc);
+    if (ls.visits.length === nv) return;
+    const v = ls.visits[ls.visits.length - 1];
+    st.lastV = { pi: i, s: v.s, b: v.b, co: v.co, pre: v.pre, g: v.g, d: v.d };
+    st.hist.push({ pi: i, s: v.s, b: !!v.b, co: !!v.co, pre: v.pre, d: v.d, g: v.g, leg: st.legNo, set: st.setNo });
+    if (!ls.checked) { st.cur = (i + 1) % st.n; return; }
+    // Leg gewonnen
+    st.legWins.push(i);
+    st.pl.forEach((p, j) => { if (j !== i) st.logs[j].legs.push({ start: c.params.start, darts: p.darts, checked: false, f9: p.f9, f9n: p.nv }); });
+    st.legW[i]++;
+    const P = c.params;
+    if (P.sets > 0) {
+      if (st.legW[i] >= legsNeed(P)) {
+        st.setW[i]++;
+        if (st.setW[i] >= setsNeed(P)) { st.done = true; st.winner = i; return; }
+        st.legW = st.legW.map(() => 0); st.setNo++;
+        // neues Set: Anwurf hat der Nächste nach dem Anwerfer des letzten Sets
+        st.setStarter = (st.setStarter + 1) % st.n;
+        st.legStarter = (st.setStarter + st.n - 1) % st.n;
+      }
+    } else if (st.legW[i] >= legsNeed(P)) { st.done = true; st.winner = i; return; }
+    st.legNo++;
+    st.legStarter = (st.legStarter + 1) % st.n;
+    st.cur = st.legStarter;
+    st.pl = st.logs.map(l => mkState(st.lc, l));
+  },
+  done: st => st.done,
+  metric: st => st.winner
+};
+/* Match-Statistik pro Spieler aus der Aufnahmen-Historie */
+function matchStats(st, c) {
+  return c.players.map((p, i) => {
+    const h = st.hist.filter(x => x.pi === i);
+    let pts = 0, d = 0, f9 = 0, f9n = 0, h100 = 0, h140 = 0, h180 = 0, hf = 0;
+    const perLeg = {};
+    for (const x of h) {
+      pts += x.co ? x.pre : x.s; d += x.d;
+      const k = x.leg; perLeg[k] = (perLeg[k] || 0) + 1;
+      if (perLeg[k] <= 3) { f9 += x.co ? x.pre : x.s; f9n += x.d; }
+      if (x.s >= 100) h100++; if (x.s >= 140) h140++; if (x.s === 180) h180++;
+      if (x.co && x.pre > hf) hf = x.pre;
+    }
+    // laufendes Leg: angefangene Aufnahme nicht mitzählen
+    let da = 0, dh = 0;
+    for (const [, hit] of st.logs[i].dbl) { da++; if (hit) dh++; }
+    return { nm: p.nm, k: p.k, avg: d ? pts / d * 3 : null, f9: f9n ? f9 / f9n * 3 : null, dq: da ? dh / da * 100 : null, da, dh,
+      h100, h140, h180, hf, legs: st.legWins.filter(w => w === i).length, sets: st.setW[i], pts, d, w: st.winner === i, v: h.map(x => x.b ? -1 : x.s) };
+  });
+}
 /* aktiver (innerster) Zustand + Konfiguration */
 function active(st, c) {
+  if (c.type === 'match') return { st: st.pl[st.cur], c: st.lc, stage: null, pi: st.cur };
   if (c.type === 'multi') {
     const i = Math.min(st.si, c.params.stages.length - 1);
     return { st: st.subs[i], c: c.params.stages[i], stage: i };
@@ -1873,6 +2155,187 @@ function placementLevel(avg) {
 }
 
 /* =========================================================
+   BOTS: Dart-für-Dart-Simulation auf echter Board-Geometrie
+   Treffer = 2D-Normalverteilung um den Zielpunkt (mm).
+   sig  = Streuung beim Scoren/Setup, sigD = Streuung auf Doppel/Bull.
+   Beide werden per Monte-Carlo + Bisektion auf Ziel-Ø und Doppelquote kalibriert.
+   ========================================================= */
+const BOT_PRESETS = [
+  { id: 'kneipe', name: 'Kneipe', avg: 30 },
+  { id: 'verein', name: 'Vereinsspieler', avg: 45 },
+  { id: 'liga', name: 'Liga', avg: 60 },
+  { id: 'semi', name: 'Semi-Pro', avg: 75 },
+  { id: 'profi', name: 'Profi', avg: 95 },
+  { id: 'welt', name: 'Weltklasse', avg: 105 }
+];
+
+/* typische Doppelquote zu einem Schnitt (Erfahrungswerte Amateur → Profi) */
+const botDqFor = avg => clamp(4 + 0.33 * avg, 5, 45);
+function botPresetName(avg) {
+  const p = BOT_PRESETS.find(x => Math.abs(x.avg - avg) < 0.5);
+  return p ? p.name : null;
+}
+/* deterministischer Zufall für die Kalibrierung */
+function mulberry32(a) {
+  return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+function gauss2(rnd) {
+  let u = 0; while (u === 0) u = rnd();
+  const v = rnd(), m = Math.sqrt(-2 * Math.log(u));
+  return [m * Math.cos(2 * Math.PI * v), m * Math.sin(2 * Math.PI * v)];
+}
+/* Segment an Punkt (x, y) in mm, Ursprung Bull, y nach unten */
+function segAt(x, y) {
+  const R = BOARD.r, r = Math.hypot(x, y);
+  if (r <= R.bull) return 'BULL';
+  if (r <= R.outerBull) return '25';
+  if (r > R.doubleOut) return 'MISS';
+  const ang = (Math.atan2(x, -y) * 180 / Math.PI + 369) % 360;
+  const n = BOARD.order[Math.floor(ang / 18) % 20];
+  if (r >= R.doubleIn) return 'D' + n;
+  if (r >= R.tripleIn && r <= R.tripleOut) return 'T' + n;
+  return 'S' + n;
+}
+/* Zielpunkt eines Felds */
+function aimPoint(tok) {
+  if (tok === 'BULL' || tok === '25') return [0, 0];
+  const n = +tok.slice(1), i = BOARD.order.indexOf(n), a = i * 18 * Math.PI / 180;
+  const r = tok[0] === 'T' ? 103 : tok[0] === 'D' ? 166 : 134;
+  return [r * Math.sin(a), -r * Math.cos(a)];
+}
+const botIsDblAim = tok => tok === 'BULL' || tok[0] === 'D';
+function botThrow(tok, bot, rnd) {
+  const [ax, ay] = aimPoint(tok);
+  const s = botIsDblAim(tok) ? bot.sigD : bot.sig;
+  const [gx, gy] = gauss2(rnd);
+  const x = ax + gx * s, y = ay + gy * s;
+  return { seg: segAt(x, y), x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+}
+/* Wohin zielt der Bot? rem = Rest, k = Darts übrig in der Aufnahme */
+const BOT_SETUP = Array.from({ length: 20 }, (_, i) => 'S' + (20 - i)).concat(['25'], Array.from({ length: 11 }, (_, i) => 'T' + (20 - i)));
+const NICE_LEAVES = [32, 40, 16, 24, 36, 20, 8];
+function botAim(rem, k, o = {}) {
+  const dOut = o.dOut !== false;
+  if (o.dIn && !o.opened) return 'D20';
+  if (!dOut) {
+    if (rem <= 20) return 'S' + rem;
+    if (rem === 25) return '25';
+    if (rem === 50) return 'BULL';
+    if (rem <= 60 && rem % 3 === 0) return 'T' + rem / 3;
+    if (rem <= 40 && rem % 2 === 0) return 'D' + rem / 2;
+    if (rem <= 60) return 'T' + Math.ceil((rem - 20) / 3);
+    return 'T20';
+  }
+  const route = coRoute(rem);
+  if (route && route.length <= k) return route[0];
+  if (rem > 170) {
+    // Bogey-Rest vermeiden, wenn es billig geht
+    if (rem <= 230 && BOGEYS.includes(rem - 60) && !BOGEYS.includes(rem - 57)) return 'T19';
+    return 'T20';
+  }
+  // Setup: Dart wählen, der den besten Rest stehen lässt
+  let best = 'T20', bs = -1e9;
+  for (const c of BOT_SETUP) {
+    const left = rem - segVal(c);
+    if (left < 2) continue;
+    const rt = coRoute(left);
+    let s = rt ? 40 - 10 * rt.length : (left > 170 ? -20 : -40);
+    if (rt && rt.length <= k - 1) s += 100;
+    if (dblTarget(left)) s += 15 + (NICE_LEAVES.includes(left) ? 10 : 0);
+    if (c[0] === 'S' || c === '25') s += 6;            // Singles sind sicherer
+    s += segVal(c) / 100;
+    if (s > bs) { bs = s; best = c; }
+  }
+  return best;
+}
+/* Ein Solo-Leg simulieren (für Kalibrierung + Test) */
+function botSimLeg(bot, rnd, start = 501, o = {}) {
+  let rem = start, darts = 0, att = 0, hit = 0, opened = !o.dIn;
+  const dOut = o.dOut !== false;
+  while (darts < 600) {
+    const vStart = rem;
+    let done = false;
+    for (let k = 3; k >= 1; k--) {
+      const aim = botAim(rem, k, { dOut, dIn: o.dIn, opened });
+      const { seg } = botThrow(aim, bot, rnd);
+      darts++;
+      const tgt = dOut ? dblTarget(rem) : null;
+      if (tgt) { att++; if (seg === tgt) hit++; }
+      let val = segVal(seg);
+      if (!opened) { if (isDbl(seg)) opened = true; else val = 0; }
+      const nr = rem - val;
+      if (nr === 0 && (isDbl(seg) || !dOut)) { return { darts, att, hit }; }
+      if (nr < 0 || (dOut && nr <= 1)) { rem = vStart; done = true; break; }
+      rem = nr;
+    }
+    if (done) continue;
+  }
+  return { darts, att, hit };
+}
+function botSimStats(bot, legs, seed = 1, start = 501, o = {}) {
+  const rnd = mulberry32(seed);
+  let d = 0, a = 0, h = 0;
+  for (let i = 0; i < legs; i++) { const r = botSimLeg(bot, rnd, start, o); d += r.darts; a += r.att; h += r.hit; }
+  return { avg: start * legs / d * 3, dq: a ? h / a * 100 : 0, darts: d };
+}
+/* Trefferquote auf ein Doppel bei Streuung s (Monte-Carlo, alle Doppel geometrisch gleich) */
+function botDblRate(s, n = 6000, seed = 7) {
+  const rnd = mulberry32(seed);
+  let h = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i % 10 === 9 ? 'D8' : i % 2 ? 'D16' : 'D20';
+    const [ax, ay] = aimPoint(t), [gx, gy] = gauss2(rnd);
+    if (segAt(ax + gx * s, ay + gy * s) === t) h++;
+  }
+  return h / n * 100;
+}
+const BOT_CACHE = new Map();
+/* Exakte Kalibrierung (Monte-Carlo, ~0,3–0,5 s) – nur noch zum Erzeugen der Lookup-Tabelle */
+function calibrateExact(avg, dq, legs = 160) {
+  avg = clamp(avg, BOT_MIN_AVG, BOT_MAX_AVG);
+  dq = clamp(dq == null ? botDqFor(avg) : dq, 3, 60);
+  // 1) Doppel-Streuung: Quote fällt monoton mit s
+  let lo = 1, hi = 200;
+  for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; if (botDblRate(m) > dq) lo = m; else hi = m; }
+  const sigD = (lo + hi) / 2;
+  // 2) Scoring-Streuung: Ø fällt monoton mit s (gleiche Zufallszahlen in jedem Schritt)
+  lo = 1; hi = 400;
+  for (let i = 0; i < 16; i++) {
+    const m = (lo + hi) / 2;
+    if (botSimStats({ sig: m, sigD }, legs, 11).avg > avg) lo = m; else hi = m;
+  }
+  return { sig: Math.round((lo + hi) / 2 * 100) / 100, sigD: Math.round(sigD * 100) / 100 };
+}
+/* BOT_TABLE:START – generiert von qa/gen_bottable.js (nicht von Hand ändern) */
+const BOT_T_AVG = [20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,105,110];
+const BOT_T_DQ = [5,10,15,20,25,30,35,40,45,50,55,60];
+const BOT_T_SIG = [[69.99,83.93,93.37,98.68,102.35,103.82,109.67,111.46,112.1,114.04,115.64,115.95],[35.7,54.72,66.04,70.65,76.69,75.73,79.71,82.79,85.36,86.01,87.7,87.87],[19.97,35.96,43.43,50.16,52.25,54.61,57.93,56.67,59.83,61.83,62.63,62.6],[16.34,23.27,30.34,33.14,35.09,37.7,39.21,40.1,40.35,42.44,42.98,43.37],[12.51,18.58,22.98,24.72,26.13,26.98,27.98,28.88,29.47,30.31,30.77,30.88],[8.5,14.61,18.29,19.93,20.74,21.83,22.65,23.3,23.85,23.77,24.07,24.63],[4.61,11.68,16.12,17.36,18.03,18.65,19.4,19.83,20.31,20.45,20.45,20.45],[1,10.26,13.38,15.11,16.03,16.77,17.14,17.73,17.73,18.1,18.05,18.32],[1,7.57,11.41,13.17,14.09,14.43,14.85,15.41,15.89,16.07,16.39,16.56],[1,5.89,9.37,10.35,12.36,13.11,13.36,13.68,13.96,14.12,14.16,14.33],[1,2.54,8.03,9.58,10.48,11.61,12.23,12.54,12.66,12.63,13.08,13.14],[1,2.19,7.07,8.15,9.35,10.19,10.6,11.38,11.52,11.79,11.79,12],[1,1,5.2,6.87,8.35,9.25,9.6,9.95,10.29,10.46,10.74,10.81],[1,1,4.16,5.49,6.83,8.02,8.13,8.61,9.23,9.47,9.94,9.99],[1,1,3.06,5,6,6.76,7.52,7.94,8.06,8.44,8.56,8.97],[1,1,2.57,4.04,5.26,5.7,6.66,7.04,7.33,7.54,7.54,7.61],[1,1,1.76,2.88,4.16,5.15,5.62,6.18,6.24,6.84,6.97,7.07],[1,1,1,2.78,4.05,4.39,4.92,5.34,5.39,5.86,6.12,6.17],[1,1,1,2.18,2.85,3.88,4.16,4.47,5.05,5.35,5.5,5.61]];
+const BOT_T_SIGD = [41.31,37.11,33.18,30.88,28.07,26.23,25.06,23.73,22.69,21.4,20.24,19.19,18.12,17.39,16.68,16.04,15.38,14.74,14.27,13.76,13.27,12.79,12.31,11.84,11.45,11.01,10.64,10.27,9.92,9.61,9.3,9.03,8.77,8.51,8.26,8.09,7.86,7.62,7.4,7.2,7.06,6.84,6.63,6.5,6.35,6.16,5.99,5.86,5.72,5.6,5.49,5.37,5.28,5.15,5.04,4.92,4.84,4.75];   // Doppelquote 3 … 60 %
+/* BOT_TABLE:END */
+/* lineare Interpolation in einem sortierten Raster */
+function lerpIdx(arr, v) {
+  v = clamp(v, arr[0], arr[arr.length - 1]);
+  let i = 0; while (i < arr.length - 2 && v > arr[i + 1]) i++;
+  return [i, (v - arr[i]) / (arr[i + 1] - arr[i])];
+}
+/* Sofortige Kalibrierung über die eingebettete Tabelle (bilinear) – blockiert die UI nicht */
+function calibrateBot(avg, dq) {
+  avg = clamp(avg, BOT_MIN_AVG, BOT_MAX_AVG);
+  dq = clamp(dq == null ? botDqFor(avg) : dq, 3, 60);
+  const key = avg.toFixed(1) + '|' + dq.toFixed(1);
+  if (BOT_CACHE.has(key)) return BOT_CACHE.get(key);
+  if (typeof BOT_T_SIG === 'undefined') { const r = calibrateExact(avg, dq); BOT_CACHE.set(key, r); return r; }
+  const [i, fa] = lerpIdx(BOT_T_AVG, avg), [j, fd] = lerpIdx(BOT_T_DQ, dq);
+  const g = (a, b) => BOT_T_SIG[a][b];
+  const sig = (1 - fa) * ((1 - fd) * g(i, j) + fd * g(i, j + 1)) + fa * ((1 - fd) * g(i + 1, j) + fd * g(i + 1, j + 1));
+  const k = clamp(dq - 3, 0, BOT_T_SIGD.length - 1), k0 = Math.floor(k), k1 = Math.min(k0 + 1, BOT_T_SIGD.length - 1);
+  const sigD = BOT_T_SIGD[k0] + (BOT_T_SIGD[k1] - BOT_T_SIGD[k0]) * (k - k0);
+  const res = { sig: Math.round(sig * 100) / 100, sigD: Math.round(sigD * 100) / 100 };
+  BOT_CACHE.set(key, res);
+  return res;
+}
+
+/* =========================================================
    ROUTING & GRUNDGERÜST
    ========================================================= */
 let route = 'home';
@@ -1915,11 +2378,12 @@ function render() {
     case 'train': html = viewTrain(); break;
     case 'stats': html = viewStats(); break;
     case 'settings': html = viewSettings(); break;
+    case 'mpsetup': html = viewMpSetup(); break;
     case 'game': html = G ? viewGame() : viewHome(); break;
     case 'result': html = RES ? viewResult() : viewHome(); break;
   }
   v.innerHTML = html;
-  $$('#nav button').forEach(b => b.dataset.arg === route ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  $$('#nav button').forEach(b => b.dataset.arg === (route === 'mpsetup' ? 'train' : route) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   const after = AFTER[route];
   if (after) after();
 }
@@ -1934,9 +2398,15 @@ function toast(msg, action) {
   $$('.toast', layer).forEach(t => t.remove());
   const t = document.createElement('div');
   t.className = 'toast'; t.setAttribute('role', 'status');
-  const deck = $('.deck');
-  const b = deck ? deck.getBoundingClientRect().height + 12 : ($('#nav').hidden ? 24 : 96);
-  t.style.setProperty('--toast-b', Math.round(b) + 'px');
+  const deck = $('.deck'), bar = route === 'game' ? $('#view .topbar') : null;
+  if (bar) {
+    // Im Spiel oben unter der Kopfzeile: verdeckt weder Eingabe-Deck noch Anzeige des Rests
+    t.classList.add('top');
+    t.style.setProperty('--toast-t', Math.round(bar.getBoundingClientRect().bottom + 6) + 'px');
+  } else {
+    const b = deck ? deck.getBoundingClientRect().height + 12 : ($('#nav').hidden ? 24 : 96);
+    t.style.setProperty('--toast-b', Math.round(b) + 'px');
+  }
   t.innerHTML = `<span>${msg}</span>${action ? `<button type="button">${esc(action.label)}</button>` : ''}`;
   if (action) t.querySelector('button').addEventListener('click', () => { t.remove(); action.fn(); });
   layer.appendChild(t);
@@ -2067,6 +2537,8 @@ function viewHome() {
       ${q('doubles', 'ring', 'Doppel-Training', S.lastTrain.atc || S.lastTrain.drill)}
       ${q('checkout', 'bolt', 'Checkout-Trainer', S.lastTrain.ladder || S.lastTrain.random)}
       ${q('score100', 'chart', 'Scoring-Drill', S.lastTrain.score100)}
+      ${q('mp', 'users', 'Multiplayer', S.lastTrain.mp)}
+      ${q('bot', 'cpu', 'Gegen Bot', S.lastTrain.bot)}
     </div>
     <section class="card tip-card">${icon('info')}<p>${esc(tip)}</p></section>
   </div>`;
@@ -2194,6 +2666,8 @@ function openLevel(n) {
    TRAINING-HUB & SETUP
    ========================================================= */
 const TRAIN = [
+  { id: 'mp', cat: 'match', name: 'Multiplayer', desc: '2–8 Spieler an einem Handy, auch mit Bots', icon: 'users', best: () => '' },
+  { id: 'bot', cat: 'match', name: 'Gegen Bot', desc: 'Stärke Ø 20–110 oder auf deinem Level', icon: 'cpu', best: () => botBest() },
   { id: 'x01', cat: 'scoring', name: '501-Training', desc: 'Double-Out, mit Checkout-Hilfe', icon: 'target', best: () => recVal('best501Avg', v => fmt(v), 'Bester Ø') },
   { id: 'doubles', cat: 'finish', name: 'Doppel-Training', desc: 'Alle Doppel D1–D20 + Bull', icon: 'ring', best: () => recVal('atcDarts', v => v + ' D', 'Bestzeit') },
   { id: 'bobs', cat: 'finish', name: "Bob's 27", desc: 'Start 27 Punkte, Doppel 1 bis Bull', icon: 'trophy', best: () => recVal('bobs27', v => fmtI(v), 'Highscore') },
@@ -2203,9 +2677,14 @@ const TRAIN = [
   { id: 'warmup', cat: 'scoring', name: 'Aufwärmen', desc: '5 Minuten: 20, 19, Doppel, Bull', icon: 'flame', best: () => '' },
   { id: 'placement', cat: 'scoring', name: 'Einstufungstest', desc: 'Ein Leg 501 + 10 Darts auf D16', icon: 'scale', best: () => S.profile.placement ? `<span>Lvl ${S.profile.placement.start}</span><em>Empfehlung</em>` : '' }
 ];
+function botBest() {
+  let w = 0, l = 0;
+  for (const k in S.vs.bots) { w += S.vs.bots[k].w; l += S.vs.bots[k].l; }
+  return w + l ? `<span>${w}:${l}</span><em>Bilanz</em>` : '';
+}
 function recVal(key, f, lbl) { const r = S.records[key]; return r ? `<span>${esc(f(r.v))}</span><em>${lbl}</em>` : ''; }
 function viewTrain() {
-  const list = TRAIN.filter(t => trainFilter === 'all' || t.cat === trainFilter);
+  const list = TRAIN.filter(t => trainFilter === 'all' || t.cat === trainFilter || (trainFilter === 'scoring' && t.cat === 'match'));
   return `
   <header class="topbar"><div class="title"><span class="eyebrow">Freies Spiel ohne Level-Druck</span><h1>Training</h1></div></header>
   <div class="page">
@@ -2229,6 +2708,7 @@ function weakestDouble() {
   return worst ? worst.t : 'D16';
 }
 function openSetup(id) {
+  if (id === 'mp' || id === 'bot') { openMatchSetup(id); return; }
   const defaults = {
     x01: { start: 501, input: S.profile.settings.defaultInput },
     doubles: { mode: 'atc', target: weakestDouble(), darts: 30 },
@@ -2380,6 +2860,11 @@ function startGame(cfg) {
 }
 function restoreGame(snap) {
   if (!snap || !snap.cfg || !TYPES[snap.cfg.type] || !Array.isArray(snap.events)) return false;
+  if (snap.cfg.type === 'match') {
+    const c = cleanMatchCfg(snap.cfg);
+    if (!c) return false;
+    snap = { ...snap, cfg: c, events: cleanEvents(snap.events) };
+  }
   try {
     G = { cfg: snap.cfg, events: snap.events, ui: newUi(snap.mode), t0: snap.t0 || Date.now(), finishing: null };
     G.ui.manual = !!snap.manual;
@@ -2408,6 +2893,7 @@ function todayLegs() {
   return S.sessions.filter(s => s.mode === 'x01' && dayKey(s.ts) === t).length;
 }
 function viewGame() {
+  if (G.cfg.type === 'match') return viewMatch();
   const c = G.cfg, a = active(G.st, c), ac = a.c, as = a.st;
   // Finish-Bereich: automatisch auf Dart für Dart (solange nicht manuell umgestellt)
   if (ac.type === 'leg' && ac.params.input === 'visit' && !G.ui.manual && G.ui.mode === 'visit' && as.rem <= 40 && !as.checked) G.ui.mode = 'dart';
@@ -2435,6 +2921,7 @@ function viewGame() {
   return html;
 }
 AFTER.game = () => {
+  if (isMatch()) { mpAfter(); const t = $('.flashable'); if (t) { t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop'); } return; }
   const mb = $('#mini-board');
   if (mb && G) {
     const { c: ac, st: as } = active(G.st, G.cfg);
@@ -2763,13 +3250,15 @@ function deckHtml(kind, ac, as) {
    ========================================================= */
 function dispatch(ev) {
   if (!G || G.finishing) return;
+  const mt = G.cfg.type === 'match';
+  if (mt && !ev.bot && (G.ui.hold || G.cfg.players[G.st.cur].k === 'bot')) return;
   const before = G.cfg.type === 'multi' ? G.st.si : null;
-  const lastBefore = active(G.st, G.cfg).st.last;
+  const lastBefore = mt ? G.st.lastV : active(G.st, G.cfg).st.last;
   G.events.push(ev);
   applyEv(G.st, ev, G.cfg);
   G.ui.err = '';
   const a = active(G.st, G.cfg);
-  const lastAfter = a.st.last;
+  const lastAfter = mt ? G.st.lastV : a.st.last;
   if (lastAfter && lastAfter !== lastBefore && lastAfter.s != null) {
     const thr = visitThreshold(a.c);
     G.ui.flash = lastAfter.b ? 'bad' : thr != null ? (lastAfter.s >= thr ? 'ok' : 'bad') : null;
@@ -2790,6 +3279,7 @@ function dispatch(ev) {
 }
 function undo() {
   if (!G) return;
+  if (G.cfg.type === 'match') { if (G.finishing) { clearTimeout(G.finishing); G.finishing = null; } matchUndo(); return; }
   if (G.finishing) { clearTimeout(G.finishing); G.finishing = null; }
   if (G.cfg.type === 'quiz' && !G.ui.fb && G.ui.qpath.length) { G.ui.qpath.pop(); render(); return; }
   if (G.ui.entry) { G.ui.entry = G.ui.entry.slice(0, -1); render(); return; }
@@ -2805,6 +3295,19 @@ async function submitVisit(s, bustFlag = false) {
   if (!bustFlag && (isNaN(s) || G.ui.entry === '' && s == null)) return entryError('Zahl eingeben');
   if (s > 180 || IMPOSSIBLE_VISITS.includes(s)) return entryError(`${s} ist mit 3 Darts nicht möglich`);
   const a = active(G.st, G.cfg);
+  if (a.c.type === 'leg' && a.c.params.doubleOut === false) {
+    const pre = a.st.rem;
+    const ev = { k: 'visit', s };
+    if (bustFlag || s > pre) { ev.b = true; ev.s = 0; if (!bustFlag) toast(`Überworfen – Rest bleibt ${pre}`); }
+    else if (s === pre) {
+      const cd = await ask({ title: 'Gecheckt!', text: `${pre} ausgemacht. Mit welchem Dart?`, opts: [1, 2, 3].map(v => ({ label: `Dart ${v}`, value: v })), cols: 3, buttons: [{ label: 'Abbrechen', value: null, kind: 'ghost' }] });
+      if (cd == null) return;
+      ev.cd = cd;
+    }
+    G.ui.entry = '';
+    dispatch(ev);
+    return;
+  }
   if (a.c.type === 'leg') {
     const pre = a.st.rem;
     const ev = { k: 'visit', s };
@@ -2873,9 +3376,13 @@ function quizNext() {
 }
 async function askAbort() {
   if (!G) return;
-  const lvlGame = G.cfg.src === 'level';
+  const lvlGame = G.cfg.src === 'level', mt = G.cfg.type === 'match';
   const has = G.events.length > 0;
-  const r = await ask({
+  const r = await ask(mt ? {
+    title: 'Match abbrechen?',
+    text: has ? 'Das Match wird ohne Sieger beendet. Deine eigenen Würfe zählen trotzdem für die Statistik.' : 'Es wurde noch nichts geworfen.',
+    buttons: [{ label: 'Weiterspielen', value: false, kind: 'primary' }, { label: 'Match beenden', value: true, kind: 'danger' }]
+  } : {
     title: lvlGame ? 'Level abbrechen?' : 'Training beenden?',
     text: lvlGame ? (has ? 'Der Versuch zählt als nicht bestanden. Deine geworfenen Darts zählen trotzdem fürs Tagesziel.' : 'Du hast noch nichts eingetragen – es wird nichts gezählt.') : (has ? 'Deine bisherigen Würfe werden gespeichert und fließen in die Statistik ein.' : 'Es wurde noch nichts eingetragen.'),
     buttons: [{ label: 'Weiterspielen', value: false, kind: 'primary' }, { label: lvlGame ? 'Abbrechen' : (has ? 'Beenden & speichern' : 'Beenden'), value: true, kind: 'danger' }]
@@ -2912,18 +3419,20 @@ function setRecord(R, key, v) {
 function finishGame(aborted) {
   if (!G) return;
   clearTimeout(G.finishing); G.finishing = null;
+  if (G.cfg.type === 'match') clearBotTimers();
   const c = G.cfg, st = G.st, log = st.log;
-  if (aborted && G.events.length === 0) { clearGame(); G = null; go(c.src === 'level' ? 'path' : 'train'); return; }
+  if (aborted && (G.events.length === 0 || (c.type === 'match' && log.darts === 0 && !st.hist.length))) { clearGame(); G = null; go(c.src === 'level' ? 'path' : 'train'); return; }
   const snapshot = JSON.stringify(S);
   const value = aborted ? null : metricOf(st, c);
   const now = Date.now();
   const R = { cfg: c, aborted, value, snapshot, game: gameSnap(), newRecords: [], tips: [], xp: 0, st };
   let stars = null, passed = null;
   if (c.src === 'level') { stars = aborted ? 0 : starsFor(c.pass, value); passed = stars > 0; }
-  R.stars = stars; R.passed = passed;
-  const sm = summarize(log, { lv: passed ? 1 : 0 });
+  if (c.type === 'match') { finishMatch(R, aborted); passed = R.passedMatch; }
+  R.stars = stars; R.passed = c.type === 'match' ? null : passed;
+  const sm = summarize(log, { lv: passed && c.src === 'level' ? 1 : 0 });
   R.sm = sm;
-  let xp = log.darts;
+  let xp = log.darts + (c.type === 'match' && passed ? 25 : 0);
   if (c.src === 'level') {
     const p = S.levels[c.n] || (S.levels[c.n] = { stars: 0, best: null, attempts: 0, fs: 0 });
     R.prevBest = p.best; R.prevStars = p.stars || 0; R.wasPassed = !!p.passed && !p.skipped;
@@ -2965,6 +3474,20 @@ function finishGame(aborted) {
     res: { value, stars, passed, label, ab: aborted ? 1 : 0 } };
   if (c.mode === 'score100') sess.tg = c.params.target;
   if (c.src === 'level') sess.lt = c.ltype;
+  if (c.type === 'match') {
+    const me = R.match.find(m => m.k === 'me');
+    sess.res.value = aborted || !me ? null : me.avg;
+    sess.res.passed = passed;
+    sess.mf = formatText(c.params).slice(0, 40);
+    sess.mp = R.match.map((m, i) => {
+      const o = { nm: m.nm, k: m.k, w: m.w ? 1 : 0, legs: m.legs, sets: m.sets, h100: m.h100, h140: m.h140, h180: m.h180, hf: m.hf, da: m.da, dh: m.dh, d: m.d, v: m.v };
+      for (const k of ['avg', 'f9', 'dq']) if (m[k] != null) o[k] = Math.round(m[k] * 100) / 100;
+      if (m.k === 'bot') o.ba = c.players[i].avg;
+      return o;
+    });
+    const b = c.players.find(p => p.k === 'bot');
+    if (c.mode === 'bot' && b) sess.bk = Math.round(b.avg);
+  }
   S.sessions.push(sess);
   if (c.src === 'free' && !aborted) S.lastTrain[c.mode] = label;
   if (c.mode === 'placement' && !aborted) {
@@ -2989,6 +3512,7 @@ function finishGame(aborted) {
 }
 function resultLabel(c, st, v, aborted) {
   if (c.src === 'level') return aborted ? 'abgebrochen' : metricLabel(c.pass, v);
+  if (c.type === 'match') return matchLabel(c, st, aborted);
   const log = st.log;
   switch (c.mode) {
     case 'x01': { const s = summarize(log); return avgOf(s) != null ? fmt(avgOf(s)) + ' Ø' : '–'; }
@@ -3051,6 +3575,7 @@ function resultTiles(R) {
 }
 function dblTotal(t) { const a = periodSm(null).dbl[t]; return a && a[0] ? `${fmt(a[1] / a[0] * 100, 0)} % (${a[0]})` : '–'; }
 function viewResult() {
+  if (RES.cfg.type === 'match') return viewMatchResult();
   const R = RES, c = R.cfg, level = c.src === 'level';
   let ic = 'check', cls = '', h = 'Fertig!', sub = esc(c.title);
   if (level) {
@@ -3190,6 +3715,592 @@ function homeTip() {
 }
 
 /* =========================================================
+   MULTIPLAYER & BOTS: SETUP, SPIEL, ERGEBNIS
+   Alle Namen kommen (auch) aus dem Speicher → immer esc().
+   ========================================================= */
+let MPS = null;        // Setup-Entwurf
+let BOTD = null;       // Bot-Entwurf im Sheet
+const meName = () => S.profile.name || 'Du';
+const BOT_DELAY = () => (typeof window.__ocheBotDelay === 'number' ? window.__ocheBotDelay : 520);
+const isMatch = () => !!G && G.cfg.type === 'match';
+function guestList() {
+  return Object.keys(S.vs.guests).sort((a, b) => (S.vs.guests[b].ts || 0) - (S.vs.guests[a].ts || 0)).slice(0, 12);
+}
+function botLabel(p) { return p.my ? 'Dein Level' : (botPresetName(p.avg) || 'Ø ' + Math.round(p.avg)); }
+function openMatchSetup(vs) {
+  MPS = { vs, players: [{ nm: meName(), k: 'me' }], start: 501, dOut: 'on', dIn: 'off', fmt: 'bo', legs: 3, sets: 0, startMode: 'rnd' };
+  if (vs === 'bot') MPS.players.push(mkBotPlayer(BOT_PRESETS[2].avg, null, false));
+  closeLayer();
+  go('mpsetup');
+}
+function mkBotPlayer(avg, dq, my) {
+  const p = { nm: '', k: 'bot', avg: Math.round(clamp(avg, BOT_MIN_AVG, BOT_MAX_AVG) * 10) / 10, dq: Math.round((dq == null ? botDqFor(avg) : dq) * 10) / 10, my: !!my };
+  p.nm = 'Bot · ' + botLabel(p);
+  return p;
+}
+function uniqueBotNames(list) {
+  const seen = {};
+  for (const p of list) if (p.k === 'bot') {
+    const base = 'Bot · ' + botLabel(p);
+    seen[base] = (seen[base] || 0) + 1;
+    p.nm = seen[base] > 1 ? `${base} ${seen[base]}` : base;
+  }
+}
+/* Werte für "Auf meinem Level" */
+function myLevelData() {
+  const today = dayKey();
+  const s30 = periodSm(addDays(today, -29)), all = periodSm(null);
+  let legSm = emptySm(), nl = 0;
+  for (let i = S.sessions.length - 1; i >= 0 && nl < 20; i--) {
+    const sm = S.sessions[i].sm, L = (sm.legs || 0) + (sm.ll || 0);
+    if (L > 0 && sm.pd > 0) { mergeSm(legSm, sm); nl += L; }
+  }
+  let avg = null, dq = null, src = '';
+  if (s30.pd >= 90) { avg = avgOf(s30); src = 'letzte 30 Tage'; }
+  if (nl >= 3 && legSm.pd >= 90) {
+    avg = avg != null ? 0.6 * avg + 0.4 * avgOf(legSm) : avgOf(legSm);
+    src = (src ? src + ' + ' : '') + `letzte ${nl} Legs`;
+  }
+  if (avg == null && all.pd >= 30) { avg = avgOf(all); src = 'alle Daten'; }
+  const pl = S.profile.placement;
+  if (avg == null && pl) { avg = pl.avg; if (pl.d16 != null) dq = pl.d16; src = 'Einstufungstest'; }
+  if (avg == null) { avg = 40; src = 'Standardwert – noch keine Daten'; }
+  const d30 = dblPct(s30), dAll = dblPct(all);
+  if (d30 && d30.a >= 20) dq = d30.p;
+  else if (dAll && dAll.a >= 20) dq = dAll.p;
+  else if (dq == null) dq = botDqFor(avg);
+  const f9 = f9Of(s30) ?? f9Of(all);
+  return { avg: clamp(avg, BOT_MIN_AVG, BOT_MAX_AVG), dq: clamp(dq, 3, 60), f9, src };
+}
+function mpSeg(key, options) {
+  return `<div class="seg ${options.length === 3 ? 'three' : options.length === 4 ? 'four' : ''} big" role="group">${options.map(([v, l]) => `<button aria-pressed="${String(MPS[key]) === String(v)}" data-act="mp.opt" data-arg="${key}=${v}">${l}</button>`).join('')}</div>`;
+}
+function viewMpSetup() {
+  if (!MPS) openMatchSetup('mp');
+  const s = MPS, bot = s.vs === 'bot', n = s.players.length;
+  const rows = s.players.map((p, i) => `<li class="prow ${p.k}">
+      <span class="pno num">${i + 1}</span>
+      ${p.k === 'bot' ? `<button class="pnm" data-act="mp.editBot" data-arg="${i}" aria-label="Bot bearbeiten"><b>${esc(p.nm)}</b><small>Bot · Ø ${fmt(p.avg)} · Doppel ${fmt(p.dq, 0)} %</small></button>`
+        : `<span class="pnm"><b>${esc(p.nm)}</b><small>${p.k === 'me' ? 'Du · zählt für deine Statistik' : 'Gast'}</small></span>`}
+      <button class="icon-btn sm" data-act="mp.move" data-arg="${i}:-1" aria-label="Nach oben" ${i === 0 ? 'disabled' : ''}>${icon('up')}</button>
+      <button class="icon-btn sm" data-act="mp.move" data-arg="${i}:1" aria-label="Nach unten" ${i === n - 1 ? 'disabled' : ''}>${icon('down')}</button>
+      ${p.k === 'me' ? '<span class="icon-sp"></span>' : `<button class="icon-btn sm" data-act="mp.del" data-arg="${i}" aria-label="Entfernen">${icon('close')}</button>`}
+    </li>`).join('');
+  const used = new Set(s.players.map(p => p.nm.toLowerCase()));
+  const guests = guestList().filter(g => !used.has(g.toLowerCase()));
+  const add = bot ? '' : `
+    <div class="add-row"><input id="mpName" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="Name eingeben" aria-label="Name des Gasts"><button class="btn secondary small" data-act="mp.add">${icon('plus')}Dazu</button></div>
+    ${guests.length ? `<div class="guest-chips" aria-label="Gespeicherte Gäste">${guests.map(g => `<button data-act="mp.addGuest" data-arg="${esc(g)}">${icon('plus')}${esc(g)}</button>`).join('')}</div>` : ''}
+    <button class="btn ghost" data-act="mp.botSheet" data-arg="-1" ${n >= 8 ? 'disabled' : ''}>${icon('cpu')}Bot hinzufügen</button>`;
+  const h2h = bot ? botRecordLine() : guestH2HLine();
+  return `
+  <header class="topbar">
+    <button class="icon-btn" data-act="nav" data-arg="train" aria-label="Zurück">${icon('back')}</button>
+    <div class="title"><span class="eyebrow">${bot ? '1 gegen 1 · simuliert Dart für Dart' : 'Lokal · Handy weitergeben'}</span><h1>${bot ? 'Gegen Bot' : 'Multiplayer'}</h1></div>
+  </header>
+  <div class="page">
+    <section class="card">
+      <div class="card-h"><span class="eyebrow">Spieler · ${n}/8</span>${bot ? `<button class="link-btn" data-act="mp.botSheet" data-arg="1">${icon('cpu')}Stärke ändern</button>` : ''}</div>
+      <ol class="plist">${rows}</ol>
+      ${add}
+      ${h2h}
+    </section>
+    <section class="card">
+      <div class="field"><span class="eyebrow">Startwert</span>${mpSeg('start', [[301, '301'], [501, '501'], [701, '701']])}</div>
+      <div class="field two"><div><span class="eyebrow">Double-Out</span>${mpSeg('dOut', [['on', 'An'], ['off', 'Aus']])}</div><div><span class="eyebrow">Double-In</span>${mpSeg('dIn', [['off', 'Aus'], ['on', 'An']])}</div></div>
+      <div class="field"><span class="eyebrow">Format</span>${mpSeg('fmt', [['bo', 'Best of'], ['ft', 'First to']])}${mpSeg('legs', s.fmt === 'bo' ? [[1, '1 Leg'], [3, '3'], [5, '5'], [7, '7']] : [[1, '1 Leg'], [2, '2'], [3, '3'], [5, '5']])}</div>
+      <div class="field"><span class="eyebrow">Sets</span>${mpSeg('sets', [[0, 'Ohne'], [3, 'Best of 3'], [5, 'Best of 5']])}</div>
+      <div class="field"><span class="eyebrow">Anwurf (wechselt jedes Leg)</span>${mpSeg('startMode', [['rnd', 'Zufällig'], ['fix', 'Spieler 1']])}</div>
+      <p class="faint" style="font-size:13px">${esc(formatText({ fmt: s.fmt, legs: +s.legs, sets: +s.sets }))} · ${s.dOut === 'on' ? 'Double-Out' : 'Single-Out'}${s.dIn === 'on' ? ' · Double-In' : ''}</p>
+    </section>
+    <button class="btn primary" data-act="mp.start" ${n < 2 ? 'disabled' : ''}>${icon('play')}Match starten</button>
+    ${n < 2 ? '<p class="faint" style="text-align:center;font-size:14px">Mindestens 2 Spieler – Gast oder Bot hinzufügen.</p>' : ''}
+  </div>`;
+}
+function formatText(p) {
+  const l = p.fmt === 'ft' ? `First to ${p.legs} ${p.legs === 1 ? 'Leg' : 'Legs'}` : `Best of ${p.legs} ${p.legs === 1 ? 'Leg' : 'Legs'}`;
+  return p.sets > 0 ? `Best of ${p.sets} Sets · je ${l}` : l;
+}
+function botRecordLine() {
+  const keys = Object.keys(S.vs.bots).filter(k => S.vs.bots[k].w + S.vs.bots[k].l > 0).sort((a, b) => a - b);
+  if (!keys.length) return '';
+  return `<p class="faint h2h">Deine Bilanz: ${keys.map(k => `Ø ${k} <b>${S.vs.bots[k].w}:${S.vs.bots[k].l}</b>`).join(' · ')}</p>`;
+}
+function guestH2HLine() {
+  const g = MPS.players.filter(p => p.k === 'guest' && S.vs.guests[p.nm]);
+  if (!g.length) return '';
+  return `<p class="faint h2h">Du gegen ${g.map(p => `${esc(p.nm)} <b>${S.vs.guests[p.nm].hw}:${S.vs.guests[p.nm].hl}</b>`).join(' · ')}</p>`;
+}
+AFTER.mpsetup = () => {
+  const inp = $('#mpName');
+  if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); MP_ACT['mp.add'](); } });
+};
+function mpAddName(raw) {
+  const nm = cleanName(raw);
+  if (!nm) { toast('Erst einen Namen eingeben'); return false; }
+  if (MPS.players.length >= 8) { toast('Maximal 8 Spieler'); return false; }
+  if (nm.toLowerCase() === 'du' || MPS.players.some(p => p.nm.toLowerCase() === nm.toLowerCase())) { toast('Den Namen gibt es schon'); return false; }
+  MPS.players.push({ nm, k: 'guest' });
+  return true;
+}
+/* Bot-Sheet */
+function openBotSheet(idx) {
+  const p = idx >= 0 ? MPS.players[idx] : null;
+  BOTD = { idx, avg: p ? p.avg : 60, dq: p ? p.dq : null, my: p ? p.my : false, info: null };
+  if (BOTD.my) BOTD.info = myLevelData();
+  openSheet(botSheetHtml(), 'Bot einstellen');
+}
+function botSheetHtml() {
+  const b = BOTD, name = b.my ? 'Dein Level' : (botPresetName(b.avg) || 'Eigene Stärke');
+  const info = b.my && b.info ? `<p class="my-info">${icon('scale')}<span>Bot spielt wie du: <b>Ø ${fmt(b.info.avg)}</b> · Doppel <b>${fmt(b.info.dq, 0)} %</b>${b.info.f9 != null ? ` · First 9 <b>${fmt(b.info.f9)}</b>` : ''}<br><small>Quelle: ${esc(b.info.src)}</small></span></p>` : '';
+  return `<span class="eyebrow">Bot</span><h2>Stärke wählen</h2>
+    <div class="bot-val"><b class="num" id="botAvg">Ø ${fmt(b.avg)}</b><span id="botName">${esc(name)}</span></div>
+    <input type="range" class="range" id="botRange" min="${BOT_MIN_AVG}" max="${BOT_MAX_AVG}" step="1" value="${Math.round(b.avg)}" aria-label="Ziel-3-Dart-Schnitt des Bots">
+    <div class="range-ends"><span>Ø ${BOT_MIN_AVG}</span><span>Ø ${BOT_MAX_AVG}</span></div>
+    <div class="preset-grid">${BOT_PRESETS.map(p => `<button aria-pressed="${!b.my && Math.abs(b.avg - p.avg) < 0.5}" data-act="mp.preset" data-arg="${p.avg}"><b>${p.name}</b><small>Ø ${p.avg}</small></button>`).join('')}</div>
+    <button class="btn ${b.my ? 'primary-soft' : 'secondary'} small my-btn" aria-pressed="${b.my}" data-act="mp.myLevel">${icon('scale')}Auf meinem Level</button>
+    ${info}
+    <p class="faint" style="font-size:13px;margin:10px 0 14px">Der Bot wirft jeden Dart einzeln: er zielt wie ein Mensch (T20, Checkout-Wege, Setup) und streut um den Zielpunkt – kalibriert auf Ø und Doppelquote.</p>
+    <div class="stack"><button class="btn primary" data-act="mp.botOk">${icon('check')}${b.idx >= 0 ? 'Übernehmen' : 'Bot hinzufügen'}</button><button class="btn ghost" data-act="closeSheet">Abbrechen</button></div>`;
+}
+document.addEventListener('input', e => {
+  if (e.target.id !== 'botRange' || !BOTD) return;
+  BOTD.avg = +e.target.value; BOTD.my = false; BOTD.dq = null;
+  $('#botAvg').textContent = 'Ø ' + fmt(BOTD.avg);
+  $('#botName').textContent = botPresetName(BOTD.avg) || 'Eigene Stärke';
+  $$('.preset-grid button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.arg === BOTD.avg)));
+  const mb = $('.my-btn'); if (mb) { mb.setAttribute('aria-pressed', 'false'); mb.className = 'btn secondary small my-btn'; }
+  const mi = $('.my-info'); if (mi) mi.remove();
+});
+function startMatchFromSetup() {
+  const s = MPS;
+  if (s.players.length < 2) { toast('Mindestens 2 Spieler'); return; }
+  const now = Date.now();
+  for (const p of s.players) if (p.k === 'guest') {
+    const g = S.vs.guests[p.nm] || (S.vs.guests[p.nm] = { n: 0, w: 0, p: 0, d: 0, hw: 0, hl: 0, ts: now });
+    g.ts = now;
+  }
+  commit();
+  const bots = s.players.filter(p => p.k === 'bot');
+  const run = () => {
+    for (const b of bots) Object.assign(b, calibrateBot(b.avg, b.dq));
+    const players = s.players.map(p => p.k === 'bot' ? { nm: p.nm, k: 'bot', avg: p.avg, dq: p.dq, my: p.my, sig: p.sig, sigD: p.sigD } : { nm: p.nm, k: p.k });
+    const n = players.length;
+    const mode = s.vs === 'bot' || (n === 2 && bots.length === 1) ? 'bot' : 'mp';
+    startGame({ src: 'free', mode, type: 'match', free: true, title: `${s.start} · ${mode === 'bot' ? 'gegen Bot' : n + ' Spieler'}`, players,
+      params: { start: +s.start, dOut: s.dOut === 'on', dIn: s.dIn === 'on', fmt: s.fmt, legs: +s.legs, sets: +s.sets, first: s.startMode === 'rnd' ? Math.floor(Math.random() * n) : 0, input: 'visit' } });
+  };
+  run();   // Kalibrierung kommt aus der eingebetteten Tabelle → sofort
+}
+/* Spielstand aus dem Speicher prüfen (Namen, Zahlen) */
+function cleanMatchCfg(c) {
+  if (!isObj(c) || !Array.isArray(c.players) || c.players.length < 2 || c.players.length > 8 || !isObj(c.params)) return null;
+  const players = c.players.map(p => {
+    if (!isObj(p)) return null;
+    const k = ['me', 'guest', 'bot'].includes(p.k) ? p.k : 'guest';
+    const o = { nm: cleanName(p.nm) || 'Spieler', k };
+    if (k === 'bot') {
+      o.avg = clamp(num(p.avg, 60), BOT_MIN_AVG, BOT_MAX_AVG); o.dq = clamp(num(p.dq, botDqFor(o.avg)), 3, 60); o.my = !!p.my;
+      o.sig = clamp(num(p.sig, 20), 1, 400); o.sigD = clamp(num(p.sigD, 15), 1, 200);
+    }
+    return o;
+  });
+  if (players.some(p => !p)) return null;
+  const P = c.params;
+  return { src: 'free', mode: c.mode === 'bot' ? 'bot' : 'mp', type: 'match', free: true, title: str(c.title, 40) || 'Match', players,
+    params: { start: [301, 501, 701].includes(P.start) ? P.start : 501, dOut: P.dOut !== false, dIn: !!P.dIn, fmt: P.fmt === 'ft' ? 'ft' : 'bo',
+      legs: clamp(Math.round(num(P.legs, 3)), 1, 7), sets: [0, 3, 5].includes(P.sets) ? P.sets : 0, first: clamp(Math.round(num(P.first)), 0, players.length - 1), input: 'visit' } };
+}
+function cleanEvents(evs) {
+  const out = [];
+  for (const e of evs) {
+    if (!isObj(e)) continue;
+    if (e.k === 'dart' && typeof e.seg === 'string' && validToken(e.seg)) {
+      const o = { k: 'dart', seg: e.seg };
+      if (e.bot) { o.bot = 1; if (numN(e.x) != null && numN(e.y) != null) { o.x = clamp(e.x, -400, 400); o.y = clamp(e.y, -400, 400); } }
+      out.push(o);
+    } else if (e.k === 'visit') {
+      const o = { k: 'visit', s: clamp(Math.round(num(e.s)), 0, 180) };
+      if (e.b) o.b = true;
+      if (numN(e.cd) != null) o.cd = clamp(Math.round(e.cd), 1, 3);
+      if (numN(e.dd) != null) o.dd = clamp(Math.round(e.dd), 0, 3);
+      out.push(o);
+    }
+  }
+  return out;
+}
+
+/* ---------- Spiel-Screen ---------- */
+function matchMarks(n) {
+  if (!n) return [];
+  return G.events.slice(-n).filter(e => e.bot && e.x != null).map(e => [e.x, e.y]);
+}
+function viewMatch() {
+  const c = G.cfg, st = G.st, P = c.params, hold = G.ui.hold;
+  const cur = hold ? hold.pi : st.cur, pl = c.players[cur], ls = st.pl[st.cur];
+  const botTurn = !!hold || pl.k === 'bot';
+  if (!botTurn && !G.ui.manual && G.ui.mode === 'visit' && ls.rem <= 40 && P.dOut !== false && ls.opened) G.ui.mode = 'dart';
+  const kind = botTurn ? 'bot' : (G.ui.mode === 'dart' ? 'dart' : 'visit');
+  const ms = matchStats(st, c);
+  const turnKey = cur + '|' + st.legNo + '|' + (hold ? 'h' : '');
+  const turnIn = G.ui.turnKey !== turnKey && !hold;
+  G.ui.turnKey = turnKey;
+  const cards = c.players.map((p, i) => {
+    const rem = st.pl[i].rem, on = i === cur;
+    return `<div class="pcard ${on ? 'on' : ''} ${p.k}" ${on ? 'aria-current="true"' : ''}>
+      <span class="pn">${p.k === 'bot' ? icon('cpu') : ''}<span class="pn-t">${esc(p.nm)}</span></span>
+      <span class="pr num">${rem}</span>
+      <span class="pm">${P.sets ? `Sets <b>${st.setW[i]}</b> · Legs <b>${st.legW[i]}</b>` : `Legs <b>${st.legW[i]}</b> · Ø ${fmt(ms[i].avg)}`}</span>
+      ${P.sets ? `<span class="pm">Ø ${fmt(ms[i].avg)}</span>` : ''}
+    </div>`;
+  }).join('');
+  const lv = st.lastV && !hold ? st.lastV : null;
+  const lastLine = lv ? `<div class="last-visit">${esc(c.players[lv.pi].nm)}: <b class="${lv.b ? 'b' : lv.co ? 'c' : ''}">${lv.b ? 'Überworfen' : lv.co ? 'Check ' + lv.pre : lv.s}</b>${lv.g ? ' · ' + esc(lv.g.map(tokLabel).join(' ')) : ''}</div>` : '<div class="last-visit"></div>';
+  let zone;
+  if (botTurn) {
+    const show = hold ? hold : { pend: ls.cur, rem: ls.rem };
+    const marks = hold ? matchMarks(hold.d) : matchMarks(ls.vd);
+    const status = hold ? (hold.b ? 'Überworfen' : hold.co ? `Check ${hold.pre}!` : `${hold.s} Punkte`) : (G.ui.aim ? `zielt auf ${tokLabel(G.ui.aim)}` : 'macht sich bereit …');
+    zone = `<div class="mzone bot ${turnIn ? 'turn-in' : ''}">
+      <div class="now-throw"><span class="eyebrow">Jetzt wirft</span><b>${esc(pl.nm)}</b></div>
+      <div class="botzone"><svg class="mini-board" id="mini-board" data-marks='${JSON.stringify(marks)}' aria-label="Treffer des Bots"></svg>
+        <div class="bz-info"><span class="num bz-rest">${hold ? (hold.co ? 0 : hold.b ? hold.pre : hold.pre - hold.s) : show.rem}</span>${slotsHtml(hold ? (hold.g || []) : show.pend)}<span class="hint" aria-live="polite">${esc(status)}</span></div></div>
+      ${lastLine}
+    </div>`;
+  } else {
+    const dartsLeft = 3 - ls.vd;
+    const sug = S.profile.settings.checkoutHint ? (P.dOut === false ? null : !ls.opened ? { note: 'Double-In: erst ein Doppel treffen' } : suggestion(ls.rem, dartsLeft)) : null;
+    const co = sug ? (sug.route ? routeChips(sug.route) : `<span class="note">${esc(sug.note)}</span>`) : '';
+    const e = G.ui.entry;
+    const restEl = `<div class="rest num flashable ${G.ui.flash ? 'flash-' + G.ui.flash : ''}" aria-label="Rest">${ls.rem}</div>`;
+    const top = kind === 'visit'
+      ? `<div class="mrow">${restEl}<div class="mentry ${G.ui.err ? 'shake' : ''}" aria-live="polite"><span class="eyebrow">Aufnahme</span><span class="num ${e ? '' : 'ph'}">${e || '0'}</span></div></div>`
+      : `${restEl}`;
+    zone = `<div class="mzone ${turnIn ? 'turn-in' : ''} ${kind}">
+      <div class="now-throw"><span class="eyebrow">Jetzt wirft</span><b>${esc(pl.nm)}</b></div>
+      ${top}
+      <div class="co-chips">${co}</div>
+      ${kind === 'dart' ? slotsHtml(ls.cur) : ''}
+      ${G.ui.err ? `<div class="hint bad">${esc(G.ui.err)}</div>` : lastLine}
+    </div>`;
+  }
+  const deck = botTurn
+    ? `<div class="deck"><div class="bot-deck"><button class="key ghost" data-act="g.undo" aria-label="Rückgängig">${icon('undo')} Undo</button><button class="key ok" data-act="mp.fast">${icon('fast')}${hold ? 'Weiter' : 'Schnell'}</button></div></div>`
+    : deckHtml(kind, st.lc, ls);
+  const mic = DICT && !botTurn ? `<button class="icon-btn mic-btn ${dictOn ? 'on' : ''}" data-act="g.mic" aria-label="Spracheingabe" aria-pressed="${dictOn}">${icon('mic')}</button>` : '';
+  G.ui.flash = null;
+  return `
+  <header class="topbar">
+    <button class="icon-btn" data-act="g.close" aria-label="Match abbrechen">${icon('close')}</button>
+    <div class="title"><span class="eyebrow">${P.sets ? `Set ${st.setNo} · ` : ''}Leg ${st.legNo} · ${esc(formatText(P))}</span><h1>${esc(c.title)}</h1></div>
+    ${mic}
+  </header>
+  <div class="pstrip ${c.players.length > 2 ? 'many' : ''}" aria-label="Spielstand">${cards}</div>
+  ${zone}
+  ${deck}`;
+}
+const tokLabel = t => t === 'BULL' ? 'Bull' : t === 'MISS' ? '0' : t[0] === 'S' ? t.slice(1) : t;
+function mpAfter() {
+  const mb = $('#mini-board');
+  if (mb) {
+    drawBoard(mb, { numbers: false, highlight: G.ui.aim && !G.ui.hold ? [G.ui.aim === 'BULL' ? 'BULL' : G.ui.aim] : [] });
+    let marks = [];
+    try { marks = JSON.parse(mb.dataset.marks || '[]'); } catch (e) { marks = []; }
+    marks.forEach(([x, y], i) => {
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 13);
+      c.setAttribute('class', 'mark' + (i === marks.length - 1 ? ' new' : ''));
+      mb.appendChild(c);
+    });
+  }
+  const on = $('.pstrip.many .pcard.on');
+  if (on) { const s = on.parentElement; s.scrollLeft = on.offsetLeft - (s.clientWidth - on.offsetWidth) / 2; }
+  const z = $('.mzone.turn-in'); if (z) vib(15);
+  scheduleBot();
+}
+function clearBotTimers() {
+  if (!G) return;
+  clearTimeout(G.botT); clearTimeout(G.holdT); G.botT = null; G.holdT = null;
+}
+function scheduleBot() {
+  if (!isMatch() || G.finishing || G.st.done || G.ui.hold || G.botT) return;
+  if (G.cfg.players[G.st.cur].k !== 'bot') return;
+  const d = G.ui.fast ? 60 : (G.st.pl[G.st.cur].vd === 0 ? BOT_DELAY() * 1.3 : BOT_DELAY());
+  G.botT = setTimeout(botTick, d);
+}
+function botTick() {
+  if (!G) return;
+  G.botT = null;
+  if (!isMatch() || G.finishing || G.st.done || G.ui.hold || route !== 'game') return;
+  // Dialog offen (z. B. „Match abbrechen?“): pausieren und danach weitermachen statt hängen zu bleiben
+  if ($('#layer .dlg')) { G.botT = setTimeout(botTick, 250); return; }
+  const st = G.st, c = G.cfg, pi = st.cur, p = c.players[pi];
+  if (p.k !== 'bot') return;
+  const ls = st.pl[pi];
+  const aim = botAim(ls.rem, 3 - ls.vd, { dOut: c.params.dOut !== false, dIn: c.params.dIn, opened: ls.opened });
+  const t = botThrow(aim, p, Math.random);
+  G.ui.aim = aim;
+  const nh = st.hist.length;
+  dispatch({ k: 'dart', seg: t.seg, bot: 1, x: t.x, y: t.y });
+  if (!G || G.st !== st || G.st.hist.length === nh || G.finishing) return;
+  const v = G.st.lastV;
+  G.ui.hold = { pi, s: v.s, b: v.b, co: v.co, pre: v.pre, g: v.g, d: v.d };
+  const fast = G.ui.fast;
+  G.ui.fast = false;
+  G.holdT = setTimeout(endHold, fast ? 250 : Math.max(300, BOT_DELAY() * 2.4));
+  render();
+}
+function endHold() {
+  if (!G) return;
+  clearTimeout(G.holdT); G.holdT = null;
+  G.ui.hold = null; G.ui.aim = null;
+  render();
+}
+function matchUndo() {
+  clearBotTimers();
+  G.ui.hold = null; G.ui.fast = false; G.ui.aim = null;
+  if (G.ui.entry) { G.ui.entry = G.ui.entry.slice(0, -1); render(); return; }
+  let popped = false;
+  while (G.events.length && G.events[G.events.length - 1].bot) { G.events.pop(); popped = true; }
+  if (G.events.length) G.events.pop();
+  else if (!popped) { toast('Nichts zum Rückgängigmachen'); return; }
+  replay(); saveGame(); vib(10);
+  render();
+}
+
+/* ---------- Match beenden ---------- */
+function finishMatch(R, aborted) {
+  const c = R.cfg, st = R.st;
+  const ms = matchStats(st, c);
+  R.match = ms;
+  const meI = c.players.findIndex(p => p.k === 'me');
+  const won = !aborted && st.winner === meI;
+  R.passedMatch = aborted ? null : won;
+  if (aborted) return;
+  const now = Date.now();
+  c.players.forEach((p, i) => {
+    if (p.k === 'guest') {
+      const g = S.vs.guests[p.nm] || (S.vs.guests[p.nm] = { n: 0, w: 0, p: 0, d: 0, hw: 0, hl: 0, ts: now });
+      g.n++; g.ts = now; g.p += ms[i].pts; g.d += ms[i].d;
+      if (st.winner === i) g.w++;
+      if (meI >= 0) { if (won) g.hw++; else if (st.winner === i) g.hl++; }
+    }
+    if (p.k === 'bot' && meI >= 0) {
+      const k = String(Math.round(p.avg));
+      const b = S.vs.bots[k] || (S.vs.bots[k] = { w: 0, l: 0 });
+      if (won) b.w++; else if (st.winner === i) b.l++;
+    }
+  });
+  // Gäste-Liste begrenzen
+  const names = Object.keys(S.vs.guests);
+  if (names.length > 40) names.sort((a, b) => S.vs.guests[a].ts - S.vs.guests[b].ts).slice(0, names.length - 40).forEach(n => delete S.vs.guests[n]);
+}
+function matchLabel(c, st, aborted) {
+  if (aborted) return 'abgebrochen';
+  const meI = c.players.findIndex(p => p.k === 'me');
+  const sc = c.params.sets ? st.setW : st.legWins.reduce((a, w) => (a[w]++, a), Array(c.players.length).fill(0));
+  if (meI < 0) return 'Sieg ' + c.players[st.winner].nm;
+  if (c.players.length === 2) return `${st.winner === meI ? 'Sieg' : 'Niederlage'} ${sc[meI]}:${sc[1 - meI]}`;
+  return st.winner === meI ? `Sieg (${c.players.length} Spieler)` : `Niederlage · ${c.players[st.winner].nm} gewinnt`;
+}
+function viewMatchResult() {
+  const R = RES, c = R.cfg, st = R.st, ms = R.match || matchStats(st, c);
+  const w = st.winner, wp = w != null ? c.players[w] : null;
+  const meWon = wp && wp.k === 'me';
+  const sets = c.params.sets > 0;
+  const order = ms.map((m, i) => i).sort((a, b) => (ms[b].w - ms[a].w) || (sets ? ms[b].sets - ms[a].sets : 0) || (ms[b].legs - ms[a].legs) || ((ms[b].avg || 0) - (ms[a].avg || 0)));
+  const rowsH = order.map(i => {
+    const m = ms[i];
+    return `<tr class="${m.w ? 'win' : ''} ${m.k}"><th scope="row"><span class="mt-nm">${m.w ? icon('crown') : ''}${esc(m.nm)}</span><small>100+ ${m.h100} · 140+ ${m.h140} · 180 ${m.h180}</small></th><td>${sets ? m.sets + '/' : ''}${m.legs}</td><td>${fmt(m.avg)}</td><td>${fmt(m.f9)}</td><td>${m.dq != null ? fmt(m.dq, 0) + '%' : '–'}</td><td>${m.hf || '–'}</td></tr>`;
+  }).join('');
+  const h = R.aborted ? 'Abgebrochen' : meWon ? 'Gewonnen!' : `${esc(wp.nm)} gewinnt`;
+  const recs = R.newRecords.map(r => `<div>${icon('trophy')}<span>${RECORDS[r.key].label}</span><div style="border:0;padding:0;display:block;text-align:right"><b>${esc(RECORDS[r.key].f(r.v))}</b><small>vorher ${esc(RECORDS[r.key].f(r.prev))}</small></div></div>`).join('');
+  const sc = c.players.length === 2 && !R.aborted ? `<div class="scoreline num">${sets ? ms[0].sets : ms[0].legs}<span>:</span>${sets ? ms[1].sets : ms[1].legs}</div><p class="muted">${esc(c.players[0].nm)} – ${esc(c.players[1].nm)}${sets ? ' · Sets' : ' · Legs'}</p>` : `<p>${esc(c.title)} · ${esc(formatText(c.params))}</p>`;
+  return `<div class="result">
+    <div class="res-head">
+      <div class="res-icon ${R.aborted ? 'neutral' : meWon ? '' : 'neutral'}">${icon(R.aborted ? 'close' : 'crown')}</div>
+      <h1>${h}</h1>
+      ${sc}
+      <span class="pill brass">+${fmtI(R.xp)} XP · Rang ${rank(S.profile.xp)}</span>
+    </div>
+    <section class="card mtable-card"><span class="eyebrow">Match-Statistik</span>
+      <div class="mtable-wrap"><table class="tbl mtable"><thead><tr><th>Spieler</th><th>${sets ? 'S/L' : 'Legs'}</th><th>Ø</th><th>F9</th><th>Dop.</th><th>HF</th></tr></thead><tbody>${rowsH}</tbody></table></div>
+      <p class="faint" style="font-size:12px;margin-top:8px">Ø = 3-Dart-Schnitt · F9 = First 9 · Dop. = Doppelquote · HF = höchstes Finish. In deine Statistik fließen nur deine eigenen Würfe.</p>
+    </section>
+    ${recs ? `<section class="card"><span class="eyebrow">Neuer Rekord</span><div class="rec-list">${recs}</div></section>` : ''}
+    <div class="res-actions"><div class="btn-row"><button class="btn secondary" data-act="mp.new">${icon('users')}Neues Match</button><button class="btn primary" data-act="mp.rematch">${icon('refresh')}Revanche</button></div>
+    <button class="btn ghost" data-act="nav" data-arg="home">Zur Startseite</button></div>
+  </div>`;
+}
+
+const MP_ACT = {
+  'mp.opt': kv => { const [k, v] = kv.split('='); MPS[k] = /^\d+$/.test(v) ? +v : v; if (k === 'fmt') MPS.legs = v === 'bo' ? 3 : 2; render(); },
+  'mp.add': () => { const inp = $('#mpName'); if (inp && mpAddName(inp.value)) { render(); const n = $('#mpName'); if (n) n.focus(); } },
+  'mp.addGuest': nm => { if (mpAddName(nm)) render(); },
+  'mp.del': i => { const p = MPS.players[+i]; if (p && p.k !== 'me') { MPS.players.splice(+i, 1); uniqueBotNames(MPS.players); render(); } },
+  'mp.move': a => { const [i, d] = a.split(':').map(Number), j = i + d, P = MPS.players; if (j < 0 || j >= P.length) return; [P[i], P[j]] = [P[j], P[i]]; render(); },
+  'mp.botSheet': i => openBotSheet(+i),
+  'mp.editBot': i => openBotSheet(+i),
+  'mp.preset': a => { BOTD.avg = +a; BOTD.my = false; BOTD.dq = null; BOTD.info = null; sheetBody(botSheetHtml()); },
+  'mp.myLevel': () => { const d = myLevelData(); BOTD.my = true; BOTD.avg = d.avg; BOTD.dq = d.dq; BOTD.info = d; sheetBody(botSheetHtml()); },
+  'mp.botOk': () => {
+    const p = mkBotPlayer(BOTD.avg, BOTD.my ? BOTD.dq : null, BOTD.my);
+    if (BOTD.idx >= 0 && MPS.players[BOTD.idx]) MPS.players[BOTD.idx] = p;
+    else { if (MPS.players.length >= 8) { toast('Maximal 8 Spieler'); return; } MPS.players.push(p); }
+    uniqueBotNames(MPS.players);
+    closeLayer(); render();
+  },
+  'mp.start': () => startMatchFromSetup(),
+  'mp.fast': () => { if (!isMatch()) return; if (G.ui.hold) { endHold(); return; } G.ui.fast = true; clearTimeout(G.botT); G.botT = null; scheduleBot(); render(); },
+  'mp.new': () => { const c = RES && RES.cfg; openMatchSetup(c && c.mode === 'bot' ? 'bot' : 'mp'); if (c) { MPS.players = c.players.map(p => p.k === 'me' ? { nm: meName(), k: 'me' } : { ...p }); Object.assign(MPS, { start: c.params.start, dOut: c.params.dOut ? 'on' : 'off', dIn: c.params.dIn ? 'on' : 'off', fmt: c.params.fmt, legs: c.params.legs, sets: c.params.sets }); render(); } },
+  'mp.rematch': () => { const c = RES.cfg; startGame({ ...c, params: { ...c.params, first: (c.params.first + 1) % c.players.length } }); }
+};
+
+/* =========================================================
+   STATISTIK: KARRIERE, PRO MODUS, SPIELVERLAUF
+   ========================================================= */
+let statsTab = 'over';
+let statsMode = null;
+const MODE_NAMES = { x01: '501 / 301', level: 'Level', atc: 'Doppel-Runde', drill: 'Doppel-Drill', bobs: "Bob's 27", ladder: '121-Leiter', random: 'Checkout-Trainer',
+  score100: 'Scoring-Drill', quiz: 'Checkout-Quiz', warmup: 'Aufwärmen', placement: 'Einstufung', mp: 'Multiplayer', bot: 'Gegen Bot' };
+const pctS = (v, d = 0) => v == null ? '–' : fmt(v, d) + '<small>%</small>';
+function statsTabs() {
+  return `<div class="seg three tabs" role="tablist" aria-label="Statistik-Bereich">${[['over', 'Überblick'], ['modes', 'Pro Modus'], ['games', 'Spiele']].map(([k, l]) => `<button role="tab" aria-selected="${statsTab === k}" aria-pressed="${statsTab === k}" data-act="statsTab" data-arg="${k}">${l}</button>`).join('')}</div>`;
+}
+/* Daten eines Modus (oder mehrerer): verdichtete Tage + Sessions */
+function modeData(modes) {
+  const sm = emptySm();
+  let x = null;
+  for (const k in S.agg) {
+    const m = k.slice(11);
+    if (m && modes.includes(m)) { mergeSm(sm, S.agg[k]); x = mergeX(x, S.agg[k].x || null); }
+  }
+  const sess = S.sessions.filter(s => modes.includes(s.mode));
+  for (const s of sess) { mergeSm(sm, s.sm); x = mergeX(x, sessX(s)); }
+  return { sm, x: x || { n: 0, vs: 0, vn: 0, vmax: null, vmin: null, w: 0, l: 0 }, sess };
+}
+const xAvg = x => x.vn ? x.vs / x.vn : null;
+function careerCard() {
+  const sm = periodSm(null);
+  const dp = dblPct(sm);
+  const games = S.sessions.length + Object.values(S.agg).reduce((a, g) => a + ((g.x && g.x.n) || 0), 0);
+  const it = (l, v) => `<div><span class="eyebrow">${l}</span><b class="num">${v}</b></div>`;
+  return `<section class="card career">
+    <div class="card-h"><span class="eyebrow">${icon('trophy')}Karriere · alle Spiele</span><span class="pill brass">${fmtI(sm.d)} Darts</span></div>
+    <div class="career-top"><div><span class="big num">${fmt(avgOf(sm))}</span><span class="eyebrow">3-Dart-Ø gesamt</span></div>
+      <div><span class="big num">${dp ? fmt(dp.p, 0) + '<small>%</small>' : '–'}</span><span class="eyebrow">Doppelquote</span></div></div>
+    <div class="career-grid">
+      ${it('First 9', fmt(f9Of(sm)))}
+      ${it('Checkout', coPct(sm) != null ? fmt(coPct(sm), 0) + '<small>%</small>' : '–')}
+      ${it('Höchstes Finish', sm.hf || '–')}
+      ${it('100+', fmtI(sm.h100))}
+      ${it('140+', fmtI(sm.h140))}
+      ${it('180', fmtI(sm.h180))}
+      ${it('Legs gespielt', fmtI(sm.legs + sm.ll))}
+      ${it('Legs gewonnen', fmtI(sm.legs))}
+      ${it('Spiele', fmtI(games))}
+    </div>
+  </section>`;
+}
+const MODE_GROUPS = [
+  { id: 'x01', name: '501 / 301', modes: ['x01'], tiles: d => {
+    const s = d.sm, dp = dblPct(s), r = S.records.fewest501;
+    return [['Legs', fmtI(s.legs + s.ll)], ['3-Dart-Ø', fmt(avgOf(s))], ['First 9', fmt(f9Of(s))], ['Checkout', pctS(coPct(s))], ['Doppelquote', pctS(dp && dp.p)],
+      ['Bestes Leg', r ? r.v + '<small>Darts</small>' : '–'], ['Höchstes Finish', s.hf || '–'], ['100+ / 140+ / 180', `${s.h100}/${s.h140}/${s.h180}`]];
+  } },
+  { id: 'level', name: 'Level-Pfad', modes: ['level'], tiles: d => [['Versuche', fmtI(d.x.n)], ['Bestanden', fmtI(d.x.w)], ['Erfolgsquote', pctS(d.x.n ? d.x.w / d.x.n * 100 : null)],
+    ['Level geschafft', `${passedCount()}<small>/${LEVELS.length}</small>`], ['Sterne', `${totalStars()}<small>/${LEVELS.length * 3}</small>`], ['3-Dart-Ø', fmt(avgOf(d.sm))]] },
+  { id: 'dbl', name: 'Doppel-Training', modes: ['atc', 'drill'], tiles: d => {
+    const dp = dblPct(d.sm), atc = d.sess.filter(s => s.mode === 'atc' && s.res.value != null);
+    return [['Runden', fmtI(d.x.n)], ['Doppelquote', pctS(dp && dp.p)], ['Darts aufs Doppel', fmtI(dp ? dp.a : 0)], ['Treffer', fmtI(dp ? dp.h : 0)],
+      ['D1–Bull Bestzeit', S.records.atcDarts ? S.records.atcDarts.v + '<small>Darts</small>' : '–'], ['D1–Bull Ø', atc.length ? fmt(sum(atc.map(s => s.res.value)) / atc.length, 0) + '<small>Darts</small>' : '–']];
+  } },
+  { id: 'bobs', name: "Bob's 27", modes: ['bobs'], tiles: d => [['Spiele', fmtI(d.x.n)], ['Bester Score', d.x.vmax != null ? fmtI(d.x.vmax) : '–'], ['Ø Score', fmt(xAvg(d.x), 0)],
+    ['Doppelquote', pctS(dblPct(d.sm) && dblPct(d.sm).p)]] },
+  { id: 'ladder', name: '121-Leiter', modes: ['ladder'], tiles: d => [['Spiele', fmtI(d.x.n)], ['Höchstes Ziel', d.x.vmax ? fmtI(d.x.vmax) : '–'], ['Ø Ziel', fmt(xAvg(d.x), 0)],
+    ['Checkout-Quote', pctS(coPct(d.sm))]] },
+  { id: 'random', name: 'Checkout-Trainer', modes: ['random'], tiles: d => [['Runden', fmtI(d.x.n)], ['Gecheckt', pctS(d.x.vn ? d.x.vs / (d.x.vn * 10) * 100 : null)],
+    ['Beste Runde', d.x.vmax != null ? d.x.vmax + '<small>/10</small>' : '–'], ['Doppelquote', pctS(dblPct(d.sm) && dblPct(d.sm).p)]] },
+  { id: 'score100', name: 'Scoring-Drill', modes: ['score100'], tiles: d => [['Runden', fmtI(d.x.n)], ['3-Dart-Ø', fmt(avgOf(d.sm))], ['Bester Ø', fmt(d.x.vmax)],
+    ['Ausrutscher <26', pctS(d.sm.sv ? d.sm.lo / d.sm.sv * 100 : null)], ['100+', fmtI(d.sm.h100)], ['180', fmtI(d.sm.h180)]] },
+  { id: 'quiz', name: 'Checkout-Quiz', modes: ['quiz'], tiles: d => [['Runden', fmtI(d.x.n)], ['Trefferquote', pctS(d.x.vn ? d.x.vs / (d.x.vn * 10) * 100 : null)],
+    ['Bestwert', d.x.vmax != null ? d.x.vmax + '<small>/10</small>' : '–'], ['Ø richtig', d.x.vn ? fmt(d.x.vs / d.x.vn) + '<small>/10</small>' : '–']] },
+  { id: 'mp', name: 'Multiplayer', modes: ['mp'], tiles: d => matchTiles(d) },
+  { id: 'bot', name: 'Gegen Bot', modes: ['bot'], tiles: d => matchTiles(d) },
+  { id: 'other', name: 'Aufwärmen & Test', modes: ['warmup', 'placement'], tiles: d => [['Runden', fmtI(d.x.n)], ['Darts', fmtI(d.sm.d)],
+    ['Einstufung', S.profile.placement ? 'Level ' + S.profile.placement.start : '–'], ['Einstufungs-Ø', S.profile.placement ? fmt(S.profile.placement.avg) : '–']] }
+];
+function matchTiles(d) {
+  const dp = dblPct(d.sm), s = d.sm, n = d.x.w + d.x.l;
+  return [['Matches', fmtI(d.x.n)], ['Bilanz', `${d.x.w}<small>:</small>${d.x.l}`], ['Siegquote', pctS(n ? d.x.w / n * 100 : null)], ['Dein Ø', fmt(avgOf(s))],
+    ['First 9', fmt(f9Of(s))], ['Doppelquote', pctS(dp && dp.p)], ['Legs gewonnen', `${s.legs}<small>/${s.legs + s.ll}</small>`], ['100+ / 140+ / 180', `${s.h100}/${s.h140}/${s.h180}`]];
+}
+function viewStatsModes() {
+  const data = MODE_GROUPS.map(g => ({ g, d: modeData(g.modes) }));
+  const has = data.filter(x => x.d.x.n > 0 || x.d.sm.d > 0);
+  if (!has.length) return `<div class="page"><section class="card tip-card">${icon('chart')}<p>Noch keine Spiele. Sobald du trainierst, ein Level oder ein Match spielst, erscheint hier jeder Modus mit eigenen Zahlen.</p></section></div>`;
+  if (!statsMode || !has.some(x => x.g.id === statsMode)) statsMode = has[0].g.id;
+  const cur = has.find(x => x.g.id === statsMode);
+  const chips = `<div class="mode-chips" role="group" aria-label="Spielmodus">${has.map(x => `<button aria-pressed="${x.g.id === statsMode}" data-act="statsMode" data-arg="${x.g.id}">${x.g.name}<small>${x.d.x.n}</small></button>`).join('')}</div>`;
+  const tiles = cur.g.tiles(cur.d).map(([l, v]) => tile(l, v)).join('');
+  let extra = '';
+  if (cur.g.id === 'bot') {
+    const keys = Object.keys(S.vs.bots).sort((a, b) => a - b);
+    extra = keys.length ? `<section class="card"><span class="eyebrow">Bilanz pro Bot-Stärke</span><table class="tbl"><thead><tr><th>Bot</th><th>Siege</th><th>Niederl.</th></tr></thead><tbody>${keys.map(k => `<tr><td>Ø ${esc(k)}${botPresetName(+k) ? ' · ' + esc(botPresetName(+k)) : ''}</td><td>${S.vs.bots[k].w}</td><td>${S.vs.bots[k].l}</td></tr>`).join('')}</tbody></table></section>` : '';
+  }
+  if (cur.g.id === 'mp') {
+    const g = guestList();
+    extra = g.length ? `<section class="card"><span class="eyebrow">Gäste · Du gegen …</span><table class="tbl"><thead><tr><th>Gast</th><th>Ø</th><th>Siege</th><th>Du</th></tr></thead><tbody>${g.map(nm => { const x = S.vs.guests[nm]; return `<tr><td>${esc(nm)}</td><td>${x.d ? fmt(x.p / x.d * 3) : '–'}</td><td>${x.w}/${x.n}</td><td>${x.hw}:${x.hl}</td></tr>`; }).join('')}</tbody></table></section>` : '';
+  }
+  const recent = cur.d.sess.slice(-8).reverse();
+  return `<div class="page">${chips}
+    <div class="tiles">${tiles}</div>
+    ${extra}
+    ${recent.length ? `<section class="card"><span class="eyebrow">Letzte Spiele</span>${gameList(recent)}</section>` : ''}
+    <p class="faint" style="font-size:13px">Alle Werte über die gesamte Zeit. Bei Matches zählen nur deine eigenen Würfe, nicht die von Gästen oder Bots.</p>
+  </div>`;
+}
+function gameList(list) {
+  return `<ul class="game-list">${list.map(s => `<li><button data-act="gameDetail" data-arg="${esc(s.id)}">
+    <span class="gl-date">${fmtDate(s.ts)}</span>
+    <span class="gl-body"><b>${esc(MODE_NAMES[s.mode] || 'Training')}${s.mode === 'level' && s.n ? ' ' + s.n : ''}</b><small>${esc(s.t)}</small></span>
+    <span class="gl-res ${s.res.passed === true ? 'ok' : s.res.passed === false ? 'bad' : ''}">${esc(s.res.label || '–')}</span>${icon('chev')}</button></li>`).join('')}</ul>`;
+}
+function viewStatsGames() {
+  const list = S.sessions.slice().reverse();
+  if (!list.length) return `<div class="page"><section class="card tip-card">${icon('calendar')}<p>Noch keine Spiele gespeichert.</p></section></div>`;
+  const older = Object.keys(S.agg).length;
+  return `<div class="page"><section class="card"><span class="eyebrow">Letzte ${list.length} Spiele · antippen für Details</span>${gameList(list)}</section>
+    ${older ? '<p class="faint" style="font-size:13px">Ältere Spiele sind zu Tageswerten zusammengefasst und zählen weiter in Karriere und „Pro Modus“.</p>' : ''}</div>`;
+}
+function visitChips(v) {
+  return `<div class="vchips">${v.map(x => { const s = typeof x === 'number' ? x : (x.b ? -1 : x.s); return `<span class="${s < 0 ? 'b' : s >= 100 ? 'hi' : ''}">${s < 0 ? 'B' : s}</span>`; }).join('')}</div>`;
+}
+function gameDetailHtml(s) {
+  const sm = s.sm, dp = dblPct(sm);
+  const tiles = [['Ergebnis', esc(s.res.label || '–')], ['Darts', fmtI(sm.d)], ['3-Dart-Ø', fmt(avgOf(sm))], ['Doppelquote', dp ? `${fmt(dp.p, 0)}<small>% (${dp.h}/${dp.a})</small>` : '–']];
+  if (sm.hf) tiles.push(['Finish', sm.hf]);
+  if (sm.h100) tiles.push(['100+ / 140+ / 180', `${sm.h100}/${sm.h140}/${sm.h180}`]);
+  let match = '';
+  if (s.mp) {
+    match = `<span class="eyebrow" style="margin-top:14px;display:block">${esc(s.mf || 'Match')}</span>
+      <div class="mtable-wrap"><table class="tbl mtable"><thead><tr><th>Spieler</th><th>Legs</th><th>Ø</th><th>F9</th><th>Dop.</th><th>HF</th></tr></thead><tbody>${s.mp.map(p => `<tr class="${p.w ? 'win' : ''}"><th scope="row"><span class="mt-nm">${p.w ? icon('crown') : ''}${esc(p.nm)}</span><small>100+ ${p.h100} · 140+ ${p.h140} · 180 ${p.h180}</small></th><td>${s.mp.some(q => q.sets) ? p.sets + '/' : ''}${p.legs}</td><td>${fmt(p.avg)}</td><td>${fmt(p.f9)}</td><td>${p.dq != null ? fmt(p.dq, 0) + ' %' : '–'}</td><td>${p.hf || '–'}</td></tr>`).join('')}</tbody></table></div>
+      ${s.mp.map(p => p.v && p.v.length ? `<div class="vblock"><span class="eyebrow">${esc(p.nm)} · ${p.v.length} Aufnahmen</span>${visitChips(p.v)}</div>` : '').join('')}`;
+  }
+  const vis = !s.mp && s.v.length ? `<div class="vblock"><span class="eyebrow">Alle Aufnahmen (${s.v.length})</span>${visitChips(s.v)}</div>` : '';
+  return `<span class="eyebrow">${esc(MODE_NAMES[s.mode] || 'Training')} · ${fmtDate(s.ts)} ${new Date(s.ts).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</span>
+    <h2>${esc(s.t || MODE_NAMES[s.mode] || 'Spiel')}</h2>
+    <div class="tiles">${tiles.map(([l, v]) => tile(l, v)).join('')}</div>
+    ${match}${vis}
+    <div class="stack" style="margin-top:16px"><button class="btn ghost" data-act="closeSheet">Schließen</button></div>`;
+}
+const STATS_ACT = {
+  statsTab: t => { statsTab = t; const v = $('#view'); v.scrollTop = 0; render(); },
+  statsMode: m => { statsMode = m; render(); },
+  gameDetail: id => { const s = S.sessions.find(x => x.id === id); if (s) openSheet(gameDetailHtml(s), 'Spieldetails'); }
+};
+
+/* =========================================================
    STATISTIK
    ========================================================= */
 function chartW() { return Math.max(260, Math.min(480, $('#app').clientWidth || 390) - 32 - 34); }
@@ -3266,9 +4377,12 @@ function viewStats() {
   const lvls = S.sessions.filter(s => s.mode === 'level' && s.res && s.res.passed && (!from || dayKey(s.ts) >= from)).length + (from ? 0 : 0);
   const hasData = sm.d > 0;
   const seg = `<div class="seg three" role="group" aria-label="Zeitraum">${[['7', '7 T'], ['30', '30 T'], ['all', 'Alles']].map(([k, l]) => `<button aria-pressed="${statsPeriod === k}" data-act="statsPeriod" data-arg="${k}">${l}</button>`).join('')}</div>`;
-  const head = `<header class="topbar"><div class="title"><span class="eyebrow">Deine Zahlen</span><h1>Statistik</h1></div></header>`;
+  const head = `<header class="topbar"><div class="title"><span class="eyebrow">Deine Zahlen</span><h1>Statistik</h1></div></header>
+    <div class="pad-x">${statsTabs()}</div>`;
+  if (statsTab === 'modes') return head + viewStatsModes();
+  if (statsTab === 'games') return head + viewStatsGames();
   if (!hasData) {
-    return `${head}<div class="page">${seg}<section class="card tip-card">${icon('chart')}<p>Noch keine Würfe in diesem Zeitraum. Spiel ein Level oder ein 501 – danach füllt sich hier alles: Schnitt, Doppel-Heatmap, Rekorde.</p></section>${recordsCard()}${levelStarsCard()}</div>`;
+    return `${head}<div class="page">${careerCard()}${seg}<section class="card tip-card">${icon('chart')}<p>Noch keine Würfe in diesem Zeitraum. Spiel ein Level oder ein 501 – danach füllt sich hier alles: Schnitt, Doppel-Heatmap, Rekorde.</p></section>${recordsCard()}${levelStarsCard()}</div>`;
   }
   // Verlauf
   const dm = dayMap();
@@ -3291,6 +4405,7 @@ function viewStats() {
   // Verteilung
   const buckets = BUCKETS.map((b, i) => ({ l: b[2].replace('–', '-'), v: sm.b[i], tip: `${b[2]}: ${sm.b[i]} Aufnahmen` }));
   return `${head}<div class="page">
+    ${careerCard()}
     ${seg}
     <div class="kpis">
       ${kpi('3-Dart-Ø', fmt(a), dd(avgOf))}
@@ -3584,9 +4699,10 @@ const ACT = {
   'res.next': () => { const n = RES.cfg.n + 1; go('path'); setTimeout(() => openLevel(n), 60); },
   'res.fix': () => resultFix()
 };
+Object.assign(ACT, MP_ACT, STATS_ACT);
 let lpTimer = null, lpFired = false;
 /* Abschicken-Aktionen: versehentliches Doppel-Tippen (Doppelklick bzw. < 100 ms) nur einmal werten */
-const ONCE_ACTS = new Set(['g.chip', 'g.ok', 'g.bust', 'g.qcheck', 'g.qnext', 'startLevel', 'setupGo', 'res.again', 'res.next', 'res.fix', 'doImport', 'resetData']);
+const ONCE_ACTS = new Set(['g.chip', 'g.ok', 'g.bust', 'g.qcheck', 'g.qnext', 'startLevel', 'setupGo', 'res.again', 'res.next', 'res.fix', 'doImport', 'resetData', 'mp.start', 'mp.rematch', 'mp.botOk', 'mp.add']);
 let lastOnce = { k: '', t: 0 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
@@ -3615,6 +4731,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { if ($('#layer .sheet, #layer .dlg')) { closeLayer(); e.preventDefault(); } return; }
   if (route !== 'game' || !G || $('#layer .dlg, #layer .sheet')) return;
   if (e.target.closest('input, textarea')) return;
+  if (isMatch() && (G.ui.hold || G.cfg.players[G.st.cur].k === 'bot')) return;
   const a = active(G.st, G.cfg), kind = inputOf(a.c);
   if (kind === 'visit') {
     if (/^\d$/.test(e.key)) { ACT['g.digit'](e.key); e.preventDefault(); }
