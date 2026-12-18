@@ -805,6 +805,100 @@ textarea{ min-height:120px; resize:vertical; font-family:ui-monospace, Menlo, mo
   .bz-rest{ font-size:52px; }
 }
 
+/* Doppel-Abfrage */
+.dbl-dlg .eyebrow{ display:block; margin:4px 0 8px; }
+.dbl-keys{ display:grid; grid-template-columns:repeat(var(--n,4),1fr); gap:var(--s2); margin-bottom:var(--s3); }
+.dbl-keys .key{ height:64px; font-size:32px; }
+.dbl-keys.cd .key{ height:56px; font:700 18px var(--f-display); text-transform:uppercase; letter-spacing:.03em; }
+.dbl-keys.cd .key[aria-pressed="true"]{ background:var(--brass-soft); color:var(--brass-hi); box-shadow:inset 0 0 0 2px var(--brass); }
+.dbl-keys .dkey{ background:var(--hit-soft); color:var(--hit); }
+.dbl-wait{ text-align:center; font-size:14px !important; color:var(--chalk-3) !important; min-height:64px; display:grid; place-items:center; margin-bottom:var(--s3) !important; border:1.5px dashed var(--line-strong); border-radius:var(--r-md); }
+.dbl-darts{ display:flex; gap:6px; justify-content:center; margin:-6px 0 12px; }
+.dbl-darts span{ min-width:48px; height:34px; padding:0 8px; border-radius:var(--r-sm); display:grid; place-items:center; font:700 18px var(--f-display); background:var(--surface-2); color:var(--chalk-2); }
+.dbl-darts span.c{ background:var(--hit-soft); color:var(--hit); }
+.dbl-darts span.h{ background:var(--hit); color:light-dark(#fff, #08160F); }
+.dbl-dlg .acts .btn{ gap:8px; }
+
+/* Checkout: zweiter Weg */
+.co-alt{ display:flex; gap:4px; align-items:center; justify-content:center; flex-wrap:wrap; min-height:24px; font:500 13px var(--f-ui); color:var(--chalk-3); margin-top:-4px; }
+.co-alt span{ height:24px; min-width:34px; padding:0 7px; border-radius:6px; display:grid; place-items:center; font:700 14px var(--f-display); background:var(--surface-2); color:var(--chalk-2); }
+.co-alt span:first-child{ background:none; min-width:0; padding:0 2px 0 0; font:500 13px var(--f-ui); color:var(--chalk-3); }
+.co-alt span.t{ color:var(--triple); } .co-alt span.d{ color:var(--double); }
+.set-sub{ display:block; font:500 12px var(--f-ui); color:var(--chalk-3); margin-top:2px; }
+
+/* Match: Checkout in den Karten, 2 Spieler groß */
+.pco{ display:flex; gap:3px; flex-wrap:nowrap; overflow:hidden; min-height:22px; align-items:center; }
+.pco span{ height:22px; min-width:28px; padding:0 5px; border-radius:5px; display:grid; place-items:center; font:700 13px var(--f-display); background:var(--surface-2); color:var(--chalk); flex:none; }
+.pco span.t{ background:var(--miss-soft); color:var(--triple); }
+.pco span.d{ background:var(--hit-soft); color:var(--double); }
+.pco.alt{ min-height:20px; }
+.pco.alt i{ font:500 11px var(--f-ui); font-style:normal; color:var(--chalk-3); margin-right:2px; }
+.pco.alt span{ height:20px; font-size:12px; background:transparent; border:1px solid var(--line); }
+.pco.note{ font:500 12px/1.2 var(--f-ui); color:var(--chalk-3); white-space:normal; }
+.pstrip.duo{ gap:var(--s2); }
+.pcard.big{ padding:10px 12px 10px; gap:4px; border-width:2px; border-radius:var(--r-lg); }
+.pcard.big .pn{ font:700 15px var(--f-ui); color:var(--chalk); }
+.pcard.big .pn em{ margin-left:auto; font:700 11px var(--f-ui); font-style:normal; letter-spacing:.1em; text-transform:uppercase; color:var(--on-brass); background:var(--brass); border-radius:var(--r-pill); padding:2px 7px; flex:none; }
+.pcard.big .pr{ font-size:64px; line-height:.9; letter-spacing:-.01em; transition:color 300ms; }
+.pcard.big .pco-wrap{ display:flex; flex-direction:column; gap:3px; min-height:46px; }
+.pcard.big .pm{ font-size:13px; color:var(--chalk-2); }
+.pcard.big.on{ border-color:var(--brass); background:var(--brass-soft); box-shadow:0 0 0 3px color-mix(in srgb, var(--brass) 25%, transparent), 0 0 22px color-mix(in srgb, var(--brass) 30%, transparent); }
+.pcard.big.off{ opacity:.72; }
+.pcard.big.off .pr{ color:var(--chalk-2); }
+.mzone.duo{ gap:4px; }
+.mzone.duo .mentry{ min-width:150px; }
+.mzone.duo .mentry .num{ font-size:56px; }
+@media (max-height: 760px){
+  .pcard.big .pr{ font-size:56px; }
+  .pcard.big{ padding:8px 10px; }
+  .mzone.duo .mentry .num{ font-size:46px; }
+}
+
+/* Tastenfeld: kein iOS-Callout / keine Textauswahl, Long-Press-Feedback */
+.deck, .keys, .key, .pad, .chips{ -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; touch-action:manipulation; }
+.key.lp-t{ background:var(--triple) !important; color:light-dark(#fff, #1E0806) !important; font-size:0 !important; transform:scale(1.06); transition:none; }
+.key.lp-t::before{ display:none !important; }
+.key.lp-t::after{ content:attr(data-lp); font:800 22px var(--f-display); }
+
+/* Kleine Höhen: 2-Spieler-Karten – „Jetzt wirft“ steht schon als Badge auf der Karte */
+@media (max-height: 760px){
+  .mzone.duo .now-throw{ display:none; }
+  .mzone.duo{ padding:4px var(--s4); gap:4px; }
+  .mzone.duo .mentry{ padding:4px 14px 6px; }
+  .mzone.duo .mentry .num{ font-size:40px; }
+  .mzone{ padding:4px var(--s4); }
+  .mzone.dart .rest{ font-size:64px; }
+  .dart-slot{ height:44px; }
+}
+/* Sehr kleine Höhen (iPhone SE/8 als App, iPhone im Safari-Tab mit Leisten): alles bleibt sichtbar, Tasten ≥ 44 px */
+@media (max-height: 700px){
+  .deck{ padding-top:var(--s2); }
+  .deck .seg{ padding:2px; margin-bottom:6px; }
+  .key, .pad .key, .mult-row button{ height:44px; }
+  .keys, .pad{ gap:6px; }
+  .chips, .mult-row{ margin-bottom:6px; }
+  .x01{ gap:6px; }
+  .x01 .rest{ font-size:64px; }
+  .x01.compact .rest, .x01.dart .rest{ font-size:56px; }
+  .x01 .live{ display:none; }
+  .dart-slot{ height:40px; }
+  .mzone .rest, .mzone.dart .rest{ font-size:52px; }
+  .mzone{ gap:4px; }
+  .mzone .now-throw{ display:none; }                 /* aktive Karte ist hervorgehoben */
+  .mentry .num, .mzone.duo .mentry .num{ font-size:34px; }
+  .pcard.big{ padding:6px 10px; gap:2px; }
+  .pcard.big .pr{ font-size:44px; }
+  .pcard.big .pm:not(:last-child){ display:none; }
+}
+@media (max-height: 660px){
+  .pcard.big .pr{ font-size:38px; }
+  .mentry .eyebrow{ display:none; }
+  .mzone .rest, .mzone.dart .rest{ font-size:44px; }
+  .dart-slot{ height:38px; }
+  .mzone .co-chips{ min-height:28px; }
+  .mzone .co-chips span{ height:28px; }
+}
+
 </style>
 </head>
 <body>
@@ -1166,6 +1260,8 @@ const LEVELS = [
 ];
 /* ===== Checkout-Wege 2–170, Double-Out (aus checkouts.json) ===== */
 const CHECKOUTS = {"2":"D1","3":"S1 D1","4":"D2","5":"S1 D2","6":"D3","7":"S3 D2","8":"D4","9":"S1 D4","10":"D5","11":"S3 D4","12":"D6","13":"S5 D4","14":"D7","15":"S7 D4","16":"D8","17":"S1 D8","18":"D9","19":"S3 D8","20":"D10","21":"S5 D8","22":"D11","23":"S7 D8","24":"D12","25":"S9 D8","26":"D13","27":"S11 D8","28":"D14","29":"S13 D8","30":"D15","31":"S15 D8","32":"D16","33":"S1 D16","34":"D17","35":"S3 D16","36":"D18","37":"S5 D16","38":"D19","39":"S7 D16","40":"D20","41":"S9 D16","42":"S10 D16","43":"S11 D16","44":"S12 D16","45":"S13 D16","46":"S6 D20","47":"S15 D16","48":"S16 D16","49":"S17 D16","50":"BULL","51":"S19 D16","52":"S20 D16","53":"S13 D20","54":"S14 D20","55":"S15 D20","56":"S16 D20","57":"S17 D20","58":"S18 D20","59":"S19 D20","60":"S20 D20","61":"T15 D8","62":"T10 D16","63":"T13 D12","64":"T16 D8","65":"T19 D4","66":"T10 D18","67":"T17 D8","68":"T20 D4","69":"T19 D6","70":"T18 D8","71":"T13 D16","72":"T16 D12","73":"T19 D8","74":"T14 D16","75":"T17 D12","76":"T20 D8","77":"T19 D10","78":"T18 D12","79":"T19 D11","80":"T20 D10","81":"T19 D12","82":"BULL D16","83":"T17 D16","84":"T20 D12","85":"T15 D20","86":"T18 D16","87":"T17 D18","88":"T20 D14","89":"T19 D16","90":"T20 D15","91":"T17 D20","92":"T20 D16","93":"T19 D18","94":"T18 D20","95":"T19 D19","96":"T20 D18","97":"T19 D20","98":"T20 D19","99":"T19 S10 D16","100":"T20 D20","101":"T17 BULL","102":"T20 S10 D16","103":"T19 S6 D20","104":"T18 BULL","105":"T20 S13 D16","106":"T20 S6 D20","107":"T19 BULL","108":"T20 S16 D16","109":"T20 S17 D16","110":"T20 BULL","111":"T20 S19 D16","112":"T20 S20 D16","113":"T20 S13 D20","114":"T20 S14 D20","115":"T20 S15 D20","116":"T20 S16 D20","117":"T20 S17 D20","118":"T20 S18 D20","119":"T19 T12 D13","120":"T20 S20 D20","121":"T20 T11 D14","122":"T18 T20 D4","123":"T19 T16 D9","124":"T20 T14 D11","125":"25 T20 D20","126":"T19 T19 D6","127":"T20 T17 D8","128":"T18 T14 D16","129":"T19 T16 D12","130":"T20 T20 D5","131":"T20 T13 D16","132":"BULL BULL D16","133":"T20 T19 D8","134":"T20 T14 D16","135":"T20 T17 D12","136":"T20 T20 D8","137":"T20 T19 D10","138":"T20 T18 D12","139":"T19 T14 D20","140":"T20 T20 D10","141":"T20 T19 D12","142":"T20 T14 D20","143":"T20 T17 D16","144":"T20 T20 D12","145":"T20 T15 D20","146":"T20 T18 D16","147":"T20 T17 D18","148":"T20 T16 D20","149":"T20 T19 D16","150":"T20 T18 D18","151":"T20 T17 D20","152":"T20 T20 D16","153":"T20 T19 D18","154":"T20 T18 D20","155":"T20 T19 D19","156":"T20 T20 D18","157":"T20 T19 D20","158":"T20 T20 D19","160":"T20 T20 D20","161":"T20 T17 BULL","164":"T20 T18 BULL","167":"T20 T19 BULL","170":"T20 T20 BULL"};
+/* Alternative Wege ohne Bull bzw. auf beliebte Doppel (aus checkouts_alt.json, erzeugt von checkouts_alt.py) */
+const CHECKOUTS_ALT = {"3":{"4":"S2 D1","5":"S3 D1","6":"S2 D2","7":"S5 D1","8":"S4 D2","9":"S5 D2","10":"S2 D4","11":"S7 D2","12":"S6 D3","13":"S9 D2","14":"S6 D4","15":"S11 D2","16":"S8 D4","17":"S9 D4","18":"S2 D8","19":"S11 D4","20":"S10 D5","21":"S1 D10","22":"S6 D8","23":"S3 D10","24":"S12 D6","25":"S5 D10","26":"S10 D8","27":"S7 D10","28":"S14 D7","29":"S9 D10","30":"S14 D8","31":"S11 D10","32":"S16 D8","33":"S13 D10","34":"S2 D16","35":"S15 D10","36":"S18 D9","37":"S17 D10","38":"S6 D16","39":"S19 D10","40":"S20 D10","41":"S1 D20","42":"S2 D20","43":"S3 D20","44":"S4 D20","45":"S5 D20","46":"S14 D16","47":"S7 D20","48":"S8 D20","49":"S9 D20","50":"S18 D16","51":"S11 D20","52":"S12 D20","53":"S17 D18","54":"S18 D18","55":"S19 D18","56":"S20 D18","57":"T7 D18","58":"S20 D19","59":"T9 D16","60":"T12 D12","61":"T7 D20","62":"T14 D10","63":"T9 D18","64":"T8 D20","65":"T15 D10","66":"T14 D12","67":"T9 D20","68":"T12 D16","69":"T15 D12","70":"T10 D20","71":"T17 D10","72":"T12 D18","73":"T11 D20","74":"T18 D10","75":"T13 D18","76":"T12 D20","77":"T15 D16","78":"T14 D18","79":"T13 D20","80":"T16 D16","81":"T15 D18","82":"T14 D20","83":"T20 S3 D10","84":"T16 D18","85":"T19 D14","86":"T20 S6 D10","87":"T20 S7 D10","88":"T16 D20","89":"T20 S9 D10","90":"T18 D18","91":"T19 S2 D16","92":"T19 S3 D16","93":"T20 S1 D16","94":"T20 S2 D16","95":"T20 S3 D16","96":"T20 S4 D16","97":"T20 S5 D16","98":"T20 S6 D16","99":"T20 S7 D16","100":"T20 S8 D16","101":"T20 S9 D16","102":"T19 S13 D16","103":"T20 S11 D16","104":"T20 S12 D16","105":"T19 S16 D16","106":"T20 S14 D16","107":"T20 S15 D16","108":"T19 S19 D16","109":"T19 S20 D16","110":"T20 S18 D16","111":"T20 S11 D20","112":"T20 S12 D20","113":"T19 S16 D20","114":"T19 S17 D20","115":"T19 S18 D20","116":"T19 S19 D20","117":"T19 S20 D20","118":"T20 T14 D8","119":"T19 T10 D16","120":"T20 T12 D12","121":"T20 T7 D20","122":"T18 T12 D16","123":"T19 T14 D12","124":"T20 T8 D20","125":"T18 T13 D16","126":"T19 T15 D12","127":"T20 T9 D20","128":"T18 T18 D10","129":"T19 T12 D18","130":"T20 T10 D20","131":"T19 T14 D16","132":"T20 T16 D12","133":"T20 T11 D20","134":"T19 T15 D16","135":"T20 T13 D18","136":"T20 T12 D20","137":"T20 T15 D16","138":"T20 T14 D18","139":"T20 T13 D20","140":"T20 T16 D16","141":"T20 T15 D18","142":"T19 T15 D20","143":"T19 T18 D16","144":"T20 T16 D18","145":"T19 T16 D20","146":"T19 T19 D16","147":"T19 T18 D18","148":"T19 T17 D20","149":"T20 T17 D19","150":"T19 T19 D18","151":"T19 T18 D20","152":"T20 T18 D19","154":"T19 T19 D20"},"2":{"4":"S2 D1","5":"S3 D1","6":"S2 D2","7":"S5 D1","8":"S4 D2","9":"S5 D2","10":"S2 D4","11":"S7 D2","12":"S6 D3","13":"S9 D2","14":"S6 D4","15":"S11 D2","16":"S8 D4","17":"S9 D4","18":"S2 D8","19":"S11 D4","20":"S10 D5","21":"S1 D10","22":"S6 D8","23":"S3 D10","24":"S12 D6","25":"S5 D10","26":"S10 D8","27":"S7 D10","28":"S14 D7","29":"S9 D10","30":"S14 D8","31":"S11 D10","32":"S16 D8","33":"S13 D10","34":"S2 D16","35":"S15 D10","36":"S18 D9","37":"S17 D10","38":"S6 D16","39":"S19 D10","40":"S20 D10","41":"S1 D20","42":"S2 D20","43":"S3 D20","44":"S4 D20","45":"S5 D20","46":"S14 D16","47":"S7 D20","48":"S8 D20","49":"S9 D20","50":"S18 D16","51":"S11 D20","52":"S12 D20","53":"S17 D18","54":"S18 D18","55":"S19 D18","56":"S20 D18","57":"T7 D18","58":"S20 D19","59":"T9 D16","60":"T12 D12","61":"T7 D20","62":"T14 D10","63":"T9 D18","64":"T8 D20","65":"T15 D10","66":"T14 D12","67":"T9 D20","68":"T12 D16","69":"T15 D12","70":"T10 D20","71":"T17 D10","72":"T12 D18","73":"T11 D20","74":"T18 D10","75":"T13 D18","76":"T12 D20","77":"T15 D16","78":"T14 D18","79":"T13 D20","80":"T16 D16","81":"T15 D18","82":"T14 D20","83":"T19 D13","84":"T16 D18","85":"T19 D14","86":"T20 D13","87":"T19 D15","88":"T16 D20","89":"T17 D19","90":"T18 D18","91":"T19 D17","92":"T18 D19","94":"T20 D17"}};
 /* ===== Dartboard (inline SVG) ===== */
 /* drawBoard(svg, opts) – Steel-Dartboard als inline SVG (Einheit: mm, Ursprung = Bull-Mitte) */
 const BOARD = {
@@ -1353,6 +1449,12 @@ function segHtml(t, cls = 'dart-slot') {
   if (m === 'S') return `<div class="${cls}">${n}</div>`;
   return `<div class="${cls} ${m.toLowerCase()}"><span class="mult">${m}</span>${n}</div>`;
 }
+/* Checkout-Hilfe: Hauptweg groß, darunter klein „oder: …“ */
+function coHtml(sug) {
+  if (!sug) return '<div class="co-chips"></div>';
+  if (!sug.route) return `<div class="co-chips"><span class="note">${esc(sug.note)}</span></div>`;
+  return `<div class="co-chips">${routeChips(sug.route)}</div>${sug.alt ? `<div class="co-alt"><span>oder:</span>${routeChips(sug.alt)}</div>` : ''}`;
+}
 function routeChips(route) {
   return route.map(t => {
     const c = t === 'BULL' || t[0] === 'D' ? 'd' : t[0] === 'T' ? 't' : '';
@@ -1364,7 +1466,13 @@ function routeChips(route) {
 function suggestion(r, k = 3) {
   if (r <= 1) return { note: 'Überworfen' };
   const route = coRoute(r);
-  if (route && route.length <= k) return { route };
+  if (route && route.length <= k) {
+    const a = k >= 2 && CHECKOUTS_ALT[k >= 3 ? '3' : '2'][r];
+    const alt = a ? a.split(' ') : null;
+    const bull = route.some(t => t === 'BULL' || t === '25');
+    if (alt && bull && S.profile.settings.bullFinish === 'avoid') return { route: alt, alt: route };
+    return { route, alt };
+  }
   if (r > 170) return { note: r <= 230 ? 'Kein Checkout – auf einen checkbaren Rest stellen' : 'Scoren – Ziel: unter 171 kommen' };
   if (BOGEYS.includes(r)) return { note: `${r} ist ein Bogey – mit der 19 auf einen checkbaren Rest stellen` };
   // zu wenige Darts: Setup-Vorschlag
@@ -1401,7 +1509,7 @@ function singleFor(v) {
 function freshState() {
   return {
     v: 1, updatedAt: 0,
-    profile: { name: '', xp: 0, settings: { dailyGoal: 150, defaultInput: 'visit', theme: 'system', checkoutHint: true }, placement: null },
+    profile: { name: '', xp: 0, settings: { dailyGoal: 150, defaultInput: 'visit', theme: 'system', checkoutHint: true, bullFinish: 'normal' }, placement: null },
     levels: {}, sessions: [], agg: {}, records: {}, tipsShown: {}, lastTrain: {},
     vs: { bots: Object.create(null), guests: Object.create(null) }   // ohne Prototyp: Gastname „__proto__“/„toString“ ist nur ein Name
   };
@@ -1481,6 +1589,7 @@ function migrate(d) {
   if (ps.defaultInput === 'visit' || ps.defaultInput === 'dart') set.defaultInput = ps.defaultInput;
   if (['system', 'light', 'dark'].includes(ps.theme)) set.theme = ps.theme;
   if (typeof ps.checkoutHint === 'boolean') set.checkoutHint = ps.checkoutHint;
+  if (ps.bullFinish === 'normal' || ps.bullFinish === 'avoid') set.bullFinish = ps.bullFinish;
   const pl = p.placement;
   if (isObj(pl) && numN(pl.avg) != null) {
     out.profile.placement = { avg: pl.avg, d16: numN(pl.d16), start: clamp(Math.round(num(pl.start, 1)), 1, LEVELS.length), ts: num(pl.ts, Date.now()) };
@@ -1610,7 +1719,7 @@ async function initCloud() {
    SESSION-ZUSAMMENFASSUNG & AGGREGATE
    ========================================================= */
 function emptySm() {
-  return { ll: 0, d: 0, p: 0, pd: 0, f9p: 0, f9n: 0, sv: 0, lo: 0, n26: 0, b: [0, 0, 0, 0, 0, 0, 0, 0], h60: 0, h100: 0, h140: 0, h180: 0, hv: 0,
+  return { xa: 0, xh: 0, ll: 0, d: 0, p: 0, pd: 0, f9p: 0, f9n: 0, sv: 0, lo: 0, n26: 0, b: [0, 0, 0, 0, 0, 0, 0, 0], h60: 0, h100: 0, h140: 0, h180: 0, hv: 0,
     coL: 0, coD: 0, coC: 0, legs: 0, legD: 0, hf: 0, bu: 0, near: 0, dbl: {}, lv: 0, avgS: 0, avgSd: 0 };
 }
 const BUCKETS = [[0, 25, '0–25'], [26, 40, '26–40'], [41, 59, '41–59'], [60, 80, '60–80'], [81, 99, '81–99'], [100, 139, '100–139'], [140, 179, '140–179'], [180, 180, '180']];
@@ -1640,13 +1749,16 @@ function summarize(log, extra = {}) {
     if (L.start === 501 && L.f9n >= 3) { sm.f9p += L.f9; sm.f9n++; }
   }
   for (const f of log.fin) if (f > sm.hf) sm.hf = f;
-  for (const [t, h] of log.dbl) { const a = sm.dbl[t] || (sm.dbl[t] = [0, 0]); a[0]++; if (h) a[1]++; }
+  for (const [t, h] of log.dbl) {
+    if (!t) { sm.xa++; if (h) sm.xh++; continue; }   // Ziel-Doppel unbekannt: nur Quote, nicht Heatmap
+    const a = sm.dbl[t] || (sm.dbl[t] = [0, 0]); a[0]++; if (h) a[1]++;
+  }
   sm.lv = extra.lv || 0;
   return sm;
 }
 function mergeSm(a, b) {
   if (!b) return a;
-  for (const k of ['ll', 'd', 'p', 'pd', 'f9p', 'f9n', 'sv', 'lo', 'n26', 'h60', 'h100', 'h140', 'h180', 'coL', 'coD', 'coC', 'legs', 'legD', 'bu', 'near', 'lv', 'avgS', 'avgSd']) a[k] = (a[k] || 0) + (b[k] || 0);
+  for (const k of ['xa', 'xh', 'll', 'd', 'p', 'pd', 'f9p', 'f9n', 'sv', 'lo', 'n26', 'h60', 'h100', 'h140', 'h180', 'coL', 'coD', 'coC', 'legs', 'legD', 'bu', 'near', 'lv', 'avgS', 'avgSd']) a[k] = (a[k] || 0) + (b[k] || 0);
   a.hv = Math.max(a.hv || 0, b.hv || 0);
   a.hf = Math.max(a.hf || 0, b.hf || 0);
   for (let i = 0; i < 8; i++) a.b[i] = (a.b[i] || 0) + ((b.b && b.b[i]) || 0);
@@ -1671,6 +1783,7 @@ const coPct = sm => sm.coD >= 1 ? sm.coL / sm.coD * 100 : null;
 function dblPct(sm) {
   let a = 0, h = 0;
   for (const t in sm.dbl) { a += sm.dbl[t][0]; h += sm.dbl[t][1]; }
+  a += sm.xa || 0; h += sm.xh || 0;
   return a > 0 ? { p: h / a * 100, a, h } : null;
 }
 /* Ergebnis-Kennzahlen einer Session (für Modus-Statistik, auch nach dem Verdichten) */
@@ -1895,11 +2008,11 @@ function coFinishTarget(st, ok, c) {
 
 /* x01-Leg (Level-Typ "leg" und freies 501/301) */
 TYPES.leg = {
-  init: c => ({ rem: c.params.start, darts: 0, visits: [], vd: 0, cur: [], vStart: c.params.start, checked: false, f9: 0, nv: 0, opened: !c.params.doubleIn }),
+  init: c => ({ rem: c.params.start, darts: 0, visits: [], vd: 0, cur: [], curChk: [], vStart: c.params.start, checked: false, f9: 0, nv: 0, opened: !c.params.doubleIn }),
   apply(st, ev, c) {
     if (st.checked) return;
     if (ev.k === 'visit') x01Visit(st, ev, c);
-    else if (ev.k === 'dart') x01Dart(st, ev.seg, c);
+    else if (ev.k === 'dart') x01Dart(st, ev.seg, c, ev);
   },
   done: (st, c) => st.checked || (c.params.maxDarts > 0 && st.darts >= c.params.maxDarts && st.vd === 0),
   metric: st => st.checked ? st.darts : null
@@ -1910,33 +2023,91 @@ function x01Visit(st, ev, c) {
   if (CHECKOUTS[pre]) st.log.coC++;
   let s = ev.s | 0;
   const dOut = c.params.doubleOut !== false;
+  const wasOpen = st.opened;
   if (!st.opened && s > 0) st.opened = true;
   const bust = !!ev.b || s > pre || (dOut && pre - s === 1);
   const co = !bust && s === pre;
   const d = co ? clamp(ev.cd || 3, 1, 3) : 3;
-  const dd = clamp(ev.dd || 0, 0, 3);
+  const dd = dOut ? clamp(ev.dd || 0, co ? 1 : 0, d) : 0;
   st.log.coD += dd;
-  const tgt = dOut ? dblTarget(pre) : null;
-  if (tgt) for (let i = 0; i < dd; i++) st.log.dbl.push([tgt, co && i === dd - 1]);
+  // Ziel-Doppel nur eintragen, wenn es eindeutig ist (sonst nur Quote, nicht Heatmap)
+  const known = dblTarget(pre) && wasOpen && ((co && d === 1) || (!co && !bust && s === 0)) ? dblTarget(pre) : null;
+  for (let i = 0; i < dd; i++) st.log.dbl.push([known, co && i === dd - 1]);
   if (bust) s = 0;
   st.darts += d; st.log.darts += d;
   commitX01(st, { s, d, b: bust, co, pre }, c);
 }
-function x01Dart(st, seg, c) {
+function x01Dart(st, seg, c, ev = {}) {
   const pre = st.rem;
-  if (st.vd === 0) { st.vStart = pre; st.cur = []; if (CHECKOUTS[pre]) st.log.coC++; }
+  if (st.vd === 0) { st.vStart = pre; st.cur = []; st.curChk = []; if (CHECKOUTS[pre]) st.log.coC++; }
   st.cur.push(seg); st.vd++; st.darts++; st.log.darts++;
   const dOut = c.params.doubleOut !== false;
   const tgt = dOut && st.opened ? dblTarget(pre) : null;
-  if (tgt) { st.log.coD++; st.log.dbl.push([tgt, seg === tgt]); }
   let val = segVal(seg);
   if (!st.opened) { if (isDbl(seg)) st.opened = true; else val = 0; }
   const nr = pre - val;
-  const take = () => { const g = st.cur; st.vd = 0; st.cur = []; return g; };
+  const hit = !!tgt && nr === 0 && seg === tgt;
+  st.curChk.push(tgt && !hit ? tgt : null);
+  if (hit) { st.log.coD++; st.log.dbl.push([tgt, true]); }
+  const take = () => {
+    // Darts mit checkbarem Rest, die nicht trafen: wie viele davon gingen aufs Doppel?
+    // ev.dd = Antwort des Spielers (nur Fehlwürfe), fehlt sie (Bot, alter Spielstand) → alle.
+    const cand = [];
+    st.curChk.forEach(t => { if (t) cand.push(t); });
+    const n = ev.dd == null ? cand.length : clamp(ev.dd | 0, 0, cand.length);
+    for (const t of cand.slice(cand.length - n)) { st.log.coD++; st.log.dbl.push([t, false]); }
+    const g = st.cur; st.vd = 0; st.cur = []; st.curChk = []; return g;
+  };
   if (nr === 0 && (isDbl(seg) || !dOut)) { const g = take(); commitX01(st, { s: st.vStart, d: g.length, b: false, co: true, pre: st.vStart, g }, c); return; }
   if (nr < 0 || (dOut && nr <= 1)) { const g = take(); commitX01(st, { s: 0, d: g.length, b: true, co: false, pre: st.vStart, g }, c); return; }
   st.rem = nr;
   if (st.vd === 3) { const g = take(); commitX01(st, { s: st.vStart - nr, d: 3, b: false, co: false, pre: st.vStart, g }, c); }
+}
+/* ---------------------------------------------------------
+   Doppel-Abfrage: wie viele Darts einer Aufnahme KÖNNEN aufs Doppel gegangen sein?
+   Brute-Force über alle Dart-Folgen (Miss, S/D/T 1–20, 25, Bull), die zur Eingabe passen.
+   Ein Dart zählt, wenn der Rest VOR ihm mit einem Dart checkbar war (gerade ≤ 40 oder 50).
+   o = { pre, s, bust, co, cd, dOut, opened, k }  →  Maximum, −1 = keine passende Folge.
+   --------------------------------------------------------- */
+const ALL_SEGS = ['MISS', '25', 'BULL'].concat(...Array.from({ length: 20 }, (_, i) => ['S' + (i + 1), 'D' + (i + 1), 'T' + (i + 1)]));
+function dblMaxFor(o) {
+  const pre = o.pre, s = o.s || 0, bust = !!o.bust, co = !!o.co, k = clamp(o.k || 3, 1, 3), cd = co ? clamp(o.cd || 3, 1, k) : k;
+  if (o.dOut === false) return 0;
+  let best = -1;
+  const rec = (rem, op, i, cnt, sc) => {
+    if (best >= k) return;
+    if (i === k) { if (!bust && !co && sc === s) best = Math.max(best, cnt); return; }
+    const c2 = cnt + (op && dblTarget(rem) ? 1 : 0);
+    for (const seg of ALL_SEGS) {
+      let v = segVal(seg), op2 = op;
+      if (!op2) { if (isDbl(seg)) op2 = true; else v = 0; }
+      const nr = rem - v;
+      if (nr === 0 && isDbl(seg) && op2) { if (co && i + 1 === cd) best = Math.max(best, c2); continue; }
+      if (nr <= 1) { if (bust) best = Math.max(best, c2); continue; }
+      if (co && i + 1 >= cd) continue;
+      if (!bust && !co && sc + v > s) continue;
+      rec(nr, op2, i + 1, c2, sc + v);
+    }
+  };
+  rec(pre, o.opened !== false, 0, 0, 0);
+  return best;
+}
+/* Mögliche Dartzahlen für einen Checkout von pre (Summen-Eingabe) */
+const coDartOptions = (pre, o = {}) => [1, 2, 3].filter(cd => dblMaxFor({ ...o, pre, co: true, cd }) >= 1);
+/* Dart-für-Dart: Vorschau, was der nächste Dart auslöst (für die Doppel-Frage VOR dem Eintragen) */
+function x01DartPreview(st, seg, c) {
+  const dOut = c.params.doubleOut !== false, pre = st.rem;
+  const tgt = dOut && st.opened ? dblTarget(pre) : null;
+  let val = segVal(seg), op = st.opened;
+  if (!op) { if (isDbl(seg)) op = true; else val = 0; }
+  const nr = pre - val;
+  const co = nr === 0 && (isDbl(seg) || !dOut);
+  const bust = !co && (nr < 0 || (dOut && nr <= 1));
+  const ends = co || bust || st.vd + 1 >= 3;
+  const hit = !!tgt && co && seg === tgt;
+  const darts = (st.vd ? st.cur.map((g, i) => ({ g, t: st.curChk[i] })) : []).concat([{ g: seg, t: tgt && !hit ? tgt : null }]);
+  const cand = darts.filter(d => d.t);
+  return { ends, co, bust, hit, cand: cand.length, darts };
 }
 function commitX01(st, v, c) {
   st.log.sv.push({ s: v.s, d: v.d, r: v.pre, b: v.b, g: v.g });
@@ -2726,7 +2897,7 @@ function setupHtml() {
   let title = '', desc = '', fields = '';
   switch (s.id) {
     case 'x01':
-      title = '501-Training'; desc = 'Double-Out. Bei Rest ≤ 170 zeigt die App den Standard-Weg. Bei Rest ≤ 50 wirst du nach Darts aufs Doppel gefragt – nur so stimmt die Checkout-Quote.';
+      title = '501-Training'; desc = 'Double-Out. Bei Rest ≤ 170 zeigt die App den Standard-Weg. War in einer Aufnahme ein Doppel möglich, fragt die App, wie viele Darts wirklich aufs Doppel gingen – so stimmt die Doppelquote.';
       fields = `<div class="field"><span class="eyebrow">Startwert</span>${segOpt('start', [[501, '501'], [301, '301']])}</div>
         <div class="field"><span class="eyebrow">Eingabe</span>${segOpt('input', [['visit', 'Summe'], ['dart', 'Dart für Dart']])}</div>`;
       break;
@@ -2805,6 +2976,7 @@ function viewSettings() {
       <div class="set-row"><span>Darstellung</span>${segS('theme', [['system', 'System'], ['light', 'Hell'], ['dark', 'Dunkel']])}</div>
       <div class="set-row"><span>Tagesziel (Darts)</span>${segS('dailyGoal', [[100, '100'], [150, '150'], [250, '250']])}</div>
       <div class="set-row"><span>Checkout-Hilfe</span>${segS('checkoutHint', [[true, 'An'], [false, 'Aus']])}</div>
+      <div class="set-row"><span>Bull im Finish<small class="set-sub">„Vermeiden“ zeigt zuerst den Weg ohne Bull</small></span>${segS('bullFinish', [['normal', 'Normal'], ['avoid', 'Vermeiden']])}</div>
     </section>
     <section class="card">
       <span class="eyebrow">Einstufung</span>
@@ -3126,11 +3298,6 @@ function zoneX01(as, ac, c, kind) {
   const p = ac.params, compact = c.mode !== 'x01';
   const dartsLeft = 3 - as.vd;
   const sug = S.profile.settings.checkoutHint ? suggestion(as.rem, dartsLeft) : null;
-  let co = '';
-  if (sug) {
-    if (sug.route) co = routeChips(sug.route);
-    else co = `<span class="note">${esc(sug.note)}</span>`;
-  }
   const pts = p.start - (as.vd ? as.vStart : as.rem);
   const avg = as.darts - as.vd > 0 ? pts / (as.darts - as.vd) * 3 : null;
   const hi = as.visits.reduce((m, v) => Math.max(m, v.s), 0);
@@ -3138,7 +3305,7 @@ function zoneX01(as, ac, c, kind) {
   const mid = kind === 'visit' ? entryHtml(true) : slotsHtml(as.cur);
   return `<div class="x01 ${compact ? 'compact' : ''} ${kind === 'dart' ? 'dart' : ''}">
     <div class="rest num flashable ${G.ui.flash ? 'flash-' + G.ui.flash : ''}" aria-label="Rest">${as.rem}</div>
-    <div class="co-chips">${co}</div>
+    ${coHtml(sug)}
     ${mid}
     ${G.ui.err ? `<div class="hint bad">${esc(G.ui.err)}</div>` : ''}
     ${compact ? '' : `<div class="live"><div><b>${fmt(avg)}</b><span class="eyebrow">Ø 3-Dart</span></div><div><b>${as.darts}</b><span class="eyebrow">Darts</span></div><div><b>${hi || '–'}</b><span class="eyebrow">Höchste</span></div></div>`}
@@ -3148,12 +3315,11 @@ function zoneX01(as, ac, c, kind) {
 function zoneCheckout(as, ac, kind) {
   const dartsLeft = 3 - as.vd;
   const sug = suggestion(as.rem, dartsLeft);
-  const co = sug.route ? routeChips(sug.route) : `<span class="note">${esc(sug.note)}</span>`;
   const last = !as.vd && as.last ? `<div class="hint ${as.last.b ? 'bad' : ''}">${icon('info')}${as.last.b ? `Überworfen – zurück auf ${as.rem}` : as.last.co ? 'Gecheckt!' : 'Letzte Aufnahme: ' + esc(as.last.g.join(' '))}</div>` : `<div class="hint">${icon('info')}Bust setzt auf den Stand vor der Aufnahme zurück</div>`;
   return `<div class="x01 compact">
     <span class="eyebrow" style="margin-top:6px">Rest</span>
     <div class="rest num flashable">${as.rem}</div>
-    <div class="co-chips">${co}</div>
+    ${coHtml(sug)}
     ${slotsHtml(as.cur)}
     ${last}
   </div>`;
@@ -3224,7 +3390,8 @@ function deckHtml(kind, ac, as) {
   }
   if (kind === 'dart' || kind === 'quiz') {
     const m = G.ui.mult, fav = kind === 'quiz' ? [] : favNums(ac, as);
-    const keys = Array.from({ length: 20 }, (_, i) => i + 1).map(n => `<button class="key n ${fav.includes(n) ? 'fav' : ''}" data-act="g.num" data-arg="${n}">${n}</button>`).join('');
+    const lt = G.ui.lpT && G.ui.lpT.until > performance.now() ? G.ui.lpT.n : 0;   // Long-Press-Feedback übersteht Neuzeichnen
+    const keys = Array.from({ length: 20 }, (_, i) => i + 1).map(n => `<button class="key n ${fav.includes(n) ? 'fav' : ''}${n === lt ? ' lp-t" data-lp="T' + n : ''}" data-act="g.num" data-arg="${n}">${n}</button>`).join('');
     const last = kind === 'quiz'
       ? (G.ui.fb ? `<button class="key ghost" data-act="g.undo" aria-label="Rückgängig">${icon('undo')}</button><button class="key ok" style="grid-column:span 4" data-act="g.qnext">${as.answers.length >= ac.params.nums.length ? 'Ergebnis' : 'Weiter'}</button>`
         : `<button class="key" data-act="g.tok" data-arg="25">25</button><button class="key" data-act="g.tok" data-arg="BULL">Bull</button><button class="key ghost" data-act="g.undo" aria-label="Rückgängig">${icon('undo')}</button><button class="key ok wide" data-act="g.qcheck">Prüfen</button>`)
@@ -3309,20 +3476,31 @@ async function submitVisit(s, bustFlag = false) {
     return;
   }
   if (a.c.type === 'leg') {
-    const pre = a.st.rem;
+    const pre = a.st.rem, opened = a.st.opened !== false;
     const ev = { k: 'visit', s };
-    if (bustFlag) { ev.b = true; ev.s = 0; }
-    else if (s > pre || pre - s === 1) { ev.b = true; ev.s = 0; toast(`Überworfen – Rest bleibt ${pre}`); }
-    else if (s === pre) {
-      if (!CHECKOUTS[pre]) return entryError(`${pre} ist nicht checkbar`);
-      const r = await askCheckout(pre);
+    let bust = !!bustFlag;
+    if (!bust && (s > pre || pre - s === 1)) bust = true;
+    if (bust) {
+      ev.b = true; ev.s = 0;
+      const max = dblMaxFor({ pre, bust: true, opened });
+      if (max >= 1) {
+        const r = await askDbl({ title: 'Überworfen', text: `Rest bleibt ${pre}. Wie viele Darts gingen aufs Doppel?`, max });
+        if (!r) return;
+        ev.dd = r.dd;
+      } else toast(`Überworfen – Rest bleibt ${pre}`);
+    } else if (s === pre) {
+      const cds = CHECKOUTS[pre] && opened ? coDartOptions(pre) : [];
+      if (!cds.length) return entryError(`${pre} ist nicht checkbar`);
+      const r = await askDbl({ title: 'Gecheckt!', text: `${pre} ausgemacht.`, cds, maxFor: cd => dblMaxFor({ pre, co: true, cd }) });
       if (!r) return;
       ev.cd = r.cd; ev.dd = r.dd;
-    }
-    if (ev.cd == null && pre <= 50) {
-      const dd = await ask({ title: 'Darts aufs Doppel?', text: `Rest war ${pre}. Wie viele Darts gingen aufs Doppel?`, opts: [0, 1, 2, 3].map(v => ({ label: String(v), value: v })), cols: 4, buttons: [{ label: 'Abbrechen', value: null, kind: 'ghost' }] });
-      if (dd == null) return;
-      ev.dd = dd;
+    } else {
+      const max = dblMaxFor({ pre, s, opened });
+      if (max >= 1) {
+        const r = await askDbl({ title: 'Darts aufs Doppel?', text: `Rest war ${pre}, geworfen ${s}. Wie viele Darts gingen aufs Doppel?`, max });
+        if (!r) return;
+        ev.dd = r.dd;
+      }
     }
     G.ui.entry = '';
     dispatch(ev);
@@ -3331,32 +3509,82 @@ async function submitVisit(s, bustFlag = false) {
   G.ui.entry = '';
   dispatch({ k: 'visit', s });
 }
-async function askCheckout(pre) {
-  const min = coRoute(pre).length;
-  const cd = await ask({ title: 'Gecheckt!', text: `${pre} ausgemacht. Mit welchem Dart?`, opts: [1, 2, 3].map(v => ({ label: `Dart ${v}`, value: v, disabled: v < min })), cols: 3, buttons: [{ label: 'Abbrechen', value: null, kind: 'ghost' }] });
-  if (cd == null) return null;
-  let dd = 1;
-  if (cd > 1) {
-    dd = await ask({ title: 'Darts aufs Doppel?', text: 'Wie viele deiner Darts in dieser Aufnahme gingen aufs Doppel (inkl. Treffer)?', opts: Array.from({ length: cd }, (_, i) => ({ label: String(i + 1), value: i + 1 })), cols: cd, buttons: [{ label: 'Abbrechen', value: null, kind: 'ghost' }] });
-    if (dd == null) return null;
-  }
-  return { cd, dd };
+/* Doppel-Abfrage: große Tasten, ein Tipp bestätigt. Beim Checkout zusätzlich die Dartzahl (im selben Dialog).
+   o = { title, text, max, min, cds, maxFor, darts }  →  { cd, dd } | null (Zurück) */
+function askDbl(o) {
+  closeLayer();
+  return new Promise(resolve => {
+    dlgResolve = resolve;
+    const layer = $('#layer');
+    const scrim = document.createElement('div'); scrim.className = 'scrim';
+    const d = document.createElement('div');
+    d.className = 'dlg dbl-dlg'; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', o.title);
+    let cd = o.cds ? (o.cds.length === 1 ? o.cds[0] : null) : null;
+    const keys = () => {
+      if (o.cds && cd == null) return '<p class="dbl-wait">Erst die Dartzahl wählen</p>';
+      const max = o.cds ? o.maxFor(cd) : o.max, min = o.cds ? 1 : (o.min || 0);
+      let h = '';
+      for (let v = min; v <= max; v++) h += `<button class="key dkey" data-dd="${v}">${v}</button>`;
+      return `<div class="dbl-keys" style="--n:${max - min + 1}">${h}</div>`;
+    };
+    const draw = () => {
+      d.innerHTML = `<h2>${esc(o.title)}</h2>${o.text ? `<p>${esc(o.text)}</p>` : ''}${o.darts ? `<div class="dbl-darts">${o.darts}</div>` : ''}
+        ${o.cds ? `<span class="eyebrow">Darts für den Checkout</span><div class="dbl-keys cd" style="--n:${o.cds.length}">${o.cds.map(v => `<button class="key ckey" data-cd="${v}" aria-pressed="${cd === v}">${v} ${v === 1 ? 'Dart' : 'Darts'}</button>`).join('')}</div>
+        <span class="eyebrow">davon aufs Doppel</span>` : '<span class="eyebrow">Darts aufs Doppel</span>'}
+        ${keys()}
+        <div class="acts"><button class="btn ghost" data-back>${icon('undo')}Zurück</button></div>`;
+      const f = d.querySelector('[data-dd]') || d.querySelector('[data-cd]');
+      if (f) setTimeout(() => f.focus({ preventScroll: true }), 30);
+    };
+    d.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.cd) { cd = +b.dataset.cd; vib(8); draw(); return; }
+      if (b.dataset.dd != null) { done({ cd, dd: +b.dataset.dd }); return; }
+      if (b.hasAttribute('data-back')) done(null);
+    });
+    function done(v) {
+      if (dlgResolve !== resolve) return;
+      dlgResolve = null; scrim.remove(); d.remove(); resolve(v);
+    }
+    draw();
+    layer.append(scrim, d);
+  });
 }
-function dartToken(tok) {
-  if (!G || G.finishing) return;
+async function dartToken(tok, prevMult) {
+  // → true, wenn der Dart eingetragen wurde (false: ignoriert oder im Doppel-Dialog „Zurück“)
+  if (!G || G.finishing || $('#layer .dlg')) return false;
   const a = active(G.st, G.cfg);
   if (a.c.type === 'quiz') {
-    if (G.ui.fb) return;
-    if (tok === 'MISS') return;
-    if (G.ui.qpath.length >= 3) { toast('Maximal 3 Darts'); return; }
-    G.ui.qpath.push(tok); vib(10); render(); return;
+    if (G.ui.fb) return false;
+    if (tok === 'MISS') return false;
+    if (G.ui.qpath.length >= 3) { toast('Maximal 3 Darts'); return false; }
+    G.ui.qpath.push(tok); vib(10); render(); return true;
+  }
+  if (a.c.type === 'leg' && !a.st.checked) {
+    if (isMatch() && (G.ui.hold || G.cfg.players[G.st.cur].k === 'bot')) return false;
+    const pv = x01DartPreview(a.st, tok, a.c);
+    if (pv.ends && pv.cand >= 1) {
+      const g0 = G;
+      const h = pv.hit ? 1 : 0;
+      const darts = pv.darts.map((x, i) => `<span class="${pv.hit && i === pv.darts.length - 1 ? 'h' : x.t ? 'c' : ''}">${esc(tokLabel(x.g))}</span>`).join('');   // grün: Doppel stand, voll: Treffer
+      const r = await askDbl({ title: pv.hit ? 'Gecheckt!' : pv.bust ? 'Überworfen' : 'Darts aufs Doppel?',
+        text: pv.hit ? 'Wie viele Darts gingen insgesamt aufs Doppel (inkl. Treffer)?' : 'Wie viele Darts gingen aufs Doppel?', darts, min: h, max: h + pv.cand });
+      if (!r || G !== g0) {
+        if (G && G === g0 && prevMult) G.ui.mult = prevMult;    // „Zurück“: exakt wie vorher, auch der S/D/T-Umschalter
+        if (G) render();
+        return false;
+      }
+      dispatch({ k: 'dart', seg: tok, dd: r.dd - h });
+      return true;
+    }
   }
   dispatch({ k: 'dart', seg: tok });
+  return true;
 }
 function pressNum(n, forceMult) {
-  const m = forceMult || G.ui.mult;
+  const prev = G.ui.mult, m = forceMult || prev;
   G.ui.mult = 'S';
-  dartToken(m + n);
+  dartToken(m + n, prev);
 }
 function quizCheck() {
   if (!G.ui.qpath.length) { toast('Erst einen Weg eintippen'); return; }
@@ -3945,11 +4173,28 @@ function viewMatch() {
   const turnKey = cur + '|' + st.legNo + '|' + (hold ? 'h' : '');
   const turnIn = G.ui.turnKey !== turnKey && !hold;
   G.ui.turnKey = turnKey;
+  const duo = c.players.length === 2;
+  const sugFor = i => {
+    const L = st.pl[i];
+    if (!S.profile.settings.checkoutHint || P.dOut === false || L.rem > 170) return null;
+    if (!L.opened) return { note: 'Double-In: erst ein Doppel' };
+    return suggestion(L.rem, i === st.cur && !hold ? 3 - L.vd : 3);
+  };
   const cards = c.players.map((p, i) => {
-    const rem = st.pl[i].rem, on = i === cur;
+    const rem = st.pl[i].rem, on = i === cur, sg = sugFor(i);
+    const route = sg && sg.route ? `<span class="pco">${routeChips(sg.route)}</span>${duo && sg.alt ? `<span class="pco alt"><i>oder</i>${routeChips(sg.alt)}</span>` : ''}`
+      : duo ? `<span class="pco note">${sg ? esc(sg.note) : ''}</span>` : '';
+    if (duo) return `<div class="pcard big ${on ? 'on' : 'off'} ${p.k}" ${on ? 'aria-current="true"' : ''}>
+      <span class="pn">${p.k === 'bot' ? icon('cpu') : ''}<span class="pn-t">${esc(p.nm)}</span>${on ? '<em>wirft</em>' : ''}</span>
+      <span class="pr num ${on ? 'flashable' : ''} ${on && G.ui.flash ? 'flash-' + G.ui.flash : ''}" aria-label="Rest ${esc(p.nm)}">${rem}</span>
+      <span class="pco-wrap">${route}</span>
+      <span class="pm">Ø <b>${fmt(ms[i].avg)}</b> · <b>${ms[i].d}</b> Darts</span>
+      <span class="pm">${P.sets ? `Sets <b>${st.setW[i]}</b> · ` : ''}Legs <b>${st.legW[i]}</b></span>
+    </div>`;
     return `<div class="pcard ${on ? 'on' : ''} ${p.k}" ${on ? 'aria-current="true"' : ''}>
       <span class="pn">${p.k === 'bot' ? icon('cpu') : ''}<span class="pn-t">${esc(p.nm)}</span></span>
       <span class="pr num">${rem}</span>
+      ${route}
       <span class="pm">${P.sets ? `Sets <b>${st.setW[i]}</b> · Legs <b>${st.legW[i]}</b>` : `Legs <b>${st.legW[i]}</b> · Ø ${fmt(ms[i].avg)}`}</span>
       ${P.sets ? `<span class="pm">Ø ${fmt(ms[i].avg)}</span>` : ''}
     </div>`;
@@ -3970,16 +4215,15 @@ function viewMatch() {
   } else {
     const dartsLeft = 3 - ls.vd;
     const sug = S.profile.settings.checkoutHint ? (P.dOut === false ? null : !ls.opened ? { note: 'Double-In: erst ein Doppel treffen' } : suggestion(ls.rem, dartsLeft)) : null;
-    const co = sug ? (sug.route ? routeChips(sug.route) : `<span class="note">${esc(sug.note)}</span>`) : '';
     const e = G.ui.entry;
-    const restEl = `<div class="rest num flashable ${G.ui.flash ? 'flash-' + G.ui.flash : ''}" aria-label="Rest">${ls.rem}</div>`;
+    const restEl = duo ? '' : `<div class="rest num flashable ${G.ui.flash ? 'flash-' + G.ui.flash : ''}" aria-label="Rest">${ls.rem}</div>`;
     const top = kind === 'visit'
       ? `<div class="mrow">${restEl}<div class="mentry ${G.ui.err ? 'shake' : ''}" aria-live="polite"><span class="eyebrow">Aufnahme</span><span class="num ${e ? '' : 'ph'}">${e || '0'}</span></div></div>`
       : `${restEl}`;
-    zone = `<div class="mzone ${turnIn ? 'turn-in' : ''} ${kind}">
+    zone = `<div class="mzone ${turnIn ? 'turn-in' : ''} ${kind} ${duo ? 'duo' : ''}">
       <div class="now-throw"><span class="eyebrow">Jetzt wirft</span><b>${esc(pl.nm)}</b></div>
       ${top}
-      <div class="co-chips">${co}</div>
+      ${duo ? '' : coHtml(sug)}
       ${kind === 'dart' ? slotsHtml(ls.cur) : ''}
       ${G.ui.err ? `<div class="hint bad">${esc(G.ui.err)}</div>` : lastLine}
     </div>`;
@@ -3995,7 +4239,7 @@ function viewMatch() {
     <div class="title"><span class="eyebrow">${P.sets ? `Set ${st.setNo} · ` : ''}Leg ${st.legNo} · ${esc(formatText(P))}</span><h1>${esc(c.title)}</h1></div>
     ${mic}
   </header>
-  <div class="pstrip ${c.players.length > 2 ? 'many' : ''}" aria-label="Spielstand">${cards}</div>
+  <div class="pstrip ${c.players.length > 2 ? 'many' : 'duo'}" aria-label="Spielstand">${cards}</div>
   ${zone}
   ${deck}`;
 }
@@ -4594,8 +4838,13 @@ function onSpeech(text) {
   if (kind === 'dart' || kind === 'quiz') {
     const toks = parseDartsDE(text);
     if (!toks.length) { toast(`Nicht verstanden: „${esc(text)}“`); return; }
-    for (const t of toks.slice(0, 3)) dartToken(t);
-    toast(`Erkannt: ${esc(toks.slice(0, 3).map(t => t === 'BULL' ? 'Bull' : t === 'MISS' ? 'Miss' : t).join(' · '))}`, { label: 'Rückgängig', fn: () => { for (let i = 0; i < Math.min(3, toks.length); i++) undo(); } });
+    // nacheinander: beendet ein Dart die Aufnahme mit Doppel-Frage, warten die übrigen auf die Antwort; „Zurück“ stoppt
+    const tk = toks.slice(0, 3);
+    (async () => {
+      let n = 0;
+      for (const t of tk) { if (!(await dartToken(t))) break; n++; }
+      if (n) toast(`Erkannt: ${esc(tk.slice(0, n).map(t => t === 'BULL' ? 'Bull' : t === 'MISS' ? 'Miss' : t).join(' · '))}`, { label: 'Rückgängig', fn: () => { for (let i = 0; i < n; i++) undo(); } });
+    })();
   }
 }
 async function initDictation() {
@@ -4700,14 +4949,20 @@ const ACT = {
   'res.fix': () => resultFix()
 };
 Object.assign(ACT, MP_ACT, STATS_ACT);
-let lpTimer = null, lpFired = false;
+/* Long-Press-Zustand (Triple per Halten) */
+const LP_MS = 350, LP_MOVE = 10;
+let lpS = null, lpSuppress = 0;
 /* Abschicken-Aktionen: versehentliches Doppel-Tippen (Doppelklick bzw. < 100 ms) nur einmal werten */
 const ONCE_ACTS = new Set(['g.chip', 'g.ok', 'g.bust', 'g.qcheck', 'g.qnext', 'startLevel', 'setupGo', 'res.again', 'res.next', 'res.fix', 'doImport', 'resetData', 'mp.start', 'mp.rematch', 'mp.botOk', 'mp.add']);
 let lastOnce = { k: '', t: 0 };
+/* Klick direkt nach einem Long-Press (oder nach Wischen) verwerfen – egal wohin er fällt:
+   öffnet der Long-Press als 3. Dart den Doppel-Dialog, darf der Klick beim Loslassen dort nichts auswählen. */
+document.addEventListener('click', e => {
+  if (lpSuppress && performance.now() < lpSuppress) { lpSuppress = 0; e.preventDefault(); e.stopPropagation(); }
+}, true);
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
   if (!b || b.disabled) return;
-  if (lpFired && b.dataset.act === 'g.num') { lpFired = false; return; }
   if (ONCE_ACTS.has(b.dataset.act)) {
     const k = b.dataset.act + '|' + (b.dataset.arg || ''), t = performance.now();
     if (e.detail > 1 || (k === lastOnce.k && t - lastOnce.t < 100)) return;
@@ -4716,16 +4971,52 @@ document.addEventListener('click', e => {
   const fn = ACT[b.dataset.act];
   if (fn) { if (b.dataset.act.startsWith('g.') && !G) return; fn(b.dataset.arg, b, e); }
 });
-/* Long-Press auf Zahl = Triple */
+/* Long-Press auf Zahl 1–20 = Triple (unabhängig vom S/D/T-Umschalter).
+   Genau EIN Eintrag: nach dem Auslösen wird der folgende click verworfen.
+   Finger > 10 px bewegt oder pointercancel (Scrollen) → kein Eintrag. */
+const LP_SHOW = 500;
+function lpFeedback(n) {
+  if (G) G.ui.lpT = { n, until: performance.now() + LP_SHOW };   // wird beim Neuzeichnen übernommen
+  const el = $(`[data-act="g.num"][data-arg="${n}"]`);
+  if (el) { el.dataset.lp = 'T' + n; el.classList.add('lp-t'); }
+  setTimeout(() => {
+    if (G && G.ui.lpT && G.ui.lpT.n === n && G.ui.lpT.until <= performance.now() + 20) G.ui.lpT = null;
+    document.querySelectorAll('.key.lp-t').forEach(k => k.classList.remove('lp-t'));
+  }, LP_SHOW);
+}
+function lpCancel(suppressClick) {
+  if (!lpS) return;
+  clearTimeout(lpS.timer);
+  if (suppressClick && !lpS.fired) lpSuppress = performance.now() + 600;
+  lpS = null;
+}
 document.addEventListener('pointerdown', e => {
   const b = e.target.closest('[data-act="g.num"]');
-  if (!b) return;
-  lpFired = false;
-  clearTimeout(lpTimer);
-  lpTimer = setTimeout(() => { lpFired = true; b.classList.add('pressed'); vib(25); pressNum(+b.dataset.arg, 'T'); }, 400);
-});
-['pointerup', 'pointercancel', 'pointerleave'].forEach(t => document.addEventListener(t, () => clearTimeout(lpTimer), true));
-document.addEventListener('contextmenu', e => { if (e.target.closest('.key')) e.preventDefault(); });
+  lpCancel(false);
+  lpSuppress = 0;                               // neue Geste: alte Click-Sperre verfällt
+  if (!b || b.disabled || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  const st = { b, id: e.pointerId, x: e.clientX, y: e.clientY, fired: false };
+  st.timer = setTimeout(() => {
+    if (lpS !== st || !G) return;
+    st.fired = true;
+    lpSuppress = performance.now() + 1500;     // den nachfolgenden click verwerfen
+    const n = +b.dataset.arg;
+    vib(35);
+    lpFeedback(n);
+    pressNum(n, 'T');
+  }, LP_MS);
+  lpS = st;
+}, { passive: true });
+document.addEventListener('pointermove', e => {
+  if (lpS && !lpS.fired && e.pointerId === lpS.id && Math.hypot(e.clientX - lpS.x, e.clientY - lpS.y) > LP_MOVE) lpCancel(true);
+}, { passive: true });
+document.addEventListener('pointerup', e => {
+  if (!lpS || e.pointerId !== lpS.id) return;
+  if (lpS.fired) { lpSuppress = performance.now() + 700; lpS = null; return; }
+  lpCancel(false);                              // kurzes Tippen: normaler click = Single (bzw. gewählter Multiplikator)
+}, true);
+document.addEventListener('pointercancel', e => { if (lpS && e.pointerId === lpS.id) { const f = lpS.fired; lpCancel(true); if (f) lpSuppress = performance.now() + 600; } }, true);
+document.addEventListener('contextmenu', e => { if (e.target.closest('.key, .keys, .deck')) e.preventDefault(); });
 /* Hardware-Tastatur (Desktop) */
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { if ($('#layer .sheet, #layer .dlg')) { closeLayer(); e.preventDefault(); } return; }

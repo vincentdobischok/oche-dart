@@ -1,6 +1,6 @@
 /* Oche – Service Worker
    VERSION und ASSETS werden von tools/build-pwa.py automatisch gesetzt. */
-const VERSION = 'c2097fab7761';
+const VERSION = 'f3af2e2f02ca';
 const ASSETS = [
   './',
   './index.html',
