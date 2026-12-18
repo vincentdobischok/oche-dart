@@ -1,0 +1,141 @@
+# Oche – Umsetzungsplan „veröffentlichungsreif“
+
+Quellen: docs/review/ux.md (UX-xx), features.md (Fxx), tech.md (Txx). Der Nutzer will ausdrücklich **keine Fehler**. Jede Phase endet mit grünen Tests, Screenshots, die angesehen wurden, und einem Deploy. Bestehende Spielstände müssen immer weiter laden (migrate() erweitern, Keys nie umbenennen, strenge Validierung beibehalten).
+
+## Grundregeln für alle Phasen
+- **Source of Truth** ist das Repo `/home/user/oche-dart`: Quellcode, Tests und Werkzeuge liegen unter `dev/`, die gebaute PWA im Repo-Root (GitHub Pages, Branch main, `/`). Nichts mehr im Scratchpad pflegen.
+- **Nutzerentscheidungen, die gelten:**
+  - Die Doppel-Abfrage bleibt. Standard ist „Genau“. Sie soll schlank sein, aber nicht ungenau werden.
+  - Checkout-Hilfe zeigt immer den Profi-Weg für den aktuellen Rest, dazu eine Alternative (siehe A1).
+  - Lang drücken = Triple bleibt.
+- **Plattform:**
+  - Single-File-App, kein Backend, kein alert/confirm/prompt.
+  - Artifact-Version: kein Download, kein Share, kein Mikrofon. Immer per Feature-Detection prüfen und die Funktion ggf. ausblenden.
+  - PWA: Fonts sind lokal eingebunden.
+- **Design:** „Chalker bei Nacht“ (docs/design.md). Keine Emojis als Icons. Touch-Ziele ≥ 44 px, Eingabefelder 16 px. `prefers-reduced-motion` respektieren. Dark, Light und System müssen alle funktionieren.
+- **Texte:** Neue Texte nur noch über `t(key)` ab Phase A (i18n-Gerüst), Deutsch zuerst.
+
+## Phase A – Fundament & Sofort-Fixes (Tech-P0)
+- **A0 Repo-Struktur:**
+  - Alle Pfade relativ machen. Tests müssen aus dem Repo laufen.
+  - `dev/tools/build_all.sh` baut beide Varianten: `dev/dist/artifact.html` und die PWA im Root. Dazu gehört `dev/pwa/` mit Vorlagen für sw.js und manifest, plus build-pwa.py.
+  - `dev/test/run_all.sh` muss bei einem Fehler mit Exitcode ≠ 0 enden (T12).
+  - GitHub-Actions-CI (T12) anlegen, mit Playwright-Container.
+  - `.gitignore` für Screenshots und Ausgaben.
+- **A1 Checkout-Hilfe (Nutzerwunsch):**
+  - Immer den Profi-Weg (Haupttabelle) für den aktuellen Rest anzeigen, unabhängig davon, wie viele Darts übrig sind. Die Darts, die in dieser Aufnahme noch geworfen werden können, sind hervorgehoben („jetzt“), der Rest ist gedimmt („nächste Aufnahme“).
+  - Die Alternative wird genauso behandelt.
+  - Keine Wege mehr, die aus der Zahl übriger Darts errechnet werden. Ausnahme: Ist der Rest mit den übrigen Darts nicht checkbar und gibt es keinen Profi-Weg (Bogey/>170), wird nichts angezeigt.
+  - Gilt überall: 501, Multiplayer, Bot, Drills, Großanzeige.
+- **A2 T2:** `dd` in `cleanEvents` erhalten. repro_dd als Regressionstest aufnehmen.
+- **A3 T3 Wake Lock:** im Spiel aktiv; Schalter in den Einstellungen.
+- **A4 T4:** Service Worker cache-first für Navigation. **T11:** Update-Toast nicht im Spiel bzw. Ergebnis-Screen, sondern oben.
+- **A5 T5:**
+  - Aggregate sparse speichern und nach 90 Tagen auf Monate verdichten.
+  - Schlanke Tageskarte für Streak und Kalender.
+  - Lokal 60 Rohsessions behalten; Byte-Limit nur für die Cloud.
+  - Memoisierung (T15). Ziel: commit < 20 ms und State < 300 KB nach 5 simulierten Jahren.
+- **A6:**
+  - T6: Schreibfehler werden sichtbar.
+  - T9: globaler Fehler-Handler.
+  - T16: Restore aller Spieltypen validieren und Snapshot-Version mitführen.
+  - T19: Abgleich über das storage-Event.
+- **A7 T7/T8/F10 Backup:**
+  - Backup als Datei: Share → Download → Zwischenablage.
+  - Import per Datei.
+  - Sicherung vor Import und Reset, mit Toast „Rückgängig“.
+  - Backup-Erinnerung.
+  - Hinweis im Safari-Tab („Zum Home-Bildschirm“) und Anzeige des Speicherstatus.
+- **A8 T10:** Cloud-Sync führt Stände zusammen (Merge) statt sie zu ersetzen.
+- **A9:**
+  - T13: „Über Oche“ mit Version, Datenschutz und Lizenzen, plus fonts/OFL.txt.
+  - T21: Statusleiste black-translucent, theme-color folgt dem In-App-Theme.
+  - T22: Icons verkleinern, Manifest-shortcuts.
+  - T23: toten Code entfernen.
+  - T14: i18n-Gerüst `t()`.
+
+## Phase B – Spiel-Screen & Erlebnis
+- **B1 UX-01:** Querformat und Tablet zweispaltig (Skizze B).
+- **B2 UX-05 Doppel-Abfrage:**
+  - Kein Modal mehr, sondern eine große Inline-Zeile anstelle der Chip-Reihe direkt über der Tastatur.
+  - Keine Vorauswahl. Die Eingabetasten sind gesperrt (mit Hinweis), bis man antippt: ein Tipp, kein Abdunkeln. „Zurück“ = Aufnahme zurücknehmen.
+  - Checkout: dieselbe Zeile in zwei Stufen („Darts gebraucht“ → „davon aufs Doppel“). Fällt weg, wenn eindeutig, z. B. nur 1 Dart möglich.
+  - Einstellung „Doppelquote erfassen: Genau (Standard) / Nur Checkout / Aus“. Bei „Aus“ zeigt die Statistik „Chancen-%“ und kennzeichnet das.
+  - Einstellung „Gäste fragen: an/aus“ (Standard an).
+  - Im Dart-für-Dart-Modus nur fragen, wenn es mehrdeutig ist (wie bisher).
+- **B3:**
+  - UX-06: Backspace und Undo trennen, Toast „Wiederherstellen“.
+  - UX-08: gerade geworfener Wert groß einblenden plus Leiste „Letzte“.
+  - UX-10: Auto-Dart-für-Dart im Finish ansagen und als Einstellung.
+- **B4 UX-09:** Großanzeige per Tipp auf den Rest; Gegnerrest bei 2 Spielern voll deckend.
+- **B5 UX-14:** Schnelltasten personalisieren (häufigste eigene Aufnahmen, Start-Set nach Spielstärke). Im Finish-Bereich Chips „Rest“ und Setup-Werte.
+- **B6 UX-07 + F01 Erfolgs-Momente:**
+  - Overlays für 180, Ton+ und High-Finish; Finish-Karte im Ergebnis.
+  - Audio-Modul (WebAudio-Unlock, `navigator.audioSession` per Feature-Detection).
+  - Caller Stufe 1: `speechSynthesis` mit den Optionen Aus / Score / Score + Rest; Stimme wählbar, deutsch oder englisch.
+  - Caller Stufe 2 (nur in der PWA): eigene Aufnahmen pro Ansage (0–180, Bust, Game shot, „Du brauchst …“) per MediaRecorder in IndexedDB, mit Assistent „nächste Zahl“. Wo keine Aufnahme existiert, übernimmt TTS. Aufnahmen separat sichern. Keine echten Caller-Stimmen.
+- **B7 UX-16:** Farbenblind-Modus, ✓/✕-Glyphen, `aria-live` für den Rest, Fokus-Trap (T20).
+
+## Phase C – Struktur, Onboarding, Profile, Statistik
+- **C1:**
+  - UX-03 Onboarding in 3 Schritten: Ziel, Spielstärke → Startlevel bzw. Einstufung, Bot-Vorgabe und Doppel-Modus; danach Name und Eingabe-Art.
+  - Coach-Hinweise beim ersten Spiel.
+  - Bestehende Nutzer sehen kein Onboarding, sondern einmal „Was ist neu“.
+- **C2 UX-04 Navigation:**
+  - Start · Spielen · Training · Statistik. Der Pfad zieht in den Start-Screen (große Karte „Nächstes Level“ + „Ganzer Pfad“).
+  - „Spielen“ = Match-Setup mit den letzten Gegnern und „Wie letztes Mal“.
+  - „Training“ gruppiert in drei Abschnitte.
+  - Start-Screen nach Skizze D.
+- **C3 F03 Lokale Profile:**
+  - Jedes Profil hat seinen eigenen State und Key; das erste Profil bleibt `oche.v1`.
+  - Profilwechsel über den Start-Screen.
+  - Im Multiplayer sind Profile wählbar, damit Mitspieler echte Statistik bekommen. Gäste bleiben möglich.
+  - Cloud-Sync nur für das Hauptprofil.
+- **C4:** UX-11: Match-Setup mit Sticky-Start, letzten Gegnern und „Mehr Optionen“. F15: Ausbullen, First-to als Standard, Anwurf sichtbar.
+- **C5:**
+  - UX-12: benannte Ränge mit Fortschritt; Pills erklärt.
+  - UX-13: Statistik neu – Verlauf oben, KPIs mit Delta, Karriere einklappbar, Heatmap.
+  - F17: Glossar (i).
+  - F20: Trainingskalender.
+  - F06: Wochenreport.
+- **C6:**
+  - UX-15: Ergebnis-Screens mit Aufnahme-Chart und Coach-Satz.
+  - F07: Teilen als Bild (Canvas → share files, Fallback Text).
+- **C7:**
+  - UX-17: Light-Theme auffrischen.
+  - UX-20: Einstellungen gruppieren, inklusive Hilfe und Regeln.
+  - UX-22: Leer-Zustände.
+  - UX-18 und UX-19: Pfad-Kapitel einklappbar, „Zu meinem Level“.
+- **C8:**
+  - F05: Tagesplan mit „Jetzt üben“.
+  - F14: eigene Ziele mit Prognose.
+  - F13: Tipp-Follow-up.
+  - F18: „Streak in Gefahr“.
+
+## Phase D – Spielmodi
+- **D1 F02 Cricket:** Standard und Cut-Throat, Marks-Tafel, MPR-Statistik, Bot-Zielwahl. Dazu Around the Clock als Solo- und Multi-Modus.
+- **D2 F08 Party- und Trainingsspiele:** Halve-It, Shanghai, Killer. Die JDC-Challenge nur, wenn die Regeln sicher belegt sind; sonst weglassen.
+- **D3 F19 Bot-Leiter:** 6 fiktive Gegner (keine echten Namen), Best of 5.
+- Alle Modi im Multiplayer, mit Profilen, Bots, Statistik pro Modus und Reload-Festigkeit.
+
+## Phase E – Trainingsqualität
+- **E1 F04a:** Alle 300 Level mit dem Bot-Modell auf Ø A(n) simulieren (2 000×) und die Schwellen auf P(1 Stern) 50–65 % setzen, Boss 35–50 %. QA-Report dazu. Bestehende Sterne der Nutzer bleiben gültig.
+- **E2 F04b/c:**
+  - Kompetenzprofil pro Kategorie.
+  - Brücken-Übung nach 6 Fehlversuchen; Angebot zum Überspringen.
+  - „Deine Chance ≈ x %“.
+- **E3 F11:** Meister-Modus nach Level 300.
+- **E4 F12:** Einstufung mit 2 Legs + 15 Darts aufs Lieblingsdoppel; laufende Re-Einstufung.
+- **E5 F09:** Spracheingabe-Fallback über webkitSpeechRecognition (PWA/iOS), wenn die Plattform-Diktierfunktion fehlt.
+
+## Phase F – Englisch
+- **F1:** Alle Texte über `t()`. Englische Übersetzung, Sprache wählbar (Standard: Gerätesprache). Zahlwort-Parser für EN, Caller-TTS in EN.
+
+## Abschluss jeder Phase
+1. Tests:
+   - `dev/test/run_all.sh` grün.
+   - Neue Tests für alles Neue.
+   - Fuzz (Engine, UI, Reload) grün.
+   - UX-Matrix (360/390/430/Quer/Tablet × Dark/Light/System): kein Overflow, Touch ≥ 44 px, keine Konsolenfehler.
+2. Unabhängige QA-Prüfung.
+3. Deploy: PWA (Push auf main) und Claude-Artifact.
