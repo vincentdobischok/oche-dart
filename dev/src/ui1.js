@@ -14,6 +14,7 @@ function applyTheme() {
   if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t);
   else if (ORIG_THEME) root.setAttribute('data-theme', ORIG_THEME);
   else root.removeAttribute('data-theme');
+  syncThemeColor();
 }
 function isLight() {
   const t = document.documentElement.getAttribute('data-theme');
@@ -30,6 +31,24 @@ function go(r, opts = {}) {
   v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter');
 }
 function render() {
+  try { renderView(); }
+  catch (e) {
+    // Fehler beim Zeichnen: protokollieren, auf die Startseite ausweichen und eine Karte zeigen (T9)
+    logError(e && e.message, e && e.stack);
+    if (route !== 'home') { route = 'home'; try { renderView(); } catch (e2) { /* Startseite selbst defekt */ } }
+    showErrorCard(true);
+  }
+  routeChanged();
+}
+/* Route für die PWA-Hülle (Update-Toast nicht im Spiel, T11) und Wake Lock (T3) */
+function routeChanged() {
+  if (document.body.getAttribute('data-route') !== route) {
+    document.body.setAttribute('data-route', route);
+    try { window.dispatchEvent(new CustomEvent('oche:route', { detail: route })); } catch (e) { /* alte Browser */ }
+  }
+  wakeSync();
+}
+function renderView() {
   const v = $('#view'), nav = $('#nav');
   const focus = route === 'game' || route === 'result';
   nav.hidden = focus;
@@ -56,7 +75,7 @@ const AFTER = {};
    LAYER: TOAST, SHEET, DIALOG
    ========================================================= */
 let toastTimer = null;
-function toast(msg, action) {
+function toast(msg, action, ms) {
   const layer = $('#layer');
   $$('.toast', layer).forEach(t => t.remove());
   const t = document.createElement('div');
@@ -74,7 +93,7 @@ function toast(msg, action) {
   if (action) t.querySelector('button').addEventListener('click', () => { t.remove(); action.fn(); });
   layer.appendChild(t);
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.remove(), action ? 4000 : 2500);
+  toastTimer = setTimeout(() => t.remove(), ms || (action ? 4000 : 2500));
 }
 function closeLayer() {
   $$('#layer > :not(.toast)').forEach(e => e.remove());
@@ -188,6 +207,7 @@ function viewHome() {
       <p>${allDone ? 'Hol dir die fehlenden Sterne oder spiel freies Training.' : esc(L.desc)}</p>
       <button class="btn primary" data-act="openLevel" data-arg="${n}">${icon('play')}${passedCount() ? 'Weiter spielen' : 'Los geht\u2019s'}</button>
     </section>
+    ${installCard()}${backupCard()}
     ${showPlacement ? `<section class="card tip-card">${icon('scale')}<div><p><b style="color:var(--chalk)">Schon erfahren?</b> Ein kurzer Einstufungstest (1 Leg 501 + 10 Darts auf D16) zeigt, ab welchem Level du einsteigen kannst.</p><button class="link-btn" data-act="setup" data-arg="placement">Einstufung starten ${icon('chev')}</button></div></section>` : ''}
     <section class="card">
       <span class="eyebrow">3-Dart-Schnitt · 30 Tage</span>
@@ -462,6 +482,7 @@ function viewSettings() {
       <input id="nameIn" type="text" maxlength="30" autocomplete="nickname" value="${esc(S.profile.name)}" placeholder="Wie soll dich die App nennen?">
       <div class="set-row" style="margin-top:8px"><span>Rang</span><b class="num" style="font-size:20px">${rank(S.profile.xp)} · ${fmtI(S.profile.xp)} XP</b></div>
       <div class="set-row"><span>Speicher</span>${syncBadge()}</div>
+      ${IS_ARTIFACT ? '' : `<div class="set-row"><span>${esc(t('about.storage'))}</span><span class="store-info" id="storeInfo">…</span></div>`}
     </section>
     <section class="card">
       <div class="set-row"><span>Eingabe-Standard</span>${segS('defaultInput', [['visit', 'Summe'], ['dart', 'Dart']])}</div>
@@ -469,6 +490,7 @@ function viewSettings() {
       <div class="set-row"><span>Tagesziel (Darts)</span>${segS('dailyGoal', [[100, '100'], [150, '150'], [250, '250']])}</div>
       <div class="set-row"><span>Checkout-Hilfe</span>${segS('checkoutHint', [[true, 'An'], [false, 'Aus']])}</div>
       <div class="set-row"><span>Bull im Finish<small class="set-sub">„Vermeiden“ zeigt zuerst den Weg ohne Bull</small></span>${segS('bullFinish', [['normal', 'Normal'], ['avoid', 'Vermeiden']])}</div>
+      <div class="set-row"><span>${esc(t('set.wake'))}<small class="set-sub">${esc(wakeSupported() ? t('set.wake.sub') : t('set.wake.na'))}</small></span>${segS('wake', [[true, t('set.on')], [false, t('set.off')]])}</div>
     </section>
     <section class="card">
       <span class="eyebrow">Einstufung</span>
@@ -479,19 +501,28 @@ function viewSettings() {
       </div>
     </section>
     <section class="card">
-      <span class="eyebrow">Daten</span>
+      <span class="eyebrow">${esc(t('data.title'))}</span>
       <div class="stack">
-        <button class="btn secondary small" data-act="exportToggle">${icon('copy')}Export als Text</button>
+        <button class="btn secondary small" data-act="backupExport">${icon('copy')}${esc(t('data.export'))}</button>
+        <p class="faint bk-last">${esc(S.profile.lastBackupAt ? t('data.lastBackup', { date: fmtDate(S.profile.lastBackupAt) }) : t('data.noBackup'))}</p>
+        <div class="btn-row">${IS_ARTIFACT ? '' : `<button class="btn secondary small" data-act="backupFile">${esc(t('data.import.file'))}</button>`}<button class="btn secondary small" data-act="importToggle" aria-pressed="${importOpen}">${esc(t('data.import.paste'))}</button></div>
+        ${importOpen ? `<textarea id="importTa" aria-label="Daten zum Importieren" placeholder="Exportierten Text hier einfügen"></textarea><button class="btn primary small" data-act="doImport">${esc(t('data.importAsk.ok'))}</button>` : ''}
+        <button class="btn ghost small" data-act="exportToggle" aria-pressed="${exportOpen}">${esc(t('data.copyText'))}</button>
         ${exportOpen ? `<textarea id="exportTa" readonly aria-label="Exportierte Daten">${esc(JSON.stringify(S))}</textarea><button class="btn primary small" data-act="copyExport">Kopieren</button>` : ''}
-        <button class="btn secondary small" data-act="importToggle">Import per Einfügen</button>
-        ${importOpen ? `<textarea id="importTa" aria-label="Daten zum Importieren" placeholder="Exportierten Text hier einfügen"></textarea><button class="btn primary small" data-act="doImport">Importieren</button>` : ''}
-        <button class="btn danger small" data-act="resetData">Daten zurücksetzen</button>
+        <button class="btn danger small" data-act="resetData">${esc(t('data.reset'))}</button>
       </div>
     </section>
-    <p class="faint" style="font-size:13px;text-align:center">Oche · persönliches Dart-Training · ${LEVELS.length} Level</p>
+    <section class="card">
+      <div class="stack">
+        <button class="btn ghost small" data-act="about">${icon('info')}${esc(t('about.title'))}</button>
+        ${errLog().length ? `<button class="btn ghost small" data-act="copyErrlog">${esc(t('err.copy'))}</button>` : ''}
+      </div>
+    </section>
+    <p class="faint" style="font-size:13px;text-align:center">Oche · persönliches Dart-Training · ${LEVELS.length} Level · ${esc(APP_BUILD)}</p>
   </div>`;
 }
 AFTER.settings = () => {
+  fillStorageInfo();
   const n = $('#nameIn');
   if (n) n.addEventListener('change', () => { S.profile.name = n.value.trim().slice(0, 30); commit(); toast('Name gespeichert'); });
 };

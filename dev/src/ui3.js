@@ -29,8 +29,9 @@ function lineChart(pts, { h = 200, goal = null, fmtV = v => fmt(v) } = {}) {
   const area = pts.length > 1 ? `<path d="${d}L${xy[xy.length - 1][0].toFixed(1)} ${h - pb}L${xy[0][0].toFixed(1)} ${h - pb}Z" fill="url(#${id})"/>` : '';
   const last = xy[xy.length - 1];
   const goalLine = goal != null ? `<line class="goal-line" x1="${pl}" x2="${W - pr}" y1="${Y(goal)}" y2="${Y(goal)}"/><text class="ax" x="${W - pr + 4}" y="${Y(goal) + 4}">Ziel ${goal}</text>` : '';
-  const xl = `<text class="ax" x="${pl}" y="${h - 6}">${fmtDayShort(pts[0].k)}</text>${pts.length > 1 ? `<text class="ax" x="${W - pr}" y="${h - 6}" text-anchor="end">${fmtDayShort(pts[pts.length - 1].k)}</text>` : ''}`;
-  const data = esc(JSON.stringify(pts.map((p, i) => [xy[i][0], xy[i][1], fmtDayShort(p.k), fmtV(p.v)])));
+  const lab = p => p.lbl || fmtDayShort(p.k);
+  const xl = `<text class="ax" x="${pl}" y="${h - 6}">${esc(lab(pts[0]))}</text>${pts.length > 1 ? `<text class="ax" x="${W - pr}" y="${h - 6}" text-anchor="end">${esc(lab(pts[pts.length - 1]))}</text>` : ''}`;
+  const data = esc(JSON.stringify(pts.map((p, i) => [xy[i][0], xy[i][1], lab(p), fmtV(p.v)])));
   return `<div class="chart-wrap"><svg viewBox="0 0 ${W} ${h}" height="${h}" role="img" aria-label="Verlauf 3-Dart-Schnitt" data-line="${data}">
     <defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--brass)" stop-opacity=".18"/><stop offset="1" stop-color="var(--brass)" stop-opacity="0"/></linearGradient></defs>
     ${grid}${goalLine}${area}${pts.length > 1 ? `<path class="ln" d="${d}"/>` : ''}
@@ -83,12 +84,14 @@ function viewStats() {
     return `${head}<div class="page">${careerCard()}${seg}<section class="card tip-card">${icon('chart')}<p>Noch keine Würfe in diesem Zeitraum. Spiel ein Level oder ein 501 – danach füllt sich hier alles: Schnitt, Doppel-Heatmap, Rekorde.</p></section>${recordsCard()}${levelStarsCard()}</div>`;
   }
   // Verlauf
-  const dm = dayMap();
-  const days = Object.keys(dm).filter(k => (!from || k >= from) && dm[k].pd > 0).sort();
-  const pts = days.map(k => ({ k, v: dm[k].p / dm[k].pd * 3 }));
+  const dm = dayMap(), mm = N ? {} : monthMap();
+  // „Alles“: ältere, verdichtete Zeit als Monatspunkte (Mitte des Monats), danach Tage
+  const pts = Object.keys(mm).filter(k => mm[k].pd > 0).map(k => ({ k: k + '-15', v: mm[k].p / mm[k].pd * 3, n: mm[k].pd, lbl: fmtMonth(k) }))
+    .concat(Object.keys(dm).filter(k => (!from || k >= from) && dm[k].pd > 0).map(k => ({ k, v: dm[k].p / dm[k].pd * 3, n: dm[k].pd })))
+    .sort((a, b) => a.k < b.k ? -1 : a.k > b.k ? 1 : 0);
   const a = avgOf(sm);
   const goal = Math.round(levelAvg(currentLevel()));
-  const table = showAvgTable ? `<table class="tbl"><thead><tr><th>Tag</th><th>Darts</th><th>Ø</th></tr></thead><tbody>${days.slice().reverse().map(k => `<tr><td>${fmtDayShort(k)}</td><td>${fmtI(dm[k].pd)}</td><td>${fmt(dm[k].p / dm[k].pd * 3)}</td></tr>`).join('')}</tbody></table>` : '';
+  const table = showAvgTable ? `<table class="tbl"><thead><tr><th>Tag</th><th>Darts</th><th>Ø</th></tr></thead><tbody>${pts.slice().reverse().map(q => `<tr><td>${esc(q.lbl || fmtDayShort(q.k))}</td><td>${fmtI(q.n)}</td><td>${fmt(q.v)}</td></tr>`).join('')}</tbody></table>` : '';
   // Checkout-% pro Woche
   const weeks = [];
   const nW = N === 7 ? 4 : N === 30 ? 8 : 12;
@@ -362,22 +365,10 @@ const ACT = {
       if (p) p.then(() => toast('In die Zwischenablage kopiert'), fallback); else fallback();
     } catch (e) { fallback(); }
   },
-  doImport: async () => {
-    const ta = $('#importTa'); if (!ta || !ta.value.trim()) { toast('Erst Text einfügen'); return; }
-    let d;
-    try { d = JSON.parse(ta.value.trim()); } catch (e) { toast('Das ist kein gültiger Export'); return; }
-    if (!d || typeof d !== 'object' || !d.profile || !d.levels) { toast('Das ist kein gültiger Oche-Export'); return; }
-    const ok = await ask({ title: 'Daten ersetzen?', text: 'Dein aktueller Stand wird durch den importierten ersetzt.', buttons: [{ label: 'Importieren', value: true, kind: 'primary' }, { label: 'Abbrechen', value: false, kind: 'ghost' }] });
-    if (!ok) return;
-    S = migrate(d); importOpen = false; commit(); applyTheme(); render(); toast('Import erfolgreich');
-  },
-  resetData: async () => {
-    const ok = await ask({ title: 'Alles zurücksetzen?', text: 'Level, Sterne, Statistik und Rekorde werden gelöscht – auch in der Cloud. Das lässt sich nicht rückgängig machen.', buttons: [{ label: 'Abbrechen', value: false, kind: 'primary' }, { label: 'Endgültig löschen', value: true, kind: 'danger' }] });
-    if (!ok) return;
-    S = freshState(); commit(); clearGame(); G = null; applyTheme(); go('home'); toast('Daten zurückgesetzt');
-  },
+  doImport: () => { const ta = $('#importTa'); if (!ta || !ta.value.trim()) { toast('Erst Text einfügen'); return; } importText(ta.value); },
+  resetData: () => resetAll(),
   // Spiel
-  'g.digit': d => { if (G.ui.entry.length >= 3 || (G.ui.entry === '' && d === '0' && false)) return; G.ui.entry = (G.ui.entry === '0' ? '' : G.ui.entry) + d; G.ui.err = ''; vib(8); render(); },
+  'g.digit': d => { if (G.ui.entry.length >= 3) return; G.ui.entry = (G.ui.entry === '0' ? '' : G.ui.entry) + d; G.ui.err = ''; vib(8); render(); },
   'g.del': () => undo(),
   'g.ok': () => { if (G.ui.entry === '') { entryError('Erst Punkte eintippen'); return; } submitVisit(parseInt(G.ui.entry, 10)); },
   'g.chip': v => { G.ui.entry = ''; submitVisit(+v); },
@@ -402,12 +393,12 @@ const ACT = {
   'res.next': () => { const n = RES.cfg.n + 1; go('path'); setTimeout(() => openLevel(n), 60); },
   'res.fix': () => resultFix()
 };
-Object.assign(ACT, MP_ACT, STATS_ACT);
+Object.assign(ACT, MP_ACT, STATS_ACT, SYS_ACT);   // ui3.js wird zuletzt eingebunden (siehe dev/tools/build.py)
 /* Long-Press-Zustand (Triple per Halten) */
 const LP_MS = 350, LP_MOVE = 10;
 let lpS = null, lpSuppress = 0;
 /* Abschicken-Aktionen: versehentliches Doppel-Tippen (Doppelklick bzw. < 100 ms) nur einmal werten */
-const ONCE_ACTS = new Set(['g.chip', 'g.ok', 'g.bust', 'g.qcheck', 'g.qnext', 'startLevel', 'setupGo', 'res.again', 'res.next', 'res.fix', 'doImport', 'resetData', 'mp.start', 'mp.rematch', 'mp.botOk', 'mp.add']);
+const ONCE_ACTS = new Set(['g.chip', 'g.ok', 'g.bust', 'g.qcheck', 'g.qnext', 'startLevel', 'setupGo', 'res.again', 'res.next', 'res.fix', 'doImport', 'resetData', 'backupExport', 'backupFile', 'mp.start', 'mp.rematch', 'mp.botOk', 'mp.add']);
 let lastOnce = { k: '', t: 0 };
 /* Klick direkt nach einem Long-Press (oder nach Wischen) verwerfen – egal wohin er fällt:
    öffnet der Long-Press als 3. Dart den Doppel-Dialog, darf der Klick beim Loslassen dort nichts auswählen. */
@@ -501,6 +492,7 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: light)').addEventListe
    START
    ========================================================= */
 function start(hotData) {
+  if (!probeStorage()) setStoreState('none');
   loadLocal();
   applyTheme();
   let restored = false;
@@ -509,17 +501,24 @@ function start(hotData) {
     restored = true;
     route = 'game';
   }
-  try { render(); } catch (e) {
-    // Defekter Spielstand darf die App nicht blockieren
-    G = null; clearGame(); restored = false; route = 'home'; render();
-  }
+  if (restored) {
+    try { renderView(); routeChanged(); } catch (e) {
+      // Defekter Spielstand darf die App nicht blockieren
+      logError(e && e.message, e && e.stack);
+      G = null; clearGame(); restored = false; restoreFailed = true; route = 'home'; render();
+    }
+  } else render();
   if (restored) {
     if (isDone(G.st, G.cfg) && G.cfg.type !== 'quiz') finishGame(false);
     else toast('Laufendes Spiel fortgesetzt');
+  } else if (snap && restoreFailed) {
+    clearGame();
+    toast(t('game.restoreFail'));
   }
   window.claude?.hot?.snapshot?.(() => (G ? { game: gameSnap() } : {}));
   initCloud();
   initDictation();
+  startShortcut();
 }
 if (window.claude?.hot?.ready) window.claude.hot.ready(start);
 else start(window.claude?.hot?.data ?? {});

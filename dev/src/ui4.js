@@ -195,21 +195,28 @@ function cleanMatchCfg(c) {
     params: { start: [301, 501, 701].includes(P.start) ? P.start : 501, dOut: P.dOut !== false, dIn: !!P.dIn, fmt: P.fmt === 'ft' ? 'ft' : 'bo',
       legs: clamp(Math.round(num(P.legs, 3)), 1, 7), sets: [0, 3, 5].includes(P.sets) ? P.sets : 0, first: clamp(Math.round(num(P.first)), 0, players.length - 1), input: 'visit' } };
 }
+/* Gespeicherte Eingabe-Events aller Spieltypen prüfen (T2, T16): unbekannte oder unmögliche Werte fallen weg */
+const HIT_VALUES = ['HIT', 'MISS', 'S', 'D', 'T', 'BULL', '25'];
 function cleanEvents(evs) {
   const out = [];
-  for (const e of evs) {
+  if (!Array.isArray(evs)) return out;
+  for (const e of evs.slice(0, 5000)) {
     if (!isObj(e)) continue;
     if (e.k === 'dart' && typeof e.seg === 'string' && validToken(e.seg)) {
       const o = { k: 'dart', seg: e.seg };
+      if (numN(e.dd) != null) o.dd = clamp(Math.round(e.dd), 0, 3);   // Antwort der Doppel-Abfrage (T2)
       if (e.bot) { o.bot = 1; if (numN(e.x) != null && numN(e.y) != null) { o.x = clamp(e.x, -400, 400); o.y = clamp(e.y, -400, 400); } }
       out.push(o);
     } else if (e.k === 'visit') {
-      const o = { k: 'visit', s: clamp(Math.round(num(e.s)), 0, 180) };
+      if (!Number.isInteger(e.s) || e.s < 0 || e.s > 180 || IMPOSSIBLE_VISITS.includes(e.s)) continue;   // ungültige Summe verwerfen statt erfinden
+      const o = { k: 'visit', s: e.s };
       if (e.b) o.b = true;
       if (numN(e.cd) != null) o.cd = clamp(Math.round(e.cd), 1, 3);
       if (numN(e.dd) != null) o.dd = clamp(Math.round(e.dd), 0, 3);
       out.push(o);
-    }
+    } else if (e.k === 'hit' && HIT_VALUES.includes(e.v)) out.push({ k: 'hit', v: e.v });
+    else if (e.k === 'hpr' && numN(e.h) != null) out.push({ k: 'hpr', h: clamp(Math.round(e.h), 0, 3) });
+    else if (e.k === 'ans' && Array.isArray(e.path)) out.push({ k: 'ans', path: e.path.filter(x => typeof x === 'string' && validToken(x)).slice(0, 3) });
   }
   return out;
 }
@@ -238,7 +245,7 @@ function viewMatch() {
   };
   const cards = c.players.map((p, i) => {
     const rem = st.pl[i].rem, on = i === cur, sg = sugFor(i);
-    const route = sg && sg.route ? `<span class="pco">${routeChips(sg.route)}</span>${duo && sg.alt ? `<span class="pco alt"><i>oder</i>${routeChips(sg.alt)}</span>` : ''}`
+    const route = sg && sg.route ? `<span class="pco" role="group" aria-label="${esc(coAria(sg.route, sg.now))}">${routeChips(sg.route, sg.now)}</span>${duo && sg.alt ? `<span class="pco alt"><i>${esc(t('co.or.short'))}</i>${routeChips(sg.alt, sg.now)}</span>` : ''}`
       : duo ? `<span class="pco note">${sg ? esc(sg.note) : ''}</span>` : '';
     if (duo) return `<div class="pcard big ${on ? 'on' : 'off'} ${p.k}" ${on ? 'aria-current="true"' : ''}>
       <span class="pn">${p.k === 'bot' ? icon('cpu') : ''}<span class="pn-t">${esc(p.nm)}</span>${on ? '<em>wirft</em>' : ''}</span>

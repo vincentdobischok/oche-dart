@@ -56,8 +56,8 @@ const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sum = a => a.reduce((x, y) => x + y, 0);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const fmt = (v, d = 1) => (v == null || !isFinite(v)) ? '–' : v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
-const fmtI = v => (v == null || !isFinite(v)) ? '–' : Math.round(v).toLocaleString('de-DE');
+const fmt = (v, d = 1) => (v == null || !isFinite(v)) ? '–' : v.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmtI = v => (v == null || !isFinite(v)) ? '–' : Math.round(v).toLocaleString(LOCALE);
 const pct = (a, b) => b > 0 ? a / b * 100 : null;
 const icon = (n, cls = '') => `<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const starSvg = on => `<svg class="${on ? 'on' : ''}" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg>`;
@@ -68,8 +68,9 @@ function dayKey(ts = Date.now()) {
 }
 function keyToDate(k) { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); }
 function addDays(k, n) { const d = keyToDate(k); d.setDate(d.getDate() + n); return dayKey(d.getTime()); }
-const fmtDate = (ts) => new Date(ts).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit' });
+const fmtDate = (ts) => new Date(ts).toLocaleDateString(LOCALE, { day: '2-digit', month: '2-digit', year: '2-digit' });
 const fmtDayShort = (k) => { const d = keyToDate(k); return d.getDate() + '.' + (d.getMonth() + 1) + '.'; };
+const fmtMonth = (mk) => mk.slice(5, 7) + '/' + mk.slice(0, 4);
 function vib(p) { try { if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; navigator.vibrate?.(p); } catch (e) { /* ignorieren */ } }
 
 /* Dart-Token: "T20","D16","S5","25","BULL","MISS" */
@@ -99,58 +100,48 @@ function segHtml(t, cls = 'dart-slot') {
   if (m === 'S') return `<div class="${cls}">${n}</div>`;
   return `<div class="${cls} ${m.toLowerCase()}"><span class="mult">${m}</span>${n}</div>`;
 }
-/* Checkout-Hilfe: Hauptweg groß, darunter klein „oder: …“ */
+/* Checkout-Hilfe: Hauptweg groß, darunter klein „oder: …“.
+   Darts mit Index < sug.now sind in dieser Aufnahme werfbar („jetzt“), der Rest ist gedimmt („nächste Aufnahme“). */
 function coHtml(sug) {
   if (!sug) return '<div class="co-chips"></div>';
   if (!sug.route) return `<div class="co-chips"><span class="note">${esc(sug.note)}</span></div>`;
-  return `<div class="co-chips">${routeChips(sug.route)}</div>${sug.alt ? `<div class="co-alt"><span>oder:</span>${routeChips(sug.alt)}</div>` : ''}`;
+  return `<div class="co-chips" role="group" aria-label="${esc(coAria(sug.route, sug.now))}">${routeChips(sug.route, sug.now, true)}</div>${sug.alt ? `<div class="co-alt" role="group" aria-label="${esc(t('co.or.short') + ' ' + coAria(sug.alt, sug.now))}"><span>${esc(t('co.or'))}</span>${routeChips(sug.alt, sug.now)}</div>` : ''}`;
 }
-function routeChips(route) {
-  return route.map(t => {
-    const c = t === 'BULL' || t[0] === 'D' ? 'd' : t[0] === 'T' ? 't' : '';
-    const label = t === 'BULL' ? 'Bull' : t[0] === 'S' ? t.slice(1) : t;
-    return `<span class="${c}">${esc(label)}</span>`;
+const tokName = t => t === 'BULL' ? 'Bull' : t[0] === 'S' ? t.slice(1) : t;
+function coAria(route, now = 3) {
+  const r = route.map(tokName);
+  return now < r.length ? t('co.aria.split', { route: r.join(' '), now: r.slice(0, now).join(' '), next: r.slice(now).join(' ') }) : t('co.aria', { route: r.join(' ') });
+}
+/* labels: „jetzt“/„nächste“ ausschreiben (nur in der großen Anzeige, nur wenn der Weg über die Aufnahme hinausgeht) */
+function routeChips(route, now = 3, labels = false) {
+  const split = now < route.length;
+  return route.map((tk, i) => {
+    const c = (tk === 'BULL' || tk[0] === 'D' ? 'd' : tk[0] === 'T' ? 't' : '') + (i >= now ? ' nx' : '');
+    const pre = split && labels ? (i === 0 ? `<em class="co-l" aria-hidden="true">${esc(t('co.now'))}</em>` : i === now ? `<em class="co-l nx" aria-hidden="true">${esc(t('co.next'))}</em>` : '') : (split && i === now ? '<i class="co-sep" aria-hidden="true"></i>' : '');
+    return `${pre}<span class="${c.trim()}">${esc(tokName(tk))}</span>`;
   }).join('');
 }
-/* Weg-Vorschlag für Rest r mit k Darts übrig */
+/* Weg-Vorschlag für Rest r, k = in dieser Aufnahme noch übrige Darts (1–3).
+   Immer der Profi-Weg (CHECKOUTS) für den aktuellen Rest – unabhängig von k. Es werden keine Wege aus k errechnet:
+   k bestimmt nur, welche Darts „jetzt“ geworfen werden (now) und welche in die nächste Aufnahme fallen.
+   Alternative aus CHECKOUTS_ALT (Tabelle „3“); ist der Profi-Weg jetzt checkbar, die Alternative aber nicht,
+   nimmt sie die fertige 2-Dart-Tabelle (k = 2) oder entfällt (k = 1).
+   Ohne Profi-Weg (Bogey, > 170) gibt es keinen Weg, nur einen kurzen Hinweis. */
 function suggestion(r, k = 3) {
-  if (r <= 1) return { note: 'Überworfen' };
+  k = clamp(Math.round(num(k, 3)), 1, 3);
+  if (r <= 1) return { note: t('co.bust') };
   const route = coRoute(r);
-  if (route && route.length <= k) {
-    const a = k >= 2 && CHECKOUTS_ALT[k >= 3 ? '3' : '2'][r];
-    const alt = a ? a.split(' ') : null;
-    const bull = route.some(t => t === 'BULL' || t === '25');
-    if (alt && bull && S.profile.settings.bullFinish === 'avoid') return { route: alt, alt: route };
-    return { route, alt };
+  if (!route) {
+    if (r > 170) return { note: r <= 230 ? t('co.over170') : t('co.over230') };
+    if (BOGEYS.includes(r)) return { note: t('co.bogey', { r }) };
+    return { note: t('co.setup') };
   }
-  if (r > 170) return { note: r <= 230 ? 'Kein Checkout – auf einen checkbaren Rest stellen' : 'Scoren – Ziel: unter 171 kommen' };
-  if (BOGEYS.includes(r)) return { note: `${r} ist ein Bogey – mit der 19 auf einen checkbaren Rest stellen` };
-  // zu wenige Darts: Setup-Vorschlag
-  const goodLeaves = [40, 32, 36, 24, 16, 20, 50];
-  if (k === 1) {
-    for (const leave of goodLeaves) {
-      const need = r - leave;
-      if (need > 0 && need <= 60) { const s = singleFor(need); if (s) return { note: `Setup: ${s} → ${leave} stellen` }; }
-    }
-    // Fallback: ein Dart, der einen Rest mit max. 2-Dart-Checkout stehen lässt
-    for (const s of SETUP_DARTS) {
-      const left = r - segVal(s), rt = coRoute(left);
-      if (left > 1 && rt && rt.length <= 2) return { note: `Setup: ${s === 'BULL' ? 'Bull' : s} → ${left} stellen` };
-    }
-  }
-  if (k === 2 && route) {
-    return { note: `Setup: ${route[0] === 'BULL' ? 'Bull' : route[0]} → Rest ${r - segVal(route[0])}` };
-  }
-  return { note: 'Auf einen checkbaren Rest stellen' };
-}
-const SETUP_DARTS = ['T20', 'T19', 'T18', 'T17', 'T16', 'T15'].concat(Array.from({ length: 20 }, (_, i) => 'S' + (20 - i)), ['25']);
-function singleFor(v) {
-  if (v <= 20) return 'S' + v;
-  if (v <= 40 && v % 2 === 0) return 'D' + v / 2;
-  if (v <= 60 && v % 3 === 0) return 'T' + v / 3;
-  if (v === 25) return '25';
-  if (v === 50) return 'Bull';
-  return null;
+  let alt = CHECKOUTS_ALT['3'][r] ? CHECKOUTS_ALT['3'][r].split(' ') : null;
+  // „Bull vermeiden“: der Weg ohne Bull wird Hauptweg (auch wenn er in die nächste Aufnahme reicht)
+  const bull = route.some(x => x === 'BULL' || x === '25');
+  if (alt && bull && S.profile.settings.bullFinish === 'avoid') return { route: alt, alt: route, now: k };
+  if (alt && route.length <= k && alt.length > k) alt = k === 2 && CHECKOUTS_ALT['2'][r] ? CHECKOUTS_ALT['2'][r].split(' ') : null;
+  return { route, alt, now: k };
 }
 
 /* =========================================================
@@ -158,9 +149,11 @@ function singleFor(v) {
    ========================================================= */
 function freshState() {
   return {
-    v: 1, updatedAt: 0,
-    profile: { name: '', xp: 0, settings: { dailyGoal: 150, defaultInput: 'visit', theme: 'system', checkoutHint: true, bullFinish: 'normal' }, placement: null },
+    v: 1, updatedAt: 0, resetAt: 0,   // resetAt: Zeitpunkt von Reset/Import – ältere Stände werden beim Zusammenführen verworfen
+    profile: { name: '', xp: 0, settings: { dailyGoal: 150, defaultInput: 'visit', theme: 'system', checkoutHint: true, bullFinish: 'normal', wake: true }, placement: null, lastBackupAt: 0, backupN: 0, backupSnooze: 0, hintInstall: 0 },
     levels: {}, sessions: [], agg: {}, records: {}, tipsShown: {}, lastTrain: {},
+    days: {},      // schlanke Tageskarte {Tag: [Darts, Level]} für Tage, deren Aggregate auf Monate verdichtet sind (Streak, Kalender)
+    sq: [],        // IDs der zuletzt verdichteten Sessions (für das Zusammenführen von Ständen, T10/T19)
     vs: { bots: Object.create(null), guests: Object.create(null) }   // ohne Prototyp: Gastname „__proto__“/„toString“ ist nur ein Name
   };
 }
@@ -171,7 +164,7 @@ const num = (v, d = 0) => (typeof v === 'number' && isFinite(v)) ? v : d;
 const numN = v => (typeof v === 'number' && isFinite(v)) ? v : null;
 const str = (v, max = 200) => typeof v === 'string' ? v.slice(0, max) : '';
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
-const AGG_RE = /^\d{4}-\d{2}-\d{2}(\|[a-z0-9]{1,12})?$/;   // alt: nur Tag · neu: Tag|Modus
+const AGG_RE = /^\d{4}-\d{2}(-\d{2})?(\|[a-z0-9]{1,12})?$/;   // Tag (alt ohne Modus, neu Tag|Modus) oder Monat (YYYY-MM|Modus, verdichtet)
 const MODE_RE = /^[a-z0-9]{1,12}$/;
 /* Spielernamen: einzeilig, ohne Steuerzeichen, max. 20 Zeichen */
 const cleanName = v => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20) : '';
@@ -239,6 +232,12 @@ function migrate(d) {
   if (ps.defaultInput === 'visit' || ps.defaultInput === 'dart') set.defaultInput = ps.defaultInput;
   if (['system', 'light', 'dark'].includes(ps.theme)) set.theme = ps.theme;
   if (typeof ps.checkoutHint === 'boolean') set.checkoutHint = ps.checkoutHint;
+  if (typeof ps.wake === 'boolean') set.wake = ps.wake;
+  out.profile.lastBackupAt = Math.max(0, num(p.lastBackupAt));
+  out.profile.backupN = cnt(p.backupN);
+  out.profile.backupSnooze = Math.max(0, num(p.backupSnooze));
+  out.resetAt = Math.max(0, num(d.resetAt));
+  out.profile.hintInstall = Math.max(0, num(p.hintInstall));
   if (ps.bullFinish === 'normal' || ps.bullFinish === 'avoid') set.bullFinish = ps.bullFinish;
   const pl = p.placement;
   if (isObj(pl) && numN(pl.avg) != null) {
@@ -255,10 +254,15 @@ function migrate(d) {
   }
   if (Array.isArray(d.sessions)) out.sessions = d.sessions.map(cleanSession).filter(Boolean).sort((a, b) => a.ts - b.ts);
   if (isObj(d.agg)) for (const k in d.agg) if (AGG_RE.test(k)) {
-    const a = cleanSm(d.agg[k]), x = cleanX(d.agg[k] && d.agg[k].x);
+    const a = sparseSm(cleanSm(d.agg[k])), x = cleanX(d.agg[k] && d.agg[k].x);
     if (x) a.x = x;
     out.agg[k] = a;
   }
+  if (isObj(d.days)) for (const k in d.days) {
+    const v = d.days[k];
+    if (DAY_RE.test(k) && Array.isArray(v)) out.days[k] = [cnt(v[0]), cnt(v[1])];
+  }
+  if (Array.isArray(d.sq)) out.sq = d.sq.filter(x => typeof x === 'string' && x.length <= 40).slice(-SQ_KEEP);
   const vs = isObj(d.vs) ? d.vs : {};
   if (isObj(vs.bots)) for (const k in vs.bots) {
     const b = vs.bots[k];
@@ -283,23 +287,42 @@ function migrate(d) {
 let S = freshState();
 let hadLocal = false;      // gab es beim Start einen lokalen Stand?
 let dirty = false;         // hat der Nutzer seit dem Start etwas geändert?
-const cloud = { doc: null, ready: false, state: 'pending' }; // pending | synced | local | error
+const cloud = { doc: null, ready: false, state: 'pending', busy: false, retry: false }; // state: pending | synced | local | error
 let pushTimer = null;
+/* Speicher-Zustand (T6): ok | broken (Schreiben schlug fehl) | none (localStorage gar nicht nutzbar) */
+let storeState = 'ok';
+let otherTab = null;       // Stand aus einem anderen Tab, der während eines Spiels kam (T19)
 
 function loadLocal() {
   try {
     const raw = localStorage.getItem(STORE_KEY);
-    if (raw) { S = migrate(JSON.parse(raw)); hadLocal = true; }
-  } catch (e) { /* localStorage nicht verfügbar */ }
+    if (raw) { S = migrate(JSON.parse(raw)); compact(); hadLocal = true; }
+  } catch (e) { /* localStorage nicht verfügbar oder defekt → Startzustand */ }
 }
+/* Probe-Write beim Start: ist der Speicher überhaupt beschreibbar? */
+function probeStorage() {
+  try { localStorage.setItem('oche.probe', '1'); localStorage.removeItem('oche.probe'); return true; } catch (e) { return false; }
+}
+function writeState() { localStorage.setItem(STORE_KEY, JSON.stringify(S)); }
 function saveLocal() {
   // Nie Startdaten schreiben, solange die Cloud noch nicht geantwortet hat
   if (!hadLocal && !dirty && cloud.state === 'pending') return;
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); hadLocal = true; } catch (e) { /* voll / gesperrt */ }
+  try { writeState(); hadLocal = true; if (storeState === 'broken') setStoreState('ok'); }
+  catch (e) {
+    // Speicher voll o. ä.: einmal kräftig verdichten und erneut versuchen, sonst sichtbar warnen
+    try { compact(S, { keep: 15 }); writeState(); hadLocal = true; return; } catch (e2) { /* weiter unten */ }
+    setStoreState('broken');
+  }
+}
+function setStoreState(st) {
+  if (storeState === st || (storeState === 'none' && st === 'broken')) return;   // „gar nicht nutzbar“ bleibt die genauere Meldung
+  storeState = st;
+  if (typeof storeBanner === 'function') storeBanner();
 }
 function commit() {
   S.updatedAt = Date.now();
   dirty = true;
+  if (otherTab) { S = mergeStates(S, otherTab); otherTab = null; }
   compact();
   saveLocal();
   schedulePush();
@@ -328,9 +351,12 @@ function syncBadge() {
 function withTimeout(p, ms) {
   return Promise.race([p, new Promise(res => setTimeout(() => res('__timeout__'), ms))]);
 }
+const hasCloud = () => !!(window.claude && typeof window.claude.use === 'function');
 async function initCloud() {
+  if (!hasCloud()) { setSync('local'); saveLocal(); return; }
+  if (cloud.busy || cloud.ready) return;
+  cloud.busy = true;
   const c = window.claude;
-  if (!c || typeof c.use !== 'function') { setSync('local'); saveLocal(); return; }
   try {
     const r = await withTimeout((async () => {
       const user = await c.use('user');
@@ -342,20 +368,33 @@ async function initCloud() {
       const snap = await doc.get();
       return { doc, snap };
     })(), 10000);
-    if (!r || r === '__timeout__') { setSync('local'); saveLocal(); return; }
-    cloud.doc = r.doc; cloud.ready = true;
+    // Zeitüberschreitung: lokal weiter, bei Rückkehr in die App bzw. wieder online erneut versuchen
+    if (!r || r === '__timeout__') { cloud.retry = r === '__timeout__'; setSync('local'); saveLocal(); return; }
+    cloud.doc = r.doc; cloud.ready = true; cloud.retry = false;
     let remote = null;
     if (r.snap && r.snap.exists) {
       const d = r.snap.data();
       try { remote = d && typeof d.data === 'string' ? JSON.parse(d.data) : (d && d.profile ? d : null); } catch (e) { remote = null; }
       if (remote && (remote.updatedAt || 0) < (d.updatedAt || 0)) remote.updatedAt = d.updatedAt;
     }
-    if (remote && (remote.updatedAt || 0) > (S.updatedAt || 0)) {
-      S = migrate(remote);
-      hadLocal = true;
-      try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { /* egal */ }
+    const rs = remote ? migrate(remote) : null;
+    if (rs) compact(rs);
+    if (rs && !hadLocal && !dirty) {
+      // Neues Gerät / leerer lokaler Stand: Cloud übernehmen, nichts hochladen
+      S = rs; hadLocal = true;
+      try { writeState(); } catch (e) { /* egal */ }
       setSync('synced');
       if (route !== 'game') render();
+    } else if (rs) {
+      // Beide Seiten haben Daten: zusammenführen statt ersetzen (T10). Hochladen nur, wenn lokal etwas Neues dazukam.
+      const before = JSON.stringify(rs);
+      const m = mergeStates(S, rs);
+      const changedRemote = JSON.stringify({ ...m, updatedAt: rs.updatedAt }) !== before;
+      const changedLocal = JSON.stringify(m) !== JSON.stringify(S);
+      S = m;
+      if (changedLocal) { try { writeState(); hadLocal = true; } catch (e) { /* egal */ } if (route !== 'game') render(); }
+      if (changedRemote) { S.updatedAt = Math.max(S.updatedAt, Date.now()); setSync('pending'); await pushCloud(); }
+      else setSync('synced');
     } else if (hadLocal || dirty) {
       setSync('pending');
       await pushCloud();
@@ -363,6 +402,78 @@ async function initCloud() {
       setSync('synced');
     }
   } catch (e) { setSync('local'); saveLocal(); }
+  finally { cloud.busy = false; }
+}
+/* Nach einem Cloud-Timeout erneut verbinden, sobald die App wieder sichtbar bzw. online ist */
+function retryCloud() { if (cloud.retry && !cloud.ready && !cloud.busy) initCloud(); }
+
+/* =========================================================
+   STÄNDE ZUSAMMENFÜHREN (Cloud-Sync T10, andere Tabs T19)
+   Ergebnis = Vereinigung beider Stände; bei Konflikten gewinnt der bessere bzw. vollständigere Eintrag.
+   ========================================================= */
+const MIN_RECORDS = ['fewest501', 'atcDarts'];
+function mergeStates(A, B) {
+  const [nw, od] = (B.updatedAt || 0) > (A.updatedAt || 0) ? [B, A] : [A, B];
+  const o = migrate(JSON.parse(JSON.stringify(nw)));   // tiefe, validierte Kopie des neueren Stands
+  // Wurde nach dem letzten Stand der anderen Seite zurückgesetzt/importiert, gilt nur der neuere Stand
+  if ((nw.resetAt || 0) > (od.updatedAt || 0)) { compact(o); return o; }
+  o.updatedAt = Math.max(A.updatedAt || 0, B.updatedAt || 0);
+  o.profile.xp = Math.max(A.profile.xp || 0, B.profile.xp || 0);
+  o.profile.lastBackupAt = Math.max(A.profile.lastBackupAt || 0, B.profile.lastBackupAt || 0);
+  if (!o.profile.placement && od.profile.placement) o.profile.placement = { ...od.profile.placement };
+  // Level: bester Stand je Level
+  for (const k in od.levels) {
+    const x = od.levels[k], y = o.levels[k];
+    if (!y) { o.levels[k] = { ...x }; continue; }
+    const op = (LEVELS[k - 1] && LEVELS[k - 1].pass.op) || '>=';
+    const r = { stars: Math.max(x.stars || 0, y.stars || 0), attempts: Math.max(x.attempts || 0, y.attempts || 0), fs: y.fs || 0,
+      best: x.best == null ? y.best : y.best == null ? x.best : op === '<=' ? Math.min(x.best, y.best) : Math.max(x.best, y.best) };
+    if (x.passed || y.passed) {
+      r.passed = true;
+      if ((!x.passed || x.skipped) && (!y.passed || y.skipped)) r.skipped = true;
+      const pa = [x.passedAt, y.passedAt].filter(v => v != null);
+      if (pa.length) r.passedAt = Math.min(...pa);
+      r.fs = 0;
+    }
+    o.levels[k] = r;
+  }
+  // Rekorde: je Richtung der bessere Wert
+  for (const k in od.records) {
+    const x = od.records[k], y = o.records[k];
+    if (!y || (MIN_RECORDS.includes(k) ? x.v < y.v : x.v > y.v)) o.records[k] = { ...x };
+  }
+  for (const k in od.tipsShown) o.tipsShown[k] = Math.max(o.tipsShown[k] || 0, od.tipsShown[k]);
+  for (const k in od.lastTrain) if (!(k in o.lastTrain)) o.lastTrain[k] = od.lastTrain[k];
+  for (const k in od.vs.bots) { const x = od.vs.bots[k], y = o.vs.bots[k]; o.vs.bots[k] = y ? { w: Math.max(x.w, y.w), l: Math.max(x.l, y.l) } : { ...x }; }
+  for (const k in od.vs.guests) { const x = od.vs.guests[k], y = o.vs.guests[k]; if (!y || x.n > y.n) o.vs.guests[k] = { ...x }; }
+  // Sessions: Vereinigung nach id; was die andere Seite schon verdichtet hat, nicht noch einmal roh übernehmen
+  const sqN = new Set(nw.sq || []), sqO = new Set(od.sq || []);
+  const byId = new Map();
+  for (const s of o.sessions) if (!sqO.has(s.id)) byId.set(s.id, s);
+  for (const s of od.sessions) if (!sqN.has(s.id) && !byId.has(s.id)) byId.set(s.id, JSON.parse(JSON.stringify(s)));
+  o.sessions = Array.from(byId.values()).sort((a, b) => a.ts - b.ts);
+  o.sq = Array.from(new Set([...(od.sq || []), ...(nw.sq || [])])).slice(-SQ_KEEP);
+  // Aggregate: je Schlüssel der vollständigere Eintrag (mehr Sessions, dann mehr Darts)
+  const aggN = e => ((e && e.x && e.x.n) || 0) * 1e7 + ((e && e.d) || 0);
+  const monthFrom = {};
+  for (const k in od.agg) {
+    const x = od.agg[k], y = o.agg[k];
+    if (!y || aggN(x) > aggN(y)) { o.agg[k] = JSON.parse(JSON.stringify(x)); if (isMonthKey(k)) monthFrom[k] = od; }
+  }
+  // Tage, die im gewählten Monatseintrag schon stecken, nicht zusätzlich als Tageseintrag zählen
+  for (const k in o.agg) {
+    if (!isMonthKey(k)) continue;
+    const src = monthFrom[k] || nw, mode = aggMode(k), mon = k.slice(0, 7);
+    for (const dk of Object.keys(o.agg)) {
+      if (isMonthKey(dk) || dk.slice(0, 7) !== mon || aggMode(dk) !== mode) continue;
+      if (src.days && src.days[dk.slice(0, 10)]) delete o.agg[dk];
+    }
+  }
+  for (const k in od.days) { const x = od.days[k], y = o.days[k]; if (!y || x[0] > y[0]) o.days[k] = x.slice(); }
+  // Steht ein Tag noch als Tageseintrag da, ist er nicht verdichtet → nicht zusätzlich in der Tageskarte führen
+  for (const k in o.agg) if (!isMonthKey(k)) delete o.days[k.slice(0, 10)];
+  compact(o);
+  return o;
 }
 
 /* =========================================================
@@ -415,16 +526,41 @@ function mergeSm(a, b) {
   for (const t in (b.dbl || {})) { const x = a.dbl[t] || (a.dbl[t] = [0, 0]); x[0] += b.dbl[t][0]; x[1] += b.dbl[t][1]; }
   return a;
 }
-/* Tagesübersicht: verdichtete Tage + aktuelle Sessions */
+/* Aggregat-Schlüssel: Tag „YYYY-MM-DD|modus“ (alt ohne Modus) oder Monat „YYYY-MM|modus“ (älter als ROLL_DAYS, verdichtet) */
+const isMonthKey = k => k.length < 10 || k[7] === '|';
+const aggMode = k => { const i = k.indexOf('|'); return i < 0 ? '' : k.slice(i + 1); };
+const monthEnd = mk => { const [y, m] = mk.split('-').map(Number); return dayKey(new Date(y, m, 0).getTime()); };
+/* Memo (T15): Tages- und Monatsübersicht nur neu rechnen, wenn sich der Stand geändert hat */
+let memo = { key: null };
+function memoKey() { return [S.updatedAt, S.sessions.length, S.sessions.length ? S.sessions[S.sessions.length - 1].id : '', Object.keys(S.agg).length, dayKey()].join('|'); }
+function memoGet(name, fn) {
+  const k = memoKey();
+  if (memo.key !== k || memo.S !== S) memo = { key: k, S };
+  if (!(name in memo)) memo[name] = fn();
+  return memo[name];
+}
+/* Tagesübersicht: Tagesaggregate + aktuelle Sessions (Monatsaggregate siehe monthMap) */
 function dayMap() {
-  const m = {};
-  for (const a in S.agg) { const k = a.slice(0, 10); m[k] = mergeSm(m[k] || emptySm(), S.agg[a]); }
-  for (const s of S.sessions) { const k = dayKey(s.ts); m[k] = mergeSm(m[k] || emptySm(), s.sm); }
-  return m;
+  return memoGet('dm', () => {
+    const m = {};
+    for (const a in S.agg) { if (isMonthKey(a)) continue; const k = a.slice(0, 10); m[k] = mergeSm(m[k] || emptySm(), S.agg[a]); }
+    for (const s of S.sessions) { const k = dayKey(s.ts); m[k] = mergeSm(m[k] || emptySm(), s.sm); }
+    return m;
+  });
+}
+/* Monatsübersicht der verdichteten Aggregate: { 'YYYY-MM': sm } */
+function monthMap() {
+  return memoGet('mm', () => {
+    const m = {};
+    for (const a in S.agg) { if (!isMonthKey(a)) continue; const k = a.slice(0, 7); m[k] = mergeSm(m[k] || emptySm(), S.agg[a]); }
+    return m;
+  });
 }
 function periodSm(fromKey, toKey) {
-  const dm = dayMap(), out = emptySm();
+  const dm = dayMap(), mm = monthMap(), out = emptySm();
   for (const k in dm) if ((!fromKey || k >= fromKey) && (!toKey || k <= toKey)) mergeSm(out, dm[k]);
+  // Monate zählen, wenn sie ganz im Zeitraum liegen (verdichtet wird erst nach ROLL_DAYS Tagen)
+  for (const k in mm) if ((!fromKey || k + '-01' >= fromKey) && (!toKey || monthEnd(k) <= toKey)) mergeSm(out, mm[k]);
   return out;
 }
 const avgOf = sm => sm.pd > 0 ? sm.p / sm.pd * 3 : null;
@@ -450,47 +586,90 @@ function mergeX(a, b) {
   a.vmin = a.vmin == null ? b.vmin : b.vmin == null ? a.vmin : Math.min(a.vmin, b.vmin);
   return a;
 }
-/* Rohdaten verdichten: älteste Sessions → Tagesaggregate */
-function compact() {
-  let keep = KEEP_SESSIONS;
+/* Nullfelder weglassen (T5): Aggregate werden sparse gespeichert; Leser mergen sie mit emptySm() (mergeSm verträgt fehlende Felder) */
+function sparseSm(a) {
+  const o = {};
+  for (const k in a) {
+    const v = a[k];
+    if (k === 'b') { if (Array.isArray(v) && v.some(x => x)) o.b = v.slice(); }
+    else if (k === 'dbl') { if (isObj(v) && Object.keys(v).length) o.dbl = JSON.parse(JSON.stringify(v)); }
+    else if (k === 'x') { if (v) o.x = { ...v }; }
+    else if (typeof v === 'number' && v !== 0) o[k] = v;
+  }
+  return o;
+}
+function mergeAgg(old, add, x) {
+  const a = sparseSm(mergeSm(old ? mergeSm(emptySm(), old) : emptySm(), add));
+  const nx = mergeX(old && old.x ? { ...old.x } : null, x || null);
+  if (nx) a.x = nx;
+  return a;
+}
+/* Rohdaten verdichten (T5):
+   1) Rohsessions über KEEP_SESSIONS → Tagesaggregat „Tag|Modus“ (IDs merken für das Zusammenführen)
+   2) Tagesaggregate älter als ROLL_DAYS → Monatsaggregat „YYYY-MM|Modus“; Darts/Level des Tages bleiben in st.days (Streak, Kalender)
+   3) Nur im Cloud-Modus: Dokument auf MAX_DOC_BYTES begrenzen (lokal gilt nur die Anzahl der Sessions) */
+const ROLL_DAYS = 90, SQ_KEEP = 300;
+function compact(st = S, o = {}) {
+  let keep = o.keep || KEEP_SESSIONS;
   const squash = () => {
-    while (S.sessions.length > keep) {
-      const s = S.sessions.shift();
+    while (st.sessions.length > keep) {
+      const s = st.sessions.shift();
       const k = dayKey(s.ts) + (MODE_RE.test(s.mode) ? '|' + s.mode : '');
-      const old = S.agg[k];
-      const a = mergeSm(old ? mergeSm(emptySm(), old) : emptySm(), s.sm);
-      a.x = mergeX(old && old.x ? { ...old.x } : null, sessX(s));
-      S.agg[k] = a;
+      st.agg[k] = mergeAgg(st.agg[k], s.sm, sessX(s));
+      st.sq.push(s.id);
     }
+    if (st.sq.length > SQ_KEEP) st.sq.splice(0, st.sq.length - SQ_KEEP);
   };
   squash();
-  try {
-    while (JSON.stringify(S).length > MAX_DOC_BYTES && keep > 10) { keep = Math.floor(keep * 0.7); squash(); }
-  } catch (e) { /* egal */ }
+  const cut = addDays(dayKey(), -ROLL_DAYS);
+  for (const k of Object.keys(st.agg)) {
+    if (isMonthKey(k) || k.slice(0, 10) >= cut) continue;
+    const day = k.slice(0, 10), mode = aggMode(k), mk = day.slice(0, 7) + (mode ? '|' + mode : ''), a = st.agg[k];
+    const dv = st.days[day] || (st.days[day] = [0, 0]);
+    dv[0] += cnt(a.d); dv[1] += cnt(a.lv);
+    st.agg[mk] = mergeAgg(st.agg[mk], a, a.x);
+    delete st.agg[k];
+  }
+  if (st === S && cloud.ready) {
+    try {
+      while (JSON.stringify(st).length > MAX_DOC_BYTES && keep > 10) { keep = Math.floor(keep * 0.7); squash(); }
+    } catch (e) { /* egal */ }
+  }
 }
 
 /* =========================================================
    TAGESZIEL, STREAK, XP
    ========================================================= */
 const goalMet = sm => !!sm && ((sm.d || 0) >= S.profile.settings.dailyGoal || (sm.lv || 0) > 0);
+/* Darts und Level pro Tag für Streak/Kalender: Tagesübersicht + verdichtete Tage (st.days) */
+function streakDays() {
+  return memoGet('sd', () => {
+    const dm = dayMap(), out = {};
+    for (const k in S.days) out[k] = { d: S.days[k][0], lv: S.days[k][1] };
+    for (const k in dm) { const o = out[k] || (out[k] = { d: 0, lv: 0 }); o.d += dm[k].d || 0; o.lv += dm[k].lv || 0; }
+    return out;
+  });
+}
 function streakInfo() {
-  const dm = dayMap();
-  const keys = Object.keys(dm).sort();
-  const today = dayKey();
-  if (!keys.length) return { cur: 0, best: 0, todayMet: false, jokers: 0 };
-  let s = 0, used = 0, best = 0;
-  for (let k = keys[0], guard = 0; k <= today && guard < 5000; k = addDays(k, 1), guard++) {
-    if (goalMet(dm[k])) { s++; best = Math.max(best, s); }
-    else if (k === today) { /* heute noch offen: Streak bricht erst um 23:59 */ }
-    else if (Math.floor(s / 7) - used > 0) { used++; }   // Ruhetag-Joker
-    else { s = 0; used = 0; }
-  }
-  return { cur: s, best, todayMet: goalMet(dm[today]), jokers: Math.max(0, Math.floor(s / 7) - used) };
+  return memoGet('si' + S.profile.settings.dailyGoal, () => {
+    const dm = streakDays();
+    const keys = Object.keys(dm).sort();
+    const today = dayKey();
+    if (!keys.length) return { cur: 0, best: 0, todayMet: false, jokers: 0 };
+    let s = 0, used = 0, best = 0;
+    for (let k = keys[0], guard = 0; k <= today && guard < 8000; k = addDays(k, 1), guard++) {
+      if (goalMet(dm[k])) { s++; best = Math.max(best, s); }
+      else if (k === today) { /* heute noch offen: Streak bricht erst um 23:59 */ }
+      else if (Math.floor(s / 7) - used > 0) { used++; }   // Ruhetag-Joker
+      else { s = 0; used = 0; }
+    }
+    return { cur: s, best, todayMet: goalMet(dm[today]), jokers: Math.max(0, Math.floor(s / 7) - used) };
+  });
 }
 const rank = xp => Math.floor(Math.sqrt((xp || 0) / 100));
 function todaySm() { return dayMap()[dayKey()] || emptySm(); }
 function lastActiveDays() {
-  const dm = dayMap();
+  const dm = streakDays();
   const keys = Object.keys(dm).filter(k => (dm[k].d || 0) > 0).sort();
   if (!keys.length) return null;
   return Math.round((keyToDate(dayKey()) - keyToDate(keys[keys.length - 1])) / 864e5);

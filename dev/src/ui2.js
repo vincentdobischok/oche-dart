@@ -5,11 +5,13 @@ function replay() {
   G.st = mkState(G.cfg);
   for (const e of G.events) applyEv(G.st, e, G.cfg);
 }
+/* Spielstand-Snapshot. ver: Schema-Version (T16); Stände ohne ver stammen aus älteren Versionen und sind kompatibel. */
+const GAME_VER = 1;
 function gameSnap() {
-  return G ? JSON.parse(JSON.stringify({ cfg: G.cfg, events: G.events, mode: G.ui.mode, manual: G.ui.manual, t0: G.t0 })) : null;
+  return G ? JSON.parse(JSON.stringify({ ver: GAME_VER, cfg: G.cfg, events: G.events, mode: G.ui.mode, manual: G.ui.manual, t0: G.t0 })) : null;
 }
-function saveGame() { try { localStorage.setItem(GAME_KEY, JSON.stringify(gameSnap())); } catch (e) { /* egal */ } }
-function clearGame() { try { localStorage.removeItem(GAME_KEY); } catch (e) { /* egal */ } }
+function saveGame() { try { localStorage.setItem(GAME_KEY, JSON.stringify(gameSnap())); } catch (e) { setStoreState('broken'); } }
+function clearGame() { try { localStorage.removeItem(GAME_KEY); } catch (e) { /* nichts zu tun */ } }
 function newUi(mode) { return { mode: mode || S.profile.settings.defaultInput || 'visit', entry: '', mult: 'S', qpath: [], fb: null, manual: false, flash: null, err: '' }; }
 function startGame(cfg) {
   closeLayer();
@@ -17,19 +19,44 @@ function startGame(cfg) {
   replay(); saveGame();
   go('game');
 }
-function restoreGame(snap) {
-  if (!snap || !snap.cfg || !TYPES[snap.cfg.type] || !Array.isArray(snap.events)) return false;
-  if (snap.cfg.type === 'match') {
-    const c = cleanMatchCfg(snap.cfg);
-    if (!c) return false;
-    snap = { ...snap, cfg: c, events: cleanEvents(snap.events) };
+/* Konfiguration eines gespeicherten Spiels aus vertrauenswürdigen Quellen neu aufbauen (Level-Tabelle, freeCfg) */
+function cleanGameCfg(c) {
+  if (!isObj(c)) return null;
+  if (c.type === 'match') return cleanMatchCfg(c);
+  if (c.src === 'level') {
+    const n = c.n;
+    return Number.isInteger(n) && n >= 1 && n <= LEVELS.length ? levelCfg(n) : null;
   }
+  if (c.src !== 'free' || typeof c.mode !== 'string' || !Object.prototype.hasOwnProperty.call(FREE_META, c.mode)) return null;
+  const P = isObj(c.params) ? c.params : {};
+  const range = (r, lo, hi) => Array.isArray(r) && r.length === 2 && r.every(Number.isInteger) && r[0] >= lo && r[1] <= hi && r[0] <= r[1] ? r : null;
+  const coList = a => Array.isArray(a) && a.length >= 1 && a.length <= 20 && a.every(v => Number.isInteger(v) && CHECKOUTS[v]) ? a.slice() : null;
+  switch (c.mode) {
+    case 'x01': return freeCfg('x01', { start: [301, 501].includes(P.start) ? P.start : 501 });
+    case 'drill': return freeCfg('drill', { target: ALL_DOUBLES.includes(P.target) ? P.target : 'D16', darts: clamp(Math.round(num(P.darts, 30)), 1, 200) });
+    case 'score100': return freeCfg('score100', { target: P.target === '19' ? '19' : '20', visits: clamp(Math.round(num(P.visits, 33)), 1, 100) });
+    case 'random': case 'quiz': {
+      const r = range(P.range, 2, 170), list = coList(c.mode === 'random' ? P.starts : P.nums);
+      if (!r || !list) return null;
+      const cfg = freeCfg(c.mode, { range: r });
+      cfg.params[c.mode === 'random' ? 'starts' : 'nums'] = list;
+      return cfg;
+    }
+    default: return freeCfg(c.mode);
+  }
+}
+let restoreFailed = false;
+function restoreGame(snap) {
+  if (!isObj(snap) || !Array.isArray(snap.events)) { restoreFailed = snap != null; return false; }
+  if (snap.ver != null && snap.ver !== GAME_VER) { restoreFailed = true; return false; }
+  const cfg = cleanGameCfg(snap.cfg);
+  if (!cfg || !TYPES[cfg.type]) { restoreFailed = true; return false; }
   try {
-    G = { cfg: snap.cfg, events: snap.events, ui: newUi(snap.mode), t0: snap.t0 || Date.now(), finishing: null };
+    G = { cfg, events: cleanEvents(snap.events), ui: newUi(snap.mode === 'dart' || snap.mode === 'visit' ? snap.mode : null), t0: num(snap.t0, Date.now()), finishing: null };
     G.ui.manual = !!snap.manual;
     replay();
     return true;
-  } catch (e) { G = null; return false; }
+  } catch (e) { G = null; restoreFailed = true; return false; }
 }
 
 /* =========================================================
@@ -358,7 +385,7 @@ function favNums(ac, as) {
   if (ac.type === 'leg' || ac.type === 'checkout') {
     if (as.rem > 170) return [5, 20, 1];
     const s = suggestion(as.rem, 3 - as.vd);
-    return s.route ? s.route.map(segNum).filter(Boolean) : [20, 19];
+    return s.route ? s.route.slice(0, s.now).map(segNum).filter(Boolean) : [20, 19];
   }
   return [];
 }

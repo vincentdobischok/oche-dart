@@ -14,7 +14,7 @@ function modeData(modes) {
   const sm = emptySm();
   let x = null;
   for (const k in S.agg) {
-    const m = k.slice(11);
+    const m = aggMode(k);
     if (m && modes.includes(m)) { mergeSm(sm, S.agg[k]); x = mergeX(x, S.agg[k].x || null); }
   }
   const sess = S.sessions.filter(s => modes.includes(s.mode));
@@ -113,7 +113,7 @@ function viewStatsGames() {
   if (!list.length) return `<div class="page"><section class="card tip-card">${icon('calendar')}<p>Noch keine Spiele gespeichert.</p></section></div>`;
   const older = Object.keys(S.agg).length;
   return `<div class="page"><section class="card"><span class="eyebrow">Letzte ${list.length} Spiele · antippen für Details</span>${gameList(list)}</section>
-    ${older ? '<p class="faint" style="font-size:13px">Ältere Spiele sind zu Tageswerten zusammengefasst und zählen weiter in Karriere und „Pro Modus“.</p>' : ''}</div>`;
+    ${older ? '<p class="faint" style="font-size:13px">Ältere Spiele sind zu Tages- bzw. Monatswerten zusammengefasst und zählen weiter in Karriere und „Pro Modus“.</p>' : ''}</div>`;
 }
 function visitChips(v) {
   return `<div class="vchips">${v.map(x => { const s = typeof x === 'number' ? x : (x.b ? -1 : x.s); return `<span class="${s < 0 ? 'b' : s >= 100 ? 'hi' : ''}">${s < 0 ? 'B' : s}</span>`; }).join('')}</div>`;

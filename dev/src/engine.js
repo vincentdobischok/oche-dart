@@ -17,7 +17,7 @@ const metricOf = (st, cfg) => TYPES[cfg.type].metric(st, cfg);
 
 /* Aufnahme aus Summe ODER aus 3 Einzeldarts */
 function takeVisit(st, ev) {
-  if (ev.k === 'visit') { st.log.darts += 3; return { s: ev.s, d: 3 }; }
+  if (ev.k === 'visit') { st.log.darts += 3; return { s: clamp(ev.s | 0, 0, 180), d: 3 }; }
   if (ev.k === 'dart') {
     st.pend.push(ev.seg); st.log.darts++;
     if (st.pend.length === 3) { const g = st.pend; st.pend = []; return { s: sum(g.map(segVal)), d: 3, g }; }
@@ -152,7 +152,7 @@ function x01Visit(st, ev, c) {
   if (st.vd > 0) return;
   const pre = st.rem;
   if (CHECKOUTS[pre]) st.log.coC++;
-  let s = ev.s | 0;
+  let s = clamp(ev.s | 0, 0, 180);   // rohe Events nie außerhalb 0–180
   const dOut = c.params.doubleOut !== false;
   const wasOpen = st.opened;
   if (!st.opened && s > 0) st.opened = true;

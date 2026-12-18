@@ -4,7 +4,7 @@ const results = []; const ok = (n, c, x='') => results.push((c ? 'PASS ' : 'FAIL
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type()==='error') errs.push(m.text()); });
-  await p.goto(require('./harness').testHtml()); await p.waitForTimeout(400);
+  await p.goto(await require('./harness').testHtml()); await p.waitForTimeout(400);
   const r = await p.evaluate(() => { const {isDbl,segVal,validToken,sum,CHECKOUTS,BOGEYS,suggestion,mkState,applyEv,metricOf,summarize,avgOf,f9Of,ALL_DOUBLES,judgeQuiz} = window.T;
     const R = {};
     // Checkout-Tabelle: Summe, Doppel am Ende, minimale Dartzahl
@@ -71,8 +71,9 @@ const results = []; const ok = (n, c, x='') => results.push((c ? 'PASS ' : 'FAIL
   ok('Vorschlag 121 3-Dart', r.sug[121].split(' ').length === 3, r.sug[121]);
   ok('Vorschlag 61 2-Dart', r.sug[61].split(' ').length === 2, r.sug[61]);
   ok('Bogeys kein Vorschlag', r.sugBogey.every(x => !x));
-  ok('1 Dart übrig: 3 → Setup S1', /S1/.test(r.sug1[3].note || ''), JSON.stringify(r.sug1[3]));
-  ok('1 Dart übrig: 99 hat Setup', /Setup/.test(r.sug1[99].note || ''), JSON.stringify(r.sug1[99]));
+  // Phase A1: auch mit 1 Dart immer der Profi-Weg, erster Dart „jetzt“
+  ok('1 Dart übrig: 3 → Profi-Weg S1 D1, S1 jetzt', (r.sug1[3].route || []).join(' ') === 'S1 D1' && r.sug1[3].now === 1, JSON.stringify(r.sug1[3]));
+  ok('1 Dart übrig: 99 → Profi-Weg T19 S10 D16', (r.sug1[99].route || []).join(' ') === 'T19 S10 D16' && r.sug1[99].now === 1, JSON.stringify(r.sug1[99]));
   ok('Bust Rest 1', r.bust1 === 41); ok('Bust < 0', r.bustNeg === 41); ok('Bust 0 ohne Doppel', r.bustNoD === 40);
   ok('Bull-Checkout', r.bullOut); ok('D20-Checkout', r.d20); ok('25 ist kein Doppel', r.s25no === 25);
   ok('Summe: Rest 1 Bust', r.vBust1 === 61); ok('Summe: überworfen', r.vBustOver === 61);

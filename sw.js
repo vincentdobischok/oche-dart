@@ -1,6 +1,6 @@
 /* Oche – Service Worker
-   VERSION und ASSETS werden von tools/build-pwa.py automatisch gesetzt. */
-const VERSION = 'f3af2e2f02ca';
+   Vorlage: dev/pwa/sw.js. VERSION und ASSETS setzt dev/pwa/build-pwa.py in die Kopie im Repo-Root. */
+const VERSION = '8345e1e9ca53';
 const ASSETS = [
   './',
   './index.html',
@@ -55,16 +55,18 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Navigation: network-first, damit Updates ankommen; offline aus dem Cache.
-  if (req.mode === 'navigate') {
+  // Navigation: cache-first aus dem versionierten Precache (startet auch bei schlechtem Netz sofort).
+  // Updates kommen über eine geänderte sw.js (neue VERSION) → Install → Update-Toast in der App.
+  const base = new URL('./', self.location).pathname;
+  if (req.mode === 'navigate' && (url.pathname === base || url.pathname === base + 'index.html')) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
+      const hit = (await cache.match('./index.html')) || (await cache.match('./'));
+      if (hit) return hit;
       try {
-        const res = await fetch(req, { cache: 'no-store' });
-        if (res && res.ok) cache.put('./index.html', res.clone());
-        return res;
+        return await fetch(req);
       } catch (e) {
-        return (await cache.match('./index.html')) || (await cache.match('./')) || Response.error();
+        return Response.error();
       }
     })());
     return;

@@ -17,30 +17,36 @@ Installierbare Version der Dart-Trainings-App. Läuft nach dem ersten Öffnen ko
 
 ## Updates
 
-1. Neue App-Version bauen: `python3 tools/build-pwa.py`
-   (liest `/home/user/dartapp/index.html`, schreibt `index.html` und setzt die Cache-Version in `sw.js` automatisch).
-2. Den Ordner auf GitHub Pages hochladen (committen und pushen).
-3. Beim nächsten Öffnen mit Internet lädt die App die neue Version im Hintergrund. Unten erscheint
-   **„Neue Version – tippen zum Aktualisieren“**. Antippen, dann lädt die App neu.
+1. Alles bauen: `dev/tools/build_all.sh`
+   (baut `dev/dist/artifact.html` aus `dev/src/`, daraus `index.html` und `sw.js` mit neuer Cache-Version im Repo-Root).
+2. Testen: `dev/test/run_all.sh` (Playwright/Chromium; `quick` ohne die langen UX-Matrizen). Die CI auf GitHub macht dasselbe.
+3. Committen und pushen (GitHub Pages).
+4. Beim nächsten Öffnen mit Internet lädt die App die neue Version im Hintergrund. Oben erscheint
+   **„Neue Version – tippen zum Aktualisieren“**, aber nie während eines laufenden Spiels.
 
-Optional: `--src <pfad>` für eine andere Quelldatei, `--refresh-fonts`, um die Schriften neu zu laden.
+Optional für `dev/pwa/build-pwa.py`: `--src <pfad>` für eine andere Quelldatei, `--refresh-fonts`, um die Schriften neu zu laden.
+Manifest-Screenshots neu erzeugen: `node dev/tools/shots.js`.
 
 ## Deine Daten
 
 - Alle Trainingsdaten liegen **nur auf diesem Gerät** (im Speicher der App bzw. des Browsers). Es gibt keine Cloud und keinen Server.
 - App löschen oder Website-Daten leeren heißt: Daten weg.
-- **Backup:** In der App unter **Einstellungen → Export als Text** kopieren und irgendwo sichern (Notizen, Mail an dich selbst).
-  Zurückspielen geht unter **Einstellungen → Import per Einfügen**.
-- iPhone und Android sind getrennte Speicher. Zum Umziehen auf ein anderes Gerät nimmst du Export und Import.
+- **Backup:** In der App unter **Einstellungen → Daten → Backup speichern**. Je nach Gerät öffnet sich das Teilen-Menü
+  (Dateien, Mail, AirDrop) oder die Datei wird heruntergeladen. Die App erinnert daran, wenn länger kein Backup gemacht wurde.
+  Zurückspielen unter **Einstellungen → Daten → Datei wählen** (oder Text einfügen). Vor Import und Zurücksetzen legt die App
+  eine Sicherung an, die sich über **Rückgängig** sofort wiederherstellen lässt.
+- iPhone und Android sind getrennte Speicher. Zum Umziehen auf ein anderes Gerät nimmst du Backup und Import.
+- Im normalen Safari-Tab kann iOS Website-Daten nach 7 Tagen ohne Nutzung löschen. Deshalb Oche zum Home-Bildschirm hinzufügen.
 
 ## Dateien
 
 | Datei | Zweck |
 |---|---|
 | `index.html` | App (gebaut, nicht direkt bearbeiten) |
-| `manifest.webmanifest` | Name, Icons, Vollbild |
-| `sw.js` | Service Worker (Offline-Cache, Updates) |
+| `manifest.webmanifest` | Name, Icons, Shortcuts, Screenshots (Vorlage: `dev/pwa/manifest.webmanifest`) |
+| `sw.js` | Service Worker (Offline-Cache, Updates; Vorlage: `dev/pwa/sw.js`) |
 | `icon.svg`, `icon-*.png`, `apple-touch-icon.png`, `favicon-32.png` | Icons |
-| `fonts/` | Barlow und Barlow Condensed lokal (woff2) |
-| `tools/build-pwa.py` | Build-Skript |
+| `fonts/` | Barlow und Barlow Condensed lokal (woff2), Lizenz in `fonts/OFL.txt` |
+| `screenshots/` | Bilder für den Installationsdialog (nicht im Offline-Cache) |
+| `dev/` | Quellcode (`src/`), Daten, Build (`tools/`, `pwa/`), Tests (`test/`, `qa/`), Konzepte (`docs/`) |
 | `.nojekyll` | GitHub Pages liefert die Dateien unverändert aus |
