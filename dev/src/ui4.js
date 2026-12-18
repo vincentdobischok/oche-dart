@@ -1,0 +1,457 @@
+/* =========================================================
+   MULTIPLAYER & BOTS: SETUP, SPIEL, ERGEBNIS
+   Alle Namen kommen (auch) aus dem Speicher → immer esc().
+   ========================================================= */
+let MPS = null;        // Setup-Entwurf
+let BOTD = null;       // Bot-Entwurf im Sheet
+const meName = () => S.profile.name || 'Du';
+const BOT_DELAY = () => (typeof window.__ocheBotDelay === 'number' ? window.__ocheBotDelay : 520);
+const isMatch = () => !!G && G.cfg.type === 'match';
+function guestList() {
+  return Object.keys(S.vs.guests).sort((a, b) => (S.vs.guests[b].ts || 0) - (S.vs.guests[a].ts || 0)).slice(0, 12);
+}
+function botLabel(p) { return p.my ? 'Dein Level' : (botPresetName(p.avg) || 'Ø ' + Math.round(p.avg)); }
+function openMatchSetup(vs) {
+  MPS = { vs, players: [{ nm: meName(), k: 'me' }], start: 501, dOut: 'on', dIn: 'off', fmt: 'bo', legs: 3, sets: 0, startMode: 'rnd' };
+  if (vs === 'bot') MPS.players.push(mkBotPlayer(BOT_PRESETS[2].avg, null, false));
+  closeLayer();
+  go('mpsetup');
+}
+function mkBotPlayer(avg, dq, my) {
+  const p = { nm: '', k: 'bot', avg: Math.round(clamp(avg, BOT_MIN_AVG, BOT_MAX_AVG) * 10) / 10, dq: Math.round((dq == null ? botDqFor(avg) : dq) * 10) / 10, my: !!my };
+  p.nm = 'Bot · ' + botLabel(p);
+  return p;
+}
+function uniqueBotNames(list) {
+  const seen = {};
+  for (const p of list) if (p.k === 'bot') {
+    const base = 'Bot · ' + botLabel(p);
+    seen[base] = (seen[base] || 0) + 1;
+    p.nm = seen[base] > 1 ? `${base} ${seen[base]}` : base;
+  }
+}
+/* Werte für "Auf meinem Level" */
+function myLevelData() {
+  const today = dayKey();
+  const s30 = periodSm(addDays(today, -29)), all = periodSm(null);
+  let legSm = emptySm(), nl = 0;
+  for (let i = S.sessions.length - 1; i >= 0 && nl < 20; i--) {
+    const sm = S.sessions[i].sm, L = (sm.legs || 0) + (sm.ll || 0);
+    if (L > 0 && sm.pd > 0) { mergeSm(legSm, sm); nl += L; }
+  }
+  let avg = null, dq = null, src = '';
+  if (s30.pd >= 90) { avg = avgOf(s30); src = 'letzte 30 Tage'; }
+  if (nl >= 3 && legSm.pd >= 90) {
+    avg = avg != null ? 0.6 * avg + 0.4 * avgOf(legSm) : avgOf(legSm);
+    src = (src ? src + ' + ' : '') + `letzte ${nl} Legs`;
+  }
+  if (avg == null && all.pd >= 30) { avg = avgOf(all); src = 'alle Daten'; }
+  const pl = S.profile.placement;
+  if (avg == null && pl) { avg = pl.avg; if (pl.d16 != null) dq = pl.d16; src = 'Einstufungstest'; }
+  if (avg == null) { avg = 40; src = 'Standardwert – noch keine Daten'; }
+  const d30 = dblPct(s30), dAll = dblPct(all);
+  if (d30 && d30.a >= 20) dq = d30.p;
+  else if (dAll && dAll.a >= 20) dq = dAll.p;
+  else if (dq == null) dq = botDqFor(avg);
+  const f9 = f9Of(s30) ?? f9Of(all);
+  return { avg: clamp(avg, BOT_MIN_AVG, BOT_MAX_AVG), dq: clamp(dq, 3, 60), f9, src };
+}
+function mpSeg(key, options) {
+  return `<div class="seg ${options.length === 3 ? 'three' : options.length === 4 ? 'four' : ''} big" role="group">${options.map(([v, l]) => `<button aria-pressed="${String(MPS[key]) === String(v)}" data-act="mp.opt" data-arg="${key}=${v}">${l}</button>`).join('')}</div>`;
+}
+function viewMpSetup() {
+  if (!MPS) openMatchSetup('mp');
+  const s = MPS, bot = s.vs === 'bot', n = s.players.length;
+  const rows = s.players.map((p, i) => `<li class="prow ${p.k}">
+      <span class="pno num">${i + 1}</span>
+      ${p.k === 'bot' ? `<button class="pnm" data-act="mp.editBot" data-arg="${i}" aria-label="Bot bearbeiten"><b>${esc(p.nm)}</b><small>Bot · Ø ${fmt(p.avg)} · Doppel ${fmt(p.dq, 0)} %</small></button>`
+        : `<span class="pnm"><b>${esc(p.nm)}</b><small>${p.k === 'me' ? 'Du · zählt für deine Statistik' : 'Gast'}</small></span>`}
+      <button class="icon-btn sm" data-act="mp.move" data-arg="${i}:-1" aria-label="Nach oben" ${i === 0 ? 'disabled' : ''}>${icon('up')}</button>
+      <button class="icon-btn sm" data-act="mp.move" data-arg="${i}:1" aria-label="Nach unten" ${i === n - 1 ? 'disabled' : ''}>${icon('down')}</button>
+      ${p.k === 'me' ? '<span class="icon-sp"></span>' : `<button class="icon-btn sm" data-act="mp.del" data-arg="${i}" aria-label="Entfernen">${icon('close')}</button>`}
+    </li>`).join('');
+  const used = new Set(s.players.map(p => p.nm.toLowerCase()));
+  const guests = guestList().filter(g => !used.has(g.toLowerCase()));
+  const add = bot ? '' : `
+    <div class="add-row"><input id="mpName" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="Name eingeben" aria-label="Name des Gasts"><button class="btn secondary small" data-act="mp.add">${icon('plus')}Dazu</button></div>
+    ${guests.length ? `<div class="guest-chips" aria-label="Gespeicherte Gäste">${guests.map(g => `<button data-act="mp.addGuest" data-arg="${esc(g)}">${icon('plus')}${esc(g)}</button>`).join('')}</div>` : ''}
+    <button class="btn ghost" data-act="mp.botSheet" data-arg="-1" ${n >= 8 ? 'disabled' : ''}>${icon('cpu')}Bot hinzufügen</button>`;
+  const h2h = bot ? botRecordLine() : guestH2HLine();
+  return `
+  <header class="topbar">
+    <button class="icon-btn" data-act="nav" data-arg="train" aria-label="Zurück">${icon('back')}</button>
+    <div class="title"><span class="eyebrow">${bot ? '1 gegen 1 · simuliert Dart für Dart' : 'Lokal · Handy weitergeben'}</span><h1>${bot ? 'Gegen Bot' : 'Multiplayer'}</h1></div>
+  </header>
+  <div class="page">
+    <section class="card">
+      <div class="card-h"><span class="eyebrow">Spieler · ${n}/8</span>${bot ? `<button class="link-btn" data-act="mp.botSheet" data-arg="1">${icon('cpu')}Stärke ändern</button>` : ''}</div>
+      <ol class="plist">${rows}</ol>
+      ${add}
+      ${h2h}
+    </section>
+    <section class="card">
+      <div class="field"><span class="eyebrow">Startwert</span>${mpSeg('start', [[301, '301'], [501, '501'], [701, '701']])}</div>
+      <div class="field two"><div><span class="eyebrow">Double-Out</span>${mpSeg('dOut', [['on', 'An'], ['off', 'Aus']])}</div><div><span class="eyebrow">Double-In</span>${mpSeg('dIn', [['off', 'Aus'], ['on', 'An']])}</div></div>
+      <div class="field"><span class="eyebrow">Format</span>${mpSeg('fmt', [['bo', 'Best of'], ['ft', 'First to']])}${mpSeg('legs', s.fmt === 'bo' ? [[1, '1 Leg'], [3, '3'], [5, '5'], [7, '7']] : [[1, '1 Leg'], [2, '2'], [3, '3'], [5, '5']])}</div>
+      <div class="field"><span class="eyebrow">Sets</span>${mpSeg('sets', [[0, 'Ohne'], [3, 'Best of 3'], [5, 'Best of 5']])}</div>
+      <div class="field"><span class="eyebrow">Anwurf (wechselt jedes Leg)</span>${mpSeg('startMode', [['rnd', 'Zufällig'], ['fix', 'Spieler 1']])}</div>
+      <p class="faint" style="font-size:13px">${esc(formatText({ fmt: s.fmt, legs: +s.legs, sets: +s.sets }))} · ${s.dOut === 'on' ? 'Double-Out' : 'Single-Out'}${s.dIn === 'on' ? ' · Double-In' : ''}</p>
+    </section>
+    <button class="btn primary" data-act="mp.start" ${n < 2 ? 'disabled' : ''}>${icon('play')}Match starten</button>
+    ${n < 2 ? '<p class="faint" style="text-align:center;font-size:14px">Mindestens 2 Spieler – Gast oder Bot hinzufügen.</p>' : ''}
+  </div>`;
+}
+function formatText(p) {
+  const l = p.fmt === 'ft' ? `First to ${p.legs} ${p.legs === 1 ? 'Leg' : 'Legs'}` : `Best of ${p.legs} ${p.legs === 1 ? 'Leg' : 'Legs'}`;
+  return p.sets > 0 ? `Best of ${p.sets} Sets · je ${l}` : l;
+}
+function botRecordLine() {
+  const keys = Object.keys(S.vs.bots).filter(k => S.vs.bots[k].w + S.vs.bots[k].l > 0).sort((a, b) => a - b);
+  if (!keys.length) return '';
+  return `<p class="faint h2h">Deine Bilanz: ${keys.map(k => `Ø ${k} <b>${S.vs.bots[k].w}:${S.vs.bots[k].l}</b>`).join(' · ')}</p>`;
+}
+function guestH2HLine() {
+  const g = MPS.players.filter(p => p.k === 'guest' && S.vs.guests[p.nm]);
+  if (!g.length) return '';
+  return `<p class="faint h2h">Du gegen ${g.map(p => `${esc(p.nm)} <b>${S.vs.guests[p.nm].hw}:${S.vs.guests[p.nm].hl}</b>`).join(' · ')}</p>`;
+}
+AFTER.mpsetup = () => {
+  const inp = $('#mpName');
+  if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); MP_ACT['mp.add'](); } });
+};
+function mpAddName(raw) {
+  const nm = cleanName(raw);
+  if (!nm) { toast('Erst einen Namen eingeben'); return false; }
+  if (MPS.players.length >= 8) { toast('Maximal 8 Spieler'); return false; }
+  if (nm.toLowerCase() === 'du' || MPS.players.some(p => p.nm.toLowerCase() === nm.toLowerCase())) { toast('Den Namen gibt es schon'); return false; }
+  MPS.players.push({ nm, k: 'guest' });
+  return true;
+}
+/* Bot-Sheet */
+function openBotSheet(idx) {
+  const p = idx >= 0 ? MPS.players[idx] : null;
+  BOTD = { idx, avg: p ? p.avg : 60, dq: p ? p.dq : null, my: p ? p.my : false, info: null };
+  if (BOTD.my) BOTD.info = myLevelData();
+  openSheet(botSheetHtml(), 'Bot einstellen');
+}
+function botSheetHtml() {
+  const b = BOTD, name = b.my ? 'Dein Level' : (botPresetName(b.avg) || 'Eigene Stärke');
+  const info = b.my && b.info ? `<p class="my-info">${icon('scale')}<span>Bot spielt wie du: <b>Ø ${fmt(b.info.avg)}</b> · Doppel <b>${fmt(b.info.dq, 0)} %</b>${b.info.f9 != null ? ` · First 9 <b>${fmt(b.info.f9)}</b>` : ''}<br><small>Quelle: ${esc(b.info.src)}</small></span></p>` : '';
+  return `<span class="eyebrow">Bot</span><h2>Stärke wählen</h2>
+    <div class="bot-val"><b class="num" id="botAvg">Ø ${fmt(b.avg)}</b><span id="botName">${esc(name)}</span></div>
+    <input type="range" class="range" id="botRange" min="${BOT_MIN_AVG}" max="${BOT_MAX_AVG}" step="1" value="${Math.round(b.avg)}" aria-label="Ziel-3-Dart-Schnitt des Bots">
+    <div class="range-ends"><span>Ø ${BOT_MIN_AVG}</span><span>Ø ${BOT_MAX_AVG}</span></div>
+    <div class="preset-grid">${BOT_PRESETS.map(p => `<button aria-pressed="${!b.my && Math.abs(b.avg - p.avg) < 0.5}" data-act="mp.preset" data-arg="${p.avg}"><b>${p.name}</b><small>Ø ${p.avg}</small></button>`).join('')}</div>
+    <button class="btn ${b.my ? 'primary-soft' : 'secondary'} small my-btn" aria-pressed="${b.my}" data-act="mp.myLevel">${icon('scale')}Auf meinem Level</button>
+    ${info}
+    <p class="faint" style="font-size:13px;margin:10px 0 14px">Der Bot wirft jeden Dart einzeln: er zielt wie ein Mensch (T20, Checkout-Wege, Setup) und streut um den Zielpunkt – kalibriert auf Ø und Doppelquote.</p>
+    <div class="stack"><button class="btn primary" data-act="mp.botOk">${icon('check')}${b.idx >= 0 ? 'Übernehmen' : 'Bot hinzufügen'}</button><button class="btn ghost" data-act="closeSheet">Abbrechen</button></div>`;
+}
+document.addEventListener('input', e => {
+  if (e.target.id !== 'botRange' || !BOTD) return;
+  BOTD.avg = +e.target.value; BOTD.my = false; BOTD.dq = null;
+  $('#botAvg').textContent = 'Ø ' + fmt(BOTD.avg);
+  $('#botName').textContent = botPresetName(BOTD.avg) || 'Eigene Stärke';
+  $$('.preset-grid button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.arg === BOTD.avg)));
+  const mb = $('.my-btn'); if (mb) { mb.setAttribute('aria-pressed', 'false'); mb.className = 'btn secondary small my-btn'; }
+  const mi = $('.my-info'); if (mi) mi.remove();
+});
+function startMatchFromSetup() {
+  const s = MPS;
+  if (s.players.length < 2) { toast('Mindestens 2 Spieler'); return; }
+  const now = Date.now();
+  for (const p of s.players) if (p.k === 'guest') {
+    const g = S.vs.guests[p.nm] || (S.vs.guests[p.nm] = { n: 0, w: 0, p: 0, d: 0, hw: 0, hl: 0, ts: now });
+    g.ts = now;
+  }
+  commit();
+  const bots = s.players.filter(p => p.k === 'bot');
+  const run = () => {
+    for (const b of bots) Object.assign(b, calibrateBot(b.avg, b.dq));
+    const players = s.players.map(p => p.k === 'bot' ? { nm: p.nm, k: 'bot', avg: p.avg, dq: p.dq, my: p.my, sig: p.sig, sigD: p.sigD } : { nm: p.nm, k: p.k });
+    const n = players.length;
+    const mode = s.vs === 'bot' || (n === 2 && bots.length === 1) ? 'bot' : 'mp';
+    startGame({ src: 'free', mode, type: 'match', free: true, title: `${s.start} · ${mode === 'bot' ? 'gegen Bot' : n + ' Spieler'}`, players,
+      params: { start: +s.start, dOut: s.dOut === 'on', dIn: s.dIn === 'on', fmt: s.fmt, legs: +s.legs, sets: +s.sets, first: s.startMode === 'rnd' ? Math.floor(Math.random() * n) : 0, input: 'visit' } });
+  };
+  run();   // Kalibrierung kommt aus der eingebetteten Tabelle → sofort
+}
+/* Spielstand aus dem Speicher prüfen (Namen, Zahlen) */
+function cleanMatchCfg(c) {
+  if (!isObj(c) || !Array.isArray(c.players) || c.players.length < 2 || c.players.length > 8 || !isObj(c.params)) return null;
+  const players = c.players.map(p => {
+    if (!isObj(p)) return null;
+    const k = ['me', 'guest', 'bot'].includes(p.k) ? p.k : 'guest';
+    const o = { nm: cleanName(p.nm) || 'Spieler', k };
+    if (k === 'bot') {
+      o.avg = clamp(num(p.avg, 60), BOT_MIN_AVG, BOT_MAX_AVG); o.dq = clamp(num(p.dq, botDqFor(o.avg)), 3, 60); o.my = !!p.my;
+      o.sig = clamp(num(p.sig, 20), 1, 400); o.sigD = clamp(num(p.sigD, 15), 1, 200);
+    }
+    return o;
+  });
+  if (players.some(p => !p)) return null;
+  const P = c.params;
+  return { src: 'free', mode: c.mode === 'bot' ? 'bot' : 'mp', type: 'match', free: true, title: str(c.title, 40) || 'Match', players,
+    params: { start: [301, 501, 701].includes(P.start) ? P.start : 501, dOut: P.dOut !== false, dIn: !!P.dIn, fmt: P.fmt === 'ft' ? 'ft' : 'bo',
+      legs: clamp(Math.round(num(P.legs, 3)), 1, 7), sets: [0, 3, 5].includes(P.sets) ? P.sets : 0, first: clamp(Math.round(num(P.first)), 0, players.length - 1), input: 'visit' } };
+}
+function cleanEvents(evs) {
+  const out = [];
+  for (const e of evs) {
+    if (!isObj(e)) continue;
+    if (e.k === 'dart' && typeof e.seg === 'string' && validToken(e.seg)) {
+      const o = { k: 'dart', seg: e.seg };
+      if (e.bot) { o.bot = 1; if (numN(e.x) != null && numN(e.y) != null) { o.x = clamp(e.x, -400, 400); o.y = clamp(e.y, -400, 400); } }
+      out.push(o);
+    } else if (e.k === 'visit') {
+      const o = { k: 'visit', s: clamp(Math.round(num(e.s)), 0, 180) };
+      if (e.b) o.b = true;
+      if (numN(e.cd) != null) o.cd = clamp(Math.round(e.cd), 1, 3);
+      if (numN(e.dd) != null) o.dd = clamp(Math.round(e.dd), 0, 3);
+      out.push(o);
+    }
+  }
+  return out;
+}
+
+/* ---------- Spiel-Screen ---------- */
+function matchMarks(n) {
+  if (!n) return [];
+  return G.events.slice(-n).filter(e => e.bot && e.x != null).map(e => [e.x, e.y]);
+}
+function viewMatch() {
+  const c = G.cfg, st = G.st, P = c.params, hold = G.ui.hold;
+  const cur = hold ? hold.pi : st.cur, pl = c.players[cur], ls = st.pl[st.cur];
+  const botTurn = !!hold || pl.k === 'bot';
+  if (!botTurn && !G.ui.manual && G.ui.mode === 'visit' && ls.rem <= 40 && P.dOut !== false && ls.opened) G.ui.mode = 'dart';
+  const kind = botTurn ? 'bot' : (G.ui.mode === 'dart' ? 'dart' : 'visit');
+  const ms = matchStats(st, c);
+  const turnKey = cur + '|' + st.legNo + '|' + (hold ? 'h' : '');
+  const turnIn = G.ui.turnKey !== turnKey && !hold;
+  G.ui.turnKey = turnKey;
+  const duo = c.players.length === 2;
+  const sugFor = i => {
+    const L = st.pl[i];
+    if (!S.profile.settings.checkoutHint || P.dOut === false || L.rem > 170) return null;
+    if (!L.opened) return { note: 'Double-In: erst ein Doppel' };
+    return suggestion(L.rem, i === st.cur && !hold ? 3 - L.vd : 3);
+  };
+  const cards = c.players.map((p, i) => {
+    const rem = st.pl[i].rem, on = i === cur, sg = sugFor(i);
+    const route = sg && sg.route ? `<span class="pco">${routeChips(sg.route)}</span>${duo && sg.alt ? `<span class="pco alt"><i>oder</i>${routeChips(sg.alt)}</span>` : ''}`
+      : duo ? `<span class="pco note">${sg ? esc(sg.note) : ''}</span>` : '';
+    if (duo) return `<div class="pcard big ${on ? 'on' : 'off'} ${p.k}" ${on ? 'aria-current="true"' : ''}>
+      <span class="pn">${p.k === 'bot' ? icon('cpu') : ''}<span class="pn-t">${esc(p.nm)}</span>${on ? '<em>wirft</em>' : ''}</span>
+      <span class="pr num ${on ? 'flashable' : ''} ${on && G.ui.flash ? 'flash-' + G.ui.flash : ''}" aria-label="Rest ${esc(p.nm)}">${rem}</span>
+      <span class="pco-wrap">${route}</span>
+      <span class="pm">Ø <b>${fmt(ms[i].avg)}</b> · <b>${ms[i].d}</b> Darts</span>
+      <span class="pm">${P.sets ? `Sets <b>${st.setW[i]}</b> · ` : ''}Legs <b>${st.legW[i]}</b></span>
+    </div>`;
+    return `<div class="pcard ${on ? 'on' : ''} ${p.k}" ${on ? 'aria-current="true"' : ''}>
+      <span class="pn">${p.k === 'bot' ? icon('cpu') : ''}<span class="pn-t">${esc(p.nm)}</span></span>
+      <span class="pr num">${rem}</span>
+      ${route}
+      <span class="pm">${P.sets ? `Sets <b>${st.setW[i]}</b> · Legs <b>${st.legW[i]}</b>` : `Legs <b>${st.legW[i]}</b> · Ø ${fmt(ms[i].avg)}`}</span>
+      ${P.sets ? `<span class="pm">Ø ${fmt(ms[i].avg)}</span>` : ''}
+    </div>`;
+  }).join('');
+  const lv = st.lastV && !hold ? st.lastV : null;
+  const lastLine = lv ? `<div class="last-visit">${esc(c.players[lv.pi].nm)}: <b class="${lv.b ? 'b' : lv.co ? 'c' : ''}">${lv.b ? 'Überworfen' : lv.co ? 'Check ' + lv.pre : lv.s}</b>${lv.g ? ' · ' + esc(lv.g.map(tokLabel).join(' ')) : ''}</div>` : '<div class="last-visit"></div>';
+  let zone;
+  if (botTurn) {
+    const show = hold ? hold : { pend: ls.cur, rem: ls.rem };
+    const marks = hold ? matchMarks(hold.d) : matchMarks(ls.vd);
+    const status = hold ? (hold.b ? 'Überworfen' : hold.co ? `Check ${hold.pre}!` : `${hold.s} Punkte`) : (G.ui.aim ? `zielt auf ${tokLabel(G.ui.aim)}` : 'macht sich bereit …');
+    zone = `<div class="mzone bot ${turnIn ? 'turn-in' : ''}">
+      <div class="now-throw"><span class="eyebrow">Jetzt wirft</span><b>${esc(pl.nm)}</b></div>
+      <div class="botzone"><svg class="mini-board" id="mini-board" data-marks='${JSON.stringify(marks)}' aria-label="Treffer des Bots"></svg>
+        <div class="bz-info"><span class="num bz-rest">${hold ? (hold.co ? 0 : hold.b ? hold.pre : hold.pre - hold.s) : show.rem}</span>${slotsHtml(hold ? (hold.g || []) : show.pend)}<span class="hint" aria-live="polite">${esc(status)}</span></div></div>
+      ${lastLine}
+    </div>`;
+  } else {
+    const dartsLeft = 3 - ls.vd;
+    const sug = S.profile.settings.checkoutHint ? (P.dOut === false ? null : !ls.opened ? { note: 'Double-In: erst ein Doppel treffen' } : suggestion(ls.rem, dartsLeft)) : null;
+    const e = G.ui.entry;
+    const restEl = duo ? '' : `<div class="rest num flashable ${G.ui.flash ? 'flash-' + G.ui.flash : ''}" aria-label="Rest">${ls.rem}</div>`;
+    const top = kind === 'visit'
+      ? `<div class="mrow">${restEl}<div class="mentry ${G.ui.err ? 'shake' : ''}" aria-live="polite"><span class="eyebrow">Aufnahme</span><span class="num ${e ? '' : 'ph'}">${e || '0'}</span></div></div>`
+      : `${restEl}`;
+    zone = `<div class="mzone ${turnIn ? 'turn-in' : ''} ${kind} ${duo ? 'duo' : ''}">
+      <div class="now-throw"><span class="eyebrow">Jetzt wirft</span><b>${esc(pl.nm)}</b></div>
+      ${top}
+      ${duo ? '' : coHtml(sug)}
+      ${kind === 'dart' ? slotsHtml(ls.cur) : ''}
+      ${G.ui.err ? `<div class="hint bad">${esc(G.ui.err)}</div>` : lastLine}
+    </div>`;
+  }
+  const deck = botTurn
+    ? `<div class="deck"><div class="bot-deck"><button class="key ghost" data-act="g.undo" aria-label="Rückgängig">${icon('undo')} Undo</button><button class="key ok" data-act="mp.fast">${icon('fast')}${hold ? 'Weiter' : 'Schnell'}</button></div></div>`
+    : deckHtml(kind, st.lc, ls);
+  const mic = DICT && !botTurn ? `<button class="icon-btn mic-btn ${dictOn ? 'on' : ''}" data-act="g.mic" aria-label="Spracheingabe" aria-pressed="${dictOn}">${icon('mic')}</button>` : '';
+  G.ui.flash = null;
+  return `
+  <header class="topbar">
+    <button class="icon-btn" data-act="g.close" aria-label="Match abbrechen">${icon('close')}</button>
+    <div class="title"><span class="eyebrow">${P.sets ? `Set ${st.setNo} · ` : ''}Leg ${st.legNo} · ${esc(formatText(P))}</span><h1>${esc(c.title)}</h1></div>
+    ${mic}
+  </header>
+  <div class="pstrip ${c.players.length > 2 ? 'many' : 'duo'}" aria-label="Spielstand">${cards}</div>
+  ${zone}
+  ${deck}`;
+}
+const tokLabel = t => t === 'BULL' ? 'Bull' : t === 'MISS' ? '0' : t[0] === 'S' ? t.slice(1) : t;
+function mpAfter() {
+  const mb = $('#mini-board');
+  if (mb) {
+    drawBoard(mb, { numbers: false, highlight: G.ui.aim && !G.ui.hold ? [G.ui.aim === 'BULL' ? 'BULL' : G.ui.aim] : [] });
+    let marks = [];
+    try { marks = JSON.parse(mb.dataset.marks || '[]'); } catch (e) { marks = []; }
+    marks.forEach(([x, y], i) => {
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 13);
+      c.setAttribute('class', 'mark' + (i === marks.length - 1 ? ' new' : ''));
+      mb.appendChild(c);
+    });
+  }
+  const on = $('.pstrip.many .pcard.on');
+  if (on) { const s = on.parentElement; s.scrollLeft = on.offsetLeft - (s.clientWidth - on.offsetWidth) / 2; }
+  const z = $('.mzone.turn-in'); if (z) vib(15);
+  scheduleBot();
+}
+function clearBotTimers() {
+  if (!G) return;
+  clearTimeout(G.botT); clearTimeout(G.holdT); G.botT = null; G.holdT = null;
+}
+function scheduleBot() {
+  if (!isMatch() || G.finishing || G.st.done || G.ui.hold || G.botT) return;
+  if (G.cfg.players[G.st.cur].k !== 'bot') return;
+  const d = G.ui.fast ? 60 : (G.st.pl[G.st.cur].vd === 0 ? BOT_DELAY() * 1.3 : BOT_DELAY());
+  G.botT = setTimeout(botTick, d);
+}
+function botTick() {
+  if (!G) return;
+  G.botT = null;
+  if (!isMatch() || G.finishing || G.st.done || G.ui.hold || route !== 'game') return;
+  // Dialog offen (z. B. „Match abbrechen?“): pausieren und danach weitermachen statt hängen zu bleiben
+  if ($('#layer .dlg')) { G.botT = setTimeout(botTick, 250); return; }
+  const st = G.st, c = G.cfg, pi = st.cur, p = c.players[pi];
+  if (p.k !== 'bot') return;
+  const ls = st.pl[pi];
+  const aim = botAim(ls.rem, 3 - ls.vd, { dOut: c.params.dOut !== false, dIn: c.params.dIn, opened: ls.opened });
+  const t = botThrow(aim, p, Math.random);
+  G.ui.aim = aim;
+  const nh = st.hist.length;
+  dispatch({ k: 'dart', seg: t.seg, bot: 1, x: t.x, y: t.y });
+  if (!G || G.st !== st || G.st.hist.length === nh || G.finishing) return;
+  const v = G.st.lastV;
+  G.ui.hold = { pi, s: v.s, b: v.b, co: v.co, pre: v.pre, g: v.g, d: v.d };
+  const fast = G.ui.fast;
+  G.ui.fast = false;
+  G.holdT = setTimeout(endHold, fast ? 250 : Math.max(300, BOT_DELAY() * 2.4));
+  render();
+}
+function endHold() {
+  if (!G) return;
+  clearTimeout(G.holdT); G.holdT = null;
+  G.ui.hold = null; G.ui.aim = null;
+  render();
+}
+function matchUndo() {
+  clearBotTimers();
+  G.ui.hold = null; G.ui.fast = false; G.ui.aim = null;
+  if (G.ui.entry) { G.ui.entry = G.ui.entry.slice(0, -1); render(); return; }
+  let popped = false;
+  while (G.events.length && G.events[G.events.length - 1].bot) { G.events.pop(); popped = true; }
+  if (G.events.length) G.events.pop();
+  else if (!popped) { toast('Nichts zum Rückgängigmachen'); return; }
+  replay(); saveGame(); vib(10);
+  render();
+}
+
+/* ---------- Match beenden ---------- */
+function finishMatch(R, aborted) {
+  const c = R.cfg, st = R.st;
+  const ms = matchStats(st, c);
+  R.match = ms;
+  const meI = c.players.findIndex(p => p.k === 'me');
+  const won = !aborted && st.winner === meI;
+  R.passedMatch = aborted ? null : won;
+  if (aborted) return;
+  const now = Date.now();
+  c.players.forEach((p, i) => {
+    if (p.k === 'guest') {
+      const g = S.vs.guests[p.nm] || (S.vs.guests[p.nm] = { n: 0, w: 0, p: 0, d: 0, hw: 0, hl: 0, ts: now });
+      g.n++; g.ts = now; g.p += ms[i].pts; g.d += ms[i].d;
+      if (st.winner === i) g.w++;
+      if (meI >= 0) { if (won) g.hw++; else if (st.winner === i) g.hl++; }
+    }
+    if (p.k === 'bot' && meI >= 0) {
+      const k = String(Math.round(p.avg));
+      const b = S.vs.bots[k] || (S.vs.bots[k] = { w: 0, l: 0 });
+      if (won) b.w++; else if (st.winner === i) b.l++;
+    }
+  });
+  // Gäste-Liste begrenzen
+  const names = Object.keys(S.vs.guests);
+  if (names.length > 40) names.sort((a, b) => S.vs.guests[a].ts - S.vs.guests[b].ts).slice(0, names.length - 40).forEach(n => delete S.vs.guests[n]);
+}
+function matchLabel(c, st, aborted) {
+  if (aborted) return 'abgebrochen';
+  const meI = c.players.findIndex(p => p.k === 'me');
+  const sc = c.params.sets ? st.setW : st.legWins.reduce((a, w) => (a[w]++, a), Array(c.players.length).fill(0));
+  if (meI < 0) return 'Sieg ' + c.players[st.winner].nm;
+  if (c.players.length === 2) return `${st.winner === meI ? 'Sieg' : 'Niederlage'} ${sc[meI]}:${sc[1 - meI]}`;
+  return st.winner === meI ? `Sieg (${c.players.length} Spieler)` : `Niederlage · ${c.players[st.winner].nm} gewinnt`;
+}
+function viewMatchResult() {
+  const R = RES, c = R.cfg, st = R.st, ms = R.match || matchStats(st, c);
+  const w = st.winner, wp = w != null ? c.players[w] : null;
+  const meWon = wp && wp.k === 'me';
+  const sets = c.params.sets > 0;
+  const order = ms.map((m, i) => i).sort((a, b) => (ms[b].w - ms[a].w) || (sets ? ms[b].sets - ms[a].sets : 0) || (ms[b].legs - ms[a].legs) || ((ms[b].avg || 0) - (ms[a].avg || 0)));
+  const rowsH = order.map(i => {
+    const m = ms[i];
+    return `<tr class="${m.w ? 'win' : ''} ${m.k}"><th scope="row"><span class="mt-nm">${m.w ? icon('crown') : ''}${esc(m.nm)}</span><small>100+ ${m.h100} · 140+ ${m.h140} · 180 ${m.h180}</small></th><td>${sets ? m.sets + '/' : ''}${m.legs}</td><td>${fmt(m.avg)}</td><td>${fmt(m.f9)}</td><td>${m.dq != null ? fmt(m.dq, 0) + '%' : '–'}</td><td>${m.hf || '–'}</td></tr>`;
+  }).join('');
+  const h = R.aborted ? 'Abgebrochen' : meWon ? 'Gewonnen!' : `${esc(wp.nm)} gewinnt`;
+  const recs = R.newRecords.map(r => `<div>${icon('trophy')}<span>${RECORDS[r.key].label}</span><div style="border:0;padding:0;display:block;text-align:right"><b>${esc(RECORDS[r.key].f(r.v))}</b><small>vorher ${esc(RECORDS[r.key].f(r.prev))}</small></div></div>`).join('');
+  const sc = c.players.length === 2 && !R.aborted ? `<div class="scoreline num">${sets ? ms[0].sets : ms[0].legs}<span>:</span>${sets ? ms[1].sets : ms[1].legs}</div><p class="muted">${esc(c.players[0].nm)} – ${esc(c.players[1].nm)}${sets ? ' · Sets' : ' · Legs'}</p>` : `<p>${esc(c.title)} · ${esc(formatText(c.params))}</p>`;
+  return `<div class="result">
+    <div class="res-head">
+      <div class="res-icon ${R.aborted ? 'neutral' : meWon ? '' : 'neutral'}">${icon(R.aborted ? 'close' : 'crown')}</div>
+      <h1>${h}</h1>
+      ${sc}
+      <span class="pill brass">+${fmtI(R.xp)} XP · Rang ${rank(S.profile.xp)}</span>
+    </div>
+    <section class="card mtable-card"><span class="eyebrow">Match-Statistik</span>
+      <div class="mtable-wrap"><table class="tbl mtable"><thead><tr><th>Spieler</th><th>${sets ? 'S/L' : 'Legs'}</th><th>Ø</th><th>F9</th><th>Dop.</th><th>HF</th></tr></thead><tbody>${rowsH}</tbody></table></div>
+      <p class="faint" style="font-size:12px;margin-top:8px">Ø = 3-Dart-Schnitt · F9 = First 9 · Dop. = Doppelquote · HF = höchstes Finish. In deine Statistik fließen nur deine eigenen Würfe.</p>
+    </section>
+    ${recs ? `<section class="card"><span class="eyebrow">Neuer Rekord</span><div class="rec-list">${recs}</div></section>` : ''}
+    <div class="res-actions"><div class="btn-row"><button class="btn secondary" data-act="mp.new">${icon('users')}Neues Match</button><button class="btn primary" data-act="mp.rematch">${icon('refresh')}Revanche</button></div>
+    <button class="btn ghost" data-act="nav" data-arg="home">Zur Startseite</button></div>
+  </div>`;
+}
+
+const MP_ACT = {
+  'mp.opt': kv => { const [k, v] = kv.split('='); MPS[k] = /^\d+$/.test(v) ? +v : v; if (k === 'fmt') MPS.legs = v === 'bo' ? 3 : 2; render(); },
+  'mp.add': () => { const inp = $('#mpName'); if (inp && mpAddName(inp.value)) { render(); const n = $('#mpName'); if (n) n.focus(); } },
+  'mp.addGuest': nm => { if (mpAddName(nm)) render(); },
+  'mp.del': i => { const p = MPS.players[+i]; if (p && p.k !== 'me') { MPS.players.splice(+i, 1); uniqueBotNames(MPS.players); render(); } },
+  'mp.move': a => { const [i, d] = a.split(':').map(Number), j = i + d, P = MPS.players; if (j < 0 || j >= P.length) return; [P[i], P[j]] = [P[j], P[i]]; render(); },
+  'mp.botSheet': i => openBotSheet(+i),
+  'mp.editBot': i => openBotSheet(+i),
+  'mp.preset': a => { BOTD.avg = +a; BOTD.my = false; BOTD.dq = null; BOTD.info = null; sheetBody(botSheetHtml()); },
+  'mp.myLevel': () => { const d = myLevelData(); BOTD.my = true; BOTD.avg = d.avg; BOTD.dq = d.dq; BOTD.info = d; sheetBody(botSheetHtml()); },
+  'mp.botOk': () => {
+    const p = mkBotPlayer(BOTD.avg, BOTD.my ? BOTD.dq : null, BOTD.my);
+    if (BOTD.idx >= 0 && MPS.players[BOTD.idx]) MPS.players[BOTD.idx] = p;
+    else { if (MPS.players.length >= 8) { toast('Maximal 8 Spieler'); return; } MPS.players.push(p); }
+    uniqueBotNames(MPS.players);
+    closeLayer(); render();
+  },
+  'mp.start': () => startMatchFromSetup(),
+  'mp.fast': () => { if (!isMatch()) return; if (G.ui.hold) { endHold(); return; } G.ui.fast = true; clearTimeout(G.botT); G.botT = null; scheduleBot(); render(); },
+  'mp.new': () => { const c = RES && RES.cfg; openMatchSetup(c && c.mode === 'bot' ? 'bot' : 'mp'); if (c) { MPS.players = c.players.map(p => p.k === 'me' ? { nm: meName(), k: 'me' } : { ...p }); Object.assign(MPS, { start: c.params.start, dOut: c.params.dOut ? 'on' : 'off', dIn: c.params.dIn ? 'on' : 'off', fmt: c.params.fmt, legs: c.params.legs, sets: c.params.sets }); render(); } },
+  'mp.rematch': () => { const c = RES.cfg; startGame({ ...c, params: { ...c.params, first: (c.params.first + 1) % c.players.length } }); }
+};
