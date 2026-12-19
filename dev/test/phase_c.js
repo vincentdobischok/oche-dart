@@ -99,7 +99,7 @@ const DEMO = require('../qa/demo');
     const before = JSON.parse(await ls(p, 'oche.v1'));   // Stand wie vor Phase C (ohne die neuen Felder)
     await p.reload(); await wait(p, 450);
     ok('C1 Bestandsnutzer: kein Onboarding', await route(p) === 'home');
-    ok('C1 Bestandsnutzer: „Was ist neu“ einmal', (await p.locator('.sheet .news-list li').count()) === 6);
+    ok('C1 Bestandsnutzer: „Was ist neu“ einmal', (await p.locator('.sheet .news-list li').count()) === 9);   // Phase D: 3 neue + 6 aus Phase C
     await p.screenshot({ path: SHOT + 'news.png' });
     await act(p, 'closeSheet'); await p.reload(); await wait(p, 450);
     const s = await S(p);
@@ -128,7 +128,8 @@ const DEMO = require('../qa/demo');
     const home = await view(p);
     ok('C2 Start: Heute-Karte mit Plan und großem Start', (await p.locator('.today-card .plan-row').count()) >= 2 && (await p.locator('.today-card .big-go').count()) === 1);
     ok('C2 Start: „Nächstes Level“ + „Ganzer Pfad“', (await p.locator('.hero-card [data-act="openLevel"]').count()) === 1 && (await p.locator('.hero-card [data-act="nav"][data-arg="path"]').count()) === 1);
-    ok('C9 Start: Modus-Kacheln farbig mit Icon', (await p.locator('.quick .mode-tile').count()) === 6 && (await p.locator('.quick .mode-tile.m-x01 .mt-ic svg').count()) === 3 && (await p.locator('.quick .mode-tile.m-atc').count()) === 2 && (await p.locator('.quick .mode-tile.m-train').count()) === 1);
+    ok('C9 Start: Modus-Kacheln farbig mit Icon', (await p.locator('.quick .mode-tile').count()) === 10 && (await p.locator('.quick .mode-tile.m-x01 .mt-ic svg').count()) === 4 && (await p.locator('.quick .mode-tile.m-atc').count()) === 3 && (await p.locator('.quick .mode-tile.m-train').count()) === 1
+      && (await p.locator('.quick .mode-tile.m-cricket').count()) === 1 && (await p.locator('.quick .mode-tile.m-party').count()) === 1);   // Phase D: +Cricket, Around the Clock, Party-Spiele, Bot-Leiter
     ok('C5 Chips erklären sich (Streak/Sterne/Heute)', (await p.locator('.chip-row button.stat-chip').count()) === 3);
     await act(p, 'info', 'streak');
     ok('C5 Streak-Erklärung mit aktuell/Rekord/Joker', (await p.locator('.sheet .info3 > div').count()) === 3 && (await p.textContent('.sheet')).includes('Joker'));

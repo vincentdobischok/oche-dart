@@ -4,7 +4,7 @@ const { testHtml } = require('./harness');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto(await testHtml(['x01DartPreview'])); await p.waitForTimeout(300);
+  await p.goto(await testHtml(['x01DartPreview', 'partyCfg', 'partyAccepts', 'PR', 'PARTY_MODES', 'PM_MIN', 'pmMax'])); await p.waitForTimeout(300);
   const SEEDS = process.argv[2] ? [+process.argv[2]] : [1, 2, 3], STEPS = +(process.argv[3] || 10000);
   let bad = 0;
   for (const SEED of SEEDS) {
@@ -12,7 +12,7 @@ const { testHtml } = require('./harness');
     Math.random = window.T.mulberry32(SEED + 99991);   // feste Seeds auch für Zufalls-Checkouts
     const T = window.T, R = T.mulberry32(SEED), ri = n => Math.floor(R() * n), pick = a => a[ri(a.length)];
     const ALL = ['MISS', '25', 'BULL'].concat(...Array.from({ length: 20 }, (_, i) => ['S' + (i + 1), 'D' + (i + 1), 'T' + (i + 1)]));
-    const finds = []; let steps = 0, games = 0, undos = 0, replayChecks = 0;
+    const finds = []; let steps = 0, games = 0, party = 0, undos = 0, replayChecks = 0;
     const add = (kind, msg, ctx) => { if (finds.length < 60) finds.push({ kind, msg, ...ctx }); };
     function legInv(s, c, ctx) {
       const dOut = c.params.doubleOut !== false;
@@ -44,8 +44,27 @@ const { testHtml } = require('./harness');
       }
       if (c.type === 'multi') st.subs.forEach((s, i) => { const sc = c.params.stages[i]; if (sc.type === 'leg') legInv(s, sc, { ...ctx, stage: i }); });
       if (c.type === 'checkout' && !(st.rem >= 2 || st.i >= st.starts.length)) add('inv', 'Checkout-Rest ' + st.rem, ctx);
+      if (c.type === 'party') {   // Phase D: neue Modi
+        if (lg.sv.length || lg.dbl.length || lg.coD || lg.coL) add('inv', 'Party-Modus schreibt X01-Werte (sv/dbl/co)', ctx);
+        const me = c.players.findIndex(p => p.k === 'me');
+        if (me >= 0 && lg.darts !== st.pd[me]) add('inv', `Party: log.darts ${lg.darts} != pd ${st.pd[me]}`, ctx);
+        if (st.cur < 0 || st.cur >= st.n || (!st.done && st.out[st.cur])) add('inv', 'Party: cur ' + st.cur, ctx);
+        if (st.done && !(Array.isArray(st.win) && st.win.length && st.win.every(i => !st.out[i]))) add('inv', 'Party: done ohne gültigen Sieger', ctx);
+        if (st.vis.length >= 6) add('inv', 'Party: Aufnahme > 6 Darts', ctx);
+        const m = T.PR[c.mode].value(st, c, 0); if (m != null && !Number.isFinite(m)) add('inv', 'Party-Wert ' + m, ctx);
+        if (c.mode === 'killer' && st.lv.some(v => v < 0)) add('inv', 'Killer: Leben < 0', ctx);
+        if (c.mode === 'konter' && st.rem.some(v => v < 0 || v === 1)) add('inv', 'Konter: Rest ' + st.rem, ctx);
+        if (c.mode === 'clock' && st.prog.some(v => v > c.params.seq.length)) add('inv', 'ATC: Fortschritt > Länge', ctx);
+      }
     }
     function genEv(G) {
+      if (G.cfg.type === 'party') {
+        const c = G.cfg, st = G.st, p = c.players[st.cur], bot = p.k === 'bot';
+        let ev;
+        if (c.mode === 'konter' && st.ph === 'score' && st.vis.length === 0 && !bot && R() < .5) ev = { k: 'visit', s: R() < .05 ? pick([163, 181, -1, 2.5]) : ri(181) };
+        else { const aim = T.PR[c.mode].aim(st, c, st.cur, p) || 'T20'; ev = { k: 'dart', seg: R() < .5 ? aim : pick(ALL) }; if (bot) { ev.bot = 1; ev.x = ri(200) - 100; ev.y = ri(200) - 100; } }
+        return T.partyAccepts(st, ev, c) ? ev : null;   // UI: ungültige Eingabe → Fehlermeldung, kein Event
+      }
       const c = G.cfg; let a = T.active(G.st, c), ac = a.c, s = a.st;
       const isBot = c.type === 'match' && c.players[G.st.cur].k === 'bot';
       const inp = ac.type === 'quiz' ? 'quiz' : ac.type === 'bobs27' ? 'hpr' : ac.params.input || 'visit';
@@ -94,11 +113,15 @@ const { testHtml } = require('./harness');
         const n = 2 + ri(7), players = Array.from({ length: n }, (_, i) => i === 0 ? { nm: 'Du', k: 'me' } : R() < .4 ? { nm: 'Bot' + i, k: 'bot', avg: 20 + ri(91) } : { nm: 'G' + i, k: 'guest' });
         for (let i = players.length - 1; i > 0; i--) { const j = ri(i + 1); [players[i], players[j]] = [players[j], players[i]]; }
         cfg = T.cleanMatchCfg({ mode: 'mp', players, params: { start: pick([301, 501, 701]), dOut: R() < .85, dIn: R() < .2, fmt: pick(['bo', 'ft']), legs: 1 + ri(3), sets: pick([0, 0, 3]), first: ri(n) } });
+      } else if (r < .75) {   // Phase D: Spielmodi mit Gästen/Bots
+        const mode = pick(T.PARTY_MODES), n = T.PM_MIN[mode] + ri(Math.min(5, T.pmMax(mode)) - T.PM_MIN[mode] + 1);
+        const players = Array.from({ length: n }, (_, i) => i === 0 ? { nm: 'Du', k: 'me' } : R() < .4 ? { nm: 'Bot' + i, k: 'bot', avg: 20 + ri(91), sig: 20, sigD: 10 } : { nm: 'G' + i, k: 'guest' });
+        cfg = T.partyCfg(mode, players, { first: ri(n), v: pick(['std', 'ct', 'any', 'single', 'double', 'triple']), skip: R() < .5, bull: R() < .8, order: pick(['up', 'down', 'rnd']), rounds: pick([0, 5, 7, 10, 15, 20]), lives: pick([3, 5]), fmt: pick(['rounds', 'ft']), n: pick([3, 5, 10]), maxD: pick([6, 9, 12]), tpl: pick(['std', 'd18', 'own']), routes: R() < .5 ? [[pick(['D20', 'D1', 'BULL']), 'D10']] : [['X']] });
       } else if (r < .9) cfg = T.levelCfg(1 + ri(T.LEVELS.length));
       else cfg = T.freeCfg(pick(['atc', 'drill', 'bobs', 'ladder', 'random', 'score100', 'quiz', 'warmup', 'placement']));
       if (cfg.type === 'leg' && R() < .2) cfg.params.doubleIn = true;
       const G = { cfg, events: [], dart: R() < .5 };
-      G.st = T.mkState(cfg); games++;
+      G.st = T.mkState(cfg); games++; if (cfg.type === 'party') party++;
       return G;
     }
     const replay = G => { const st = T.mkState(G.cfg); for (const e of G.events) T.applyEv(st, e, G.cfg); return st; };
@@ -130,7 +153,7 @@ const { testHtml } = require('./harness');
         } else if (G.events.length > (G.cfg.type === 'match' ? 3000 * G.cfg.players.length : 3000)) { /* Matches mit bis zu 8 Spielern und Sets sind lang */ add('hang', 'Spiel endet nicht nach 3000 Events', { ...ctx, p: JSON.stringify(G.cfg.params), n: G.cfg.players && G.cfg.players.length, legW: JSON.stringify(G.st.legW), setW: JSON.stringify(G.st.setW), legNo: G.st.legNo }); G = newGame(); }
       } catch (e) { add('exception', e.message + ' @ ' + (e.stack || '').split('\n')[1], { ...ctx, events: JSON.stringify(G.events).slice(-600), cfgFull: JSON.stringify(G.cfg).slice(0, 600) }); G = newGame(); }
     }
-    return { steps, games, undos, replayChecks, finds };
+    return { steps, games, party, undos, replayChecks, finds };
   }, { SEED, STEPS });
   console.log(JSON.stringify({ seed: SEED, ...res, finds: undefined }));
   const seen = new Set();
