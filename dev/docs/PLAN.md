@@ -139,3 +139,6 @@ Quellen: docs/review/ux.md (UX-xx), features.md (Fxx), tech.md (Txx). Der Nutzer
    - UX-Matrix (360/390/430/Quer/Tablet × Dark/Light/System): kein Overflow, Touch ≥ 44 px, keine Konsolenfehler.
 2. Unabhängige QA-Prüfung.
 3. Deploy: PWA (Push auf main) und Claude-Artifact.
+
+## Nachtrag (nach Phase A)
+- **B8 Artifact-Backup:** In der Artifact-Variante das Backup als Datei über die Plattform-Funktion `downloads` anbieten: `const dl = await window.claude?.use?.('downloads')`. Ist das `null`, den Button ausblenden und auf die Zwischenablage zurückfallen. Sonst `await dl.save({filename:'oche-backup-JJJJ-MM-TT.json', data: jsonString})` nur auf Klick aufrufen, mit try/catch, denn der Nutzer kann ablehnen. Die Deklaration übernimmt der Orchestrator. Download-Code (`<a download>`/Blob) nur in der PWA-Variante ausführen bzw. ausliefern, damit die Artifact-Version keinen toten Download-Link enthält.
