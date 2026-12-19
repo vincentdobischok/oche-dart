@@ -132,6 +132,7 @@ textarea{ min-height:120px; resize:vertical; font-family:ui-monospace, Menlo, mo
 .icon{ width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
 .eyebrow{ font:600 12px/1 var(--f-ui); letter-spacing:.12em; text-transform:uppercase; color:var(--chalk-3); }
 .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+#srlive{ position:fixed; top:0; left:0; }
 .muted{ color:var(--chalk-2); }
 .faint{ color:var(--chalk-3); }
 
@@ -610,7 +611,7 @@ textarea{ min-height:120px; resize:vertical; font-family:ui-monospace, Menlo, mo
 .dlg .opts .key{ height:56px; }
 .dlg .acts{ display:flex; flex-direction:column; gap:var(--s2); }
 .toast{
-  position:absolute; left:50%; bottom:calc(var(--toast-b, 96px) + var(--safe-b)); transform:translateX(-50%); max-width:min(92vw,440px);
+  position:absolute; left:50%; width:max-content; bottom:calc(var(--toast-b, 96px) + var(--safe-b)); transform:translateX(-50%); max-width:min(92vw,440px);
   background:var(--surface-2); color:var(--chalk); border:1px solid var(--line-strong); border-radius:var(--r-md); padding:10px 14px;
   font:500 14px var(--f-ui); box-shadow:var(--sh-2); pointer-events:auto; display:flex; gap:12px; align-items:center; animation:dlgToast var(--t-med) var(--ease-out);
 }
@@ -805,20 +806,6 @@ textarea{ min-height:120px; resize:vertical; font-family:ui-monospace, Menlo, mo
   .bz-rest{ font-size:52px; }
 }
 
-/* Doppel-Abfrage */
-.dbl-dlg .eyebrow{ display:block; margin:4px 0 8px; }
-.dbl-keys{ display:grid; grid-template-columns:repeat(var(--n,4),1fr); gap:var(--s2); margin-bottom:var(--s3); }
-.dbl-keys .key{ height:64px; font-size:32px; }
-.dbl-keys.cd .key{ height:56px; font:700 18px var(--f-display); text-transform:uppercase; letter-spacing:.03em; }
-.dbl-keys.cd .key[aria-pressed="true"]{ background:var(--brass-soft); color:var(--brass-hi); box-shadow:inset 0 0 0 2px var(--brass); }
-.dbl-keys .dkey{ background:var(--hit-soft); color:var(--hit); }
-.dbl-wait{ text-align:center; font-size:14px !important; color:var(--chalk-3) !important; min-height:64px; display:grid; place-items:center; margin-bottom:var(--s3) !important; border:1.5px dashed var(--line-strong); border-radius:var(--r-md); }
-.dbl-darts{ display:flex; gap:6px; justify-content:center; margin:-6px 0 12px; }
-.dbl-darts span{ min-width:48px; height:34px; padding:0 8px; border-radius:var(--r-sm); display:grid; place-items:center; font:700 18px var(--f-display); background:var(--surface-2); color:var(--chalk-2); }
-.dbl-darts span.c{ background:var(--hit-soft); color:var(--hit); }
-.dbl-darts span.h{ background:var(--hit); color:light-dark(#fff, #08160F); }
-.dbl-dlg .acts .btn{ gap:8px; }
-
 /* Checkout: zweiter Weg */
 .co-alt{ display:flex; gap:4px; align-items:center; justify-content:center; flex-wrap:wrap; min-height:24px; font:500 13px var(--f-ui); color:var(--chalk-3); margin-top:-4px; }
 .co-alt span{ height:24px; min-width:34px; padding:0 7px; border-radius:6px; display:grid; place-items:center; font:700 14px var(--f-display); background:var(--surface-2); color:var(--chalk-2); }
@@ -856,6 +843,11 @@ textarea{ min-height:120px; resize:vertical; font-family:ui-monospace, Menlo, mo
 .pcard.big.off{ opacity:.72; }
 .pcard.big.off .pr{ color:var(--chalk-2); }
 .mzone.duo{ gap:4px; }
+/* 2 Spieler: „Jetzt wirft“ steht als Badge auf der aktiven Karte – Platz für die letzten Aufnahmen */
+.mzone.duo .now-throw{ display:none; }
+@media (max-height: 760px){
+  .mzone.duo .last-chips, .mzone.dart .last-chips{ display:none; }   /* kleine Höhen: Eingabe und Finish-Weg haben Vorrang */
+}
 .mzone.duo .mentry{ min-width:150px; }
 .mzone.duo .mentry .num{ font-size:56px; }
 @media (max-height: 760px){
@@ -925,6 +917,276 @@ textarea{ min-height:120px; resize:vertical; font-family:ui-monospace, Menlo, mo
 .about + .stack{ margin-top:var(--s4); }
 .err-card .acts .btn{ gap:8px; }
 
+/* =========================================================
+   PHASE B
+   ========================================================= */
+/* Spielfläche: Anzeige (play-main) + Eingabe-Deck. Hochformat untereinander, Quer/Tablet nebeneinander (B1) */
+.play-main{ flex:1; min-height:0; min-width:0; display:flex; flex-direction:column; position:relative; }
+
+/* Rest als Knopf (Großanzeige per Tipp, UX-09) */
+button.rest, button.pr{ color:inherit; background:none; border:0; padding:0 6px; border-radius:var(--r-md); cursor:pointer; font-family:var(--f-display); }
+button.rest:focus-visible, button.pr:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
+.pcard .pr{ text-align:left; padding:0; align-self:flex-start; min-height:44px; min-width:44px; }
+.pcard:not(.big) .pr{ margin:-9px 0; }   /* Tippfläche 44 px, ohne die kompakte Karte höher zu machen */
+.rest-wrap{ position:relative; display:flex; justify-content:center; }
+
+/* Geworfener Wert groß einblenden (UX-08) */
+.tflash{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); pointer-events:none; z-index:4;
+  font:800 88px/0.82 var(--f-display); font-variant-numeric:tabular-nums; color:var(--chalk-2); white-space:nowrap;
+  animation:tflash 1400ms var(--ease-out) both; }
+.tflash.hi{ color:var(--brass-hi); }
+.tflash.b{ color:var(--miss); font-size:56px; text-transform:uppercase; letter-spacing:.04em; }
+.tflash.c{ color:var(--hit); font-size:56px; text-transform:uppercase; letter-spacing:.04em; }
+.pcard .tflash{ font-size:44px; left:auto; right:10px; top:auto; bottom:4px; transform:none; animation-name:tflashC; }
+.pcard .tflash.b, .pcard .tflash.c{ font-size:24px; }
+.pcard.big .tflash{ font-size:56px; top:22px; bottom:auto; }
+@media (max-height: 700px){   /* kleine Höhen: Einblendung bleibt im Spielbereich */
+  .tflash{ font-size:64px; }
+  .tflash.b, .tflash.c{ font-size:44px; }
+}
+.pcard{ position:relative; }
+/* Während der Einblendung tritt der Rest kurz zurück und erscheint danach mit dem neuen Wert */
+.rest-wrap.tf .rest, .pcard.tf .pr{ animation:tfRest 1400ms var(--ease-out) both; animation-delay:var(--tfd, 0ms); }
+@keyframes tflash{
+  0%{ opacity:0; transform:translate(-50%,-40%) scale(.92); }
+  10%{ opacity:1; transform:translate(-50%,-50%) scale(1); }
+  58%{ opacity:1; transform:translate(-50%,-50%) scale(1); }
+  80%{ opacity:0; transform:translate(-50%,-80%) scale(.7); }
+  100%{ opacity:0; transform:translate(-50%,-80%) scale(.7); }
+}
+@keyframes tflashC{ 0%{ opacity:0 } 10%{ opacity:1 } 60%{ opacity:1 } 85%,100%{ opacity:0 } }
+@keyframes tfRest{ 0%{ opacity:1 } 8%{ opacity:0 } 60%{ opacity:0; transform:scale(.94) } 85%,100%{ opacity:1; transform:none } }
+.pcard.tf .pr{ animation-name:tfRestC; }
+@keyframes tfRestC{ 0%,100%{ opacity:1 } 10%,60%{ opacity:.25 } }
+
+/* „Letzte“ Aufnahmen des Spielers am Zug */
+.last-chips{ display:flex; align-items:center; gap:4px; min-height:24px; }
+.last-chips .eyebrow{ font-size:11px; margin-right:2px; }
+.last-chips i{ font:700 15px var(--f-display); font-style:normal; font-variant-numeric:tabular-nums; min-width:34px; height:24px; padding:0 6px; border-radius:6px; display:grid; place-items:center; background:var(--surface-2); color:var(--chalk-2); }
+.last-chips i.hi{ color:var(--brass-hi); }
+.last-chips i.b{ color:var(--miss); }
+.last-chips i.c{ color:var(--hit); }
+
+/* Schnelltasten: Rest-Chip und Setup-Werte im Finish (B5) */
+.chips button{ display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1; gap:1px; }
+.chips button small{ font:600 10px/1 var(--f-ui); letter-spacing:.04em; color:var(--chalk-3); text-transform:uppercase; }
+.chips button.co{ background:var(--hit-soft); color:var(--hit); border-color:color-mix(in srgb, var(--hit) 45%, transparent); }
+.chips button.co small{ color:var(--hit); }
+.chips button.setup{ color:var(--chalk); }
+
+/* Undo-Taste mit Wert, Backspace-Taste (UX-06) */
+.key.del{ flex-direction:column; gap:0; }
+.key .ul{ font:700 12px/1 var(--f-ui); color:var(--chalk-3); letter-spacing:.02em; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.key.del .ul{ margin-top:2px; }
+
+/* Inline-Doppel-Abfrage (B2) */
+.dbl-row{ background:var(--brass-soft); border:1.5px solid color-mix(in srgb, var(--brass) 55%, transparent); border-radius:var(--r-lg);
+  padding:10px 10px 10px; margin-bottom:var(--s2); animation:dqIn var(--t-med) var(--ease-out); }
+@keyframes dqIn{ from{ opacity:0; transform:translateY(6px) } }
+.dq-h{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:0 2px 8px; min-width:0; }
+.dq-h b{ font:700 19px/1.1 var(--f-display); text-transform:uppercase; letter-spacing:.03em; color:var(--brass-hi); white-space:nowrap; }
+.dq-h > span{ font:500 13px/1.2 var(--f-ui); color:var(--chalk-2); text-align:right; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.dq-darts{ display:flex; gap:4px; }
+.dq-darts i{ font:700 15px var(--f-display); font-style:normal; min-width:34px; height:24px; padding:0 6px; border-radius:6px; display:grid; place-items:center; background:var(--surface-1); color:var(--chalk-2); }
+.dq-darts i.c{ background:var(--hit-soft); color:var(--double); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--double) 50%, transparent); }
+.dq-darts i.h{ background:var(--hit); color:light-dark(#fff, #08160F); }
+.dq-keys{ display:grid; grid-template-columns:repeat(var(--n,4),1fr); gap:var(--s2); }
+.dq-keys .key{ height:56px; font-size:30px; background:var(--surface-1); box-shadow:0 2px 0 color-mix(in srgb, var(--brass) 40%, transparent); }
+.dq-keys .key.cd{ font:700 19px var(--f-display); text-transform:uppercase; letter-spacing:.03em; }
+.dq-keys .key:active{ background:var(--brass); color:var(--on-brass); }
+.deck.asking .seg{ opacity:.45; }
+.pad.locked, .keys.locked{ position:relative; }
+.pad.locked > .key:disabled, .keys.locked > .key:disabled{ opacity:.32; box-shadow:none; }
+.deck .key:disabled{ cursor:not-allowed; }
+.lock-hint{ position:absolute; left:50%; top:38%; transform:translate(-50%,-50%); display:flex; align-items:center; gap:8px; white-space:nowrap;
+  padding:8px 14px; border-radius:var(--r-pill); background:var(--surface-3); color:var(--chalk); border:1px solid var(--line-strong);
+  font:600 14px var(--f-ui); box-shadow:var(--sh-2); pointer-events:none; }
+.lock-hint .icon{ width:16px; height:16px; color:var(--brass); }
+.key.back{ color:var(--chalk); border-color:var(--brass); flex-direction:row; gap:6px; font-size:15px; }
+.key.back .ul{ font:600 15px var(--f-ui); color:inherit; }
+
+/* Großanzeige (UX-09) */
+.bigview{ flex:1; min-height:0; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(8px, 2.4vh, 22px);
+  padding:var(--s4) var(--s4) calc(var(--s6) + var(--safe-b)); color:var(--chalk); text-align:center; position:relative; z-index:1; }
+.bv-name{ display:flex; flex-direction:column; align-items:center; gap:4px; max-width:100%; min-width:0; }
+.bv-name b{ display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:700 clamp(24px, 4.4vh, 40px)/1 var(--f-display); text-transform:uppercase; letter-spacing:.03em; color:var(--brass-hi); }
+.bv-rest{ font:800 clamp(120px, 34vh, 380px)/0.8 var(--f-display); letter-spacing:-.02em; }
+.bv-co{ gap:6px; max-width:100%; }
+.bv-co span{ height:clamp(40px, 6.5vh, 64px); min-width:clamp(56px, 9vh, 96px); padding:0 8px; font-size:clamp(24px, 4.2vh, 40px); border-radius:var(--r-md); }
+.bv-co em.co-l{ font-size:13px; }
+.bv-alt{ font-size:15px; }
+.bv-opp{ display:flex; align-items:baseline; gap:12px; padding:8px 18px; border-radius:var(--r-pill); background:var(--surface-1); border:1px solid var(--line); }
+.bv-opp span{ font:600 16px var(--f-ui); color:var(--chalk-2); }
+.bv-opp b{ font:800 36px/1 var(--f-display); color:var(--chalk-2); }
+.bv-hint{ display:flex; align-items:center; gap:6px; font:500 13px var(--f-ui); color:var(--chalk-3); }
+.bv-hint .icon{ width:16px; height:16px; }
+
+/* 2 Spieler: Gegnerrest voll deckend lesbar (B4) */
+.pcard.big.off{ opacity:1; background:var(--surface-1); }
+.pcard.big.off .pr{ color:var(--chalk-2); }
+.pcard.big.off .pn{ color:var(--chalk-2); }
+
+/* Erfolgs-Momente (UX-07): dezent, blockiert nie */
+.moment{ position:absolute; inset:0; display:flex; align-items:flex-start; justify-content:center; padding-top:calc(var(--safe-t) + 18vh); pointer-events:none; z-index:30; }
+.mo-band{ min-width:min(88vw, 360px); padding:14px 28px 16px; display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center;
+  background:linear-gradient(180deg, var(--surface-1), var(--bg));
+  border-top:1px solid color-mix(in srgb, var(--brass) 70%, transparent); border-bottom:1px solid color-mix(in srgb, var(--brass) 70%, transparent);
+  box-shadow:0 18px 60px rgb(0 0 0 / .35), 0 0 0 100vmax color-mix(in srgb, var(--bg) 28%, transparent);
+  animation:moIn 1900ms var(--ease-out) both; }
+.m-ton{ padding-top:calc(var(--safe-t) + 9vh); }
+.m-ton .mo-band{ animation-duration:1200ms; min-width:0; padding:8px 22px 10px; flex-direction:row; align-items:baseline; gap:12px; border-radius:var(--r-pill);
+  border:1px solid color-mix(in srgb, var(--brass) 60%, transparent); box-shadow:var(--sh-2); }
+.m-ton .mo-sub{ font-size:13px; }
+.m-hf .mo-band{ animation-duration:2200ms; }
+.mo-ey{ font:700 13px/1 var(--f-ui); letter-spacing:.32em; text-transform:uppercase; color:var(--brass); padding-left:.32em; }
+.mo-num{ font:800 88px/0.9 var(--f-display); color:var(--chalk); letter-spacing:-.01em; }
+.m-180 .mo-num, .m-hf .mo-num{ background:linear-gradient(180deg, var(--brass-hi), var(--brass)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.m-ton .mo-num{ font-size:44px; }
+.m-ton .mo-ey{ font-size:12px; letter-spacing:.2em; }
+.mo-route{ display:flex; gap:6px; }
+.mo-route i{ font:700 18px var(--f-display); font-style:normal; min-width:44px; height:28px; padding:0 8px; display:grid; place-items:center; border-radius:6px; background:var(--surface-2); color:var(--chalk); }
+.mo-route i.t{ color:var(--triple); } .mo-route i.d{ color:var(--double); }
+.mo-sub{ font:600 14px var(--f-ui); color:var(--chalk-2); }
+@keyframes moIn{
+  0%{ opacity:0; transform:scaleX(.6); }
+  14%{ opacity:1; transform:none; }
+  80%{ opacity:1; }
+  100%{ opacity:0; }
+}
+@media (prefers-reduced-motion: reduce){
+  .mo-band, .dbl-row{ animation:none !important; }
+}
+
+/* Ergebnis: Finish-Karte */
+.finish-card .eyebrow{ display:flex; align-items:center; gap:6px; }
+.finish-card .eyebrow .icon{ width:16px; height:16px; color:var(--brass); }
+.fc-row{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+.fc-num{ font:800 52px/0.9 var(--f-display); color:var(--brass-hi); }
+.fc-darts{ display:flex; gap:6px; }
+.fc-darts b{ font:700 20px var(--f-display); min-width:48px; height:34px; padding:0 8px; display:grid; place-items:center; border-radius:var(--r-sm); background:var(--surface-2); }
+.fc-darts b.d{ background:var(--hit-soft); color:var(--double); }
+.fc-n{ font:600 14px var(--f-ui); color:var(--chalk-2); margin-left:auto; }
+.chance-note{ font-size:13px; margin-top:calc(var(--s1) * -1); }
+
+/* Einstellungen: Gruppen, Stimme, Aufnahmen */
+.set-card > .eyebrow{ margin-bottom:2px; }
+.set-row.col{ flex-direction:column; align-items:stretch; gap:10px; }
+.set-row.col .seg{ min-width:0; }
+.voice-row{ flex-wrap:wrap; }
+.voice-ctl{ display:flex; gap:8px; align-items:center; flex:1; justify-content:flex-end; min-width:0; }
+.voice-ctl select{ min-height:44px; max-width:190px; flex:1; min-width:0; border-radius:var(--r-sm); background:var(--surface-2); color:var(--chalk); border:1px solid var(--line-strong); padding:0 10px; font:500 14px var(--f-ui); }
+.voice-ctl .btn{ width:auto; padding:0 14px; flex:none; }
+.rec-intro{ font-size:14px; margin-bottom:var(--s3); }
+.rec-now{ display:flex; flex-direction:column; align-items:center; gap:6px; padding:var(--s4); border-radius:var(--r-lg); background:var(--surface-2); margin-bottom:var(--s3); text-align:center; }
+.rec-now .num{ font:800 44px/1 var(--f-display); }
+.rec-now.on{ background:var(--miss-soft); box-shadow:inset 0 0 0 2px var(--miss); }
+.rec-btn{ gap:8px; }
+.rec-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(64px, 1fr)); gap:6px; margin:var(--s3) 0; }
+.rec-grid button{ min-height:44px; border-radius:var(--r-sm); background:var(--surface-2); font:700 16px var(--f-display); color:var(--chalk-3); border:1.5px solid transparent; }
+.rec-grid button.has{ color:var(--hit); border-color:color-mix(in srgb, var(--hit) 45%, transparent); }
+.rec-grid button[aria-pressed="true"]{ border-color:var(--brass); color:var(--brass-hi); }
+
+/* Farbenblind-Modus (B7): Blau/Orange statt Grün/Rot, zusätzlich Glyphen */
+:root[data-cb="1"]{
+  --hit:       light-dark(#1F5FB8, #6FA8FF);
+  --hit-soft:  light-dark(#DCE8F8, #14213A);
+  --miss:      light-dark(#A84B00, #FF9F43);
+  --miss-soft: light-dark(#F8E6D6, #33210F);
+}
+:root[data-cb="1"] .flash-ok::after{ content:" ✓"; font-size:.4em; vertical-align:top; }
+:root[data-cb="1"] .flash-bad::after{ content:" ✕"; font-size:.4em; vertical-align:top; }
+:root[data-cb="1"] .co-chips span.d::before, :root[data-cb="1"] .pco span.d::before{ content:"◆"; font-size:.55em; margin-right:3px; }
+:root[data-cb="1"] .vlist b.b::before, :root[data-cb="1"] .last-chips i.b::before{ content:"✕ "; }
+:root[data-cb="1"] .vlist b.c::before, :root[data-cb="1"] .last-chips i.c::before{ content:"✓ "; }
+.co-chips span.d, .pco span.d{ display:flex; align-items:center; justify-content:center; }
+
+/* ---------- B1: Quer- und Tablet-Layouts (zwei Spalten) ---------- */
+@media (orientation: landscape) and (min-aspect-ratio: 4/3), (min-width: 768px) and (min-height: 600px){
+  #app.playing{ max-width:1440px; }
+  #view.play{ flex-direction:row; }
+  #view.play > .play-main{ flex:1 1 0; }
+  #view.play > .deck{ flex:0 0 clamp(340px, 42%, 540px); align-self:stretch; display:flex; flex-direction:column; justify-content:center;
+    border-top:0; border-left:1px solid var(--line); border-radius:var(--r-xl) 0 0 var(--r-xl);
+    padding:var(--s3) calc(var(--s3) + env(safe-area-inset-right, 0px)) calc(var(--s3) + var(--safe-b)) var(--s3); overflow:hidden; }
+  #view.play > .deck .chips, #view.play > .deck .mult-row, #view.play > .deck .seg, #view.play > .deck .dbl-row{ flex:none; }
+  .play-main .x01, .play-main .mzone, .play-main .visit{ justify-content:center; }
+  .play-main .vlist{ display:none; }
+}
+/* Tablets (beide Ausrichtungen): größere Tasten und Zahlen */
+@media (min-width: 768px) and (min-height: 600px){
+  #view.play > .deck .key{ height:64px; font-size:28px; }
+  #view.play > .deck .pad .key{ height:72px; font-size:32px; }
+  #view.play > .deck .chips button{ height:52px; font-size:20px; }
+  #view.play > .deck .mult-row button{ height:56px; }
+  #view.play > .deck .key.ghost{ font-size:16px; }
+  #view.play > .deck .dq-keys .key{ height:72px; font-size:34px; }
+  .play-main .x01 .rest{ font-size:min(200px, 22vh); }
+  .play-main .x01.compact .rest, .play-main .x01.dart .rest{ font-size:min(160px, 18vh); }
+  .play-main .mzone .rest{ font-size:min(160px, 18vh); }
+  .play-main .pcard.big .pr{ font-size:min(96px, 10vh); }
+  .play-main .co-chips span{ height:40px; min-width:60px; font-size:22px; }
+  .play-main .dart-slot{ height:56px; width:96px; font-size:28px; }
+  .play-main .live b{ font-size:28px; }
+}
+/* Telefon quer (niedrig): alles ohne Scrollen, Tasten ≥ 44 px */
+@media (orientation: landscape) and (max-height: 500px){
+  .topbar{ min-height:44px; padding:6px var(--s4) 2px; }
+  .topbar .title h1{ font-size:18px; }
+  .topbar .title .eyebrow{ margin-bottom:1px; font-size:11px; }
+  #view.play > .deck{ padding:6px 8px calc(6px + var(--safe-b)) 8px; justify-content:flex-end; }
+  #view.play > .deck .seg{ padding:2px; margin-bottom:4px; }
+  #view.play > .deck .seg button{ min-height:44px; }
+  #view.play > .deck .key, #view.play > .deck .pad .key, #view.play > .deck .mult-row button, #view.play > .deck .chips button, #view.play > .deck .dq-keys .key{ height:44px; }
+  #view.play > .deck .keys, #view.play > .deck .pad, #view.play > .deck .chips, #view.play > .deck .dq-keys{ gap:4px; }
+  #view.play > .deck .chips, #view.play > .deck .mult-row{ margin-bottom:4px; }
+  #view.play > .deck .big-keys .key{ height:64px; }
+  #view.play > .deck .dbl-row{ padding:6px 8px; margin-bottom:4px; }
+  #view.play > .deck .dq-h{ margin-bottom:4px; }
+  #view.play > .deck .dq-h b{ font-size:16px; }
+  #view.play > .deck .dq-keys .key{ font-size:24px; }
+  #view.play > .deck .chips button small{ display:none; }
+  .play-main .x01{ gap:6px; padding-top:0; }
+  .play-main .x01 .rest{ font-size:min(112px, 27vh); }
+  .play-main .x01.compact .rest, .play-main .x01.dart .rest{ font-size:min(96px, 22vh); }
+  .play-main .entry .num{ font-size:min(64px, 15vh); }
+  .play-main .entry .caret{ height:min(44px, 10vh); }
+  .play-main .live{ display:none; }
+  .play-main .dart-slot{ height:40px; }
+  .play-main .co-chips{ min-height:28px; }
+  .play-main .co-chips span{ height:28px; }
+  .play-main .co-alt{ display:none; }
+  .play-main .mzone{ gap:4px; padding:4px var(--s4); }
+  .play-main .mzone .rest{ font-size:min(80px, 19vh); }
+  .play-main .mzone .now-throw{ display:none; }
+  .play-main .mentry .num{ font-size:36px; }
+  .play-main .mentry .eyebrow{ display:none; }
+  .play-main .pcard.big{ padding:6px 10px; gap:2px; }
+  .play-main .pcard.big .pr{ font-size:min(52px, 12vh); }
+  .play-main .pcard.big .pm:not(:last-child){ display:none; }
+  .play-main .pcard.big .pco-wrap{ min-height:0; }
+  .play-main .pco.alt{ display:none; }
+  .play-main .last-chips{ display:none; }
+  .play-main .task{ padding:4px var(--s4); }
+  .play-main .turns{ margin-top:4px; }
+  .play-main .visit .total{ font-size:min(80px, 19vh); }
+  .play-main .target-zone .tz-big{ font-size:min(64px, 15vh); }
+  .play-main .mini-board{ width:min(120px, 28vh); height:min(120px, 28vh); }
+  .bigview{ gap:6px; padding-bottom:var(--s3); }
+  .bv-rest{ font-size:min(200px, 44vh); }
+  .moment{ padding-top:12vh; }
+}
+/* Große Tablets: Deck füllt die Höhe, Tasten in Daumennähe unten */
+@media (min-width: 768px) and (min-height: 900px){
+  #view.play > .deck{ justify-content:flex-end; padding-bottom:calc(var(--s6) + var(--safe-b)); }
+  #view.play > .deck .key{ height:84px; font-size:32px; }
+  #view.play > .deck .pad .key{ height:104px; font-size:40px; }
+  #view.play > .deck .chips button{ height:60px; font-size:22px; }
+  #view.play > .deck .mult-row button{ height:64px; font-size:20px; }
+  #view.play > .deck .dq-keys .key{ height:88px; font-size:38px; }
+  #view.play > .deck .big-keys .key{ height:120px; font-size:40px; }
+  #view.play > .deck .seg button{ min-height:52px; font-size:16px; }
+}
+
 </style>
 </head>
 <body>
@@ -932,6 +1194,7 @@ textarea{ min-height:120px; resize:vertical; font-family:ui-monospace, Menlo, mo
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-backspace" viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9.5l-5 5M12 9.5l5 5"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
@@ -977,11 +1240,12 @@ textarea{ min-height:120px; resize:vertical; font-family:ui-monospace, Menlo, mo
   </nav>
 </div>
 <div id="layer" aria-live="polite"></div>
+<div id="srlive" class="sr" role="status" aria-live="polite"></div>
 
 <script>
 {
 'use strict';
-const APP_BUILD = 'f40eb8eaed';
+const APP_BUILD = 'a55bad1a1e';
 /* ===== Daten: 300 Level (aus levels.json) ===== */
 const LEVELS = [
 {"n":1,"type":"score_total","title":"26 Punkte mit 3 Darts","desc":"Eine Aufnahme (3 Darts) auf die 20: mind. 26 Punkte.","params":{"visits":1,"input":"visit"},"pass":{"metric":"sum","op":">=","stars":[26,31,36]}},
@@ -1456,13 +1720,142 @@ const I18N = {
     'about.licenses.text': 'Schriften Barlow und Barlow Condensed © The Barlow Project Authors, SIL Open Font License 1.1. Checkout-Tabellen und Level selbst erstellt.',
     'about.ofl': 'Lizenztext (OFL)',
     'about.storage': 'Datenhaltung',
-    'about.close': 'Schließen'
+    'about.close': 'Schließen',
+    // Phase B
+    'auto.hint': 'Im Finish: Dart für Dart – genauer für deine Doppelquote.',
+    'auto.always': 'Immer Summe',
+    'big.rest': 'Rest {n} – Großanzeige',
+    'big.restOf': '{name}: Rest {n} – Großanzeige',
+    'big.close': 'Tippen, um zur Eingabe zurückzukehren',
+    'big.hint': 'Tippen, um zur Eingabe zurückzukehren',
+    'big.throws': 'Jetzt wirft',
+    'tf.bust': 'Bust',
+    'tf.check': 'Check',
+    'chip.check': 'Check',
+    'chip.check.aria': 'Rest {n} checken',
+    'chip.setup.aria': '{n} – lässt {leave}',
+    'undo.bust': 'Bust',
+    'undo.aria': '{what} zurücknehmen',
+    'undo.visit': 'Aufnahme {what}',
+    'undo.dart': 'Dart {what}',
+    'undo.input': 'Eingabe',
+    'undo.done': '{what} zurückgenommen',
+    'undo.restore': 'Wiederherstellen',
+    'undo.restored': 'Wiederhergestellt',
+    'dq.title': 'Darts aufs Doppel?',
+    'dq.sub': 'Rest {pre} · {s} geworfen',
+    'dq.bust.title': 'Überworfen – aufs Doppel?',
+    'dq.bust.sub': 'Rest bleibt {pre}',
+    'dq.co.title': 'Gecheckt! Wie viele Darts?',
+    'dq.co.sub': '{pre} ausgemacht',
+    'dq.ofThem': 'Davon aufs Doppel?',
+    'dq.coSub.one': '1 Dart · {pre} ausgemacht',
+    'dq.coSub.other': '{n} Darts · {pre} ausgemacht',
+    'dq.hit.title': 'Gecheckt! Darts aufs Doppel?',
+    'dq.dart1': '1 Dart',
+    'dq.darts': '{n} Darts',
+    'dq.back': 'Zurück',
+    'dq.back.aria': 'Zurück – Aufnahme zurücknehmen',
+    'dq.locked': 'Erst oben antippen',
+    'dq.first': 'Erst die Doppel-Frage beantworten',
+    'last': 'Letzte',
+    'last.aria': 'Letzte Aufnahmen',
+    'mo.180': 'Maximum',
+    'mo.ton': 'Ton+',
+    'mo.hf': 'High Finish',
+    'sr.rest': 'Rest {n}',
+    'sr.sug': 'Weg {route}',
+    'sr.turn': '{name} ist dran',
+    'call.noscore': 'Kein Score',
+    'call.180': 'Einhundertachtzig!',
+    'call.bust': 'Bust',
+    'call.gameshot': 'Game shot!',
+    'call.gameshot.leg': 'Game shot – und das Leg!',
+    'call.gameshot.match': 'Game shot – und das Match!',
+    'call.need': 'Du brauchst {n}',
+    'call.needName': '{name}, du brauchst {n}',
+    'rec.eyebrow': 'Caller · nur in der App',
+    'rec.title': 'Eigene Ansagen',
+    'rec.intro': 'Sprich die Ansagen selbst ein. Wo noch keine Aufnahme existiert, spricht die Stimme des Geräts.',
+    'rec.now': 'Jetzt aufnehmen',
+    'rec.say': 'Sag: „{text}“',
+    'rec.start': 'Aufnehmen',
+    'rec.stop': 'Stopp',
+    'rec.play': 'Abspielen',
+    'rec.del': 'Löschen',
+    'rec.next': 'Nächste Ansage',
+    'rec.count': '{n} von {total} aufgenommen',
+    'rec.has': 'aufgenommen',
+    'rec.export': 'Ansagen sichern',
+    'rec.import': 'Ansagen laden',
+    'rec.done': 'Fertig',
+    'rec.saved': '{what} gespeichert',
+    'rec.deleted': '{what} gelöscht',
+    'rec.fail': 'Aufnahme konnte nicht gespeichert werden',
+    'rec.denied': 'Kein Zugriff aufs Mikrofon',
+    'rec.exported': '{n} Ansagen gesichert',
+    'rec.exportFail': 'Sichern ist hier nicht möglich',
+    'rec.imported': '{n} Ansagen geladen',
+    'rec.importFail': 'Das ist keine Oche-Ansagen-Datei',
+    'rec.gameshot': 'Game shot',
+    'rec.bust': 'Bust',
+    'rec.need': 'Du brauchst …',
+    'rec.zero': '0 · Kein Score',
+    'set.game': 'Spiel',
+    'set.sound': 'Ton & Caller',
+    'set.look': 'Darstellung & Gerät',
+    'set.input': 'Eingabe-Standard',
+    'set.dbl': 'Doppelquote erfassen',
+    'set.dbl.sub.exact': 'Fragt nach jeder Aufnahme mit Doppel-Chance',
+    'set.dbl.sub.co': 'Fragt nur beim Checkout – Statistik zeigt Chancen-%',
+    'set.dbl.sub.off': 'Keine Doppel-Frage – Statistik zeigt Chancen-%',
+    'set.dbl.exact': 'Genau',
+    'set.dbl.co': 'Nur Checkout',
+    'set.dbl.off': 'Aus',
+    'set.guests': 'Gäste nach Doppeln fragen',
+    'set.guests.sub': 'Multiplayer; Darts beim Checkout werden weiter abgefragt',
+    'set.autoDart': 'Im Finish Dart für Dart',
+    'set.autoDart.sub': 'Ab Rest 40 automatisch Dart-Eingabe',
+    'set.caller': 'Caller',
+    'set.caller.sub': 'Sagt jede Aufnahme an',
+    'set.caller.na': 'Sprachausgabe von diesem Browser nicht unterstützt',
+    'set.caller.off': 'Aus',
+    'set.caller.score': 'Score',
+    'set.caller.rest': 'Score + Rest',
+    'set.callerLang': 'Sprache der Ansage',
+    'set.voice': 'Stimme',
+    'set.voice.auto': 'Automatisch',
+    'set.test': 'Probe',
+    'set.rec': 'Eigene Ansagen',
+    'set.rec.sub': '{n} Aufnahmen · sonst spricht die Gerätestimme',
+    'set.moments': 'Erfolgs-Momente',
+    'set.moments.sub': '180, Ton+ und High Finish groß einblenden',
+    'set.sfx': 'Töne',
+    'set.sfx.sub': 'Kurzer Klang bei 180, Ton+ und High Finish',
+    'set.cb': 'Farbenblind-Modus',
+    'set.cb.sub': 'Blau und Orange statt Grün und Rot',
+    'stat.chance': 'Chancen-Quote',
+    'stat.chance.short': 'Chancen',
+    'stat.chance.note': 'Doppelquote-Erfassung „{mode}“: Statt der Checkout-Quote (Treffer pro Doppel-Dart) zählt die Chancen-Quote – Checkouts pro Aufnahme mit checkbarem Rest.',
+    'data.dlFail': 'Backup nicht gespeichert',
+    'data.copyBtn': 'Backup kopieren',
+    'res.finish': 'Finish',
+    'res.finish.darts.one': '1 Dart',
+    'res.finish.darts.other': '{n} Darts'
   },
   en: {
     'co.now': 'now',
     'co.next': 'next',
     'co.or': 'or:',
-    'co.or.short': 'or'
+    'co.or.short': 'or',
+    'call.noscore': 'No score',
+    'call.180': 'One hundred and eighty!',
+    'call.bust': 'Bust',
+    'call.gameshot': 'Game shot!',
+    'call.gameshot.leg': 'Game shot, and the leg!',
+    'call.gameshot.match': 'Game shot, and the match!',
+    'call.need': 'You require {n}',
+    'call.needName': '{name}, you require {n}'
   }
 };
 const LANG = 'de';              // später: S.profile.settings.lang || navigator.language
@@ -1487,8 +1880,6 @@ const GAME_KEY = 'oche.v1.game';
 const BOGEYS = [159, 162, 163, 165, 166, 168, 169];
 const IMPOSSIBLE_VISITS = [163, 166, 169, 172, 173, 175, 176, 178, 179];
 const SUM_CHIPS = [26, 40, 41, 45, 60, 81, 85, 100, 140, 180];   // 2 Reihen à 5
-const SUM_CHIPS_X01 = [26, 41, 45, 60, 81, 85, 100, 140, 180];   // + Bust = 2 Reihen à 5
-const HOT_CHIPS = [26, 45, 60];
 const NUM_ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
 const ALL_DOUBLES = Array.from({ length: 20 }, (_, i) => 'D' + (i + 1)).concat(['BULL']);
 const KEEP_SESSIONS = 60;
@@ -1631,7 +2022,10 @@ function suggestion(r, k = 3) {
 function freshState() {
   return {
     v: 1, updatedAt: 0, resetAt: 0,   // resetAt: Zeitpunkt von Reset/Import – ältere Stände werden beim Zusammenführen verworfen
-    profile: { name: '', xp: 0, settings: { dailyGoal: 150, defaultInput: 'visit', theme: 'system', checkoutHint: true, bullFinish: 'normal', wake: true }, placement: null, lastBackupAt: 0, backupN: 0, backupSnooze: 0, hintInstall: 0 },
+    profile: { name: '', xp: 0, settings: { dailyGoal: 150, defaultInput: 'visit', theme: 'system', checkoutHint: true, bullFinish: 'normal', wake: true,
+      // Phase B: Doppel-Abfrage, Finish-Automatik, Ton & Caller, Darstellung
+      dblMode: 'exact', askGuests: true, autoDart: true, caller: 'off', callerLang: 'de', callerVoice: '', moments: true, sfx: false, cb: false },
+      placement: null, lastBackupAt: 0, backupN: 0, backupSnooze: 0, hintInstall: 0, hintAutoDart: 0 },
     levels: {}, sessions: [], agg: {}, records: {}, tipsShown: {}, lastTrain: {},
     days: {},      // schlanke Tageskarte {Tag: [Darts, Level]} für Tage, deren Aggregate auf Monate verdichtet sind (Streak, Kalender)
     sq: [],        // IDs der zuletzt verdichteten Sessions (für das Zusammenführen von Ständen, T10/T19)
@@ -1714,6 +2108,12 @@ function migrate(d) {
   if (['system', 'light', 'dark'].includes(ps.theme)) set.theme = ps.theme;
   if (typeof ps.checkoutHint === 'boolean') set.checkoutHint = ps.checkoutHint;
   if (typeof ps.wake === 'boolean') set.wake = ps.wake;
+  if (['exact', 'co', 'off'].includes(ps.dblMode)) set.dblMode = ps.dblMode;
+  for (const k of ['askGuests', 'autoDart', 'moments', 'sfx', 'cb']) if (typeof ps[k] === 'boolean') set[k] = ps[k];
+  if (['off', 'score', 'rest'].includes(ps.caller)) set.caller = ps.caller;
+  if (ps.callerLang === 'de' || ps.callerLang === 'en') set.callerLang = ps.callerLang;
+  set.callerVoice = str(ps.callerVoice, 200);
+  out.profile.hintAutoDart = Math.max(0, num(p.hintAutoDart));
   out.profile.lastBackupAt = Math.max(0, num(p.lastBackupAt));
   out.profile.backupN = cnt(p.backupN);
   out.profile.backupSnooze = Math.max(0, num(p.backupSnooze));
@@ -1977,12 +2377,12 @@ function mergeStates(A, B) {
    ========================================================= */
 function emptySm() {
   return { xa: 0, xh: 0, ll: 0, d: 0, p: 0, pd: 0, f9p: 0, f9n: 0, sv: 0, lo: 0, n26: 0, b: [0, 0, 0, 0, 0, 0, 0, 0], h60: 0, h100: 0, h140: 0, h180: 0, hv: 0,
-    coL: 0, coD: 0, coC: 0, legs: 0, legD: 0, hf: 0, bu: 0, near: 0, dbl: {}, lv: 0, avgS: 0, avgSd: 0 };
+    coL: 0, coD: 0, coC: 0, coU: 0, legs: 0, legD: 0, hf: 0, bu: 0, near: 0, dbl: {}, lv: 0, avgS: 0, avgSd: 0 };
 }
 const BUCKETS = [[0, 25, '0–25'], [26, 40, '26–40'], [41, 59, '41–59'], [60, 80, '60–80'], [81, 99, '81–99'], [100, 139, '100–139'], [140, 179, '140–179'], [180, 180, '180']];
 function summarize(log, extra = {}) {
   const sm = emptySm();
-  sm.d = log.darts; sm.coL = log.coL; sm.coD = log.coD; sm.coC = log.coC;
+  sm.d = log.darts; sm.coL = log.coL; sm.coD = log.coD; sm.coC = log.coC; sm.coU = log.coU || 0;
   for (const v of log.sv) {
     sm.p += v.s; sm.pd += v.d;
     if (v.b) sm.bu++;
@@ -2015,7 +2415,7 @@ function summarize(log, extra = {}) {
 }
 function mergeSm(a, b) {
   if (!b) return a;
-  for (const k of ['xa', 'xh', 'll', 'd', 'p', 'pd', 'f9p', 'f9n', 'sv', 'lo', 'n26', 'h60', 'h100', 'h140', 'h180', 'coL', 'coD', 'coC', 'legs', 'legD', 'bu', 'near', 'lv', 'avgS', 'avgSd']) a[k] = (a[k] || 0) + (b[k] || 0);
+  for (const k of ['xa', 'xh', 'll', 'd', 'p', 'pd', 'f9p', 'f9n', 'sv', 'lo', 'n26', 'h60', 'h100', 'h140', 'h180', 'coL', 'coD', 'coC', 'coU', 'legs', 'legD', 'bu', 'near', 'lv', 'avgS', 'avgSd']) a[k] = (a[k] || 0) + (b[k] || 0);
   a.hv = Math.max(a.hv || 0, b.hv || 0);
   a.hf = Math.max(a.hf || 0, b.hf || 0);
   for (let i = 0; i < 8; i++) a.b[i] = (a.b[i] || 0) + ((b.b && b.b[i]) || 0);
@@ -2062,6 +2462,13 @@ function periodSm(fromKey, toKey) {
 const avgOf = sm => sm.pd > 0 ? sm.p / sm.pd * 3 : null;
 const f9Of = sm => sm.f9n > 0 ? sm.f9p / sm.f9n / 3 : null;  // f9p = Punkte der ersten 9 Darts → /9*3
 const coPct = sm => sm.coD >= 1 ? sm.coL / sm.coD * 100 : null;
+/* Chancen-% (B2): genutzte Checkout-Chancen pro Aufnahme mit checkbarem Rest – auch ohne erfasste Doppel-Darts */
+const chancePct = sm => sm.coC >= 1 ? ((sm.coL || 0) + (sm.coU || 0)) / sm.coC * 100 : null;
+/* Doppelquote „Genau“? Sonst zeigt die Statistik statt der Checkout-Quote die Chancen-Quote (gekennzeichnet). */
+const dblExact = () => (S.profile.settings.dblMode || 'exact') === 'exact';
+/* Checkout-Kennzahl: bei Doppelquote „Genau“ Treffer pro Doppel-Dart, sonst gekennzeichnete Chancen-Quote */
+const coStat = sm => dblExact() ? { l: 'Checkout', v: coPct(sm), ch: false } : { l: t('stat.chance.short') + '*', v: chancePct(sm), ch: true };
+const chanceNote = () => dblExact() ? '' : `<p class="faint chance-note">* ${esc(t('stat.chance.note', { mode: t('set.dbl.' + S.profile.settings.dblMode) }))}</p>`;
 function dblPct(sm) {
   let a = 0, h = 0;
   for (const t in sm.dbl) { a += sm.dbl[t][0]; h += sm.dbl[t][1]; }
@@ -2196,9 +2603,11 @@ const chapterOf = n => Math.floor((n - 1) / 50);
    SPIEL-ENGINE
    Jeder Spieltyp ist ein Reducer über eine Liste von Eingabe-Events.
    Undo = letztes Event entfernen + neu abspielen (deterministisch).
-   Events: {k:'visit', s, dd?, cd?, b?} | {k:'dart', seg} | {k:'hit', v} | {k:'hpr', h} | {k:'ans', path}
+   Events: {k:'visit', s, dd?, cd?, b?, nd?} | {k:'dart', seg, dd?, nd?} | {k:'hit', v} | {k:'hpr', h} | {k:'ans', path}
+   nd = 1: Doppel-Darts dieser Aufnahme nicht erfasst (Doppelquote „Nur Checkout“/„Aus“, Gäste ohne Abfrage).
+   Dann fließt die Aufnahme weder in Doppel- noch in Checkout-Quote; ein Checkout zählt nur als Chance genutzt (coU).
    ========================================================= */
-function newLog() { return { darts: 0, sv: [], dbl: [], coL: 0, coD: 0, coC: 0, legs: [], fin: [] }; }
+function newLog() { return { darts: 0, sv: [], dbl: [], coL: 0, coD: 0, coC: 0, coU: 0, legs: [], fin: [] }; }
 const TYPES = {};
 function mkState(cfg, log) {
   const st = { log: log || newLog(), pend: [], last: null };
@@ -2353,14 +2762,15 @@ function x01Visit(st, ev, c) {
   const bust = !!ev.b || s > pre || (dOut && pre - s === 1);
   const co = !bust && s === pre;
   const d = co ? clamp(ev.cd || 3, 1, 3) : 3;
-  const dd = dOut ? clamp(ev.dd || 0, co ? 1 : 0, d) : 0;
+  const nd = !!ev.nd && dOut;
+  const dd = dOut && !nd ? clamp(ev.dd || 0, co ? 1 : 0, d) : 0;
   st.log.coD += dd;
   // Ziel-Doppel nur eintragen, wenn es eindeutig ist (sonst nur Quote, nicht Heatmap)
   const known = dblTarget(pre) && wasOpen && ((co && d === 1) || (!co && !bust && s === 0)) ? dblTarget(pre) : null;
   for (let i = 0; i < dd; i++) st.log.dbl.push([known, co && i === dd - 1]);
   if (bust) s = 0;
   st.darts += d; st.log.darts += d;
-  commitX01(st, { s, d, b: bust, co, pre }, c);
+  commitX01(st, { s, d, b: bust, co, pre, nd }, c);
 }
 function x01Dart(st, seg, c, ev = {}) {
   const pre = st.rem;
@@ -2373,17 +2783,18 @@ function x01Dart(st, seg, c, ev = {}) {
   const nr = pre - val;
   const hit = !!tgt && nr === 0 && seg === tgt;
   st.curChk.push(tgt && !hit ? tgt : null);
-  if (hit) { st.log.coD++; st.log.dbl.push([tgt, true]); }
+  const nd = !!ev.nd && dOut;
+  if (hit && !nd) { st.log.coD++; st.log.dbl.push([tgt, true]); }
   const take = () => {
     // Darts mit checkbarem Rest, die nicht trafen: wie viele davon gingen aufs Doppel?
-    // ev.dd = Antwort des Spielers (nur Fehlwürfe), fehlt sie (Bot, alter Spielstand) → alle.
+    // ev.dd = Antwort des Spielers (nur Fehlwürfe), fehlt sie (Bot, alter Spielstand) → alle. ev.nd → nicht erfasst.
     const cand = [];
     st.curChk.forEach(t => { if (t) cand.push(t); });
-    const n = ev.dd == null ? cand.length : clamp(ev.dd | 0, 0, cand.length);
+    const n = nd ? 0 : ev.dd == null ? cand.length : clamp(ev.dd | 0, 0, cand.length);
     for (const t of cand.slice(cand.length - n)) { st.log.coD++; st.log.dbl.push([t, false]); }
     const g = st.cur; st.vd = 0; st.cur = []; st.curChk = []; return g;
   };
-  if (nr === 0 && (isDbl(seg) || !dOut)) { const g = take(); commitX01(st, { s: st.vStart, d: g.length, b: false, co: true, pre: st.vStart, g }, c); return; }
+  if (nr === 0 && (isDbl(seg) || !dOut)) { const g = take(); commitX01(st, { s: st.vStart, d: g.length, b: false, co: true, pre: st.vStart, g, nd }, c); return; }
   if (nr < 0 || (dOut && nr <= 1)) { const g = take(); commitX01(st, { s: 0, d: g.length, b: true, co: false, pre: st.vStart, g }, c); return; }
   st.rem = nr;
   if (st.vd === 3) { const g = take(); commitX01(st, { s: st.vStart - nr, d: 3, b: false, co: false, pre: st.vStart, g }, c); }
@@ -2440,7 +2851,7 @@ function commitX01(st, v, c) {
   st.nv++;
   st.visits.push(v);
   st.last = v;
-  if (v.co) { st.rem = 0; st.checked = true; st.log.coL++; st.log.fin.push(v.pre); }
+  if (v.co) { st.rem = 0; st.checked = true; if (v.nd) st.log.coU++; else st.log.coL++; st.log.fin.push(v.pre); }
   else st.rem = v.b ? v.pre : v.pre - v.s;
   if (st.checked || (c.params.maxDarts > 0 && st.darts >= c.params.maxDarts)) {
     st.log.legs.push({ start: c.params.start, darts: st.darts, checked: st.checked, f9: st.f9, f9n: st.nv });
@@ -2847,6 +3258,7 @@ function applyTheme() {
   if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t);
   else if (ORIG_THEME) root.setAttribute('data-theme', ORIG_THEME);
   else root.removeAttribute('data-theme');
+  if (S.profile.settings.cb) root.setAttribute('data-cb', '1'); else root.removeAttribute('data-cb');   // Farbenblind-Modus (UX-16)
   syncThemeColor();
 }
 function isLight() {
@@ -2898,6 +3310,13 @@ function renderView() {
     case 'result': html = RES ? viewResult() : viewHome(); break;
   }
   v.innerHTML = html;
+  $('#app').classList.toggle('playing', route === 'game');
+  if (route === 'game') {
+    // Anzeige und Eingabe-Deck trennen: im Quer-/Tablet-Layout stehen sie nebeneinander (B1)
+    const d = v.querySelector(':scope > .deck');
+    const m = document.createElement('div'); m.className = 'play-main';
+    [...v.childNodes].forEach(n => n !== d && m.appendChild(n)); v.insertBefore(m, d);
+  }
   $$('#nav button').forEach(b => b.dataset.arg === (route === 'mpsetup' ? 'train' : route) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   const after = AFTER[route];
   if (after) after();
@@ -2917,7 +3336,11 @@ function toast(msg, action, ms) {
   if (bar) {
     // Im Spiel oben unter der Kopfzeile: verdeckt weder Eingabe-Deck noch Anzeige des Rests
     t.classList.add('top');
-    t.style.setProperty('--toast-t', Math.round(bar.getBoundingClientRect().bottom + 6) + 'px');
+    const br = bar.getBoundingClientRect(), mt = !!$('#view .pstrip');
+    // Match: Karten mit antippbarem Rest direkt unter der Kopfzeile → Toast in die Kopfzeile, zwischen die Knöpfe
+    t.style.setProperty('--toast-t', Math.round(mt ? br.top + 6 : br.bottom + 6) + 'px');
+    t.style.left = Math.round(br.left + br.width / 2) + 'px';             // Quer/Tablet: über der Anzeige-Spalte, nicht über dem Deck
+    t.style.maxWidth = Math.round(Math.min(440, br.width - (mt ? 140 : 24))) + 'px';
   } else {
     const b = deck ? deck.getBoundingClientRect().height + 12 : ($('#nav').hidden ? 24 : 96);
     t.style.setProperty('--toast-b', Math.round(b) + 'px');
@@ -2928,12 +3351,30 @@ function toast(msg, action, ms) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.remove(), ms || (action ? 4000 : 2500));
 }
+let lastFocus = null;   // Fokus vor dem Öffnen eines Dialogs/Sheets – wird beim Schließen zurückgegeben (T20)
 function closeLayer() {
-  $$('#layer > :not(.toast)').forEach(e => e.remove());
+  const had = $$('#layer > .sheet, #layer > .dlg').length > 0;
+  $$('#layer > :not(.toast):not(.moment)').forEach(e => e.remove());
   if (dlgResolve) { const r = dlgResolve; dlgResolve = null; r(null); }
+  const lf = lastFocus; lastFocus = null;
+  if (had && lf && document.contains(lf)) { try { lf.focus({ preventScroll: true }); } catch (e) { /* egal */ } }
 }
+/* Fokus-Trap: Tab/Shift+Tab bleiben im offenen Dialog bzw. Sheet (T20) */
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Tab') return;
+  const box = $('#layer .dlg') || $('#layer .sheet');
+  if (!box) return;
+  const f = $$('button:not(:disabled), input:not(:disabled), select, textarea, [tabindex]:not([tabindex="-1"])', box).filter(x => x.offsetParent !== null);
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (!box.contains(document.activeElement)) { first.focus(); e.preventDefault(); }
+  else if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
+  else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
+});
 function openSheet(html, label = 'Details') {
+  const lf = document.activeElement;
   closeLayer();
+  lastFocus = lf && lf !== document.body && !lf.closest('#layer') ? lf : null;
   const layer = $('#layer');
   const scrim = document.createElement('div');
   scrim.className = 'scrim'; scrim.dataset.act = 'closeSheet';
@@ -2955,7 +3396,9 @@ function sheetBody(html) { const b = $('#layer .sheet-body'); if (b) b.innerHTML
 let dlgResolve = null;
 /* Eigener In-Page-Dialog (statt confirm) */
 function ask({ title, text = '', html = '', buttons = [], opts = null, cols = 2 }) {
+  const lf = document.activeElement;
   closeLayer();
+  lastFocus = lf && lf !== document.body && !lf.closest('#layer') ? lf : null;
   return new Promise(resolve => {
     dlgResolve = resolve;
     const layer = $('#layer');
@@ -3317,12 +3760,30 @@ function viewSettings() {
       <div class="set-row"><span>Speicher</span>${syncBadge()}</div>
       ${IS_ARTIFACT ? '' : `<div class="set-row"><span>${esc(t('about.storage'))}</span><span class="store-info" id="storeInfo">…</span></div>`}
     </section>
-    <section class="card">
-      <div class="set-row"><span>Eingabe-Standard</span>${segS('defaultInput', [['visit', 'Summe'], ['dart', 'Dart']])}</div>
-      <div class="set-row"><span>Darstellung</span>${segS('theme', [['system', 'System'], ['light', 'Hell'], ['dark', 'Dunkel']])}</div>
-      <div class="set-row"><span>Tagesziel (Darts)</span>${segS('dailyGoal', [[100, '100'], [150, '150'], [250, '250']])}</div>
+    <section class="card set-card">
+      <span class="eyebrow">${esc(t('set.game'))}</span>
+      <div class="set-row"><span>${esc(t('set.input'))}</span>${segS('defaultInput', [['visit', 'Summe'], ['dart', 'Dart']])}</div>
+      <div class="set-row"><span>${esc(t('set.autoDart'))}<small class="set-sub">${esc(t('set.autoDart.sub'))}</small></span>${segS('autoDart', [[true, t('set.on')], [false, t('set.off')]])}</div>
+      <div class="set-row col"><span>${esc(t('set.dbl'))}<small class="set-sub">${esc(t('set.dbl.sub.' + (st.dblMode || 'exact')))}</small></span>${segS('dblMode', [['exact', t('set.dbl.exact')], ['co', t('set.dbl.co')], ['off', t('set.dbl.off')]])}</div>
+      <div class="set-row"><span>${esc(t('set.guests'))}<small class="set-sub">${esc(t('set.guests.sub'))}</small></span>${segS('askGuests', [[true, t('set.on')], [false, t('set.off')]])}</div>
       <div class="set-row"><span>Checkout-Hilfe</span>${segS('checkoutHint', [[true, 'An'], [false, 'Aus']])}</div>
       <div class="set-row"><span>Bull im Finish<small class="set-sub">„Vermeiden“ zeigt zuerst den Weg ohne Bull</small></span>${segS('bullFinish', [['normal', 'Normal'], ['avoid', 'Vermeiden']])}</div>
+    </section>
+    <section class="card set-card">
+      <span class="eyebrow">${esc(t('set.sound'))}</span>
+      ${hasTTS() ? `<div class="set-row col"><span>${esc(t('set.caller'))}<small class="set-sub">${esc(t('set.caller.sub'))}</small></span>${segS('caller', [['off', t('set.caller.off')], ['score', t('set.caller.score')], ['rest', t('set.caller.rest')]])}</div>
+      ${st.caller !== 'off' ? `<div class="set-row"><span>${esc(t('set.callerLang'))}</span>${segS('callerLang', [['de', 'Deutsch'], ['en', 'English']])}</div>
+      <div class="set-row voice-row"><label for="callerVoice">${esc(t('set.voice'))}</label><div class="voice-ctl">${voiceSelect(st)}<button class="btn secondary small" data-act="caller.test">${icon('play')}${esc(t('set.test'))}</button></div></div>` : ''}`
+      : `<div class="set-row"><span>${esc(t('set.caller'))}<small class="set-sub">${esc(t('set.caller.na'))}</small></span></div>`}
+      ${REC.on ? `<div class="set-row"><span>${esc(t('set.rec'))}<small class="set-sub">${esc(t('set.rec.sub', { n: REC.keys.size }))}</small></span><button class="btn secondary small" data-act="rec.open">${icon('mic')}${esc(t('rec.title'))}</button></div>` : ''}
+      <div class="set-row"><span>${esc(t('set.moments'))}<small class="set-sub">${esc(t('set.moments.sub'))}</small></span>${segS('moments', [[true, t('set.on')], [false, t('set.off')]])}</div>
+      <div class="set-row"><span>${esc(t('set.sfx'))}<small class="set-sub">${esc(t('set.sfx.sub'))}</small></span>${segS('sfx', [[true, t('set.on')], [false, t('set.off')]])}</div>
+    </section>
+    <section class="card set-card">
+      <span class="eyebrow">${esc(t('set.look'))}</span>
+      <div class="set-row"><span>Darstellung</span>${segS('theme', [['system', 'System'], ['light', 'Hell'], ['dark', 'Dunkel']])}</div>
+      <div class="set-row"><span>${esc(t('set.cb'))}<small class="set-sub">${esc(t('set.cb.sub'))}</small></span>${segS('cb', [[true, t('set.on')], [false, t('set.off')]])}</div>
+      <div class="set-row"><span>Tagesziel (Darts)</span>${segS('dailyGoal', [[100, '100'], [150, '150'], [250, '250']])}</div>
       <div class="set-row"><span>${esc(t('set.wake'))}<small class="set-sub">${esc(wakeSupported() ? t('set.wake.sub') : t('set.wake.na'))}</small></span>${segS('wake', [[true, t('set.on')], [false, t('set.off')]])}</div>
     </section>
     <section class="card">
@@ -3336,7 +3797,7 @@ function viewSettings() {
     <section class="card">
       <span class="eyebrow">${esc(t('data.title'))}</span>
       <div class="stack">
-        <button class="btn secondary small" data-act="backupExport">${icon('copy')}${esc(t('data.export'))}</button>
+        <button class="btn secondary small" data-act="backupExport">${icon('copy')}${esc(t(IS_ARTIFACT && !DL ? 'data.copyBtn' : 'data.export'))}</button>
         <p class="faint bk-last">${esc(S.profile.lastBackupAt ? t('data.lastBackup', { date: fmtDate(S.profile.lastBackupAt) }) : t('data.noBackup'))}</p>
         <div class="btn-row">${IS_ARTIFACT ? '' : `<button class="btn secondary small" data-act="backupFile">${esc(t('data.import.file'))}</button>`}<button class="btn secondary small" data-act="importToggle" aria-pressed="${importOpen}">${esc(t('data.import.paste'))}</button></div>
         ${importOpen ? `<textarea id="importTa" aria-label="Daten zum Importieren" placeholder="Exportierten Text hier einfügen"></textarea><button class="btn primary small" data-act="doImport">${esc(t('data.importAsk.ok'))}</button>` : ''}
@@ -3354,8 +3815,18 @@ function viewSettings() {
     <p class="faint" style="font-size:13px;text-align:center">Oche · persönliches Dart-Training · ${LEVELS.length} Level · ${esc(APP_BUILD)}</p>
   </div>`;
 }
+/* Stimmen der gewählten Sprache (speechSynthesis.getVoices); leer → „Automatisch“ */
+function voiceSelect(st) {
+  let vs = [];
+  try { vs = speechSynthesis.getVoices() || []; } catch (e) { vs = []; }
+  const lang = st.callerLang === 'en' ? 'en' : 'de';
+  vs = vs.filter(v => (v.lang || '').toLowerCase().startsWith(lang));
+  return `<select id="callerVoice"><option value="">${esc(t('set.voice.auto'))}</option>${vs.map(v => `<option value="${esc(v.voiceURI)}" ${v.voiceURI === st.callerVoice ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select>`;
+}
 AFTER.settings = () => {
   fillStorageInfo();
+  const vs = $('#callerVoice');
+  if (vs) vs.addEventListener('change', () => { S.profile.settings.callerVoice = vs.value.slice(0, 200); commit(); });
   const n = $('#nameIn');
   if (n) n.addEventListener('change', () => { S.profile.name = n.value.trim().slice(0, 30); commit(); toast('Name gespeichert'); });
 };
@@ -3377,11 +3848,18 @@ function replay() {
 /* Spielstand-Snapshot. ver: Schema-Version (T16); Stände ohne ver stammen aus älteren Versionen und sind kompatibel. */
 const GAME_VER = 1;
 function gameSnap() {
-  return G ? JSON.parse(JSON.stringify({ ver: GAME_VER, cfg: G.cfg, events: G.events, mode: G.ui.mode, manual: G.ui.manual, t0: G.t0 })) : null;
+  if (!G) return null;
+  const o = { ver: GAME_VER, cfg: G.cfg, events: G.events, mode: G.ui.mode, manual: G.ui.manual, t0: G.t0 };
+  // Phase B: Eingabe-Art pro Spieler (pm), offene Doppel-Abfrage (ask: noch nicht eingetragenes Event), Großanzeige
+  if (Object.keys(G.ui.pm).length) o.pm = G.ui.pm;
+  o.def0 = G.ui.def0;
+  if (G.ui.ask) o.ask = { ev: G.ui.ask.ev, cd: G.ui.ask.cd, entry: G.ui.ask.entry || '', pm: G.ui.ask.prevMult || 'S' };
+  if (G.ui.big) o.big = 1;
+  return JSON.parse(JSON.stringify(o));
 }
 function saveGame() { try { localStorage.setItem(GAME_KEY, JSON.stringify(gameSnap())); } catch (e) { setStoreState('broken'); } }
 function clearGame() { try { localStorage.removeItem(GAME_KEY); } catch (e) { /* nichts zu tun */ } }
-function newUi(mode) { return { mode: mode || S.profile.settings.defaultInput || 'visit', entry: '', mult: 'S', qpath: [], fb: null, manual: false, flash: null, err: '' }; }
+function newUi(mode) { return { mode: mode || S.profile.settings.defaultInput || 'visit', entry: '', mult: 'S', qpath: [], fb: null, manual: false, flash: null, err: '', pm: {}, ask: null, big: false, tf: null, def0: S.profile.settings.defaultInput === 'dart' ? 'dart' : 'visit' }; }
 function startGame(cfg) {
   closeLayer();
   G = { cfg, events: [], ui: newUi(), t0: Date.now(), finishing: null };
@@ -3423,7 +3901,16 @@ function restoreGame(snap) {
   try {
     G = { cfg, events: cleanEvents(snap.events), ui: newUi(snap.mode === 'dart' || snap.mode === 'visit' ? snap.mode : null), t0: num(snap.t0, Date.now()), finishing: null };
     G.ui.manual = !!snap.manual;
+    const okMode = m => m === 'dart' || m === 'visit';
+    if (okMode(snap.def0)) G.ui.def0 = snap.def0;
+    if (isObj(snap.pm)) { for (const k in snap.pm) if (/^(s|[0-7])$/.test(k) && okMode(snap.pm[k])) G.ui.pm[k] = snap.pm[k]; }
+    else if (snap.manual && okMode(snap.mode)) {
+      // Stand aus Phase A: eine manuelle Wahl galt für alle Spieler
+      if (cfg.type === 'match') cfg.players.forEach((p, i) => { G.ui.pm[i] = snap.mode; }); else G.ui.pm.s = snap.mode;
+    }
+    G.ui.big = !!snap.big;
     replay();
+    if (isObj(snap.ask)) restoreAsk(snap.ask);
     return true;
   } catch (e) { G = null; restoreFailed = true; return false; }
 }
@@ -3431,10 +3918,10 @@ function restoreGame(snap) {
 /* =========================================================
    SPIEL-SCREEN
    ========================================================= */
-function inputOf(ac) {
+function inputOf(ac, as) {
   const i = ac.params.input;
   if (ac.type === 'quiz') return 'quiz';
-  if (i === 'visit') return G.ui.mode === 'dart' ? 'dart' : 'visit';
+  if (i === 'visit') return curMode(ac, as) === 'dart' ? 'dart' : 'visit';
   if (i === 'hits_per_round' || ac.type === 'bobs27') return 'hpr';
   return i || 'visit';
 }
@@ -3447,12 +3934,33 @@ function todayLegs() {
   const t = dayKey();
   return S.sessions.filter(s => s.mode === 'x01' && dayKey(s.ts) === t).length;
 }
+/* Eingabe-Art des aktiven Spielers (UX-10): manuell gewählt (pro Spieler) > Finish-Automatik > Standard */
+const modeKey = () => (isMatch() ? String(G.st.cur) : 's');
+function finishAuto(ac, as) {
+  return ac.type === 'leg' && ac.params.input === 'visit' && ac.params.doubleOut !== false && as.opened !== false && as.rem <= 40 && !as.checked;
+}
+function curMode(ac, as) {
+  const man = G.ui.pm[modeKey()];
+  if (man) return man;
+  // ohne eigene Wahl gilt der Standard vom Spielstart (wird mit dem Spielstand gesichert)
+  const def = G.ui.def0 === 'dart' ? 'dart' : 'visit';
+  if (def === 'visit' && S.profile.settings.autoDart !== false && as && finishAuto(ac, as)) return 'dart';
+  return def;
+}
+/* Beim ersten automatischen Wechsel ins Finish einmal erklären (mit „Immer Summe“) */
+function autoDartHint(ac, as) {
+  if (S.profile.hintAutoDart || G.ui.pm[modeKey()] || G.ui.def0 === 'dart' || S.profile.settings.autoDart === false || !finishAuto(ac, as)) return;
+  if (isMatch() && G.cfg.players[G.st.cur].k === 'bot') return;
+  S.profile.hintAutoDart = Date.now(); commit();
+  setTimeout(() => toast(esc(t('auto.hint')), { label: t('auto.always'), fn: () => { S.profile.settings.autoDart = false; commit(); if (G) render(); } }, 6000), 0);
+}
 function viewGame() {
   if (G.cfg.type === 'match') return viewMatch();
   const c = G.cfg, a = active(G.st, c), ac = a.c, as = a.st;
-  // Finish-Bereich: automatisch auf Dart für Dart (solange nicht manuell umgestellt)
-  if (ac.type === 'leg' && ac.params.input === 'visit' && !G.ui.manual && G.ui.mode === 'visit' && as.rem <= 40 && !as.checked) G.ui.mode = 'dart';
-  const kind = inputOf(ac);
+  const kind = inputOf(ac, as);
+  G.ui.mode = kind === 'dart' ? 'dart' : kind === 'visit' ? 'visit' : G.ui.mode;
+  autoDartHint(ac, as);
+  if (G.ui.big && (ac.type === 'leg' || ac.type === 'checkout')) return bigView(c, a);
   const title = c.src === 'level' ? (c.boss ? c.title : TYPE_NAMES[c.ltype]) : c.title;
   const mic = DICT ? `<button class="icon-btn mic-btn ${dictOn ? 'on' : ''}" data-act="g.mic" aria-label="Spracheingabe" aria-pressed="${dictOn}">${icon('mic')}</button>` : '';
   let zone = '';
@@ -3491,11 +3999,12 @@ function fitVlist() {
   const vl = $('.x01 .vlist');
   if (!vl || !vl.firstElementChild) return;
   vl.style.flex = ''; vl.style.height = ''; vl.style.marginTop = '';
-  const gap = parseFloat(getComputedStyle(vl).rowGap) || 0, rh = vl.firstElementChild.offsetHeight, h = vl.clientHeight;
-  if (!rh) return;
-  const n = Math.max(0, Math.floor((h + gap) / (rh + gap)));
+  const gap = parseFloat(getComputedStyle(vl).rowGap) || 0, h = vl.getBoundingClientRect().height;   // exakt (Bruchteil-Pixel)
+  // column-reverse: erstes Kind steht unten; Zeilen sind unterschiedlich hoch (.last mit Rahmen) → von unten aufsummieren
+  let used = 0;
+  for (const c of vl.children) { const ch = c.getBoundingClientRect().height, nx = used + (used ? gap : 0) + ch; if (nx > h + 0.01) break; used = nx; }
   vl.style.flex = 'none'; vl.style.marginTop = 'auto';
-  vl.style.height = (n ? n * (rh + gap) - gap : 0) + 'px';
+  vl.style.height = used + 'px';
 }
 function boardTarget(ac, as) {
   if (ac.type === 'doubles_atc') { const t = ac.params.sequence[Math.min(as.prog, ac.params.sequence.length - 1)]; return t === 'BULL' ? ['OB', 'BULL'] : [t]; }
@@ -3689,6 +4198,46 @@ function zoneVisit(as, ac, kind) {
     ${slotsHtml(pend)}
     <div class="hint">${icon('info')}${lastNote ? esc(lastNote) + ' · ' : ''}Lange halten auf einer Zahl = Triple</div></div>`;
 }
+/* Großanzeige (UX-09): nur Rest + Checkout-Weg in 40-px-Chips, Tastatur fährt ein; ein Tipp irgendwo holt sie zurück.
+   Der Profi-Weg behält die Markierung „jetzt“/„nächste Aufnahme“. */
+function bigView(c, a) {
+  const as = a.st, ac = a.c;
+  const sug = ac.type === 'checkout' || S.profile.settings.checkoutHint ? suggestion(as.rem, 3 - as.vd) : null;
+  return bigHtml({ title: c.src === 'level' ? (c.boss ? c.title : TYPE_NAMES[c.ltype]) : c.title, eyebrow: eyebrowOf(c), rem: as.rem, sug });
+}
+function bigHtml(o) {
+  const sug = o.sug;
+  let co = '', aria = t('big.rest', { n: o.rem });
+  if (sug && sug.route) {
+    co = `<span class="co-chips bv-co">${routeChips(sug.route, sug.now, true)}</span>${sug.alt ? `<span class="co-alt bv-alt"><span>${esc(t('co.or'))}</span>${routeChips(sug.alt, sug.now)}</span>` : ''}`;
+    aria += '. ' + coAria(sug.route, sug.now);
+  } else if (sug && sug.note) co = `<span class="co-chips bv-co"><span class="note">${esc(sug.note)}</span></span>`;
+  return `
+  <header class="topbar">
+    <button class="icon-btn" data-act="g.close" aria-label="${isMatch() ? 'Match abbrechen' : 'Spiel abbrechen'}">${icon('close')}</button>
+    <div class="title"><span class="eyebrow">${esc(o.eyebrow)}</span><h1>${esc(o.title)}</h1></div>
+  </header>
+  <button class="bigview" data-act="g.big" aria-label="${esc(aria + '. ' + t('big.close'))}">
+    ${o.name ? `<span class="bv-name"><span class="eyebrow">${esc(t('big.throws'))}</span><b>${esc(o.name)}</b></span>` : ''}
+    <span class="bv-rest num">${o.rem}</span>
+    ${co}
+    ${o.opp ? `<span class="bv-opp"><span>${esc(o.opp.nm)}</span><b class="num">${o.opp.rem}</b></span>` : ''}
+    <span class="bv-hint">${icon('info')}${esc(t('big.hint'))}</span>
+  </button>`;
+}
+/* Rest als Knopf: ein Tipp schaltet die Großanzeige (UX-09) */
+function restBtn(v, cls, who) {
+  return `<button class="rest num flashable ${cls}" data-act="g.big" aria-label="${esc(t(who ? 'big.restOf' : 'big.rest', { n: v, name: who || '' }))}">${v}</button>`;
+}
+/* Gerade geworfener Wert groß einblenden (UX-08): „−100“ fliegt in den Rest. Läuft beim Neuzeichnen weiter (negativer Versatz). */
+const TF_MS = 1400;
+const tfEl = pi => { const f = G.ui.tf; if (!f || f.pi !== pi) return -1; const el = performance.now() - f.t; return el < TF_MS ? Math.round(el) : -1; };
+const tfAttr = pi => { const el = tfEl(pi); return el < 0 ? '' : ` tf" style="--tfd:-${el}ms`; };
+function tflashHtml(pi) {
+  const el = tfEl(pi), f = G.ui.tf;
+  if (el < 0) return '';
+  return `<div class="tflash ${f.cls}" style="animation-delay:-${el}ms" aria-hidden="true">${esc(f.txt)}</div>`;
+}
 function zoneX01(as, ac, c, kind) {
   const p = ac.params, compact = c.mode !== 'x01';
   const dartsLeft = 3 - as.vd;
@@ -3699,7 +4248,7 @@ function zoneX01(as, ac, c, kind) {
   const list = as.visits.map((v, i) => `<div class="${i === as.visits.length - 1 ? 'last' : ''}"><span>#${i + 1} · <b class="${v.b ? 'b' : v.co ? 'c' : ''}">${v.b ? 'Überworfen' : v.s}</b>${v.g ? ' · ' + esc(v.g.map(t => t === 'BULL' ? 'Bull' : t === 'MISS' ? '0' : t[0] === 'S' ? t.slice(1) : t).join(' ')) : ''}</span><span>Rest ${v.b ? v.pre : v.co ? 0 : v.pre - v.s}</span></div>`).reverse().join('');
   const mid = kind === 'visit' ? entryHtml(true) : slotsHtml(as.cur);
   return `<div class="x01 ${compact ? 'compact' : ''} ${kind === 'dart' ? 'dart' : ''}">
-    <div class="rest num flashable ${G.ui.flash ? 'flash-' + G.ui.flash : ''}" aria-label="Rest">${as.rem}</div>
+    <div class="rest-wrap${tfAttr(0)}">${restBtn(as.rem, G.ui.flash ? 'flash-' + G.ui.flash : '')}${tflashHtml(0)}</div>
     ${coHtml(sug)}
     ${mid}
     ${G.ui.err ? `<div class="hint bad">${esc(G.ui.err)}</div>` : ''}
@@ -3713,7 +4262,7 @@ function zoneCheckout(as, ac, kind) {
   const last = !as.vd && as.last ? `<div class="hint ${as.last.b ? 'bad' : ''}">${icon('info')}${as.last.b ? `Überworfen – zurück auf ${as.rem}` : as.last.co ? 'Gecheckt!' : 'Letzte Aufnahme: ' + esc(as.last.g.join(' '))}</div>` : `<div class="hint">${icon('info')}Bust setzt auf den Stand vor der Aufnahme zurück</div>`;
   return `<div class="x01 compact">
     <span class="eyebrow" style="margin-top:6px">Rest</span>
-    <div class="rest num flashable">${as.rem}</div>
+    ${restBtn(as.rem, '')}
     ${coHtml(sug)}
     ${slotsHtml(as.cur)}
     ${last}
@@ -3771,34 +4320,117 @@ function favNums(ac, as) {
   }
   return [];
 }
+/* Schnelltasten (UX-14): die häufigsten eigenen Aufnahmen der letzten 30 Tage, Start-Set nach Spielstärke.
+   Im Finish (Rest ≤ 170, checkbar): „Rest checken“ + Setup-Werte des Profi-Wegs, aufgefüllt mit den eigenen Werten. */
+const CHIP_SETS = { low: [5, 9, 12, 15, 20, 26, 30, 40, 45, 60], mid: [20, 26, 30, 40, 41, 45, 60, 81, 85, 100], high: SUM_CHIPS };
+function startChips() {
+  const all = periodSm(null), pl = S.profile.placement;
+  const avg = all.pd >= 90 ? avgOf(all) : pl ? pl.avg : null;
+  return avg == null || avg >= 55 ? CHIP_SETS.high : avg >= 35 ? CHIP_SETS.mid : CHIP_SETS.low;
+}
+function personalChips(n) { return memoGet('chipsS' + n, () => personalRank(n).slice().sort((a, b) => a - b)); }
+/* Eigene Werte nach Häufigkeit (bei zu wenig Daten: Start-Set), unsortiert */
+function personalRank(n) {
+  return memoGet('chips' + n, () => {
+    const since = Date.now() - 30 * 864e5, cnt = {};
+    let tot = 0;
+    for (const s of S.sessions) {
+      if (s.ts < since) continue;
+      for (const v of s.v || []) { if (v.d !== 3 || v.b || (v.r != null && v.r <= 170)) continue; cnt[v.s] = (cnt[v.s] || 0) + 1; tot++; }
+    }
+    const base = n === 9 ? startChips().filter(v => v !== 40) : startChips();   // 9 Plätze (x01, daneben Bust): ohne die 40
+    let list = [];
+    if (tot >= 30) list = Object.keys(cnt).map(Number).sort((a, b) => cnt[b] - cnt[a] || b - a).slice(0, n);
+    for (const v of base) { if (list.length >= n) break; if (!list.includes(v)) list.push(v); }
+    return list.slice(0, n);
+  });
+}
+function finishChips(rem, n) {
+  const out = [{ v: rem, cls: 'co', sub: t('chip.check') }], seen = new Set([rem]);
+  const leave = l => l === 50 ? 'Bull' : l <= 40 && l % 2 === 0 ? 'D' + l / 2 : String(l);
+  const add = (v, cls) => {
+    if (out.length >= n || seen.has(v) || v < 0 || v > 180 || v > rem - 2 || IMPOSSIBLE_VISITS.includes(v)) return;
+    seen.add(v); out.push({ v, cls, sub: cls === 'setup' ? leave(rem - v) : '' });
+  };
+  const r = coRoute(rem);
+  if (r && r.length > 1) { let acc = 0; for (let i = 0; i < r.length - 1; i++) { acc += segVal(r[i]); add(acc, 'setup'); } }
+  for (const d of [40, 32, 16]) add(rem - d, 'setup');
+  const fill = [];
+  for (const v of personalRank(n)) { const k = out.length; add(v, ''); if (out.length > k) fill.push(out.pop()); }
+  fill.slice(0, n - out.length).sort((a, b) => a.v - b.v).forEach(c => out.push(c));
+  // kleiner Rest: weitere Setup-Werte (jedes Doppel), damit die Leiste voll bleibt
+  for (let d = 40; d >= 2 && out.length < n; d -= 2) add(rem - d, 'setup');
+  return out;
+}
+function quickChips(ac, as, n) {
+  if (ac.type === 'leg' && ac.params.doubleOut !== false && as.opened !== false && as.rem <= 170 && CHECKOUTS[as.rem]) return finishChips(as.rem, n);
+  return personalChips(n).map(v => ({ v, cls: '', sub: '' }));
+}
+/* Text der zuletzt eingetragenen eigenen Eingabe (für die Undo-Taste und den Wiederherstellen-Toast) */
+function evLabel(ev) {
+  if (!ev) return '';
+  if (ev.k === 'visit') return ev.b ? t('undo.bust') : String(ev.s);
+  if (ev.k === 'dart') return tokLabel(ev.seg);
+  return '';
+}
+function lastOwnEvent() { for (let i = G.events.length - 1; i >= 0; i--) if (!G.events[i].bot) return G.events[i]; return null; }
+/* Inline-Doppel-Abfrage (B2) anstelle der Schnelltasten bzw. der S/D/T-Leiste */
+function askRange(q) { return q.cds ? [1, q.maxFor(q.cd)] : [q.min, q.max]; }
+function askRowHtml(q) {
+  const stage1 = q.cds && q.cd == null;
+  let title, sub = q.sub, keys, n;
+  if (stage1) {
+    title = q.title; n = q.cds.length;
+    keys = q.cds.map(v => `<button class="key dq cd" data-act="g.cd" data-arg="${v}" data-cd="${v}" aria-keyshortcuts="${v}">${esc(t(v === 1 ? 'dq.dart1' : 'dq.darts', { n: v }))}</button>`).join('');
+  } else {
+    const [min, max] = askRange(q);
+    title = q.cds ? t('dq.ofThem') : q.title;
+    if (q.cds) sub = t('dq.coSub', { n: q.cd, pre: q.pre });
+    n = max - min + 1;
+    keys = Array.from({ length: n }, (_, i) => min + i).map(v => `<button class="key dq" data-act="g.dd" data-arg="${v}" data-dd="${v}" aria-keyshortcuts="${v}">${v}</button>`).join('');
+  }
+  const darts = q.darts ? `<span class="dq-darts">${q.darts.map(x => `<i class="${x.c}">${esc(tokLabel(x.g))}</i>`).join('')}</span>` : '';
+  return `<div class="dbl-row" role="group" aria-label="${esc(title)}">
+    <div class="dq-h"><b>${esc(title)}</b>${darts || `<span>${esc(sub || '')}</span>`}</div>
+    <div class="dq-keys" style="--n:${n}">${keys}</div></div>`;
+}
 function deckHtml(kind, ac, as) {
+  const q = G.ui.ask, lock = !!q && (kind === 'visit' || kind === 'dart');
+  const dis = lock ? ' disabled' : '';
   const toggle = ac.params.input === 'visit'
-    ? `<div class="seg" role="group" aria-label="Eingabemodus"><button aria-pressed="${kind === 'visit'}" data-act="g.mode" data-arg="visit">Summe</button><button aria-pressed="${kind === 'dart'}" data-act="g.mode" data-arg="dart">Dart für Dart</button></div>` : '';
+    ? `<div class="seg" role="group" aria-label="Eingabemodus"><button aria-pressed="${kind === 'visit'}" data-act="g.mode" data-arg="visit"${dis}>Summe</button><button aria-pressed="${kind === 'dart'}" data-act="g.mode" data-arg="dart"${dis}>Dart für Dart</button></div>` : '';
   const undoKey = `<button class="key ghost wide" data-act="g.undo" aria-label="Rückgängig">${icon('undo')} Undo</button>`;
+  const backKey = cls => `<button class="key ghost back ${cls}" data-act="g.undo" data-back aria-label="${esc(t('dq.back.aria'))}" aria-keyshortcuts="Backspace">${icon('undo')}<span class="ul">${esc(t('dq.back'))}</span></button>`;
+  const lockHint = lock ? `<div class="lock-hint" aria-hidden="true">${icon('lock')}${esc(t('dq.locked'))}</div>` : '';
   if (kind === 'visit') {
     const x01 = ac.type === 'leg';
-    const chips = (x01 ? SUM_CHIPS_X01 : SUM_CHIPS).map(v => `<button class="${HOT_CHIPS.includes(v) ? 'hot' : ''}" data-act="g.chip" data-arg="${v}">${v}</button>`).join('') + (x01 ? `<button class="bust" data-act="g.bust">Bust</button>` : '');
-    return `<div class="deck">${toggle}<div class="chips" aria-label="Schnelltasten">${chips}</div>
-      <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button class="key n" data-act="g.digit" data-arg="${d}">${d}</button>`).join('')}
-      <button class="key ghost" data-act="g.del" aria-label="${G.ui.entry ? 'Ziffer löschen' : 'Letzte Aufnahme rückgängig'}">${icon('undo')}</button>
-      <button class="key n" data-act="g.digit" data-arg="0">0</button>
-      <button class="key ok" data-act="g.ok" aria-label="Aufnahme bestätigen">${icon('check')}</button></div></div>`;
+    const chips = quickChips(ac, as, x01 ? 9 : 10).map(c => `<button class="${c.cls}${c.sub ? ' sub' : ''}" data-act="g.chip" data-arg="${c.v}" aria-label="${esc(c.cls === 'co' ? t('chip.check.aria', { n: c.v }) : c.sub ? t('chip.setup.aria', { n: c.v, leave: c.sub }) : String(c.v))}">${c.v}${c.sub ? `<small>${esc(c.sub)}</small>` : ''}</button>`).join('') + (x01 ? `<button class="bust" data-act="g.bust">Bust</button>` : '');
+    const last = lastOwnEvent(), ll = evLabel(last);
+    const del = lock ? backKey('')
+      : G.ui.entry ? `<button class="key ghost del" data-act="g.del" aria-label="Ziffer löschen" aria-keyshortcuts="Backspace">${icon('backspace')}</button>`
+      : `<button class="key ghost del" data-act="g.del" aria-label="${esc(ll ? t('undo.aria', { what: ll }) : 'Rückgängig')}" aria-keyshortcuts="Backspace">${icon('undo')}${ll ? `<span class="ul">${esc(ll)}</span>` : ''}</button>`;
+    return `<div class="deck${lock ? ' asking' : ''}">${toggle}${lock ? askRowHtml(q) : `<div class="chips" aria-label="Schnelltasten">${chips}</div>`}
+      <div class="pad${lock ? ' locked' : ''}">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button class="key n" data-act="g.digit" data-arg="${d}" aria-keyshortcuts="${d}"${dis}>${d}</button>`).join('')}
+      ${del}
+      <button class="key n" data-act="g.digit" data-arg="0" aria-keyshortcuts="0"${dis}>0</button>
+      <button class="key ok" data-act="g.ok" aria-label="Aufnahme bestätigen" aria-keyshortcuts="Enter"${dis}>${icon('check')}</button>${lockHint}</div></div>`;
   }
   if (kind === 'dart' || kind === 'quiz') {
-    const m = G.ui.mult, fav = kind === 'quiz' ? [] : favNums(ac, as);
+    const m = G.ui.mult, fav = kind === 'quiz' || lock ? [] : favNums(ac, as);
     const lt = G.ui.lpT && G.ui.lpT.until > performance.now() ? G.ui.lpT.n : 0;   // Long-Press-Feedback übersteht Neuzeichnen
-    const keys = Array.from({ length: 20 }, (_, i) => i + 1).map(n => `<button class="key n ${fav.includes(n) ? 'fav' : ''}${n === lt ? ' lp-t" data-lp="T' + n : ''}" data-act="g.num" data-arg="${n}">${n}</button>`).join('');
+    const keys = Array.from({ length: 20 }, (_, i) => i + 1).map(n => `<button class="key n ${fav.includes(n) ? 'fav' : ''}${n === lt ? ' lp-t" data-lp="T' + n : ''}" data-act="g.num" data-arg="${n}"${dis}>${n}</button>`).join('');
     const last = kind === 'quiz'
       ? (G.ui.fb ? `<button class="key ghost" data-act="g.undo" aria-label="Rückgängig">${icon('undo')}</button><button class="key ok" style="grid-column:span 4" data-act="g.qnext">${as.answers.length >= ac.params.nums.length ? 'Ergebnis' : 'Weiter'}</button>`
         : `<button class="key" data-act="g.tok" data-arg="25">25</button><button class="key" data-act="g.tok" data-arg="BULL">Bull</button><button class="key ghost" data-act="g.undo" aria-label="Rückgängig">${icon('undo')}</button><button class="key ok wide" data-act="g.qcheck">Prüfen</button>`)
-      : `<button class="key" data-act="g.tok" data-arg="25">25</button><button class="key" data-act="g.tok" data-arg="BULL">Bull</button><button class="key ghost miss" data-act="g.tok" data-arg="MISS">Miss</button>${undoKey}`;
-    return `<div class="deck">${toggle}
-      <div class="mult-row" role="group" aria-label="Multiplikator">
-        <button class="s" aria-pressed="${m === 'S'}" data-act="g.mult" data-arg="S">Single</button>
-        <button class="d" aria-pressed="${m === 'D'}" data-act="g.mult" data-arg="D">Double</button>
-        <button class="t" aria-pressed="${m === 'T'}" data-act="g.mult" data-arg="T">Triple</button>
-      </div>
-      <div class="keys" data-mult="${m}">${keys}${last}</div></div>`;
+      : `<button class="key" data-act="g.tok" data-arg="25"${dis}>25</button><button class="key" data-act="g.tok" data-arg="BULL"${dis}>Bull</button><button class="key ghost miss" data-act="g.tok" data-arg="MISS"${dis}>Miss</button>${lock ? backKey('wide') : undoKey}`;
+    const multRow = `<div class="mult-row" role="group" aria-label="Multiplikator">
+        <button class="s" aria-pressed="${m === 'S'}" data-act="g.mult" data-arg="S" aria-keyshortcuts="S">Single</button>
+        <button class="d" aria-pressed="${m === 'D'}" data-act="g.mult" data-arg="D" aria-keyshortcuts="D">Double</button>
+        <button class="t" aria-pressed="${m === 'T'}" data-act="g.mult" data-arg="T" aria-keyshortcuts="T">Triple</button>
+      </div>`;
+    return `<div class="deck${lock ? ' asking' : ''}">${toggle}
+      ${lock ? askRowHtml(q) : multRow}
+      <div class="keys${lock ? ' locked' : ''}" data-mult="${m}">${keys}${last}${lockHint}</div></div>`;
   }
   const big = (cols, btns) => `<div class="deck"><div class="big-keys" style="--cols:${cols}">${btns}</div><div class="undo-row">${undoKey.replace(' wide', '')}</div></div>`;
   if (kind === 'hit_sdt') return big(4, `<button class="key k-miss" data-act="g.hit" data-arg="MISS">0<small>Daneben</small></button><button class="key" data-act="g.hit" data-arg="S">S<small>Single</small></button><button class="key k-d" data-act="g.hit" data-arg="D">D<small>Double</small></button><button class="key k-t" data-act="g.hit" data-arg="T">T<small>Triple</small></button>`);
@@ -3813,19 +4445,23 @@ function deckHtml(kind, ac, as) {
    ========================================================= */
 function dispatch(ev) {
   if (!G || G.finishing) return;
+  if (G.ui.ask && !ev.bot) return;          // offene Doppel-Abfrage: erst beantworten
   const mt = G.cfg.type === 'match';
   if (mt && !ev.bot && (G.ui.hold || G.cfg.players[G.st.cur].k === 'bot')) return;
   const before = G.cfg.type === 'multi' ? G.st.si : null;
   const lastBefore = mt ? G.st.lastV : active(G.st, G.cfg).st.last;
+  const piBefore = mt ? G.st.cur : 0;
   G.events.push(ev);
   applyEv(G.st, ev, G.cfg);
   G.ui.err = '';
+  G.redo = null;                            // neue Eingabe: „Wiederherstellen“ verfällt
   const a = active(G.st, G.cfg);
   const lastAfter = mt ? G.st.lastV : a.st.last;
   if (lastAfter && lastAfter !== lastBefore && lastAfter.s != null) {
     const thr = visitThreshold(a.c);
     G.ui.flash = lastAfter.b ? 'bad' : thr != null ? (lastAfter.s >= thr ? 'ok' : 'bad') : null;
     if (lastAfter.s === 180) vib([20, 40, 20]); else vib(10);
+    onVisitDone(lastAfter, mt ? lastAfter.pi : piBefore, ev);
   } else vib(10);
   if (ev.k === 'hit' || ev.k === 'hpr') G.ui.flash = null;
   saveGame();
@@ -3840,8 +4476,20 @@ function dispatch(ev) {
   }
   render();
 }
+/* Nach jeder vollständigen Aufnahme: Wert einblenden (UX-08), Erfolgs-Moment (UX-07), Caller (F01), Screenreader (T20) */
+function onVisitDone(v, pi, ev) {
+  const c = G.cfg, mt = c.type === 'match', ac = active(G.st, c).c;
+  const legType = mt || (ac && (ac.type === 'leg'));
+  const p = mt ? c.players[pi] : { k: 'me', nm: '' };
+  const mk = p.k !== 'bot' && !ev.bot ? moment(v, legType, mt ? p.nm : '') : null;
+  // Wert einblenden – außer ein Moment (180, Ton+, High Finish) zeigt ihn schon
+  if (legType) G.ui.tf = mk ? null : { pi: mt ? pi : 0, t: performance.now(), txt: v.b ? t('tf.bust') : v.co ? t('tf.check') : (v.s ? '−' + v.s : '0'), cls: v.b ? 'b' : v.co ? 'c' : v.s >= 100 ? 'hi' : '' };
+  callVisit(v, pi, legType);
+  srAnnounce();
+}
 function undo() {
   if (!G) return;
+  if (G.ui.ask) { cancelAsk(); return; }
   if (G.cfg.type === 'match') { if (G.finishing) { clearTimeout(G.finishing); G.finishing = null; } matchUndo(); return; }
   if (G.finishing) { clearTimeout(G.finishing); G.finishing = null; }
   if (G.cfg.type === 'quiz' && !G.ui.fb && G.ui.qpath.length) { G.ui.qpath.pop(); render(); return; }
@@ -3851,136 +4499,184 @@ function undo() {
   if (ev.k === 'ans') G.ui.fb = null;
   replay(); saveGame(); vib(10);
   render();
+  if (ev.k !== 'ans') redoToast([ev]);
+}
+/* UX-06: zurückgenommene Aufnahme per Toast wiederherstellen (5 s), solange danach nichts eingetragen wurde */
+function redoToast(evs) {
+  const own = evs.filter(e => !e.bot), lbl = evLabel(own[own.length - 1]);
+  G.redo = { evs, n: G.events.length, g: G };
+  const what = own.length && own[own.length - 1].k === 'visit' ? t('undo.visit', { what: lbl }) : lbl ? t('undo.dart', { what: lbl }) : t('undo.input');
+  toast(esc(t('undo.done', { what })), { label: t('undo.restore'), fn: redo }, 5000);
+}
+function redo() {
+  const r = G && G.redo;
+  if (!r || r.g !== G || G.events.length !== r.n || G.ui.ask || G.finishing) return;
+  G.redo = null;
+  if (isMatch()) { clearBotTimers(); G.ui.hold = null; G.ui.aim = null; G.ui.fast = false; }
+  G.events.push(...r.evs);
+  replay(); saveGame(); vib(10);
+  toast(esc(t('undo.restored')));
+  if (isDone(G.st, G.cfg) && G.cfg.type !== 'quiz') { render(); G.finishing = setTimeout(() => finishGame(false), 700); return; }
+  render();
 }
 function entryError(msg) { G.ui.err = msg; vib([30, 30, 30]); render(); setTimeout(() => { if (G && G.ui.err === msg) { G.ui.err = ''; } }, 1600); }
-async function submitVisit(s, bustFlag = false) {
-  if (!G || G.finishing) return;
-  if (!bustFlag && (isNaN(s) || G.ui.entry === '' && s == null)) return entryError('Zahl eingeben');
-  if (s > 180 || IMPOSSIBLE_VISITS.includes(s)) return entryError(`${s} ist mit 3 Darts nicht möglich`);
-  const a = active(G.st, G.cfg);
-  if (a.c.type === 'leg' && a.c.params.doubleOut === false) {
-    const pre = a.st.rem;
-    const ev = { k: 'visit', s };
-    if (bustFlag || s > pre) { ev.b = true; ev.s = 0; if (!bustFlag) toast(`Überworfen – Rest bleibt ${pre}`); }
-    else if (s === pre) {
-      const cd = await ask({ title: 'Gecheckt!', text: `${pre} ausgemacht. Mit welchem Dart?`, opts: [1, 2, 3].map(v => ({ label: `Dart ${v}`, value: v })), cols: 3, buttons: [{ label: 'Abbrechen', value: null, kind: 'ghost' }] });
-      if (cd == null) return;
-      ev.cd = cd;
-    }
-    G.ui.entry = '';
-    dispatch(ev);
-    return;
-  }
-  if (a.c.type === 'leg') {
-    const pre = a.st.rem, opened = a.st.opened !== false;
-    const ev = { k: 'visit', s };
-    let bust = !!bustFlag;
-    if (!bust && (s > pre || pre - s === 1)) bust = true;
-    if (bust) {
-      ev.b = true; ev.s = 0;
-      const max = dblMaxFor({ pre, bust: true, opened });
-      if (max >= 1) {
-        const r = await askDbl({ title: 'Überworfen', text: `Rest bleibt ${pre}. Wie viele Darts gingen aufs Doppel?`, max });
-        if (!r) return;
-        ev.dd = r.dd;
-      } else toast(`Überworfen – Rest bleibt ${pre}`);
-    } else if (s === pre) {
-      const cds = CHECKOUTS[pre] && opened ? coDartOptions(pre) : [];
-      if (!cds.length) return entryError(`${pre} ist nicht checkbar`);
-      const r = await askDbl({ title: 'Gecheckt!', text: `${pre} ausgemacht.`, cds, maxFor: cd => dblMaxFor({ pre, co: true, cd }) });
-      if (!r) return;
-      ev.cd = r.cd; ev.dd = r.dd;
-    } else {
-      const max = dblMaxFor({ pre, s, opened });
-      if (max >= 1) {
-        const r = await askDbl({ title: 'Darts aufs Doppel?', text: `Rest war ${pre}, geworfen ${s}. Wie viele Darts gingen aufs Doppel?`, max });
-        if (!r) return;
-        ev.dd = r.dd;
-      }
-    }
-    G.ui.entry = '';
-    dispatch(ev);
-    return;
-  }
-  G.ui.entry = '';
-  dispatch({ k: 'visit', s });
+/* Darts, mit denen sich s im Single-Out werfen lässt */
+function canScore(s, k) {
+  if (k >= 3) return s <= 180 && !IMPOSSIBLE_VISITS.includes(s);
+  const vals = [...new Set(ALL_SEGS.map(segVal))];
+  if (k === 1) return vals.includes(s);
+  return vals.some(a => vals.includes(s - a));
 }
-/* Doppel-Abfrage: große Tasten, ein Tipp bestätigt. Beim Checkout zusätzlich die Dartzahl (im selben Dialog).
-   o = { title, text, max, min, cds, maxFor, darts }  →  { cd, dd } | null (Zurück) */
-function askDbl(o) {
-  closeLayer();
-  return new Promise(resolve => {
-    dlgResolve = resolve;
-    const layer = $('#layer');
-    const scrim = document.createElement('div'); scrim.className = 'scrim';
-    const d = document.createElement('div');
-    d.className = 'dlg dbl-dlg'; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', o.title);
-    let cd = o.cds ? (o.cds.length === 1 ? o.cds[0] : null) : null;
-    const keys = () => {
-      if (o.cds && cd == null) return '<p class="dbl-wait">Erst die Dartzahl wählen</p>';
-      const max = o.cds ? o.maxFor(cd) : o.max, min = o.cds ? 1 : (o.min || 0);
-      let h = '';
-      for (let v = min; v <= max; v++) h += `<button class="key dkey" data-dd="${v}">${v}</button>`;
-      return `<div class="dbl-keys" style="--n:${max - min + 1}">${h}</div>`;
-    };
-    const draw = () => {
-      d.innerHTML = `<h2>${esc(o.title)}</h2>${o.text ? `<p>${esc(o.text)}</p>` : ''}${o.darts ? `<div class="dbl-darts">${o.darts}</div>` : ''}
-        ${o.cds ? `<span class="eyebrow">Darts für den Checkout</span><div class="dbl-keys cd" style="--n:${o.cds.length}">${o.cds.map(v => `<button class="key ckey" data-cd="${v}" aria-pressed="${cd === v}">${v} ${v === 1 ? 'Dart' : 'Darts'}</button>`).join('')}</div>
-        <span class="eyebrow">davon aufs Doppel</span>` : '<span class="eyebrow">Darts aufs Doppel</span>'}
-        ${keys()}
-        <div class="acts"><button class="btn ghost" data-back>${icon('undo')}Zurück</button></div>`;
-      const f = d.querySelector('[data-dd]') || d.querySelector('[data-cd]');
-      if (f) setTimeout(() => f.focus({ preventScroll: true }), 30);
-    };
-    d.addEventListener('click', e => {
-      const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.cd) { cd = +b.dataset.cd; vib(8); draw(); return; }
-      if (b.dataset.dd != null) { done({ cd, dd: +b.dataset.dd }); return; }
-      if (b.hasAttribute('data-back')) done(null);
-    });
-    function done(v) {
-      if (dlgResolve !== resolve) return;
-      dlgResolve = null; scrim.remove(); d.remove(); resolve(v);
+/* Doppel-Abfrage-Modus des Spielers am Zug (B2): Bots nie fragen; Gäste je nach Einstellung */
+function dblModeFor() {
+  const set = S.profile.settings, mode = ['exact', 'co', 'off'].includes(set.dblMode) ? set.dblMode : 'exact';
+  if (isMatch()) { const p = G.cfg.players[G.st.cur]; if (p.k === 'guest' && set.askGuests === false) return 'off'; }
+  return mode;
+}
+/* Was muss zu einem Eingabe-Event gefragt werden? → { ev, q }; q = null: direkt eintragen.
+   Regeln wie bisher (exaktes Maximum über dblMaxFor); neu: Stufe entfällt, wenn eindeutig; „Nur Checkout“/„Aus“
+   markieren nicht gefragte Doppel-Darts mit nd (fließen nicht in Doppel- und Checkout-Quote). */
+function planDbl(ev0) {
+  const a = active(G.st, G.cfg), st = a.st, c = a.c, mode = dblModeFor(), ev = { ...ev0 };
+  const dOut = c.params.doubleOut !== false, pre = st.rem, opened = st.opened !== false;
+  if (ev.k === 'visit') {
+    if (!dOut) {
+      if (ev.b || ev.s !== pre) return { ev, q: null };
+      const cds = [1, 2, 3].filter(k => canScore(pre, k));
+      if (cds.length === 1) { ev.cd = cds[0]; return { ev, q: null }; }
+      return { ev, q: { cds, cd: null, noDd: true, pre, title: t('dq.co.title'), sub: t('dq.co.sub', { pre }) } };
     }
-    draw();
-    layer.append(scrim, d);
+    if (ev.b) {
+      const max = dblMaxFor({ pre, bust: true, opened });
+      if (max < 1) return { ev, q: null };
+      if (mode !== 'exact') { ev.nd = 1; return { ev, q: null }; }
+      return { ev, q: { min: 0, max, pre, title: t('dq.bust.title'), sub: t('dq.bust.sub', { pre }) } };
+    }
+    if (ev.s === pre) {
+      const cds = coDartOptions(pre), noDd = mode === 'off';
+      const maxFor = cd => dblMaxFor({ pre, co: true, cd });
+      if (cds.length === 1) {
+        ev.cd = cds[0];
+        if (noDd) { ev.nd = 1; return { ev, q: null }; }
+        const m = maxFor(ev.cd);
+        if (m <= 1) { ev.dd = 1; return { ev, q: null }; }
+        return { ev, q: { cds: null, min: 1, max: m, pre, title: t('dq.ofThem'), sub: t('dq.coSub', { n: ev.cd, pre }) } };
+      }
+      return { ev, q: { cds, cd: null, maxFor, noDd, pre, title: t('dq.co.title'), sub: t('dq.co.sub', { pre }) } };
+    }
+    const max = dblMaxFor({ pre, s: ev.s, opened });
+    if (max < 1) return { ev, q: null };
+    if (mode !== 'exact') { ev.nd = 1; return { ev, q: null }; }
+    return { ev, q: { min: 0, max, pre, title: t('dq.title'), sub: t('dq.sub', { pre, s: ev.s }) } };
+  }
+  // Dart für Dart: nur fragen, wenn mehrdeutig (wie bisher); „Aus“: Aufnahmen mit Doppel-Bezug nicht erfassen
+  const pv = x01DartPreview(st, ev.seg, c);
+  if (!pv.ends || !dOut) return { ev, q: null };
+  if (mode === 'off' && (pv.cand >= 1 || pv.hit)) { ev.nd = 1; return { ev, q: null }; }
+  if (pv.cand < 1) return { ev, q: null };
+  if (mode === 'co' && !pv.hit) { ev.nd = 1; return { ev, q: null }; }
+  const h = pv.hit ? 1 : 0;
+  const darts = pv.darts.map((x, i) => ({ g: x.g, c: pv.hit && i === pv.darts.length - 1 ? 'h' : x.t ? 'c' : '' }));   // grün: Doppel stand, voll: Treffer
+  return { ev, q: { min: h, max: h + pv.cand, offset: h, pre, darts, title: pv.hit ? t('dq.hit.title') : pv.bust ? t('dq.bust.title') : t('dq.title') } };
+}
+function runPlan(ev, back) {
+  const { ev: e2, q } = planDbl(ev);
+  if (!q) {
+    if (e2.k === 'visit') G.ui.entry = '';
+    if (e2.k === 'visit' && e2.b) toast(`Überworfen – Rest bleibt ${active(G.st, G.cfg).st.rem}`);
+    dispatch(e2);
+    return Promise.resolve(true);
+  }
+  return new Promise(res => {
+    G.ui.ask = { ...q, ev: e2, cd: q.cd ?? null, entry: back.entry || '', prevMult: back.prevMult || null, done: res };
+    if (e2.k === 'visit') G.ui.entry = '';
+    saveGame(); vib(8); render();
+    focusAsk();
   });
 }
-async function dartToken(tok, prevMult) {
-  // → true, wenn der Dart eingetragen wurde (false: ignoriert oder im Doppel-Dialog „Zurück“)
-  if (!G || G.finishing || $('#layer .dlg')) return false;
+function focusAsk() { setTimeout(() => { const f = $('.dbl-row .key'); if (f && document.activeElement && document.activeElement.closest && document.activeElement.closest('.deck')) f.focus({ preventScroll: true }); }, 0); }
+function askAnswer(kind, v) {
+  const q = G && G.ui.ask;
+  if (!q) return;
+  if (kind === 'cd') {
+    if (!q.cds || q.cd != null || !q.cds.includes(v)) return;
+    q.cd = v;
+    if (q.noDd) { finishAsk({ cd: v, nd: 1 }); return; }
+    if (q.maxFor(v) <= 1) { finishAsk({ cd: v, dd: 1 }); return; }
+    vib(8); saveGame(); render(); focusAsk();
+    return;
+  }
+  if (q.cds && q.cd == null) return;
+  const [min, max] = askRange(q);
+  if (!(v >= min && v <= max)) return;
+  finishAsk(q.cds ? { cd: q.cd, dd: v } : { dd: v - (q.offset || 0) });
+}
+function finishAsk(patch) {
+  const q = G.ui.ask, ev = { ...q.ev, ...patch };
+  G.ui.ask = null;
+  dispatch(ev);
+  if (q.done) q.done(true);
+}
+/* „Zurück“: Stufe 2 → Stufe 1; sonst Aufnahme zurücknehmen (Eingabe bzw. S/D/T-Umschalter wie vorher) */
+function cancelAsk() {
+  const q = G.ui.ask;
+  if (q.cds && q.cd != null) { q.cd = null; saveGame(); render(); focusAsk(); return; }
+  G.ui.ask = null;
+  if (q.ev.k === 'visit') G.ui.entry = q.entry || '';
+  if (q.prevMult) G.ui.mult = q.prevMult;
+  saveGame(); vib(8); render();
+  if (q.done) q.done(false);
+}
+/* Offene Abfrage nach Reload/Hot-Reload wiederherstellen: Event neu planen (gleiche Regeln), sonst verwerfen */
+function restoreAsk(o) {
+  const evs = cleanEvents([o.ev]);
+  if (evs.length !== 1 || evs[0].bot || (evs[0].k !== 'visit' && evs[0].k !== 'dart')) return;
+  const ev = evs[0];
+  delete ev.dd; delete ev.nd; delete ev.cd;
+  const a = active(G.st, G.cfg);
+  if (a.c.type !== 'leg' || a.st.checked || isDone(G.st, G.cfg)) return;
+  if (isMatch() && G.cfg.players[G.st.cur].k === 'bot') return;
+  if (ev.k === 'visit' && a.st.vd > 0) return;
+  const { ev: e2, q } = planDbl(ev);
+  if (!q) return;
+  const cd = q.cds && q.cds.includes(o.cd) ? o.cd : (q.cd ?? null);
+  G.ui.ask = { ...q, ev: e2, cd, entry: typeof o.entry === 'string' && /^\d{0,3}$/.test(o.entry) ? o.entry : '', prevMult: ['S', 'D', 'T'].includes(o.pm) ? o.pm : null, done: null };
+}
+function submitVisit(s, bustFlag = false) {
+  if (!G || G.finishing) return Promise.resolve(false);
+  if (G.ui.ask) { toast(esc(t('dq.first'))); return Promise.resolve(false); }
+  const entry0 = G.ui.entry;
+  if (!bustFlag && (isNaN(s) || G.ui.entry === '' && s == null)) { entryError('Zahl eingeben'); return Promise.resolve(false); }
+  if (s > 180 || IMPOSSIBLE_VISITS.includes(s)) { entryError(`${s} ist mit 3 Darts nicht möglich`); return Promise.resolve(false); }
+  const a = active(G.st, G.cfg);
+  if (a.c.type !== 'leg') { G.ui.entry = ''; dispatch({ k: 'visit', s }); return Promise.resolve(true); }
+  const pre = a.st.rem, opened = a.st.opened !== false, dOut = a.c.params.doubleOut !== false;
+  const ev = { k: 'visit', s };
+  if (bustFlag || s > pre || (dOut && pre - s === 1)) { ev.b = true; ev.s = 0; }
+  else if (dOut && s === pre && !(CHECKOUTS[pre] && opened && coDartOptions(pre).length)) { entryError(`${pre} ist nicht checkbar`); return Promise.resolve(false); }
+  return runPlan(ev, { entry: entry0 });
+}
+function dartToken(tok, prevMult) {
+  // → Promise<true>, wenn der Dart eingetragen wurde (false: ignoriert oder in der Doppel-Abfrage „Zurück“)
+  if (!G || G.finishing || $('#layer .dlg') || G.ui.ask) return Promise.resolve(false);
   const a = active(G.st, G.cfg);
   if (a.c.type === 'quiz') {
-    if (G.ui.fb) return false;
-    if (tok === 'MISS') return false;
-    if (G.ui.qpath.length >= 3) { toast('Maximal 3 Darts'); return false; }
-    G.ui.qpath.push(tok); vib(10); render(); return true;
+    if (G.ui.fb) return Promise.resolve(false);
+    if (tok === 'MISS') return Promise.resolve(false);
+    if (G.ui.qpath.length >= 3) { toast('Maximal 3 Darts'); return Promise.resolve(false); }
+    G.ui.qpath.push(tok); vib(10); render(); return Promise.resolve(true);
   }
   if (a.c.type === 'leg' && !a.st.checked) {
-    if (isMatch() && (G.ui.hold || G.cfg.players[G.st.cur].k === 'bot')) return false;
-    const pv = x01DartPreview(a.st, tok, a.c);
-    if (pv.ends && pv.cand >= 1) {
-      const g0 = G;
-      const h = pv.hit ? 1 : 0;
-      const darts = pv.darts.map((x, i) => `<span class="${pv.hit && i === pv.darts.length - 1 ? 'h' : x.t ? 'c' : ''}">${esc(tokLabel(x.g))}</span>`).join('');   // grün: Doppel stand, voll: Treffer
-      const r = await askDbl({ title: pv.hit ? 'Gecheckt!' : pv.bust ? 'Überworfen' : 'Darts aufs Doppel?',
-        text: pv.hit ? 'Wie viele Darts gingen insgesamt aufs Doppel (inkl. Treffer)?' : 'Wie viele Darts gingen aufs Doppel?', darts, min: h, max: h + pv.cand });
-      if (!r || G !== g0) {
-        if (G && G === g0 && prevMult) G.ui.mult = prevMult;    // „Zurück“: exakt wie vorher, auch der S/D/T-Umschalter
-        if (G) render();
-        return false;
-      }
-      dispatch({ k: 'dart', seg: tok, dd: r.dd - h });
-      return true;
-    }
+    if (isMatch() && (G.ui.hold || G.cfg.players[G.st.cur].k === 'bot')) return Promise.resolve(false);
+    return runPlan({ k: 'dart', seg: tok }, { prevMult });
   }
   dispatch({ k: 'dart', seg: tok });
-  return true;
+  return Promise.resolve(true);
 }
 function pressNum(n, forceMult) {
   const prev = G.ui.mult, m = forceMult || prev;
   G.ui.mult = 'S';
-  dartToken(m + n, prev);
+  return dartToken(m + n, prev);
 }
 function quizCheck() {
   if (!G.ui.qpath.length) { toast('Erst einen Weg eintippen'); return; }
@@ -4174,7 +4870,7 @@ function resultTiles(R) {
   switch (c.mode) {
     case 'x01': {
       const L = st.checked;
-      return tile('Darts', st.darts) + tile('3-Dart-Ø', fmt(avgOf(sm))) + tile('First 9', st.nv >= 3 ? fmt(st.f9 / 3) : '–') + tile('Checkout', coPct(sm) != null ? fmt(coPct(sm), 0) + '<small>%</small>' : (L ? '–' : 'offen'));
+      return tile('Darts', st.darts) + tile('3-Dart-Ø', fmt(avgOf(sm))) + tile('First 9', st.nv >= 3 ? fmt(st.f9 / 3) : '–') + (cs => tile(cs.l, cs.v != null ? fmt(cs.v, 0) + '<small>%</small>' : (L ? '–' : 'offen')))(coStat(sm));
     }
     case 'atc': return tile('Darts', st.n) + tile('Doppel', `${st.prog}<small>/21</small>`) + tile('Quote', dp ? fmt(dp.p, 0) + '<small>%</small>' : '–') + tile('Bestwert', esc(rec('atcDarts')));
     case 'drill': return tile('Treffer', `${sum(st.throws)}<small>/${st.throws.length}</small>`) + tile('Quote', R.value != null ? fmt(R.value, 0) + '<small>%</small>' : '–') + tile('Doppel', esc(c.params.target)) + tile('Gesamt-Quote', esc(dblTotal(c.params.target)));
@@ -4198,6 +4894,15 @@ function resultTiles(R) {
   return tile('Darts', log.darts);
 }
 function dblTotal(t) { const a = periodSm(null).dbl[t]; return a && a[0] ? `${fmt(a[1] / a[0] * 100, 0)} % (${a[0]})` : '–'; }
+/* Finish-Karte im Ergebnis: „Checkout 121 · T20 T11 D14 · 3 Darts“ (Darts nur bei Dart-für-Dart bekannt) */
+function finishCard(v, who) {
+  if (!v || !v.co) return '';
+  const g = Array.isArray(v.g) && v.g.length ? v.g : null;
+  return `<section class="card finish-card"><span class="eyebrow">${icon('target')}${esc(t('res.finish'))}${who ? ' · ' + esc(who) : ''}</span>
+    <div class="fc-row"><span class="fc-num num">${v.pre}</span>
+      ${g ? `<span class="fc-darts">${g.map(x => `<b class="${isDbl(x) ? 'd' : ''}">${esc(tokLabel(x))}</b>`).join('')}</span>` : ''}
+      <span class="fc-n">${esc(t('res.finish.darts', { n: v.d }))}</span></div></section>`;
+}
 function viewResult() {
   if (RES.cfg.type === 'match') return viewMatchResult();
   const R = RES, c = R.cfg, level = c.src === 'level';
@@ -4230,6 +4935,7 @@ function viewResult() {
       <span class="pill brass">+${fmtI(R.xp)} XP · Rang ${rank(S.profile.xp)}</span>
     </div>
     <div class="tiles">${resultTiles(R)}</div>
+    ${c.mode === 'x01' || c.type === 'leg' ? finishCard(R.st && R.st.checked ? R.st.last : null) : ''}
     ${recs ? `<section class="card"><span class="eyebrow">Neuer Rekord</span><div class="rec-list">${recs}</div></section>` : ''}
     ${plCard}
     ${tips}
@@ -4545,6 +5251,7 @@ function cleanEvents(evs) {
     if (e.k === 'dart' && typeof e.seg === 'string' && validToken(e.seg)) {
       const o = { k: 'dart', seg: e.seg };
       if (numN(e.dd) != null) o.dd = clamp(Math.round(e.dd), 0, 3);   // Antwort der Doppel-Abfrage (T2)
+      if (e.nd) o.nd = 1;                                              // Doppel-Darts nicht erfasst (B2)
       if (e.bot) { o.bot = 1; if (numN(e.x) != null && numN(e.y) != null) { o.x = clamp(e.x, -400, 400); o.y = clamp(e.y, -400, 400); } }
       out.push(o);
     } else if (e.k === 'visit') {
@@ -4553,6 +5260,7 @@ function cleanEvents(evs) {
       if (e.b) o.b = true;
       if (numN(e.cd) != null) o.cd = clamp(Math.round(e.cd), 1, 3);
       if (numN(e.dd) != null) o.dd = clamp(Math.round(e.dd), 0, 3);
+      if (e.nd) o.nd = 1;
       out.push(o);
     } else if (e.k === 'hit' && HIT_VALUES.includes(e.v)) out.push({ k: 'hit', v: e.v });
     else if (e.k === 'hpr' && numN(e.h) != null) out.push({ k: 'hpr', h: clamp(Math.round(e.h), 0, 3) });
@@ -4570,8 +5278,9 @@ function viewMatch() {
   const c = G.cfg, st = G.st, P = c.params, hold = G.ui.hold;
   const cur = hold ? hold.pi : st.cur, pl = c.players[cur], ls = st.pl[st.cur];
   const botTurn = !!hold || pl.k === 'bot';
-  if (!botTurn && !G.ui.manual && G.ui.mode === 'visit' && ls.rem <= 40 && P.dOut !== false && ls.opened) G.ui.mode = 'dart';
-  const kind = botTurn ? 'bot' : (G.ui.mode === 'dart' ? 'dart' : 'visit');
+  const kind = botTurn ? 'bot' : (curMode(st.lc, ls) === 'dart' ? 'dart' : 'visit');
+  if (!botTurn) { G.ui.mode = kind; autoDartHint(st.lc, ls); }
+  if (G.ui.big) return bigViewMatch();
   const ms = matchStats(st, c);
   const turnKey = cur + '|' + st.legNo + '|' + (hold ? 'h' : '');
   const turnIn = G.ui.turnKey !== turnKey && !hold;
@@ -4587,17 +5296,17 @@ function viewMatch() {
     const rem = st.pl[i].rem, on = i === cur, sg = sugFor(i);
     const route = sg && sg.route ? `<span class="pco" role="group" aria-label="${esc(coAria(sg.route, sg.now))}">${routeChips(sg.route, sg.now)}</span>${duo && sg.alt ? `<span class="pco alt"><i>${esc(t('co.or.short'))}</i>${routeChips(sg.alt, sg.now)}</span>` : ''}`
       : duo ? `<span class="pco note">${sg ? esc(sg.note) : ''}</span>` : '';
-    if (duo) return `<div class="pcard big ${on ? 'on' : 'off'} ${p.k}" ${on ? 'aria-current="true"' : ''}>
+    if (duo) return `<div class="pcard big ${on ? 'on' : 'off'} ${p.k}${tfAttr(i)}" ${on ? 'aria-current="true"' : ''}>
       <span class="pn">${p.k === 'bot' ? icon('cpu') : ''}<span class="pn-t">${esc(p.nm)}</span>${on ? '<em>wirft</em>' : ''}</span>
-      <span class="pr num ${on ? 'flashable' : ''} ${on && G.ui.flash ? 'flash-' + G.ui.flash : ''}" aria-label="Rest ${esc(p.nm)}">${rem}</span>
-      <span class="pco-wrap">${route}</span>
+      <button class="pr num ${on ? 'flashable' : ''} ${on && G.ui.flash ? 'flash-' + G.ui.flash : ''}" data-act="g.big" aria-label="${esc(t('big.restOf', { n: rem, name: p.nm }))}">${rem}</button>
+      <span class="pco-wrap">${route}</span>${tflashHtml(i)}
       <span class="pm">Ø <b>${fmt(ms[i].avg)}</b> · <b>${ms[i].d}</b> Darts</span>
       <span class="pm">${P.sets ? `Sets <b>${st.setW[i]}</b> · ` : ''}Legs <b>${st.legW[i]}</b></span>
     </div>`;
-    return `<div class="pcard ${on ? 'on' : ''} ${p.k}" ${on ? 'aria-current="true"' : ''}>
+    return `<div class="pcard ${on ? 'on' : ''} ${p.k}${tfAttr(i)}" ${on ? 'aria-current="true"' : ''}>
       <span class="pn">${p.k === 'bot' ? icon('cpu') : ''}<span class="pn-t">${esc(p.nm)}</span></span>
-      <span class="pr num">${rem}</span>
-      ${route}
+      <button class="pr num" data-act="g.big" aria-label="${esc(t('big.restOf', { n: rem, name: p.nm }))}">${rem}</button>
+      ${route}${tflashHtml(i)}
       <span class="pm">${P.sets ? `Sets <b>${st.setW[i]}</b> · Legs <b>${st.legW[i]}</b>` : `Legs <b>${st.legW[i]}</b> · Ø ${fmt(ms[i].avg)}`}</span>
       ${P.sets ? `<span class="pm">Ø ${fmt(ms[i].avg)}</span>` : ''}
     </div>`;
@@ -4619,12 +5328,13 @@ function viewMatch() {
     const dartsLeft = 3 - ls.vd;
     const sug = S.profile.settings.checkoutHint ? (P.dOut === false ? null : !ls.opened ? { note: 'Double-In: erst ein Doppel treffen' } : suggestion(ls.rem, dartsLeft)) : null;
     const e = G.ui.entry;
-    const restEl = duo ? '' : `<div class="rest num flashable ${G.ui.flash ? 'flash-' + G.ui.flash : ''}" aria-label="Rest">${ls.rem}</div>`;
+    const restEl = duo ? '' : restBtn(ls.rem, G.ui.flash ? 'flash-' + G.ui.flash : '', pl.nm);
     const top = kind === 'visit'
       ? `<div class="mrow">${restEl}<div class="mentry ${G.ui.err ? 'shake' : ''}" aria-live="polite"><span class="eyebrow">Aufnahme</span><span class="num ${e ? '' : 'ph'}">${e || '0'}</span></div></div>`
       : `${restEl}`;
     zone = `<div class="mzone ${turnIn ? 'turn-in' : ''} ${kind} ${duo ? 'duo' : ''}">
       <div class="now-throw"><span class="eyebrow">Jetzt wirft</span><b>${esc(pl.nm)}</b></div>
+      ${lastChips(cur)}
       ${top}
       ${duo ? '' : coHtml(sug)}
       ${kind === 'dart' ? slotsHtml(ls.cur) : ''}
@@ -4647,6 +5357,20 @@ function viewMatch() {
   ${deck}`;
 }
 const tokLabel = t => t === 'BULL' ? 'Bull' : t === 'MISS' ? '0' : t[0] === 'S' ? t.slice(1) : t;
+/* „Letzte“: die letzten Aufnahmen des Spielers am Zug in diesem Leg (UX-08) */
+function lastChips(pi) {
+  const st = G.st, h = st.hist.filter(x => x.pi === pi && x.leg === st.legNo && x.set === st.setNo).slice(-4);
+  if (!h.length) return '';
+  return `<div class="last-chips" aria-label="${esc(t('last.aria'))}"><span class="eyebrow">${esc(t('last'))}</span>${h.map(x => `<i class="${x.b ? 'b' : x.co ? 'c' : x.s >= 100 ? 'hi' : ''}">${x.b ? 'B' : x.co ? x.pre : x.s}</i>`).join('')}</div>`;
+}
+/* Großanzeige im Match (UX-09): Spieler am Zug, Rest, Checkout-Weg groß; bei 2 Spielern der Gegner darunter */
+function bigViewMatch() {
+  const c = G.cfg, st = G.st, P = c.params, hold = G.ui.hold, cur = hold ? hold.pi : st.cur, L = st.pl[cur];
+  let sug = null;
+  if (S.profile.settings.checkoutHint && P.dOut !== false && L.rem <= 170) sug = !L.opened ? { note: 'Double-In: erst ein Doppel treffen' } : suggestion(L.rem, cur === st.cur && !hold ? 3 - L.vd : 3);
+  const opp = c.players.length === 2 ? c.players.map((p, i) => ({ nm: p.nm, rem: st.pl[i].rem, i })).filter(o => o.i !== cur) : [];
+  return bigHtml({ title: c.title, eyebrow: `${P.sets ? `Set ${st.setNo} · ` : ''}Leg ${st.legNo} · ${formatText(P)}`, name: c.players[cur].nm, rem: L.rem, sug, opp: opp[0] });
+}
 function mpAfter() {
   const mb = $('#mini-board');
   if (mb) {
@@ -4707,12 +5431,13 @@ function matchUndo() {
   clearBotTimers();
   G.ui.hold = null; G.ui.fast = false; G.ui.aim = null;
   if (G.ui.entry) { G.ui.entry = G.ui.entry.slice(0, -1); render(); return; }
-  let popped = false;
-  while (G.events.length && G.events[G.events.length - 1].bot) { G.events.pop(); popped = true; }
-  if (G.events.length) G.events.pop();
-  else if (!popped) { toast('Nichts zum Rückgängigmachen'); return; }
+  const popped = [];
+  while (G.events.length && G.events[G.events.length - 1].bot) popped.unshift(G.events.pop());
+  if (G.events.length) popped.unshift(G.events.pop());
+  else if (!popped.length) { toast('Nichts zum Rückgängigmachen'); return; }
   replay(); saveGame(); vib(10);
   render();
+  redoToast(popped);
 }
 
 /* ---------- Match beenden ---------- */
@@ -4770,6 +5495,7 @@ function viewMatchResult() {
       ${sc}
       <span class="pill brass">+${fmtI(R.xp)} XP · Rang ${rank(S.profile.xp)}</span>
     </div>
+    ${!R.aborted && st.lastV && st.lastV.co && wp ? finishCard(st.lastV, wp.nm) : ''}
     <section class="card mtable-card"><span class="eyebrow">Match-Statistik</span>
       <div class="mtable-wrap"><table class="tbl mtable"><thead><tr><th>Spieler</th><th>${sets ? 'S/L' : 'Legs'}</th><th>Ø</th><th>F9</th><th>Dop.</th><th>HF</th></tr></thead><tbody>${rowsH}</tbody></table></div>
       <p class="faint" style="font-size:12px;margin-top:8px">Ø = 3-Dart-Schnitt · F9 = First 9 · Dop. = Doppelquote · HF = höchstes Finish. In deine Statistik fließen nur deine eigenen Würfe.</p>
@@ -4838,7 +5564,7 @@ function careerCard() {
       <div><span class="big num">${dp ? fmt(dp.p, 0) + '<small>%</small>' : '–'}</span><span class="eyebrow">Doppelquote</span></div></div>
     <div class="career-grid">
       ${it('First 9', fmt(f9Of(sm)))}
-      ${it('Checkout', coPct(sm) != null ? fmt(coPct(sm), 0) + '<small>%</small>' : '–')}
+      ${(cs => it(cs.l, cs.v != null ? fmt(cs.v, 0) + '<small>%</small>' : '–'))(coStat(sm))}
       ${it('Höchstes Finish', sm.hf || '–')}
       ${it('100+', fmtI(sm.h100))}
       ${it('140+', fmtI(sm.h140))}
@@ -4852,7 +5578,7 @@ function careerCard() {
 const MODE_GROUPS = [
   { id: 'x01', name: '501 / 301', modes: ['x01'], tiles: d => {
     const s = d.sm, dp = dblPct(s), r = S.records.fewest501;
-    return [['Legs', fmtI(s.legs + s.ll)], ['3-Dart-Ø', fmt(avgOf(s))], ['First 9', fmt(f9Of(s))], ['Checkout', pctS(coPct(s))], ['Doppelquote', pctS(dp && dp.p)],
+    return [['Legs', fmtI(s.legs + s.ll)], ['3-Dart-Ø', fmt(avgOf(s))], ['First 9', fmt(f9Of(s))], [coStat(s).l, pctS(coStat(s).v)], ['Doppelquote', pctS(dp && dp.p)],
       ['Bestes Leg', r ? r.v + '<small>Darts</small>' : '–'], ['Höchstes Finish', s.hf || '–'], ['100+ / 140+ / 180', `${s.h100}/${s.h140}/${s.h180}`]];
   } },
   { id: 'level', name: 'Level-Pfad', modes: ['level'], tiles: d => [['Versuche', fmtI(d.x.n)], ['Bestanden', fmtI(d.x.w)], ['Erfolgsquote', pctS(d.x.n ? d.x.w / d.x.n * 100 : null)],
@@ -5078,17 +5804,17 @@ function backupDone(msg) {
   commit(); toast(msg);
   if (route === 'settings' || route === 'home') render();
 }
-async function exportBackup() {
-  const txt = JSON.stringify(S), name = `oche-backup-${dayKey()}.json`;
+/* Datei speichern (PWA): ① Teilen-Menü mit Datei, ② Download über Blob-URL. → true | 'abort' | false
+   Der Download-Code wird nur in die PWA-Variante gebaut (build.py entfernt die pwa-Marker im Artifact). */
+async function saveFile(name, txt, title) {
+  
   if (!IS_ARTIFACT) {
-    // ① Teilen-Menü mit Datei (iOS/Android: Dateien, Mail, AirDrop)
     try {
       if (typeof File === 'function' && navigator.canShare && navigator.share) {
         const file = new File([txt], name, { type: 'application/json' });
-        if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Oche-Backup' }); backupDone(t('data.shared')); return; }
+        if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title }); return 'shared'; }
       }
-    } catch (e) { if (e && e.name === 'AbortError') return; /* abgebrochen; NotAllowedError u. a.: nächsten Weg probieren */ }
-    // ② Download über Blob-URL
+    } catch (e) { if (e && e.name === 'AbortError') return 'abort'; /* NotAllowedError u. a.: nächsten Weg probieren */ }
     try {
       if ('download' in HTMLAnchorElement.prototype && window.URL && URL.createObjectURL) {
         const url = URL.createObjectURL(new Blob([txt], { type: 'application/json' }));
@@ -5096,11 +5822,31 @@ async function exportBackup() {
         a.href = url; a.download = name; a.style.display = 'none';
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
-        backupDone(t('data.saved')); return;
+        return 'saved';
       }
-    } catch (e) { /* weiter zur Zwischenablage */ }
+    } catch (e) { /* weiter */ }
   }
-  // ③ Zwischenablage (Artifact: kein Teilen, kein Download)
+  
+  return false;
+}
+/* B8: Artifact-Backup als Datei über die Plattform-Funktion „downloads“ (null → nur Zwischenablage) */
+let DL = null;
+async function initDownloads() {
+  if (!IS_ARTIFACT) return;
+  try { DL = (await window.claude?.use?.('downloads')) || null; } catch (e) { DL = null; }
+  if (DL && route === 'settings') render();
+}
+async function exportBackup() {
+  const txt = JSON.stringify(S), name = `oche-backup-${dayKey()}.json`;
+  if (IS_ARTIFACT && DL && typeof DL.save === 'function') {
+    try { await DL.save({ filename: name, data: txt }); backupDone(t('data.saved')); return; }
+    catch (e) { toast(esc(t('data.dlFail'))); return; }   // abgelehnt oder fehlgeschlagen: nichts gesichert
+  }
+  const r = await saveFile(name, txt, 'Oche-Backup');
+  if (r === 'abort') return;
+  if (r === 'shared') { backupDone(t('data.shared')); return; }
+  if (r === 'saved') { backupDone(t('data.saved')); return; }
+  // ③ Zwischenablage (Artifact ohne downloads)
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(txt); backupDone(t('data.copied')); return; }
   } catch (e) { /* Fallback: Text markieren */ }
@@ -5228,6 +5974,345 @@ const SYS_ACT = {
 };
 
 /* =========================================================
+   TON, CALLER, ERFOLGS-MOMENTE (Phase B: B6, T17, F01, UX-07) + Screenreader-Ansage (T20)
+   - Audio-Freigabe erst nach einer Nutzergeste (iOS): AudioContext + speechSynthesis im ersten pointerdown/keydown.
+     navigator.audioSession.type = 'playback' nur per Feature-Detection (Stummschalter, Safari 17+).
+   - Caller Stufe 1: speechSynthesis (Aus / Score / Score + Rest), Stimme wählbar, Deutsch oder Englisch.
+   - Caller Stufe 2 (nur PWA): eigene Aufnahmen pro Ansage per MediaRecorder in IndexedDB; fehlt eine, spricht TTS.
+     Keine fremden Stimmen oder Audiodateien.
+   Alles mit Feature-Detection; im Artifact gibt es kein Mikrofon (Aufnahme ausgeblendet).
+   ========================================================= */
+const AUD = { ctx: null, unlocked: false };
+const hasTTS = () => typeof window.speechSynthesis === 'object' && !!window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function';
+function audioCtx() {
+  if (AUD.ctx) return AUD.ctx;
+  const C = window.AudioContext || window.webkitAudioContext;
+  if (!C) return null;
+  try { AUD.ctx = new C(); } catch (e) { AUD.ctx = null; }
+  return AUD.ctx;
+}
+/* Erste Geste: Audio freigeben (nur wenn Ton, Caller oder Aufnahmen überhaupt genutzt werden) */
+function audioUnlock() {
+  const set = S.profile.settings, want = set.sfx || set.caller !== 'off' || REC.keys.size > 0;
+  if (!want || AUD.unlocked) return;
+  AUD.unlocked = true;
+  try { if (navigator.audioSession && 'type' in navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* nicht unterstützt */ }
+  const c = audioCtx();
+  if (c && c.state === 'suspended') { try { const p = c.resume(); p && p.catch && p.catch(() => {}); } catch (e) { /* egal */ } }
+  if (set.caller !== 'off' && hasTTS()) {
+    try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) { /* egal */ }
+  }
+}
+document.addEventListener('pointerdown', audioUnlock, true);
+document.addEventListener('keydown', audioUnlock, true);
+
+/* ---------- Kurze Töne (WebAudio, synthetisch) ---------- */
+function sfx(kind) {
+  if (!S.profile.settings.sfx) return;
+  const c = audioCtx();
+  if (!c || c.state !== 'running') return;
+  const notes = kind === '180' ? [523.25, 659.25, 783.99, 1046.5] : kind === 'hf' ? [587.33, 739.99, 880] : [659.25, 880];
+  const t0 = c.currentTime + 0.01;
+  notes.forEach((f, i) => {
+    const o = c.createOscillator(), g = c.createGain(), at = t0 + i * 0.09;
+    o.type = 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(0.16, at + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.55);
+    o.connect(g); g.connect(c.destination);
+    o.start(at); o.stop(at + 0.6);
+  });
+}
+
+/* ---------- Erfolgs-Momente (UX-07): 180, Ton+, High Finish ---------- */
+const MO_MS = { '180': 1900, hf: 2200, ton: 1200 };
+let moTimer = null;
+function moment(v, legType, name) {
+  if (S.profile.settings.moments === false || v.b) return null;
+  let kind = null;
+  if (v.co && legType && v.pre >= 100) kind = 'hf';
+  else if (v.s === 180 && !v.co) kind = '180';
+  else if (legType && !v.co && v.s >= 100) kind = 'ton';
+  if (!kind) return null;
+  sfx(kind);
+  closeMoment();
+  const el = document.createElement('div');
+  el.className = 'moment m-' + kind;
+  el.setAttribute('aria-hidden', 'true');
+  const num = kind === 'hf' ? v.pre : v.s;
+  const route = kind === 'hf' && v.g ? `<span class="mo-route">${v.g.map(x => `<i class="${x[0] === 'T' ? 't' : x[0] === 'D' || x === 'BULL' ? 'd' : ''}">${esc(tokLabel(x))}</i>`).join('')}</span>` : '';
+  el.innerHTML = `<div class="mo-band"><span class="mo-ey">${esc(t('mo.' + kind))}</span><span class="mo-num num">${num}</span>${route}${name ? `<span class="mo-sub">${esc(name)}</span>` : ''}</div>`;
+  const pm = $('#view .play-main');                 // Quer/Tablet: über der Anzeige, das Deck bleibt frei
+  if (pm) { const r = pm.getBoundingClientRect(); el.style.left = Math.round(r.left) + 'px'; el.style.width = Math.round(r.width) + 'px'; el.style.right = 'auto'; }
+  $('#layer').appendChild(el);
+  moTimer = setTimeout(closeMoment, MO_MS[kind]);
+  return kind;
+}
+function closeMoment() { clearTimeout(moTimer); moTimer = null; $$('#layer .moment').forEach(m => m.remove()); }
+// Blockiert nie: das Overlay lässt Klicks durch (pointer-events: none); jede Geste schließt es sofort.
+document.addEventListener('pointerdown', () => { if (moTimer) closeMoment(); }, true);
+document.addEventListener('keydown', () => { if (moTimer) closeMoment(); }, true);
+
+/* ---------- Screenreader: Rest nach jeder Aufnahme ansagen (T20) ---------- */
+function srAnnounce() {
+  const el = $('#srlive');
+  if (!el || !G) return;
+  const a = active(G.st, G.cfg);
+  if (a.c.type !== 'leg') return;
+  const rem = a.st.rem;
+  const sug = S.profile.settings.checkoutHint && rem <= 170 && a.c.params.doubleOut !== false ? suggestion(rem, 3 - a.st.vd) : null;
+  let txt = t('sr.rest', { n: rem });
+  if (sug && sug.route) txt += '. ' + t('sr.sug', { route: sug.route.map(tokName).join(' ') });
+  if (isMatch()) {
+    const lv = G.st.lastV, P = G.cfg.players;
+    if (lv) txt = `${P[lv.pi].nm}: ${lv.b ? t('tf.bust') : lv.co ? t('tf.check') + ' ' + lv.pre : lv.s}. ` + (G.st.done ? '' : t('sr.turn', { name: P[G.st.cur].nm }) + ', ' + txt);
+  }
+  el.textContent = txt;
+}
+
+/* ---------- Caller ---------- */
+const CALL = { token: 0 };
+function callT(key, vars) {
+  const lang = S.profile.settings.callerLang === 'en' ? 'en' : 'de';
+  let s = (I18N[lang] && I18N[lang][key]) ?? I18N.de[key] ?? key;
+  if (vars) s = s.replace(/\{(\w+)\}/g, (m, v) => (v in vars ? String(vars[v]) : m));
+  return s;
+}
+function callScoreText(s) { return s === 0 ? callT('call.noscore') : s === 180 ? callT('call.180') : String(s); }
+/* Ansage nach einer Aufnahme: Score (bzw. Bust/Game shot), bei „Score + Rest“ danach „Du brauchst …“ für den Nächsten */
+function callVisit(v, pi, legType) {
+  const mode = S.profile.settings.caller;
+  if (mode !== 'score' && mode !== 'rest') return;
+  const parts = [];
+  if (v.b) parts.push({ id: 'bust', text: callT('call.bust') });
+  else if (v.co && legType) {
+    const mt = isMatch();
+    parts.push({ id: 'gameshot', text: callT(mt && G.st.done ? 'call.gameshot.match' : mt ? 'call.gameshot.leg' : 'call.gameshot'), emph: true });
+  } else parts.push({ id: String(v.s), text: callScoreText(v.s), emph: v.s === 180 });
+  if (mode === 'rest' && legType && !(isMatch() && G.st.done)) {
+    const a = active(G.st, G.cfg), rem = a.st.rem;
+    if (!a.st.checked && rem <= 170 && CHECKOUTS[rem] && a.c.params.doubleOut !== false && a.st.opened !== false) {
+      const nm = isMatch() ? G.cfg.players[G.st.cur].nm : '';
+      const named = nm && nm.toLowerCase() !== 'du' && G.cfg.players.length > 1;
+      parts.push({ id: 'need', num: rem, text: named ? callT('call.needName', { name: nm, n: rem }) : callT('call.need', { n: rem }) });
+    }
+  }
+  sayParts(parts);
+}
+function pickVoice() {
+  if (!hasTTS()) return null;
+  let vs = [];
+  try { vs = speechSynthesis.getVoices() || []; } catch (e) { vs = []; }
+  const set = S.profile.settings, lang = set.callerLang === 'en' ? 'en' : 'de';
+  return vs.find(v => v.voiceURI === set.callerVoice && (v.lang || '').toLowerCase().startsWith(lang)) || vs.find(v => (v.lang || '').toLowerCase().startsWith(lang)) || null;
+}
+function speak(text, emph) {
+  if (!hasTTS() || !text) return;
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    const en = S.profile.settings.callerLang === 'en';
+    u.lang = en ? 'en-GB' : 'de-DE';
+    const v = pickVoice(); if (v) u.voice = v;
+    u.rate = emph ? 0.92 : 1.02; u.pitch = emph ? 1.12 : 1;
+    speechSynthesis.speak(u);
+  } catch (e) { /* TTS nicht verfügbar */ }
+}
+/* Teile nacheinander: eigene Aufnahme, wenn vorhanden (PWA), sonst TTS. Eine neue Ansage bricht die alte ab. */
+async function sayParts(parts) {
+  const tok = ++CALL.token;
+  try { if (hasTTS()) speechSynthesis.cancel(); } catch (e) { /* egal */ }
+  stopClip();
+  for (const p of parts) {
+    if (tok !== CALL.token) return;
+    const ids = p.id === 'need' ? ['need', String(p.num)] : [p.id];
+    if (REC.on && ids.every(id => REC.keys.has(id))) {
+      let ok = true;
+      for (const id of ids) { if (tok !== CALL.token) return; ok = (await playClip(id)) && ok; }
+      if (ok) continue;
+    }
+    speak(p.text, p.emph);
+  }
+}
+
+/* ---------- Eigene Aufnahmen (nur PWA): IndexedDB „oche-calls“, Store „calls“, Key = Ansage ---------- */
+const REC = { keys: new Set(), on: false, db: null, cur: '180', busy: false, mr: null, stream: null, timer: null, audio: null, src: null };
+const recSupported = () => !IS_ARTIFACT && !!(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') && typeof window.MediaRecorder === 'function' && !!window.indexedDB;
+/* Reihenfolge des Assistenten: häufige Scores zuerst, dann Sondertexte, dann alle übrigen Zahlen */
+const CALL_IDS = (() => {
+  const first = [180, 140, 100, 60, 45, 41, 26, 85, 81, 121, 0].map(String).concat(['gameshot', 'bust', 'need']);
+  const rest = [];
+  for (let n = 1; n <= 180; n++) if (!IMPOSSIBLE_VISITS.includes(n) && !first.includes(String(n))) rest.push(String(n));
+  return first.concat(rest);
+})();
+const callLabel = id => id === 'gameshot' ? t('rec.gameshot') : id === 'bust' ? t('rec.bust') : id === 'need' ? t('rec.need') : id === '0' ? t('rec.zero') : id;
+function recDb() {
+  if (REC.db) return Promise.resolve(REC.db);
+  return new Promise((res, rej) => {
+    let rq;
+    try { rq = indexedDB.open('oche-calls', 1); } catch (e) { rej(e); return; }
+    rq.onupgradeneeded = () => { if (!rq.result.objectStoreNames.contains('calls')) rq.result.createObjectStore('calls'); };
+    rq.onsuccess = () => { REC.db = rq.result; res(REC.db); };
+    rq.onerror = () => rej(rq.error);
+  });
+}
+function recTx(mode, fn) {
+  return recDb().then(db => new Promise((res, rej) => {
+    const tx = db.transaction('calls', mode), st = tx.objectStore('calls');
+    let out;
+    const r = fn(st);
+    if (r) r.onsuccess = () => { out = r.result; };
+    tx.oncomplete = () => res(out);
+    tx.onerror = () => rej(tx.error);
+    tx.onabort = () => rej(tx.error);
+  }));
+}
+const recGet = id => recTx('readonly', st => st.get(id));
+const recPut = (id, val) => recTx('readwrite', st => st.put(val, id)).then(() => { REC.keys.add(id); });
+const recDel = id => recTx('readwrite', st => st.delete(id)).then(() => { REC.keys.delete(id); });
+async function recInit() {
+  if (!recSupported()) return;
+  REC.on = true;
+  try { const keys = await recTx('readonly', st => st.getAllKeys()); (keys || []).forEach(k => typeof k === 'string' && REC.keys.add(k)); }
+  catch (e) { REC.on = false; }
+  if (route === 'settings') render();
+}
+function stopClip() {
+  if (REC.audio) { try { REC.audio.pause(); } catch (e) { /* egal */ } REC.audio = null; }
+  if (REC.src) { try { REC.src.stop(); } catch (e) { /* egal */ } REC.src = null; }
+}
+/* Aufnahme abspielen: über den freigegebenen AudioContext, sonst <audio>. → true, wenn abgespielt */
+async function playClip(id) {
+  let rec;
+  try { rec = await recGet(id); } catch (e) { return false; }
+  if (!rec || !rec.blob) return false;
+  const c = audioCtx();
+  if (c && c.state === 'running' && rec.blob.arrayBuffer) {
+    try {
+      const buf = await c.decodeAudioData(await rec.blob.arrayBuffer());
+      return await new Promise(res => { const s = c.createBufferSource(); s.buffer = buf; s.connect(c.destination); s.onended = () => res(true); REC.src = s; s.start(); });
+    } catch (e) { /* Format nicht dekodierbar → <audio> */ }
+  }
+  try {
+    const url = URL.createObjectURL(rec.blob), a = new Audio(url);
+    REC.audio = a;
+    return await new Promise(res => {
+      const end = ok => { URL.revokeObjectURL(url); res(ok); };
+      a.onended = () => end(true); a.onerror = () => end(false);
+      const p = a.play(); if (p && p.catch) p.catch(() => end(false));
+    });
+  } catch (e) { return false; }
+}
+function recMime() {
+  const MR = window.MediaRecorder;
+  for (const m of ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus']) {
+    try { if (MR.isTypeSupported && MR.isTypeSupported(m)) return m; } catch (e) { /* weiter */ }
+  }
+  return '';
+}
+async function recToggle() {
+  if (REC.mr) { recStop(); return; }
+  if (REC.busy) return;
+  REC.busy = true;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });   // direkt nach dem Klick
+    const mime = recMime(), mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+    const chunks = [], id = REC.cur;
+    REC.mr = mr; REC.stream = stream;
+    mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    mr.onstop = async () => {
+      stream.getTracks().forEach(tr => tr.stop());
+      REC.mr = null; REC.stream = null; clearTimeout(REC.timer);
+      const blob = new Blob(chunks, { type: mr.mimeType || mime || 'audio/webm' });
+      if (blob.size) {
+        try { await recPut(id, { blob, type: blob.type, ts: Date.now() }); toast(esc(t('rec.saved', { what: callLabel(id) }))); REC.cur = recNextMissing(id) || id; }
+        catch (e) { toast(esc(t('rec.fail'))); }
+      }
+      recRender();
+    };
+    mr.start();
+    REC.timer = setTimeout(recStop, 3000);   // Ansagen sind kurz: nach 3 s automatisch stoppen
+  } catch (e) { toast(esc(t('rec.denied'))); }
+  finally { REC.busy = false; recRender(); }
+}
+function recStop() { clearTimeout(REC.timer); if (REC.mr && REC.mr.state !== 'inactive') { try { REC.mr.stop(); } catch (e) { /* egal */ } } }
+function recNextMissing(from) {
+  const i = CALL_IDS.indexOf(from);
+  for (let k = 1; k <= CALL_IDS.length; k++) { const id = CALL_IDS[(i + k) % CALL_IDS.length]; if (!REC.keys.has(id)) return id; }
+  return null;
+}
+function recSheetHtml() {
+  const id = REC.cur, has = REC.keys.has(id), n = REC.keys.size, recording = !!REC.mr;
+  return `<span class="eyebrow">${esc(t('rec.eyebrow'))}</span><h2>${esc(t('rec.title'))}</h2>
+    <p class="muted rec-intro">${esc(t('rec.intro'))}</p>
+    <div class="rec-now ${recording ? 'on' : ''}">
+      <span class="eyebrow">${esc(t('rec.now'))}</span>
+      <b class="num">${esc(callLabel(id))}</b>
+      <span class="faint">${esc(t('rec.say', { text: id === 'need' ? callT('call.need', { n: '…' }).replace(' …', '') : id === 'gameshot' ? callT('call.gameshot') : id === 'bust' ? callT('call.bust') : callScoreText(+id) }))}</span>
+      <button class="btn primary rec-btn" data-act="rec.toggle" aria-pressed="${recording}">${icon(recording ? 'close' : 'mic')}${esc(t(recording ? 'rec.stop' : 'rec.start'))}</button>
+      <div class="btn-row"><button class="btn secondary small" data-act="rec.play" ${has ? '' : 'disabled'}>${icon('play')}${esc(t('rec.play'))}</button><button class="btn secondary small" data-act="rec.del" ${has ? '' : 'disabled'}>${icon('close')}${esc(t('rec.del'))}</button></div>
+      <button class="link-btn" data-act="rec.next">${esc(t('rec.next'))}${icon('chev')}</button>
+    </div>
+    <div class="card-h"><span class="eyebrow">${esc(t('rec.count', { n, total: CALL_IDS.length }))}</span></div>
+    <div class="rec-grid">${CALL_IDS.map(k => `<button data-act="rec.pick" data-arg="${k}" class="${REC.keys.has(k) ? 'has' : ''}" aria-pressed="${k === id}" aria-label="${esc(callLabel(k) + (REC.keys.has(k) ? ' – ' + t('rec.has') : ''))}">${esc(k === 'gameshot' ? 'GS' : k === 'bust' ? 'B' : k === 'need' ? '…' : k)}</button>`).join('')}</div>
+    <div class="btn-row" style="margin-top:14px"><button class="btn secondary small" data-act="rec.export" ${n ? '' : 'disabled'}>${esc(t('rec.export'))}</button><button class="btn secondary small" data-act="rec.import">${esc(t('rec.import'))}</button></div>
+    <div class="stack" style="margin-top:12px"><button class="btn ghost" data-act="closeSheet">${esc(t('rec.done'))}</button></div>`;
+}
+function recRender() { if ($('#layer .rec-sheet')) sheetBody(recSheetHtml()); }
+function openRecSheet() {
+  if (!REC.on) return;
+  REC.cur = REC.keys.has(REC.cur) ? (recNextMissing(REC.cur) || REC.cur) : REC.cur;
+  const sh = openSheet(recSheetHtml(), t('rec.title'));
+  sh.classList.add('rec-sheet');
+}
+const b64 = buf => { let s = ''; const a = new Uint8Array(buf); for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
+async function recExport() {
+  const items = [];
+  for (const id of CALL_IDS) {
+    if (!REC.keys.has(id)) continue;
+    const r = await recGet(id);
+    if (r && r.blob) items.push({ id, type: r.blob.type || r.type || '', data: b64(await r.blob.arrayBuffer()) });
+  }
+  const txt = JSON.stringify({ app: 'oche-calls', v: 1, items });
+  if (await saveFile(`oche-ansagen-${dayKey()}.json`, txt, 'Oche-Ansagen')) toast(esc(t('rec.exported', { n: items.length })));
+  else toast(esc(t('rec.exportFail')));
+}
+function recImport() {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = '.json,application/json';
+  inp.addEventListener('change', async () => {
+    const f = inp.files && inp.files[0];
+    if (!f) return;
+    try {
+      const d = JSON.parse(await f.text());
+      if (!d || d.app !== 'oche-calls' || !Array.isArray(d.items)) throw new Error('fmt');
+      let n = 0;
+      for (const it of d.items) {
+        if (!it || !CALL_IDS.includes(it.id) || typeof it.data !== 'string' || it.data.length > 2e6) continue;
+        const bin = atob(it.data), u = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+        const type = typeof it.type === 'string' && /^audio\/[\w.+-]+(;[\w=.+-]+)?$/.test(it.type) ? it.type : 'audio/webm';
+        await recPut(it.id, { blob: new Blob([u], { type }), type, ts: Date.now() }); n++;
+      }
+      toast(esc(t('rec.imported', { n }))); recRender();
+    } catch (e) { toast(esc(t('rec.importFail'))); }
+  });
+  inp.click();
+}
+const AUDIO_ACT = {
+  'rec.open': () => openRecSheet(),
+  'rec.toggle': () => recToggle(),
+  'rec.play': () => { if (REC.keys.has(REC.cur)) { audioUnlock(); playClip(REC.cur); } },
+  'rec.del': async () => { const id = REC.cur; try { await recDel(id); toast(esc(t('rec.deleted', { what: callLabel(id) }))); } catch (e) { toast(esc(t('rec.fail'))); } recRender(); },
+  'rec.next': () => { REC.cur = recNextMissing(REC.cur) || CALL_IDS[(CALL_IDS.indexOf(REC.cur) + 1) % CALL_IDS.length]; recRender(); },
+  'rec.pick': id => { if (CALL_IDS.includes(id) && !REC.mr) { REC.cur = id; recRender(); } },
+  'rec.export': () => recExport(),
+  'rec.import': () => recImport(),
+  'caller.test': () => { AUD.unlocked = false; audioUnlock(); sayParts([{ id: '180', text: callScoreText(180), emph: true }]); }
+};
+/* Stimmen laden asynchron (Chrome): Einstellungen dann neu zeichnen */
+if (hasTTS()) { try { speechSynthesis.addEventListener?.('voiceschanged', () => { if (route === 'settings') render(); }); } catch (e) { /* egal */ } }
+
+/* =========================================================
    STATISTIK
    ========================================================= */
 function chartW() { return Math.max(260, Math.min(480, $('#app').clientWidth || 390) - 32 - 34); }
@@ -5341,12 +6426,13 @@ function viewStats() {
       ${kpi('3-Dart-Ø', fmt(a), dd(avgOf))}
       ${kpi('First-9-Ø', fmt(f9Of(sm)), dd(f9Of))}
       ${kpi('Doppel-Quote', dp ? fmt(dp.p, 0) : '–', dp && dpp ? dp.p - dpp.p : null, true, 0, dp ? '%' : '')}
-      ${kpi('Checkout-Quote', coPct(sm) != null ? fmt(coPct(sm), 0) : '–', dd(coPct), true, 0, coPct(sm) != null ? '%' : '')}
+      ${(cs => kpi(cs.ch ? t('stat.chance') + '*' : 'Checkout-Quote', cs.v != null ? fmt(cs.v, 0) : '–', dd(cs.ch ? chancePct : coPct), true, 0, cs.v != null ? '%' : ''))(coStat(sm))}
       ${kpi('100+', fmtI(sm.h100), null)}
       ${kpi('140+', fmtI(sm.h140), null)}
       ${kpi('180er', fmtI(sm.h180), null)}
       ${kpi('Level geschafft', fmtI(N ? lvls : passedCount()), null)}
     </div>
+    ${chanceNote()}
     <section class="card chart-card">
       <div class="card-h"><span class="eyebrow">Verlauf 3-Dart-Ø pro Tag</span><button class="link-btn" data-act="avgTable" aria-pressed="${showAvgTable}">${icon('table')}${showAvgTable ? 'Chart' : 'Tabelle'}</button></div>
       ${pts.length ? (showAvgTable ? table : lineChart(pts, { goal })) : '<p class="empty-note">Noch keine Scoring-Aufnahmen.</p>'}
@@ -5494,7 +6580,7 @@ function parseDartsDE(text) {
 }
 function onSpeech(text) {
   if (route !== 'game' || !G || !text) return;
-  const a = active(G.st, G.cfg), kind = inputOf(a.c);
+  const a = active(G.st, G.cfg), kind = inputOf(a.c, a.st);
   if (kind === 'visit') {
     const n = parseNumDE(text);
     if (n == null || n > 180) { toast(`Nicht verstanden: „${esc(text)}“`); return; }
@@ -5579,7 +6665,8 @@ const ACT = {
     const [k, raw] = kv.split('=');
     const v = raw === 'true' ? true : raw === 'false' ? false : /^\d+$/.test(raw) ? +raw : raw;
     S.profile.settings[k] = v; commit();
-    if (k === 'theme') applyTheme();
+    if (k === 'theme' || k === 'cb') applyTheme();
+    if (k === 'caller' || k === 'sfx') AUD.unlocked = false;   // nächste Geste gibt Audio frei
     render();
   },
   skipTo: n => { skipTo(n); render(); },
@@ -5603,11 +6690,18 @@ const ACT = {
   'g.chip': v => { G.ui.entry = ''; submitVisit(+v); },
   'g.bust': () => { G.ui.entry = ''; submitVisit(0, true); },
   'g.mode': m => {
+    if (G.ui.ask || (m !== 'visit' && m !== 'dart')) return;
     const a = active(G.st, G.cfg);
     if (m === 'visit' && (a.st.pend && a.st.pend.length || a.st.vd > 0)) { toast('Erst die angefangene Aufnahme fertig eintragen oder Undo'); return; }
-    G.ui.mode = m; G.ui.manual = true; G.ui.entry = '';
-    S.profile.settings.defaultInput = m; commit(); render();
+    // Wahl pro Spieler merken (UX-10); der eigene Standard folgt nur der eigenen Wahl
+    G.ui.pm[modeKey()] = m; G.ui.mode = m; G.ui.manual = true; G.ui.entry = '';
+    const me = !isMatch() || G.cfg.players[G.st.cur].k === 'me';
+    if (me) { S.profile.settings.defaultInput = m; commit(); } else saveGame();
+    render();
   },
+  'g.cd': v => askAnswer('cd', +v),
+  'g.dd': v => askAnswer('dd', +v),
+  'g.big': () => { if (G.ui.ask && !G.ui.big) return; G.ui.big = !G.ui.big; vib(8); saveGame(); render(); if (!G.ui.big) { const r = $('#view .rest, #view .pcard.on .pr'); if (r) r.focus({ preventScroll: true }); } else { const b = $('.bigview'); if (b) b.focus({ preventScroll: true }); } },
   'g.mult': m => { G.ui.mult = G.ui.mult === m ? 'S' : m; vib(8); render(); },
   'g.num': n => pressNum(+n),
   'g.tok': t => { if (t === '25' && G.ui.mult === 'D') t = 'BULL'; G.ui.mult = 'S'; dartToken(t); },
@@ -5622,7 +6716,7 @@ const ACT = {
   'res.next': () => { const n = RES.cfg.n + 1; go('path'); setTimeout(() => openLevel(n), 60); },
   'res.fix': () => resultFix()
 };
-Object.assign(ACT, MP_ACT, STATS_ACT, SYS_ACT);   // ui3.js wird zuletzt eingebunden (siehe dev/tools/build.py)
+Object.assign(ACT, MP_ACT, STATS_ACT, SYS_ACT, AUDIO_ACT);   // ui3.js wird zuletzt eingebunden (siehe dev/tools/build.py)
 /* Long-Press-Zustand (Triple per Halten) */
 const LP_MS = 350, LP_MOVE = 10;
 let lpS = null, lpSuppress = 0;
@@ -5693,11 +6787,22 @@ document.addEventListener('pointercancel', e => { if (lpS && e.pointerId === lpS
 document.addEventListener('contextmenu', e => { if (e.target.closest('.key, .keys, .deck')) e.preventDefault(); });
 /* Hardware-Tastatur (Desktop) */
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if ($('#layer .sheet, #layer .dlg')) { closeLayer(); e.preventDefault(); } return; }
+  if (e.key === 'Escape') {
+    if ($('#layer .sheet, #layer .dlg')) { closeLayer(); e.preventDefault(); }
+    else if (route === 'game' && G && G.ui.big) { ACT['g.big'](); e.preventDefault(); }
+    else if (route === 'game' && G && G.ui.ask) { cancelAsk(); e.preventDefault(); }   // wie „Zurück“
+    return;
+  }
   if (route !== 'game' || !G || $('#layer .dlg, #layer .sheet')) return;
-  if (e.target.closest('input, textarea')) return;
+  if (e.target.closest('input, textarea, select')) return;
+  if (G.ui.ask) {
+    // Inline-Doppel-Abfrage: Ziffer beantwortet, Backspace = Zurück
+    if (/^\d$/.test(e.key)) { askAnswer(G.ui.ask.cds && G.ui.ask.cd == null ? 'cd' : 'dd', +e.key); e.preventDefault(); }
+    else if (e.key === 'Backspace') { cancelAsk(); e.preventDefault(); }
+    return;
+  }
   if (isMatch() && (G.ui.hold || G.cfg.players[G.st.cur].k === 'bot')) return;
-  const a = active(G.st, G.cfg), kind = inputOf(a.c);
+  const a = active(G.st, G.cfg), kind = inputOf(a.c, a.st);
   if (kind === 'visit') {
     if (/^\d$/.test(e.key)) { ACT['g.digit'](e.key); e.preventDefault(); }
     else if (e.key === 'Enter') { ACT['g.ok'](); e.preventDefault(); }
@@ -5747,6 +6852,8 @@ function start(hotData) {
   window.claude?.hot?.snapshot?.(() => (G ? { game: gameSnap() } : {}));
   initCloud();
   initDictation();
+  initDownloads();
+  recInit();
   startShortcut();
 }
 if (window.claude?.hot?.ready) window.claude.hot.ready(start);

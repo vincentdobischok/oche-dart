@@ -33,7 +33,7 @@ function careerCard() {
       <div><span class="big num">${dp ? fmt(dp.p, 0) + '<small>%</small>' : '–'}</span><span class="eyebrow">Doppelquote</span></div></div>
     <div class="career-grid">
       ${it('First 9', fmt(f9Of(sm)))}
-      ${it('Checkout', coPct(sm) != null ? fmt(coPct(sm), 0) + '<small>%</small>' : '–')}
+      ${(cs => it(cs.l, cs.v != null ? fmt(cs.v, 0) + '<small>%</small>' : '–'))(coStat(sm))}
       ${it('Höchstes Finish', sm.hf || '–')}
       ${it('100+', fmtI(sm.h100))}
       ${it('140+', fmtI(sm.h140))}
@@ -47,7 +47,7 @@ function careerCard() {
 const MODE_GROUPS = [
   { id: 'x01', name: '501 / 301', modes: ['x01'], tiles: d => {
     const s = d.sm, dp = dblPct(s), r = S.records.fewest501;
-    return [['Legs', fmtI(s.legs + s.ll)], ['3-Dart-Ø', fmt(avgOf(s))], ['First 9', fmt(f9Of(s))], ['Checkout', pctS(coPct(s))], ['Doppelquote', pctS(dp && dp.p)],
+    return [['Legs', fmtI(s.legs + s.ll)], ['3-Dart-Ø', fmt(avgOf(s))], ['First 9', fmt(f9Of(s))], [coStat(s).l, pctS(coStat(s).v)], ['Doppelquote', pctS(dp && dp.p)],
       ['Bestes Leg', r ? r.v + '<small>Darts</small>' : '–'], ['Höchstes Finish', s.hf || '–'], ['100+ / 140+ / 180', `${s.h100}/${s.h140}/${s.h180}`]];
   } },
   { id: 'level', name: 'Level-Pfad', modes: ['level'], tiles: d => [['Versuche', fmtI(d.x.n)], ['Bestanden', fmtI(d.x.w)], ['Erfolgsquote', pctS(d.x.n ? d.x.w / d.x.n * 100 : null)],

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Baut die PWA-Version von Oche.
 
-Liest  dev/dist/artifact.html  (oder --src, gebaut von dev/tools/build.py)
+Liest  dev/dist/pwa-src.html  (oder --src, gebaut von dev/tools/build.py)
 und schreibt in den Repo-Root (GitHub Pages):  index.html, sw.js und manifest.webmanifest.
 Vorlagen fuer sw.js und manifest.webmanifest liegen neben diesem Skript (dev/pwa/);
 VERSION und ASSETS setzt das Skript in die Kopie im Root.
@@ -23,7 +23,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent            # dev/pwa (Vorlagen)
 ROOT = HERE.parent.parent                         # Repo-Root = ausgelieferte PWA
-DEFAULT_SRC = ROOT / 'dev' / 'dist' / 'artifact.html'
+DEFAULT_SRC = ROOT / 'dev' / 'dist' / 'pwa-src.html'
 FONT_DIR = ROOT / 'fonts'
 FONT_CSS = FONT_DIR / 'fonts.css'
 FONT_SRC_URL = FONT_DIR / 'source-url.txt'

@@ -16,7 +16,7 @@ async function run(w, h, tag) {
   const overflow = async () => p.evaluate(() => { const v = document.querySelector('#view'); return Math.max(document.documentElement.scrollWidth - innerWidth, v.scrollWidth - v.clientWidth); });
   const state = () => p.evaluate(() => JSON.parse(localStorage.getItem('oche.v1') || 'null'));
   const shot = async n => { await p.screenshot({ path: SH + tag + '-' + n + '.png' }); const o = await overflow(); ok(`[${tag}] kein Overflow ${n}`, o <= 0, 'px ' + o); };
-  const dbl = async (dd, cd) => { if (cd != null) { await p.locator(`.dbl-dlg [data-cd="${cd}"]`).click(); await p.waitForTimeout(120); } await p.locator(`.dbl-dlg [data-dd="${dd}"]`).click(); await p.waitForTimeout(150); };
+  const dbl = async (dd, cd) => { if (cd != null) { await p.locator(`.dbl-row [data-cd="${cd}"]`).click(); await p.waitForTimeout(120); if (!(await p.locator('.dbl-row [data-dd]').count())) { ok('Doppel-Abfrage Stufe 2 nur übersprungen, wenn eindeutig 1', dd === 1, 'erwartet dd ' + dd); return; } } await p.locator(`.dbl-row [data-dd="${dd}"]`).click(); await p.waitForTimeout(150); };
 
   await p.goto(URL); await wait(700);
   await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
@@ -53,18 +53,19 @@ async function run(w, h, tag) {
   for (const v of ['180', '140', '100']) await act('g.chip', v);
   ok(`[${tag}] 501 Rest 81`, (await p.textContent('.x01 .rest')).trim() === '81');
   await shot('x01-81');
-  await act('g.chip', '85'); await wait(200); // Bust (85 > 81)
-  ok(`[${tag}] Bust fragt Doppel 0..2`, (await p.locator('.dbl-dlg [data-dd]').allTextContents()).join() === '0,1,2');
+  // Phase B: im Finish zeigen die Schnelltasten Rest/Setup-Werte (keine Bust-Werte) → 85 über das Tastenfeld
+  await act('g.digit','8'); await act('g.digit','5'); await act('g.ok'); await wait(200); // Bust (85 > 81)
+  ok(`[${tag}] Bust fragt Doppel 0..2`, (await p.locator('.dbl-row [data-dd]').allTextContents()).join() === '0,1,2');
   await dbl(0);
   ok(`[${tag}] 501 Bust → Rest bleibt 81`, (await p.textContent('.x01 .rest')).trim() === '81');
   await act('g.digit','4'); await act('g.digit','1'); await act('g.ok'); await wait(200); // Rest 40 → Dart-Modus
-  ok(`[${tag}] 41 von 81 fragt 0..1`, (await p.locator('.dbl-dlg [data-dd]').allTextContents()).join() === '0,1');
+  ok(`[${tag}] 41 von 81 fragt 0..1`, (await p.locator('.dbl-row [data-dd]').allTextContents()).join() === '0,1');
   await dbl(0); await wait(150);
   ok(`[${tag}] Auto-Wechsel Dart für Dart bei Rest 40`, await p.locator('.mult-row').count() === 1);
   await shot('x01-40-dart');
   await act('g.num', '20'); // S20 → 20
   await act('g.mult', 'D'); await act('g.num', '10'); await wait(200);
-  ok(`[${tag}] Dart-Modus Checkout fragt 1..2`, (await p.locator('.dbl-dlg [data-dd]').allTextContents()).join() === '1,2');
+  ok(`[${tag}] Dart-Modus Checkout fragt 1..2`, (await p.locator('.dbl-row [data-dd]').allTextContents()).join() === '1,2');
   await dbl(2); await wait(1200);
   ok(`[${tag}] 501 Checkout → Ergebnis`, (await p.textContent('.res-head h1')).includes('Fertig'));
   await shot('x01-result');
@@ -77,8 +78,9 @@ async function run(w, h, tag) {
   for (const v of ['180', '180']) await act('g.chip', v);
   await act('g.digit','1'); await act('g.digit','4'); await act('g.digit','1'); await act('g.ok'); await wait(300);
   await shot('x01-dialog');
-  ok(`[${tag}] Checkout 141: nur 3 Darts möglich`, (await p.locator('.dbl-dlg [data-cd]').allTextContents()).join() === '3 Darts');
-  await dbl(1); await wait(1200);
+  // Phase B: 141 geht nur mit 3 Darts und genau 1 Dart aufs Doppel → beide Stufen eindeutig, keine Abfrage
+  ok(`[${tag}] Checkout 141: eindeutig (3 Darts, 1 aufs Doppel) → keine Abfrage`, (await p.locator('.dbl-row').count()) === 0);
+  await wait(1200);
   ok(`[${tag}] 9-Darter per Summe gecheckt`, (await p.textContent('.res-head h1')).includes('Fertig'));
   s = await state();
   ok(`[${tag}] Rekord kürzestes Leg 9`, s.records.fewest501 && s.records.fewest501.v === 9, JSON.stringify(s.records.fewest501));

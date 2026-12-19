@@ -12,6 +12,8 @@ const FAKE_CLAUDE = () => { window.claude = { use: async n => n === 'user' ? { i
 
 (async () => {
   const URL = await testHtml(['wakeSync', 'otherTab', 'errLog', 'IS_ARTIFACT', 'APP_BUILD']);
+  // Phase B: Datei-Download steckt nur noch in der PWA-Variante (B8) → Backup-Datei-Tests gegen dist/pwa-src.html
+  const URL_PWA = await testHtml(['wakeSync', 'otherTab', 'errLog', 'IS_ARTIFACT', 'APP_BUILD'], path.join(__dirname, '..', 'dist', 'pwa-src.html'));
   const b = await chromium.launch();
   const newPage = async (opts = {}, init) => {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, ...opts });
@@ -124,7 +126,7 @@ const FAKE_CLAUDE = () => { window.claude = { use: async n => n === 'user' ? { i
     const now = Date.now();
     const st = { v: 1, updatedAt: now - 5000, profile: { name: 'Bak', xp: 100, settings: {} }, levels: {}, sessions: Array.from({ length: 12 }, (_, i) => sess('s' + i, now - 40 * 864e5 + i * 1000)), agg: {}, records: {}, tipsShown: {}, lastTrain: {} };
     const { ctx, p } = await newPage({ acceptDownloads: true }, { fn: s => { if (!sessionStorage.getItem('x')) { localStorage.setItem('oche.v1', JSON.stringify(s)); sessionStorage.setItem('x', 1); } }, arg: st });
-    await p.goto(URL); await wait(p, 400);
+    await p.goto(URL_PWA); await wait(p, 400);
     ok('Backup: Erinnerung auf der Startseite (≥ 10 Spiele, nie gesichert)', await p.locator('.bk-card').isVisible());
     await p.screenshot({ path: SHOT + 'home-backup-card.png' });
     await act(p, 'backupLater');

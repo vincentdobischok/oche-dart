@@ -45,13 +45,13 @@ async function run(url, w, h, theme, tag) {
   await check('x01-rest60-routes');
   await digits(20);                         // 60 → 40: fragt (S20 D20 Weg)
   await check('dbl-dialog');
-  await p.locator('.dbl-dlg [data-dd="1"]').first().click(); await wait(250);
+  await p.locator('.dbl-row [data-dd="1"]').first().click(); await wait(250);
   if (await p.locator('.mult-row').count()) await act('g.mode', 'visit');
   await digits(40);
   await check('co-dialog-1');
-  const cds = await p.locator('.dbl-dlg [data-cd]').count();
-  if (cds > 1) { await p.locator('.dbl-dlg [data-cd="3"]').click(); await wait(150); await check('co-dialog-3'); }
-  await p.locator('.dbl-dlg [data-back]').click(); await wait(200);
+  const cds = await p.locator('.dbl-row [data-cd]').count();
+  if (cds > 1) { await p.locator('.dbl-row [data-cd="3"]').click(); await wait(150); await check('co-dialog-3'); }
+  await p.locator('.deck [data-back]').click(); await wait(200);
   await act('g.close'); await wait(250); await p.locator('.dlg .btn.danger').click(); await wait(400);
   // --- 2 Spieler mit langen Namen ---
   const mp = async (names, bots = 0) => {

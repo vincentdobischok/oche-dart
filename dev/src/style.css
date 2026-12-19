@@ -61,6 +61,7 @@ textarea{ min-height:120px; resize:vertical; font-family:ui-monospace, Menlo, mo
 .icon{ width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
 .eyebrow{ font:600 12px/1 var(--f-ui); letter-spacing:.12em; text-transform:uppercase; color:var(--chalk-3); }
 .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+#srlive{ position:fixed; top:0; left:0; }
 .muted{ color:var(--chalk-2); }
 .faint{ color:var(--chalk-3); }
 
@@ -539,7 +540,7 @@ textarea{ min-height:120px; resize:vertical; font-family:ui-monospace, Menlo, mo
 .dlg .opts .key{ height:56px; }
 .dlg .acts{ display:flex; flex-direction:column; gap:var(--s2); }
 .toast{
-  position:absolute; left:50%; bottom:calc(var(--toast-b, 96px) + var(--safe-b)); transform:translateX(-50%); max-width:min(92vw,440px);
+  position:absolute; left:50%; width:max-content; bottom:calc(var(--toast-b, 96px) + var(--safe-b)); transform:translateX(-50%); max-width:min(92vw,440px);
   background:var(--surface-2); color:var(--chalk); border:1px solid var(--line-strong); border-radius:var(--r-md); padding:10px 14px;
   font:500 14px var(--f-ui); box-shadow:var(--sh-2); pointer-events:auto; display:flex; gap:12px; align-items:center; animation:dlgToast var(--t-med) var(--ease-out);
 }
@@ -734,20 +735,6 @@ textarea{ min-height:120px; resize:vertical; font-family:ui-monospace, Menlo, mo
   .bz-rest{ font-size:52px; }
 }
 
-/* Doppel-Abfrage */
-.dbl-dlg .eyebrow{ display:block; margin:4px 0 8px; }
-.dbl-keys{ display:grid; grid-template-columns:repeat(var(--n,4),1fr); gap:var(--s2); margin-bottom:var(--s3); }
-.dbl-keys .key{ height:64px; font-size:32px; }
-.dbl-keys.cd .key{ height:56px; font:700 18px var(--f-display); text-transform:uppercase; letter-spacing:.03em; }
-.dbl-keys.cd .key[aria-pressed="true"]{ background:var(--brass-soft); color:var(--brass-hi); box-shadow:inset 0 0 0 2px var(--brass); }
-.dbl-keys .dkey{ background:var(--hit-soft); color:var(--hit); }
-.dbl-wait{ text-align:center; font-size:14px !important; color:var(--chalk-3) !important; min-height:64px; display:grid; place-items:center; margin-bottom:var(--s3) !important; border:1.5px dashed var(--line-strong); border-radius:var(--r-md); }
-.dbl-darts{ display:flex; gap:6px; justify-content:center; margin:-6px 0 12px; }
-.dbl-darts span{ min-width:48px; height:34px; padding:0 8px; border-radius:var(--r-sm); display:grid; place-items:center; font:700 18px var(--f-display); background:var(--surface-2); color:var(--chalk-2); }
-.dbl-darts span.c{ background:var(--hit-soft); color:var(--hit); }
-.dbl-darts span.h{ background:var(--hit); color:light-dark(#fff, #08160F); }
-.dbl-dlg .acts .btn{ gap:8px; }
-
 /* Checkout: zweiter Weg */
 .co-alt{ display:flex; gap:4px; align-items:center; justify-content:center; flex-wrap:wrap; min-height:24px; font:500 13px var(--f-ui); color:var(--chalk-3); margin-top:-4px; }
 .co-alt span{ height:24px; min-width:34px; padding:0 7px; border-radius:6px; display:grid; place-items:center; font:700 14px var(--f-display); background:var(--surface-2); color:var(--chalk-2); }
@@ -785,6 +772,11 @@ textarea{ min-height:120px; resize:vertical; font-family:ui-monospace, Menlo, mo
 .pcard.big.off{ opacity:.72; }
 .pcard.big.off .pr{ color:var(--chalk-2); }
 .mzone.duo{ gap:4px; }
+/* 2 Spieler: „Jetzt wirft“ steht als Badge auf der aktiven Karte – Platz für die letzten Aufnahmen */
+.mzone.duo .now-throw{ display:none; }
+@media (max-height: 760px){
+  .mzone.duo .last-chips, .mzone.dart .last-chips{ display:none; }   /* kleine Höhen: Eingabe und Finish-Weg haben Vorrang */
+}
 .mzone.duo .mentry{ min-width:150px; }
 .mzone.duo .mentry .num{ font-size:56px; }
 @media (max-height: 760px){
@@ -853,3 +845,273 @@ textarea{ min-height:120px; resize:vertical; font-family:ui-monospace, Menlo, mo
 .about a{ color:var(--brass); text-decoration:underline; }
 .about + .stack{ margin-top:var(--s4); }
 .err-card .acts .btn{ gap:8px; }
+
+/* =========================================================
+   PHASE B
+   ========================================================= */
+/* Spielfläche: Anzeige (play-main) + Eingabe-Deck. Hochformat untereinander, Quer/Tablet nebeneinander (B1) */
+.play-main{ flex:1; min-height:0; min-width:0; display:flex; flex-direction:column; position:relative; }
+
+/* Rest als Knopf (Großanzeige per Tipp, UX-09) */
+button.rest, button.pr{ color:inherit; background:none; border:0; padding:0 6px; border-radius:var(--r-md); cursor:pointer; font-family:var(--f-display); }
+button.rest:focus-visible, button.pr:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
+.pcard .pr{ text-align:left; padding:0; align-self:flex-start; min-height:44px; min-width:44px; }
+.pcard:not(.big) .pr{ margin:-9px 0; }   /* Tippfläche 44 px, ohne die kompakte Karte höher zu machen */
+.rest-wrap{ position:relative; display:flex; justify-content:center; }
+
+/* Geworfener Wert groß einblenden (UX-08) */
+.tflash{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); pointer-events:none; z-index:4;
+  font:800 88px/0.82 var(--f-display); font-variant-numeric:tabular-nums; color:var(--chalk-2); white-space:nowrap;
+  animation:tflash 1400ms var(--ease-out) both; }
+.tflash.hi{ color:var(--brass-hi); }
+.tflash.b{ color:var(--miss); font-size:56px; text-transform:uppercase; letter-spacing:.04em; }
+.tflash.c{ color:var(--hit); font-size:56px; text-transform:uppercase; letter-spacing:.04em; }
+.pcard .tflash{ font-size:44px; left:auto; right:10px; top:auto; bottom:4px; transform:none; animation-name:tflashC; }
+.pcard .tflash.b, .pcard .tflash.c{ font-size:24px; }
+.pcard.big .tflash{ font-size:56px; top:22px; bottom:auto; }
+@media (max-height: 700px){   /* kleine Höhen: Einblendung bleibt im Spielbereich */
+  .tflash{ font-size:64px; }
+  .tflash.b, .tflash.c{ font-size:44px; }
+}
+.pcard{ position:relative; }
+/* Während der Einblendung tritt der Rest kurz zurück und erscheint danach mit dem neuen Wert */
+.rest-wrap.tf .rest, .pcard.tf .pr{ animation:tfRest 1400ms var(--ease-out) both; animation-delay:var(--tfd, 0ms); }
+@keyframes tflash{
+  0%{ opacity:0; transform:translate(-50%,-40%) scale(.92); }
+  10%{ opacity:1; transform:translate(-50%,-50%) scale(1); }
+  58%{ opacity:1; transform:translate(-50%,-50%) scale(1); }
+  80%{ opacity:0; transform:translate(-50%,-80%) scale(.7); }
+  100%{ opacity:0; transform:translate(-50%,-80%) scale(.7); }
+}
+@keyframes tflashC{ 0%{ opacity:0 } 10%{ opacity:1 } 60%{ opacity:1 } 85%,100%{ opacity:0 } }
+@keyframes tfRest{ 0%{ opacity:1 } 8%{ opacity:0 } 60%{ opacity:0; transform:scale(.94) } 85%,100%{ opacity:1; transform:none } }
+.pcard.tf .pr{ animation-name:tfRestC; }
+@keyframes tfRestC{ 0%,100%{ opacity:1 } 10%,60%{ opacity:.25 } }
+
+/* „Letzte“ Aufnahmen des Spielers am Zug */
+.last-chips{ display:flex; align-items:center; gap:4px; min-height:24px; }
+.last-chips .eyebrow{ font-size:11px; margin-right:2px; }
+.last-chips i{ font:700 15px var(--f-display); font-style:normal; font-variant-numeric:tabular-nums; min-width:34px; height:24px; padding:0 6px; border-radius:6px; display:grid; place-items:center; background:var(--surface-2); color:var(--chalk-2); }
+.last-chips i.hi{ color:var(--brass-hi); }
+.last-chips i.b{ color:var(--miss); }
+.last-chips i.c{ color:var(--hit); }
+
+/* Schnelltasten: Rest-Chip und Setup-Werte im Finish (B5) */
+.chips button{ display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1; gap:1px; }
+.chips button small{ font:600 10px/1 var(--f-ui); letter-spacing:.04em; color:var(--chalk-3); text-transform:uppercase; }
+.chips button.co{ background:var(--hit-soft); color:var(--hit); border-color:color-mix(in srgb, var(--hit) 45%, transparent); }
+.chips button.co small{ color:var(--hit); }
+.chips button.setup{ color:var(--chalk); }
+
+/* Undo-Taste mit Wert, Backspace-Taste (UX-06) */
+.key.del{ flex-direction:column; gap:0; }
+.key .ul{ font:700 12px/1 var(--f-ui); color:var(--chalk-3); letter-spacing:.02em; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.key.del .ul{ margin-top:2px; }
+
+/* Inline-Doppel-Abfrage (B2) */
+.dbl-row{ background:var(--brass-soft); border:1.5px solid color-mix(in srgb, var(--brass) 55%, transparent); border-radius:var(--r-lg);
+  padding:10px 10px 10px; margin-bottom:var(--s2); animation:dqIn var(--t-med) var(--ease-out); }
+@keyframes dqIn{ from{ opacity:0; transform:translateY(6px) } }
+.dq-h{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:0 2px 8px; min-width:0; }
+.dq-h b{ font:700 19px/1.1 var(--f-display); text-transform:uppercase; letter-spacing:.03em; color:var(--brass-hi); white-space:nowrap; }
+.dq-h > span{ font:500 13px/1.2 var(--f-ui); color:var(--chalk-2); text-align:right; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.dq-darts{ display:flex; gap:4px; }
+.dq-darts i{ font:700 15px var(--f-display); font-style:normal; min-width:34px; height:24px; padding:0 6px; border-radius:6px; display:grid; place-items:center; background:var(--surface-1); color:var(--chalk-2); }
+.dq-darts i.c{ background:var(--hit-soft); color:var(--double); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--double) 50%, transparent); }
+.dq-darts i.h{ background:var(--hit); color:light-dark(#fff, #08160F); }
+.dq-keys{ display:grid; grid-template-columns:repeat(var(--n,4),1fr); gap:var(--s2); }
+.dq-keys .key{ height:56px; font-size:30px; background:var(--surface-1); box-shadow:0 2px 0 color-mix(in srgb, var(--brass) 40%, transparent); }
+.dq-keys .key.cd{ font:700 19px var(--f-display); text-transform:uppercase; letter-spacing:.03em; }
+.dq-keys .key:active{ background:var(--brass); color:var(--on-brass); }
+.deck.asking .seg{ opacity:.45; }
+.pad.locked, .keys.locked{ position:relative; }
+.pad.locked > .key:disabled, .keys.locked > .key:disabled{ opacity:.32; box-shadow:none; }
+.deck .key:disabled{ cursor:not-allowed; }
+.lock-hint{ position:absolute; left:50%; top:38%; transform:translate(-50%,-50%); display:flex; align-items:center; gap:8px; white-space:nowrap;
+  padding:8px 14px; border-radius:var(--r-pill); background:var(--surface-3); color:var(--chalk); border:1px solid var(--line-strong);
+  font:600 14px var(--f-ui); box-shadow:var(--sh-2); pointer-events:none; }
+.lock-hint .icon{ width:16px; height:16px; color:var(--brass); }
+.key.back{ color:var(--chalk); border-color:var(--brass); flex-direction:row; gap:6px; font-size:15px; }
+.key.back .ul{ font:600 15px var(--f-ui); color:inherit; }
+
+/* Großanzeige (UX-09) */
+.bigview{ flex:1; min-height:0; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(8px, 2.4vh, 22px);
+  padding:var(--s4) var(--s4) calc(var(--s6) + var(--safe-b)); color:var(--chalk); text-align:center; position:relative; z-index:1; }
+.bv-name{ display:flex; flex-direction:column; align-items:center; gap:4px; max-width:100%; min-width:0; }
+.bv-name b{ display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:700 clamp(24px, 4.4vh, 40px)/1 var(--f-display); text-transform:uppercase; letter-spacing:.03em; color:var(--brass-hi); }
+.bv-rest{ font:800 clamp(120px, 34vh, 380px)/0.8 var(--f-display); letter-spacing:-.02em; }
+.bv-co{ gap:6px; max-width:100%; }
+.bv-co span{ height:clamp(40px, 6.5vh, 64px); min-width:clamp(56px, 9vh, 96px); padding:0 8px; font-size:clamp(24px, 4.2vh, 40px); border-radius:var(--r-md); }
+.bv-co em.co-l{ font-size:13px; }
+.bv-alt{ font-size:15px; }
+.bv-opp{ display:flex; align-items:baseline; gap:12px; padding:8px 18px; border-radius:var(--r-pill); background:var(--surface-1); border:1px solid var(--line); }
+.bv-opp span{ font:600 16px var(--f-ui); color:var(--chalk-2); }
+.bv-opp b{ font:800 36px/1 var(--f-display); color:var(--chalk-2); }
+.bv-hint{ display:flex; align-items:center; gap:6px; font:500 13px var(--f-ui); color:var(--chalk-3); }
+.bv-hint .icon{ width:16px; height:16px; }
+
+/* 2 Spieler: Gegnerrest voll deckend lesbar (B4) */
+.pcard.big.off{ opacity:1; background:var(--surface-1); }
+.pcard.big.off .pr{ color:var(--chalk-2); }
+.pcard.big.off .pn{ color:var(--chalk-2); }
+
+/* Erfolgs-Momente (UX-07): dezent, blockiert nie */
+.moment{ position:absolute; inset:0; display:flex; align-items:flex-start; justify-content:center; padding-top:calc(var(--safe-t) + 18vh); pointer-events:none; z-index:30; }
+.mo-band{ min-width:min(88vw, 360px); padding:14px 28px 16px; display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center;
+  background:linear-gradient(180deg, var(--surface-1), var(--bg));
+  border-top:1px solid color-mix(in srgb, var(--brass) 70%, transparent); border-bottom:1px solid color-mix(in srgb, var(--brass) 70%, transparent);
+  box-shadow:0 18px 60px rgb(0 0 0 / .35), 0 0 0 100vmax color-mix(in srgb, var(--bg) 28%, transparent);
+  animation:moIn 1900ms var(--ease-out) both; }
+.m-ton{ padding-top:calc(var(--safe-t) + 9vh); }
+.m-ton .mo-band{ animation-duration:1200ms; min-width:0; padding:8px 22px 10px; flex-direction:row; align-items:baseline; gap:12px; border-radius:var(--r-pill);
+  border:1px solid color-mix(in srgb, var(--brass) 60%, transparent); box-shadow:var(--sh-2); }
+.m-ton .mo-sub{ font-size:13px; }
+.m-hf .mo-band{ animation-duration:2200ms; }
+.mo-ey{ font:700 13px/1 var(--f-ui); letter-spacing:.32em; text-transform:uppercase; color:var(--brass); padding-left:.32em; }
+.mo-num{ font:800 88px/0.9 var(--f-display); color:var(--chalk); letter-spacing:-.01em; }
+.m-180 .mo-num, .m-hf .mo-num{ background:linear-gradient(180deg, var(--brass-hi), var(--brass)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.m-ton .mo-num{ font-size:44px; }
+.m-ton .mo-ey{ font-size:12px; letter-spacing:.2em; }
+.mo-route{ display:flex; gap:6px; }
+.mo-route i{ font:700 18px var(--f-display); font-style:normal; min-width:44px; height:28px; padding:0 8px; display:grid; place-items:center; border-radius:6px; background:var(--surface-2); color:var(--chalk); }
+.mo-route i.t{ color:var(--triple); } .mo-route i.d{ color:var(--double); }
+.mo-sub{ font:600 14px var(--f-ui); color:var(--chalk-2); }
+@keyframes moIn{
+  0%{ opacity:0; transform:scaleX(.6); }
+  14%{ opacity:1; transform:none; }
+  80%{ opacity:1; }
+  100%{ opacity:0; }
+}
+@media (prefers-reduced-motion: reduce){
+  .mo-band, .dbl-row{ animation:none !important; }
+}
+
+/* Ergebnis: Finish-Karte */
+.finish-card .eyebrow{ display:flex; align-items:center; gap:6px; }
+.finish-card .eyebrow .icon{ width:16px; height:16px; color:var(--brass); }
+.fc-row{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+.fc-num{ font:800 52px/0.9 var(--f-display); color:var(--brass-hi); }
+.fc-darts{ display:flex; gap:6px; }
+.fc-darts b{ font:700 20px var(--f-display); min-width:48px; height:34px; padding:0 8px; display:grid; place-items:center; border-radius:var(--r-sm); background:var(--surface-2); }
+.fc-darts b.d{ background:var(--hit-soft); color:var(--double); }
+.fc-n{ font:600 14px var(--f-ui); color:var(--chalk-2); margin-left:auto; }
+.chance-note{ font-size:13px; margin-top:calc(var(--s1) * -1); }
+
+/* Einstellungen: Gruppen, Stimme, Aufnahmen */
+.set-card > .eyebrow{ margin-bottom:2px; }
+.set-row.col{ flex-direction:column; align-items:stretch; gap:10px; }
+.set-row.col .seg{ min-width:0; }
+.voice-row{ flex-wrap:wrap; }
+.voice-ctl{ display:flex; gap:8px; align-items:center; flex:1; justify-content:flex-end; min-width:0; }
+.voice-ctl select{ min-height:44px; max-width:190px; flex:1; min-width:0; border-radius:var(--r-sm); background:var(--surface-2); color:var(--chalk); border:1px solid var(--line-strong); padding:0 10px; font:500 14px var(--f-ui); }
+.voice-ctl .btn{ width:auto; padding:0 14px; flex:none; }
+.rec-intro{ font-size:14px; margin-bottom:var(--s3); }
+.rec-now{ display:flex; flex-direction:column; align-items:center; gap:6px; padding:var(--s4); border-radius:var(--r-lg); background:var(--surface-2); margin-bottom:var(--s3); text-align:center; }
+.rec-now .num{ font:800 44px/1 var(--f-display); }
+.rec-now.on{ background:var(--miss-soft); box-shadow:inset 0 0 0 2px var(--miss); }
+.rec-btn{ gap:8px; }
+.rec-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(64px, 1fr)); gap:6px; margin:var(--s3) 0; }
+.rec-grid button{ min-height:44px; border-radius:var(--r-sm); background:var(--surface-2); font:700 16px var(--f-display); color:var(--chalk-3); border:1.5px solid transparent; }
+.rec-grid button.has{ color:var(--hit); border-color:color-mix(in srgb, var(--hit) 45%, transparent); }
+.rec-grid button[aria-pressed="true"]{ border-color:var(--brass); color:var(--brass-hi); }
+
+/* Farbenblind-Modus (B7): Blau/Orange statt Grün/Rot, zusätzlich Glyphen */
+:root[data-cb="1"]{
+  --hit:       light-dark(#1F5FB8, #6FA8FF);
+  --hit-soft:  light-dark(#DCE8F8, #14213A);
+  --miss:      light-dark(#A84B00, #FF9F43);
+  --miss-soft: light-dark(#F8E6D6, #33210F);
+}
+:root[data-cb="1"] .flash-ok::after{ content:" ✓"; font-size:.4em; vertical-align:top; }
+:root[data-cb="1"] .flash-bad::after{ content:" ✕"; font-size:.4em; vertical-align:top; }
+:root[data-cb="1"] .co-chips span.d::before, :root[data-cb="1"] .pco span.d::before{ content:"◆"; font-size:.55em; margin-right:3px; }
+:root[data-cb="1"] .vlist b.b::before, :root[data-cb="1"] .last-chips i.b::before{ content:"✕ "; }
+:root[data-cb="1"] .vlist b.c::before, :root[data-cb="1"] .last-chips i.c::before{ content:"✓ "; }
+.co-chips span.d, .pco span.d{ display:flex; align-items:center; justify-content:center; }
+
+/* ---------- B1: Quer- und Tablet-Layouts (zwei Spalten) ---------- */
+@media (orientation: landscape) and (min-aspect-ratio: 4/3), (min-width: 768px) and (min-height: 600px){
+  #app.playing{ max-width:1440px; }
+  #view.play{ flex-direction:row; }
+  #view.play > .play-main{ flex:1 1 0; }
+  #view.play > .deck{ flex:0 0 clamp(340px, 42%, 540px); align-self:stretch; display:flex; flex-direction:column; justify-content:center;
+    border-top:0; border-left:1px solid var(--line); border-radius:var(--r-xl) 0 0 var(--r-xl);
+    padding:var(--s3) calc(var(--s3) + env(safe-area-inset-right, 0px)) calc(var(--s3) + var(--safe-b)) var(--s3); overflow:hidden; }
+  #view.play > .deck .chips, #view.play > .deck .mult-row, #view.play > .deck .seg, #view.play > .deck .dbl-row{ flex:none; }
+  .play-main .x01, .play-main .mzone, .play-main .visit{ justify-content:center; }
+  .play-main .vlist{ display:none; }
+}
+/* Tablets (beide Ausrichtungen): größere Tasten und Zahlen */
+@media (min-width: 768px) and (min-height: 600px){
+  #view.play > .deck .key{ height:64px; font-size:28px; }
+  #view.play > .deck .pad .key{ height:72px; font-size:32px; }
+  #view.play > .deck .chips button{ height:52px; font-size:20px; }
+  #view.play > .deck .mult-row button{ height:56px; }
+  #view.play > .deck .key.ghost{ font-size:16px; }
+  #view.play > .deck .dq-keys .key{ height:72px; font-size:34px; }
+  .play-main .x01 .rest{ font-size:min(200px, 22vh); }
+  .play-main .x01.compact .rest, .play-main .x01.dart .rest{ font-size:min(160px, 18vh); }
+  .play-main .mzone .rest{ font-size:min(160px, 18vh); }
+  .play-main .pcard.big .pr{ font-size:min(96px, 10vh); }
+  .play-main .co-chips span{ height:40px; min-width:60px; font-size:22px; }
+  .play-main .dart-slot{ height:56px; width:96px; font-size:28px; }
+  .play-main .live b{ font-size:28px; }
+}
+/* Telefon quer (niedrig): alles ohne Scrollen, Tasten ≥ 44 px */
+@media (orientation: landscape) and (max-height: 500px){
+  .topbar{ min-height:44px; padding:6px var(--s4) 2px; }
+  .topbar .title h1{ font-size:18px; }
+  .topbar .title .eyebrow{ margin-bottom:1px; font-size:11px; }
+  #view.play > .deck{ padding:6px 8px calc(6px + var(--safe-b)) 8px; justify-content:flex-end; }
+  #view.play > .deck .seg{ padding:2px; margin-bottom:4px; }
+  #view.play > .deck .seg button{ min-height:44px; }
+  #view.play > .deck .key, #view.play > .deck .pad .key, #view.play > .deck .mult-row button, #view.play > .deck .chips button, #view.play > .deck .dq-keys .key{ height:44px; }
+  #view.play > .deck .keys, #view.play > .deck .pad, #view.play > .deck .chips, #view.play > .deck .dq-keys{ gap:4px; }
+  #view.play > .deck .chips, #view.play > .deck .mult-row{ margin-bottom:4px; }
+  #view.play > .deck .big-keys .key{ height:64px; }
+  #view.play > .deck .dbl-row{ padding:6px 8px; margin-bottom:4px; }
+  #view.play > .deck .dq-h{ margin-bottom:4px; }
+  #view.play > .deck .dq-h b{ font-size:16px; }
+  #view.play > .deck .dq-keys .key{ font-size:24px; }
+  #view.play > .deck .chips button small{ display:none; }
+  .play-main .x01{ gap:6px; padding-top:0; }
+  .play-main .x01 .rest{ font-size:min(112px, 27vh); }
+  .play-main .x01.compact .rest, .play-main .x01.dart .rest{ font-size:min(96px, 22vh); }
+  .play-main .entry .num{ font-size:min(64px, 15vh); }
+  .play-main .entry .caret{ height:min(44px, 10vh); }
+  .play-main .live{ display:none; }
+  .play-main .dart-slot{ height:40px; }
+  .play-main .co-chips{ min-height:28px; }
+  .play-main .co-chips span{ height:28px; }
+  .play-main .co-alt{ display:none; }
+  .play-main .mzone{ gap:4px; padding:4px var(--s4); }
+  .play-main .mzone .rest{ font-size:min(80px, 19vh); }
+  .play-main .mzone .now-throw{ display:none; }
+  .play-main .mentry .num{ font-size:36px; }
+  .play-main .mentry .eyebrow{ display:none; }
+  .play-main .pcard.big{ padding:6px 10px; gap:2px; }
+  .play-main .pcard.big .pr{ font-size:min(52px, 12vh); }
+  .play-main .pcard.big .pm:not(:last-child){ display:none; }
+  .play-main .pcard.big .pco-wrap{ min-height:0; }
+  .play-main .pco.alt{ display:none; }
+  .play-main .last-chips{ display:none; }
+  .play-main .task{ padding:4px var(--s4); }
+  .play-main .turns{ margin-top:4px; }
+  .play-main .visit .total{ font-size:min(80px, 19vh); }
+  .play-main .target-zone .tz-big{ font-size:min(64px, 15vh); }
+  .play-main .mini-board{ width:min(120px, 28vh); height:min(120px, 28vh); }
+  .bigview{ gap:6px; padding-bottom:var(--s3); }
+  .bv-rest{ font-size:min(200px, 44vh); }
+  .moment{ padding-top:12vh; }
+}
+/* Große Tablets: Deck füllt die Höhe, Tasten in Daumennähe unten */
+@media (min-width: 768px) and (min-height: 900px){
+  #view.play > .deck{ justify-content:flex-end; padding-bottom:calc(var(--s6) + var(--safe-b)); }
+  #view.play > .deck .key{ height:84px; font-size:32px; }
+  #view.play > .deck .pad .key{ height:104px; font-size:40px; }
+  #view.play > .deck .chips button{ height:60px; font-size:22px; }
+  #view.play > .deck .mult-row button{ height:64px; font-size:20px; }
+  #view.play > .deck .dq-keys .key{ height:88px; font-size:38px; }
+  #view.play > .deck .big-keys .key{ height:120px; font-size:40px; }
+  #view.play > .deck .seg button{ min-height:52px; font-size:16px; }
+}

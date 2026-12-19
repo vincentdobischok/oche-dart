@@ -112,12 +112,13 @@ function viewStats() {
       ${kpi('3-Dart-Ø', fmt(a), dd(avgOf))}
       ${kpi('First-9-Ø', fmt(f9Of(sm)), dd(f9Of))}
       ${kpi('Doppel-Quote', dp ? fmt(dp.p, 0) : '–', dp && dpp ? dp.p - dpp.p : null, true, 0, dp ? '%' : '')}
-      ${kpi('Checkout-Quote', coPct(sm) != null ? fmt(coPct(sm), 0) : '–', dd(coPct), true, 0, coPct(sm) != null ? '%' : '')}
+      ${(cs => kpi(cs.ch ? t('stat.chance') + '*' : 'Checkout-Quote', cs.v != null ? fmt(cs.v, 0) : '–', dd(cs.ch ? chancePct : coPct), true, 0, cs.v != null ? '%' : ''))(coStat(sm))}
       ${kpi('100+', fmtI(sm.h100), null)}
       ${kpi('140+', fmtI(sm.h140), null)}
       ${kpi('180er', fmtI(sm.h180), null)}
       ${kpi('Level geschafft', fmtI(N ? lvls : passedCount()), null)}
     </div>
+    ${chanceNote()}
     <section class="card chart-card">
       <div class="card-h"><span class="eyebrow">Verlauf 3-Dart-Ø pro Tag</span><button class="link-btn" data-act="avgTable" aria-pressed="${showAvgTable}">${icon('table')}${showAvgTable ? 'Chart' : 'Tabelle'}</button></div>
       ${pts.length ? (showAvgTable ? table : lineChart(pts, { goal })) : '<p class="empty-note">Noch keine Scoring-Aufnahmen.</p>'}
@@ -265,7 +266,7 @@ function parseDartsDE(text) {
 }
 function onSpeech(text) {
   if (route !== 'game' || !G || !text) return;
-  const a = active(G.st, G.cfg), kind = inputOf(a.c);
+  const a = active(G.st, G.cfg), kind = inputOf(a.c, a.st);
   if (kind === 'visit') {
     const n = parseNumDE(text);
     if (n == null || n > 180) { toast(`Nicht verstanden: „${esc(text)}“`); return; }
@@ -350,7 +351,8 @@ const ACT = {
     const [k, raw] = kv.split('=');
     const v = raw === 'true' ? true : raw === 'false' ? false : /^\d+$/.test(raw) ? +raw : raw;
     S.profile.settings[k] = v; commit();
-    if (k === 'theme') applyTheme();
+    if (k === 'theme' || k === 'cb') applyTheme();
+    if (k === 'caller' || k === 'sfx') AUD.unlocked = false;   // nächste Geste gibt Audio frei
     render();
   },
   skipTo: n => { skipTo(n); render(); },
@@ -374,11 +376,18 @@ const ACT = {
   'g.chip': v => { G.ui.entry = ''; submitVisit(+v); },
   'g.bust': () => { G.ui.entry = ''; submitVisit(0, true); },
   'g.mode': m => {
+    if (G.ui.ask || (m !== 'visit' && m !== 'dart')) return;
     const a = active(G.st, G.cfg);
     if (m === 'visit' && (a.st.pend && a.st.pend.length || a.st.vd > 0)) { toast('Erst die angefangene Aufnahme fertig eintragen oder Undo'); return; }
-    G.ui.mode = m; G.ui.manual = true; G.ui.entry = '';
-    S.profile.settings.defaultInput = m; commit(); render();
+    // Wahl pro Spieler merken (UX-10); der eigene Standard folgt nur der eigenen Wahl
+    G.ui.pm[modeKey()] = m; G.ui.mode = m; G.ui.manual = true; G.ui.entry = '';
+    const me = !isMatch() || G.cfg.players[G.st.cur].k === 'me';
+    if (me) { S.profile.settings.defaultInput = m; commit(); } else saveGame();
+    render();
   },
+  'g.cd': v => askAnswer('cd', +v),
+  'g.dd': v => askAnswer('dd', +v),
+  'g.big': () => { if (G.ui.ask && !G.ui.big) return; G.ui.big = !G.ui.big; vib(8); saveGame(); render(); if (!G.ui.big) { const r = $('#view .rest, #view .pcard.on .pr'); if (r) r.focus({ preventScroll: true }); } else { const b = $('.bigview'); if (b) b.focus({ preventScroll: true }); } },
   'g.mult': m => { G.ui.mult = G.ui.mult === m ? 'S' : m; vib(8); render(); },
   'g.num': n => pressNum(+n),
   'g.tok': t => { if (t === '25' && G.ui.mult === 'D') t = 'BULL'; G.ui.mult = 'S'; dartToken(t); },
@@ -393,7 +402,7 @@ const ACT = {
   'res.next': () => { const n = RES.cfg.n + 1; go('path'); setTimeout(() => openLevel(n), 60); },
   'res.fix': () => resultFix()
 };
-Object.assign(ACT, MP_ACT, STATS_ACT, SYS_ACT);   // ui3.js wird zuletzt eingebunden (siehe dev/tools/build.py)
+Object.assign(ACT, MP_ACT, STATS_ACT, SYS_ACT, AUDIO_ACT);   // ui3.js wird zuletzt eingebunden (siehe dev/tools/build.py)
 /* Long-Press-Zustand (Triple per Halten) */
 const LP_MS = 350, LP_MOVE = 10;
 let lpS = null, lpSuppress = 0;
@@ -464,11 +473,22 @@ document.addEventListener('pointercancel', e => { if (lpS && e.pointerId === lpS
 document.addEventListener('contextmenu', e => { if (e.target.closest('.key, .keys, .deck')) e.preventDefault(); });
 /* Hardware-Tastatur (Desktop) */
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if ($('#layer .sheet, #layer .dlg')) { closeLayer(); e.preventDefault(); } return; }
+  if (e.key === 'Escape') {
+    if ($('#layer .sheet, #layer .dlg')) { closeLayer(); e.preventDefault(); }
+    else if (route === 'game' && G && G.ui.big) { ACT['g.big'](); e.preventDefault(); }
+    else if (route === 'game' && G && G.ui.ask) { cancelAsk(); e.preventDefault(); }   // wie „Zurück“
+    return;
+  }
   if (route !== 'game' || !G || $('#layer .dlg, #layer .sheet')) return;
-  if (e.target.closest('input, textarea')) return;
+  if (e.target.closest('input, textarea, select')) return;
+  if (G.ui.ask) {
+    // Inline-Doppel-Abfrage: Ziffer beantwortet, Backspace = Zurück
+    if (/^\d$/.test(e.key)) { askAnswer(G.ui.ask.cds && G.ui.ask.cd == null ? 'cd' : 'dd', +e.key); e.preventDefault(); }
+    else if (e.key === 'Backspace') { cancelAsk(); e.preventDefault(); }
+    return;
+  }
   if (isMatch() && (G.ui.hold || G.cfg.players[G.st.cur].k === 'bot')) return;
-  const a = active(G.st, G.cfg), kind = inputOf(a.c);
+  const a = active(G.st, G.cfg), kind = inputOf(a.c, a.st);
   if (kind === 'visit') {
     if (/^\d$/.test(e.key)) { ACT['g.digit'](e.key); e.preventDefault(); }
     else if (e.key === 'Enter') { ACT['g.ok'](); e.preventDefault(); }
@@ -518,6 +538,8 @@ function start(hotData) {
   window.claude?.hot?.snapshot?.(() => (G ? { game: gameSnap() } : {}));
   initCloud();
   initDictation();
+  initDownloads();
+  recInit();
   startShortcut();
 }
 if (window.claude?.hot?.ready) window.claude.hot.ready(start);

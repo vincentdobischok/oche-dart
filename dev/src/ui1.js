@@ -14,6 +14,7 @@ function applyTheme() {
   if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t);
   else if (ORIG_THEME) root.setAttribute('data-theme', ORIG_THEME);
   else root.removeAttribute('data-theme');
+  if (S.profile.settings.cb) root.setAttribute('data-cb', '1'); else root.removeAttribute('data-cb');   // Farbenblind-Modus (UX-16)
   syncThemeColor();
 }
 function isLight() {
@@ -65,6 +66,13 @@ function renderView() {
     case 'result': html = RES ? viewResult() : viewHome(); break;
   }
   v.innerHTML = html;
+  $('#app').classList.toggle('playing', route === 'game');
+  if (route === 'game') {
+    // Anzeige und Eingabe-Deck trennen: im Quer-/Tablet-Layout stehen sie nebeneinander (B1)
+    const d = v.querySelector(':scope > .deck');
+    const m = document.createElement('div'); m.className = 'play-main';
+    [...v.childNodes].forEach(n => n !== d && m.appendChild(n)); v.insertBefore(m, d);
+  }
   $$('#nav button').forEach(b => b.dataset.arg === (route === 'mpsetup' ? 'train' : route) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   const after = AFTER[route];
   if (after) after();
@@ -84,7 +92,11 @@ function toast(msg, action, ms) {
   if (bar) {
     // Im Spiel oben unter der Kopfzeile: verdeckt weder Eingabe-Deck noch Anzeige des Rests
     t.classList.add('top');
-    t.style.setProperty('--toast-t', Math.round(bar.getBoundingClientRect().bottom + 6) + 'px');
+    const br = bar.getBoundingClientRect(), mt = !!$('#view .pstrip');
+    // Match: Karten mit antippbarem Rest direkt unter der Kopfzeile → Toast in die Kopfzeile, zwischen die Knöpfe
+    t.style.setProperty('--toast-t', Math.round(mt ? br.top + 6 : br.bottom + 6) + 'px');
+    t.style.left = Math.round(br.left + br.width / 2) + 'px';             // Quer/Tablet: über der Anzeige-Spalte, nicht über dem Deck
+    t.style.maxWidth = Math.round(Math.min(440, br.width - (mt ? 140 : 24))) + 'px';
   } else {
     const b = deck ? deck.getBoundingClientRect().height + 12 : ($('#nav').hidden ? 24 : 96);
     t.style.setProperty('--toast-b', Math.round(b) + 'px');
@@ -95,12 +107,30 @@ function toast(msg, action, ms) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.remove(), ms || (action ? 4000 : 2500));
 }
+let lastFocus = null;   // Fokus vor dem Öffnen eines Dialogs/Sheets – wird beim Schließen zurückgegeben (T20)
 function closeLayer() {
-  $$('#layer > :not(.toast)').forEach(e => e.remove());
+  const had = $$('#layer > .sheet, #layer > .dlg').length > 0;
+  $$('#layer > :not(.toast):not(.moment)').forEach(e => e.remove());
   if (dlgResolve) { const r = dlgResolve; dlgResolve = null; r(null); }
+  const lf = lastFocus; lastFocus = null;
+  if (had && lf && document.contains(lf)) { try { lf.focus({ preventScroll: true }); } catch (e) { /* egal */ } }
 }
+/* Fokus-Trap: Tab/Shift+Tab bleiben im offenen Dialog bzw. Sheet (T20) */
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Tab') return;
+  const box = $('#layer .dlg') || $('#layer .sheet');
+  if (!box) return;
+  const f = $$('button:not(:disabled), input:not(:disabled), select, textarea, [tabindex]:not([tabindex="-1"])', box).filter(x => x.offsetParent !== null);
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (!box.contains(document.activeElement)) { first.focus(); e.preventDefault(); }
+  else if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
+  else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
+});
 function openSheet(html, label = 'Details') {
+  const lf = document.activeElement;
   closeLayer();
+  lastFocus = lf && lf !== document.body && !lf.closest('#layer') ? lf : null;
   const layer = $('#layer');
   const scrim = document.createElement('div');
   scrim.className = 'scrim'; scrim.dataset.act = 'closeSheet';
@@ -122,7 +152,9 @@ function sheetBody(html) { const b = $('#layer .sheet-body'); if (b) b.innerHTML
 let dlgResolve = null;
 /* Eigener In-Page-Dialog (statt confirm) */
 function ask({ title, text = '', html = '', buttons = [], opts = null, cols = 2 }) {
+  const lf = document.activeElement;
   closeLayer();
+  lastFocus = lf && lf !== document.body && !lf.closest('#layer') ? lf : null;
   return new Promise(resolve => {
     dlgResolve = resolve;
     const layer = $('#layer');
@@ -484,12 +516,30 @@ function viewSettings() {
       <div class="set-row"><span>Speicher</span>${syncBadge()}</div>
       ${IS_ARTIFACT ? '' : `<div class="set-row"><span>${esc(t('about.storage'))}</span><span class="store-info" id="storeInfo">…</span></div>`}
     </section>
-    <section class="card">
-      <div class="set-row"><span>Eingabe-Standard</span>${segS('defaultInput', [['visit', 'Summe'], ['dart', 'Dart']])}</div>
-      <div class="set-row"><span>Darstellung</span>${segS('theme', [['system', 'System'], ['light', 'Hell'], ['dark', 'Dunkel']])}</div>
-      <div class="set-row"><span>Tagesziel (Darts)</span>${segS('dailyGoal', [[100, '100'], [150, '150'], [250, '250']])}</div>
+    <section class="card set-card">
+      <span class="eyebrow">${esc(t('set.game'))}</span>
+      <div class="set-row"><span>${esc(t('set.input'))}</span>${segS('defaultInput', [['visit', 'Summe'], ['dart', 'Dart']])}</div>
+      <div class="set-row"><span>${esc(t('set.autoDart'))}<small class="set-sub">${esc(t('set.autoDart.sub'))}</small></span>${segS('autoDart', [[true, t('set.on')], [false, t('set.off')]])}</div>
+      <div class="set-row col"><span>${esc(t('set.dbl'))}<small class="set-sub">${esc(t('set.dbl.sub.' + (st.dblMode || 'exact')))}</small></span>${segS('dblMode', [['exact', t('set.dbl.exact')], ['co', t('set.dbl.co')], ['off', t('set.dbl.off')]])}</div>
+      <div class="set-row"><span>${esc(t('set.guests'))}<small class="set-sub">${esc(t('set.guests.sub'))}</small></span>${segS('askGuests', [[true, t('set.on')], [false, t('set.off')]])}</div>
       <div class="set-row"><span>Checkout-Hilfe</span>${segS('checkoutHint', [[true, 'An'], [false, 'Aus']])}</div>
       <div class="set-row"><span>Bull im Finish<small class="set-sub">„Vermeiden“ zeigt zuerst den Weg ohne Bull</small></span>${segS('bullFinish', [['normal', 'Normal'], ['avoid', 'Vermeiden']])}</div>
+    </section>
+    <section class="card set-card">
+      <span class="eyebrow">${esc(t('set.sound'))}</span>
+      ${hasTTS() ? `<div class="set-row col"><span>${esc(t('set.caller'))}<small class="set-sub">${esc(t('set.caller.sub'))}</small></span>${segS('caller', [['off', t('set.caller.off')], ['score', t('set.caller.score')], ['rest', t('set.caller.rest')]])}</div>
+      ${st.caller !== 'off' ? `<div class="set-row"><span>${esc(t('set.callerLang'))}</span>${segS('callerLang', [['de', 'Deutsch'], ['en', 'English']])}</div>
+      <div class="set-row voice-row"><label for="callerVoice">${esc(t('set.voice'))}</label><div class="voice-ctl">${voiceSelect(st)}<button class="btn secondary small" data-act="caller.test">${icon('play')}${esc(t('set.test'))}</button></div></div>` : ''}`
+      : `<div class="set-row"><span>${esc(t('set.caller'))}<small class="set-sub">${esc(t('set.caller.na'))}</small></span></div>`}
+      ${REC.on ? `<div class="set-row"><span>${esc(t('set.rec'))}<small class="set-sub">${esc(t('set.rec.sub', { n: REC.keys.size }))}</small></span><button class="btn secondary small" data-act="rec.open">${icon('mic')}${esc(t('rec.title'))}</button></div>` : ''}
+      <div class="set-row"><span>${esc(t('set.moments'))}<small class="set-sub">${esc(t('set.moments.sub'))}</small></span>${segS('moments', [[true, t('set.on')], [false, t('set.off')]])}</div>
+      <div class="set-row"><span>${esc(t('set.sfx'))}<small class="set-sub">${esc(t('set.sfx.sub'))}</small></span>${segS('sfx', [[true, t('set.on')], [false, t('set.off')]])}</div>
+    </section>
+    <section class="card set-card">
+      <span class="eyebrow">${esc(t('set.look'))}</span>
+      <div class="set-row"><span>Darstellung</span>${segS('theme', [['system', 'System'], ['light', 'Hell'], ['dark', 'Dunkel']])}</div>
+      <div class="set-row"><span>${esc(t('set.cb'))}<small class="set-sub">${esc(t('set.cb.sub'))}</small></span>${segS('cb', [[true, t('set.on')], [false, t('set.off')]])}</div>
+      <div class="set-row"><span>Tagesziel (Darts)</span>${segS('dailyGoal', [[100, '100'], [150, '150'], [250, '250']])}</div>
       <div class="set-row"><span>${esc(t('set.wake'))}<small class="set-sub">${esc(wakeSupported() ? t('set.wake.sub') : t('set.wake.na'))}</small></span>${segS('wake', [[true, t('set.on')], [false, t('set.off')]])}</div>
     </section>
     <section class="card">
@@ -503,7 +553,7 @@ function viewSettings() {
     <section class="card">
       <span class="eyebrow">${esc(t('data.title'))}</span>
       <div class="stack">
-        <button class="btn secondary small" data-act="backupExport">${icon('copy')}${esc(t('data.export'))}</button>
+        <button class="btn secondary small" data-act="backupExport">${icon('copy')}${esc(t(IS_ARTIFACT && !DL ? 'data.copyBtn' : 'data.export'))}</button>
         <p class="faint bk-last">${esc(S.profile.lastBackupAt ? t('data.lastBackup', { date: fmtDate(S.profile.lastBackupAt) }) : t('data.noBackup'))}</p>
         <div class="btn-row">${IS_ARTIFACT ? '' : `<button class="btn secondary small" data-act="backupFile">${esc(t('data.import.file'))}</button>`}<button class="btn secondary small" data-act="importToggle" aria-pressed="${importOpen}">${esc(t('data.import.paste'))}</button></div>
         ${importOpen ? `<textarea id="importTa" aria-label="Daten zum Importieren" placeholder="Exportierten Text hier einfügen"></textarea><button class="btn primary small" data-act="doImport">${esc(t('data.importAsk.ok'))}</button>` : ''}
@@ -521,8 +571,18 @@ function viewSettings() {
     <p class="faint" style="font-size:13px;text-align:center">Oche · persönliches Dart-Training · ${LEVELS.length} Level · ${esc(APP_BUILD)}</p>
   </div>`;
 }
+/* Stimmen der gewählten Sprache (speechSynthesis.getVoices); leer → „Automatisch“ */
+function voiceSelect(st) {
+  let vs = [];
+  try { vs = speechSynthesis.getVoices() || []; } catch (e) { vs = []; }
+  const lang = st.callerLang === 'en' ? 'en' : 'de';
+  vs = vs.filter(v => (v.lang || '').toLowerCase().startsWith(lang));
+  return `<select id="callerVoice"><option value="">${esc(t('set.voice.auto'))}</option>${vs.map(v => `<option value="${esc(v.voiceURI)}" ${v.voiceURI === st.callerVoice ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select>`;
+}
 AFTER.settings = () => {
   fillStorageInfo();
+  const vs = $('#callerVoice');
+  if (vs) vs.addEventListener('change', () => { S.profile.settings.callerVoice = vs.value.slice(0, 200); commit(); });
   const n = $('#nameIn');
   if (n) n.addEventListener('change', () => { S.profile.name = n.value.trim().slice(0, 30); commit(); toast('Name gespeichert'); });
 };

@@ -2,9 +2,11 @@
    SPIEL-ENGINE
    Jeder Spieltyp ist ein Reducer über eine Liste von Eingabe-Events.
    Undo = letztes Event entfernen + neu abspielen (deterministisch).
-   Events: {k:'visit', s, dd?, cd?, b?} | {k:'dart', seg} | {k:'hit', v} | {k:'hpr', h} | {k:'ans', path}
+   Events: {k:'visit', s, dd?, cd?, b?, nd?} | {k:'dart', seg, dd?, nd?} | {k:'hit', v} | {k:'hpr', h} | {k:'ans', path}
+   nd = 1: Doppel-Darts dieser Aufnahme nicht erfasst (Doppelquote „Nur Checkout“/„Aus“, Gäste ohne Abfrage).
+   Dann fließt die Aufnahme weder in Doppel- noch in Checkout-Quote; ein Checkout zählt nur als Chance genutzt (coU).
    ========================================================= */
-function newLog() { return { darts: 0, sv: [], dbl: [], coL: 0, coD: 0, coC: 0, legs: [], fin: [] }; }
+function newLog() { return { darts: 0, sv: [], dbl: [], coL: 0, coD: 0, coC: 0, coU: 0, legs: [], fin: [] }; }
 const TYPES = {};
 function mkState(cfg, log) {
   const st = { log: log || newLog(), pend: [], last: null };
@@ -159,14 +161,15 @@ function x01Visit(st, ev, c) {
   const bust = !!ev.b || s > pre || (dOut && pre - s === 1);
   const co = !bust && s === pre;
   const d = co ? clamp(ev.cd || 3, 1, 3) : 3;
-  const dd = dOut ? clamp(ev.dd || 0, co ? 1 : 0, d) : 0;
+  const nd = !!ev.nd && dOut;
+  const dd = dOut && !nd ? clamp(ev.dd || 0, co ? 1 : 0, d) : 0;
   st.log.coD += dd;
   // Ziel-Doppel nur eintragen, wenn es eindeutig ist (sonst nur Quote, nicht Heatmap)
   const known = dblTarget(pre) && wasOpen && ((co && d === 1) || (!co && !bust && s === 0)) ? dblTarget(pre) : null;
   for (let i = 0; i < dd; i++) st.log.dbl.push([known, co && i === dd - 1]);
   if (bust) s = 0;
   st.darts += d; st.log.darts += d;
-  commitX01(st, { s, d, b: bust, co, pre }, c);
+  commitX01(st, { s, d, b: bust, co, pre, nd }, c);
 }
 function x01Dart(st, seg, c, ev = {}) {
   const pre = st.rem;
@@ -179,17 +182,18 @@ function x01Dart(st, seg, c, ev = {}) {
   const nr = pre - val;
   const hit = !!tgt && nr === 0 && seg === tgt;
   st.curChk.push(tgt && !hit ? tgt : null);
-  if (hit) { st.log.coD++; st.log.dbl.push([tgt, true]); }
+  const nd = !!ev.nd && dOut;
+  if (hit && !nd) { st.log.coD++; st.log.dbl.push([tgt, true]); }
   const take = () => {
     // Darts mit checkbarem Rest, die nicht trafen: wie viele davon gingen aufs Doppel?
-    // ev.dd = Antwort des Spielers (nur Fehlwürfe), fehlt sie (Bot, alter Spielstand) → alle.
+    // ev.dd = Antwort des Spielers (nur Fehlwürfe), fehlt sie (Bot, alter Spielstand) → alle. ev.nd → nicht erfasst.
     const cand = [];
     st.curChk.forEach(t => { if (t) cand.push(t); });
-    const n = ev.dd == null ? cand.length : clamp(ev.dd | 0, 0, cand.length);
+    const n = nd ? 0 : ev.dd == null ? cand.length : clamp(ev.dd | 0, 0, cand.length);
     for (const t of cand.slice(cand.length - n)) { st.log.coD++; st.log.dbl.push([t, false]); }
     const g = st.cur; st.vd = 0; st.cur = []; st.curChk = []; return g;
   };
-  if (nr === 0 && (isDbl(seg) || !dOut)) { const g = take(); commitX01(st, { s: st.vStart, d: g.length, b: false, co: true, pre: st.vStart, g }, c); return; }
+  if (nr === 0 && (isDbl(seg) || !dOut)) { const g = take(); commitX01(st, { s: st.vStart, d: g.length, b: false, co: true, pre: st.vStart, g, nd }, c); return; }
   if (nr < 0 || (dOut && nr <= 1)) { const g = take(); commitX01(st, { s: 0, d: g.length, b: true, co: false, pre: st.vStart, g }, c); return; }
   st.rem = nr;
   if (st.vd === 3) { const g = take(); commitX01(st, { s: st.vStart - nr, d: 3, b: false, co: false, pre: st.vStart, g }, c); }
@@ -246,7 +250,7 @@ function commitX01(st, v, c) {
   st.nv++;
   st.visits.push(v);
   st.last = v;
-  if (v.co) { st.rem = 0; st.checked = true; st.log.coL++; st.log.fin.push(v.pre); }
+  if (v.co) { st.rem = 0; st.checked = true; if (v.nd) st.log.coU++; else st.log.coL++; st.log.fin.push(v.pre); }
   else st.rem = v.b ? v.pre : v.pre - v.s;
   if (st.checked || (c.params.maxDarts > 0 && st.darts >= c.params.maxDarts)) {
     st.log.legs.push({ start: c.params.start, darts: st.darts, checked: st.checked, f9: st.f9, f9n: st.nv });

@@ -8,11 +8,18 @@ function replay() {
 /* Spielstand-Snapshot. ver: Schema-Version (T16); Stände ohne ver stammen aus älteren Versionen und sind kompatibel. */
 const GAME_VER = 1;
 function gameSnap() {
-  return G ? JSON.parse(JSON.stringify({ ver: GAME_VER, cfg: G.cfg, events: G.events, mode: G.ui.mode, manual: G.ui.manual, t0: G.t0 })) : null;
+  if (!G) return null;
+  const o = { ver: GAME_VER, cfg: G.cfg, events: G.events, mode: G.ui.mode, manual: G.ui.manual, t0: G.t0 };
+  // Phase B: Eingabe-Art pro Spieler (pm), offene Doppel-Abfrage (ask: noch nicht eingetragenes Event), Großanzeige
+  if (Object.keys(G.ui.pm).length) o.pm = G.ui.pm;
+  o.def0 = G.ui.def0;
+  if (G.ui.ask) o.ask = { ev: G.ui.ask.ev, cd: G.ui.ask.cd, entry: G.ui.ask.entry || '', pm: G.ui.ask.prevMult || 'S' };
+  if (G.ui.big) o.big = 1;
+  return JSON.parse(JSON.stringify(o));
 }
 function saveGame() { try { localStorage.setItem(GAME_KEY, JSON.stringify(gameSnap())); } catch (e) { setStoreState('broken'); } }
 function clearGame() { try { localStorage.removeItem(GAME_KEY); } catch (e) { /* nichts zu tun */ } }
-function newUi(mode) { return { mode: mode || S.profile.settings.defaultInput || 'visit', entry: '', mult: 'S', qpath: [], fb: null, manual: false, flash: null, err: '' }; }
+function newUi(mode) { return { mode: mode || S.profile.settings.defaultInput || 'visit', entry: '', mult: 'S', qpath: [], fb: null, manual: false, flash: null, err: '', pm: {}, ask: null, big: false, tf: null, def0: S.profile.settings.defaultInput === 'dart' ? 'dart' : 'visit' }; }
 function startGame(cfg) {
   closeLayer();
   G = { cfg, events: [], ui: newUi(), t0: Date.now(), finishing: null };
@@ -54,7 +61,16 @@ function restoreGame(snap) {
   try {
     G = { cfg, events: cleanEvents(snap.events), ui: newUi(snap.mode === 'dart' || snap.mode === 'visit' ? snap.mode : null), t0: num(snap.t0, Date.now()), finishing: null };
     G.ui.manual = !!snap.manual;
+    const okMode = m => m === 'dart' || m === 'visit';
+    if (okMode(snap.def0)) G.ui.def0 = snap.def0;
+    if (isObj(snap.pm)) { for (const k in snap.pm) if (/^(s|[0-7])$/.test(k) && okMode(snap.pm[k])) G.ui.pm[k] = snap.pm[k]; }
+    else if (snap.manual && okMode(snap.mode)) {
+      // Stand aus Phase A: eine manuelle Wahl galt für alle Spieler
+      if (cfg.type === 'match') cfg.players.forEach((p, i) => { G.ui.pm[i] = snap.mode; }); else G.ui.pm.s = snap.mode;
+    }
+    G.ui.big = !!snap.big;
     replay();
+    if (isObj(snap.ask)) restoreAsk(snap.ask);
     return true;
   } catch (e) { G = null; restoreFailed = true; return false; }
 }
@@ -62,10 +78,10 @@ function restoreGame(snap) {
 /* =========================================================
    SPIEL-SCREEN
    ========================================================= */
-function inputOf(ac) {
+function inputOf(ac, as) {
   const i = ac.params.input;
   if (ac.type === 'quiz') return 'quiz';
-  if (i === 'visit') return G.ui.mode === 'dart' ? 'dart' : 'visit';
+  if (i === 'visit') return curMode(ac, as) === 'dart' ? 'dart' : 'visit';
   if (i === 'hits_per_round' || ac.type === 'bobs27') return 'hpr';
   return i || 'visit';
 }
@@ -78,12 +94,33 @@ function todayLegs() {
   const t = dayKey();
   return S.sessions.filter(s => s.mode === 'x01' && dayKey(s.ts) === t).length;
 }
+/* Eingabe-Art des aktiven Spielers (UX-10): manuell gewählt (pro Spieler) > Finish-Automatik > Standard */
+const modeKey = () => (isMatch() ? String(G.st.cur) : 's');
+function finishAuto(ac, as) {
+  return ac.type === 'leg' && ac.params.input === 'visit' && ac.params.doubleOut !== false && as.opened !== false && as.rem <= 40 && !as.checked;
+}
+function curMode(ac, as) {
+  const man = G.ui.pm[modeKey()];
+  if (man) return man;
+  // ohne eigene Wahl gilt der Standard vom Spielstart (wird mit dem Spielstand gesichert)
+  const def = G.ui.def0 === 'dart' ? 'dart' : 'visit';
+  if (def === 'visit' && S.profile.settings.autoDart !== false && as && finishAuto(ac, as)) return 'dart';
+  return def;
+}
+/* Beim ersten automatischen Wechsel ins Finish einmal erklären (mit „Immer Summe“) */
+function autoDartHint(ac, as) {
+  if (S.profile.hintAutoDart || G.ui.pm[modeKey()] || G.ui.def0 === 'dart' || S.profile.settings.autoDart === false || !finishAuto(ac, as)) return;
+  if (isMatch() && G.cfg.players[G.st.cur].k === 'bot') return;
+  S.profile.hintAutoDart = Date.now(); commit();
+  setTimeout(() => toast(esc(t('auto.hint')), { label: t('auto.always'), fn: () => { S.profile.settings.autoDart = false; commit(); if (G) render(); } }, 6000), 0);
+}
 function viewGame() {
   if (G.cfg.type === 'match') return viewMatch();
   const c = G.cfg, a = active(G.st, c), ac = a.c, as = a.st;
-  // Finish-Bereich: automatisch auf Dart für Dart (solange nicht manuell umgestellt)
-  if (ac.type === 'leg' && ac.params.input === 'visit' && !G.ui.manual && G.ui.mode === 'visit' && as.rem <= 40 && !as.checked) G.ui.mode = 'dart';
-  const kind = inputOf(ac);
+  const kind = inputOf(ac, as);
+  G.ui.mode = kind === 'dart' ? 'dart' : kind === 'visit' ? 'visit' : G.ui.mode;
+  autoDartHint(ac, as);
+  if (G.ui.big && (ac.type === 'leg' || ac.type === 'checkout')) return bigView(c, a);
   const title = c.src === 'level' ? (c.boss ? c.title : TYPE_NAMES[c.ltype]) : c.title;
   const mic = DICT ? `<button class="icon-btn mic-btn ${dictOn ? 'on' : ''}" data-act="g.mic" aria-label="Spracheingabe" aria-pressed="${dictOn}">${icon('mic')}</button>` : '';
   let zone = '';
@@ -122,11 +159,12 @@ function fitVlist() {
   const vl = $('.x01 .vlist');
   if (!vl || !vl.firstElementChild) return;
   vl.style.flex = ''; vl.style.height = ''; vl.style.marginTop = '';
-  const gap = parseFloat(getComputedStyle(vl).rowGap) || 0, rh = vl.firstElementChild.offsetHeight, h = vl.clientHeight;
-  if (!rh) return;
-  const n = Math.max(0, Math.floor((h + gap) / (rh + gap)));
+  const gap = parseFloat(getComputedStyle(vl).rowGap) || 0, h = vl.getBoundingClientRect().height;   // exakt (Bruchteil-Pixel)
+  // column-reverse: erstes Kind steht unten; Zeilen sind unterschiedlich hoch (.last mit Rahmen) → von unten aufsummieren
+  let used = 0;
+  for (const c of vl.children) { const ch = c.getBoundingClientRect().height, nx = used + (used ? gap : 0) + ch; if (nx > h + 0.01) break; used = nx; }
   vl.style.flex = 'none'; vl.style.marginTop = 'auto';
-  vl.style.height = (n ? n * (rh + gap) - gap : 0) + 'px';
+  vl.style.height = used + 'px';
 }
 function boardTarget(ac, as) {
   if (ac.type === 'doubles_atc') { const t = ac.params.sequence[Math.min(as.prog, ac.params.sequence.length - 1)]; return t === 'BULL' ? ['OB', 'BULL'] : [t]; }
@@ -320,6 +358,46 @@ function zoneVisit(as, ac, kind) {
     ${slotsHtml(pend)}
     <div class="hint">${icon('info')}${lastNote ? esc(lastNote) + ' · ' : ''}Lange halten auf einer Zahl = Triple</div></div>`;
 }
+/* Großanzeige (UX-09): nur Rest + Checkout-Weg in 40-px-Chips, Tastatur fährt ein; ein Tipp irgendwo holt sie zurück.
+   Der Profi-Weg behält die Markierung „jetzt“/„nächste Aufnahme“. */
+function bigView(c, a) {
+  const as = a.st, ac = a.c;
+  const sug = ac.type === 'checkout' || S.profile.settings.checkoutHint ? suggestion(as.rem, 3 - as.vd) : null;
+  return bigHtml({ title: c.src === 'level' ? (c.boss ? c.title : TYPE_NAMES[c.ltype]) : c.title, eyebrow: eyebrowOf(c), rem: as.rem, sug });
+}
+function bigHtml(o) {
+  const sug = o.sug;
+  let co = '', aria = t('big.rest', { n: o.rem });
+  if (sug && sug.route) {
+    co = `<span class="co-chips bv-co">${routeChips(sug.route, sug.now, true)}</span>${sug.alt ? `<span class="co-alt bv-alt"><span>${esc(t('co.or'))}</span>${routeChips(sug.alt, sug.now)}</span>` : ''}`;
+    aria += '. ' + coAria(sug.route, sug.now);
+  } else if (sug && sug.note) co = `<span class="co-chips bv-co"><span class="note">${esc(sug.note)}</span></span>`;
+  return `
+  <header class="topbar">
+    <button class="icon-btn" data-act="g.close" aria-label="${isMatch() ? 'Match abbrechen' : 'Spiel abbrechen'}">${icon('close')}</button>
+    <div class="title"><span class="eyebrow">${esc(o.eyebrow)}</span><h1>${esc(o.title)}</h1></div>
+  </header>
+  <button class="bigview" data-act="g.big" aria-label="${esc(aria + '. ' + t('big.close'))}">
+    ${o.name ? `<span class="bv-name"><span class="eyebrow">${esc(t('big.throws'))}</span><b>${esc(o.name)}</b></span>` : ''}
+    <span class="bv-rest num">${o.rem}</span>
+    ${co}
+    ${o.opp ? `<span class="bv-opp"><span>${esc(o.opp.nm)}</span><b class="num">${o.opp.rem}</b></span>` : ''}
+    <span class="bv-hint">${icon('info')}${esc(t('big.hint'))}</span>
+  </button>`;
+}
+/* Rest als Knopf: ein Tipp schaltet die Großanzeige (UX-09) */
+function restBtn(v, cls, who) {
+  return `<button class="rest num flashable ${cls}" data-act="g.big" aria-label="${esc(t(who ? 'big.restOf' : 'big.rest', { n: v, name: who || '' }))}">${v}</button>`;
+}
+/* Gerade geworfener Wert groß einblenden (UX-08): „−100“ fliegt in den Rest. Läuft beim Neuzeichnen weiter (negativer Versatz). */
+const TF_MS = 1400;
+const tfEl = pi => { const f = G.ui.tf; if (!f || f.pi !== pi) return -1; const el = performance.now() - f.t; return el < TF_MS ? Math.round(el) : -1; };
+const tfAttr = pi => { const el = tfEl(pi); return el < 0 ? '' : ` tf" style="--tfd:-${el}ms`; };
+function tflashHtml(pi) {
+  const el = tfEl(pi), f = G.ui.tf;
+  if (el < 0) return '';
+  return `<div class="tflash ${f.cls}" style="animation-delay:-${el}ms" aria-hidden="true">${esc(f.txt)}</div>`;
+}
 function zoneX01(as, ac, c, kind) {
   const p = ac.params, compact = c.mode !== 'x01';
   const dartsLeft = 3 - as.vd;
@@ -330,7 +408,7 @@ function zoneX01(as, ac, c, kind) {
   const list = as.visits.map((v, i) => `<div class="${i === as.visits.length - 1 ? 'last' : ''}"><span>#${i + 1} · <b class="${v.b ? 'b' : v.co ? 'c' : ''}">${v.b ? 'Überworfen' : v.s}</b>${v.g ? ' · ' + esc(v.g.map(t => t === 'BULL' ? 'Bull' : t === 'MISS' ? '0' : t[0] === 'S' ? t.slice(1) : t).join(' ')) : ''}</span><span>Rest ${v.b ? v.pre : v.co ? 0 : v.pre - v.s}</span></div>`).reverse().join('');
   const mid = kind === 'visit' ? entryHtml(true) : slotsHtml(as.cur);
   return `<div class="x01 ${compact ? 'compact' : ''} ${kind === 'dart' ? 'dart' : ''}">
-    <div class="rest num flashable ${G.ui.flash ? 'flash-' + G.ui.flash : ''}" aria-label="Rest">${as.rem}</div>
+    <div class="rest-wrap${tfAttr(0)}">${restBtn(as.rem, G.ui.flash ? 'flash-' + G.ui.flash : '')}${tflashHtml(0)}</div>
     ${coHtml(sug)}
     ${mid}
     ${G.ui.err ? `<div class="hint bad">${esc(G.ui.err)}</div>` : ''}
@@ -344,7 +422,7 @@ function zoneCheckout(as, ac, kind) {
   const last = !as.vd && as.last ? `<div class="hint ${as.last.b ? 'bad' : ''}">${icon('info')}${as.last.b ? `Überworfen – zurück auf ${as.rem}` : as.last.co ? 'Gecheckt!' : 'Letzte Aufnahme: ' + esc(as.last.g.join(' '))}</div>` : `<div class="hint">${icon('info')}Bust setzt auf den Stand vor der Aufnahme zurück</div>`;
   return `<div class="x01 compact">
     <span class="eyebrow" style="margin-top:6px">Rest</span>
-    <div class="rest num flashable">${as.rem}</div>
+    ${restBtn(as.rem, '')}
     ${coHtml(sug)}
     ${slotsHtml(as.cur)}
     ${last}
@@ -402,34 +480,117 @@ function favNums(ac, as) {
   }
   return [];
 }
+/* Schnelltasten (UX-14): die häufigsten eigenen Aufnahmen der letzten 30 Tage, Start-Set nach Spielstärke.
+   Im Finish (Rest ≤ 170, checkbar): „Rest checken“ + Setup-Werte des Profi-Wegs, aufgefüllt mit den eigenen Werten. */
+const CHIP_SETS = { low: [5, 9, 12, 15, 20, 26, 30, 40, 45, 60], mid: [20, 26, 30, 40, 41, 45, 60, 81, 85, 100], high: SUM_CHIPS };
+function startChips() {
+  const all = periodSm(null), pl = S.profile.placement;
+  const avg = all.pd >= 90 ? avgOf(all) : pl ? pl.avg : null;
+  return avg == null || avg >= 55 ? CHIP_SETS.high : avg >= 35 ? CHIP_SETS.mid : CHIP_SETS.low;
+}
+function personalChips(n) { return memoGet('chipsS' + n, () => personalRank(n).slice().sort((a, b) => a - b)); }
+/* Eigene Werte nach Häufigkeit (bei zu wenig Daten: Start-Set), unsortiert */
+function personalRank(n) {
+  return memoGet('chips' + n, () => {
+    const since = Date.now() - 30 * 864e5, cnt = {};
+    let tot = 0;
+    for (const s of S.sessions) {
+      if (s.ts < since) continue;
+      for (const v of s.v || []) { if (v.d !== 3 || v.b || (v.r != null && v.r <= 170)) continue; cnt[v.s] = (cnt[v.s] || 0) + 1; tot++; }
+    }
+    const base = n === 9 ? startChips().filter(v => v !== 40) : startChips();   // 9 Plätze (x01, daneben Bust): ohne die 40
+    let list = [];
+    if (tot >= 30) list = Object.keys(cnt).map(Number).sort((a, b) => cnt[b] - cnt[a] || b - a).slice(0, n);
+    for (const v of base) { if (list.length >= n) break; if (!list.includes(v)) list.push(v); }
+    return list.slice(0, n);
+  });
+}
+function finishChips(rem, n) {
+  const out = [{ v: rem, cls: 'co', sub: t('chip.check') }], seen = new Set([rem]);
+  const leave = l => l === 50 ? 'Bull' : l <= 40 && l % 2 === 0 ? 'D' + l / 2 : String(l);
+  const add = (v, cls) => {
+    if (out.length >= n || seen.has(v) || v < 0 || v > 180 || v > rem - 2 || IMPOSSIBLE_VISITS.includes(v)) return;
+    seen.add(v); out.push({ v, cls, sub: cls === 'setup' ? leave(rem - v) : '' });
+  };
+  const r = coRoute(rem);
+  if (r && r.length > 1) { let acc = 0; for (let i = 0; i < r.length - 1; i++) { acc += segVal(r[i]); add(acc, 'setup'); } }
+  for (const d of [40, 32, 16]) add(rem - d, 'setup');
+  const fill = [];
+  for (const v of personalRank(n)) { const k = out.length; add(v, ''); if (out.length > k) fill.push(out.pop()); }
+  fill.slice(0, n - out.length).sort((a, b) => a.v - b.v).forEach(c => out.push(c));
+  // kleiner Rest: weitere Setup-Werte (jedes Doppel), damit die Leiste voll bleibt
+  for (let d = 40; d >= 2 && out.length < n; d -= 2) add(rem - d, 'setup');
+  return out;
+}
+function quickChips(ac, as, n) {
+  if (ac.type === 'leg' && ac.params.doubleOut !== false && as.opened !== false && as.rem <= 170 && CHECKOUTS[as.rem]) return finishChips(as.rem, n);
+  return personalChips(n).map(v => ({ v, cls: '', sub: '' }));
+}
+/* Text der zuletzt eingetragenen eigenen Eingabe (für die Undo-Taste und den Wiederherstellen-Toast) */
+function evLabel(ev) {
+  if (!ev) return '';
+  if (ev.k === 'visit') return ev.b ? t('undo.bust') : String(ev.s);
+  if (ev.k === 'dart') return tokLabel(ev.seg);
+  return '';
+}
+function lastOwnEvent() { for (let i = G.events.length - 1; i >= 0; i--) if (!G.events[i].bot) return G.events[i]; return null; }
+/* Inline-Doppel-Abfrage (B2) anstelle der Schnelltasten bzw. der S/D/T-Leiste */
+function askRange(q) { return q.cds ? [1, q.maxFor(q.cd)] : [q.min, q.max]; }
+function askRowHtml(q) {
+  const stage1 = q.cds && q.cd == null;
+  let title, sub = q.sub, keys, n;
+  if (stage1) {
+    title = q.title; n = q.cds.length;
+    keys = q.cds.map(v => `<button class="key dq cd" data-act="g.cd" data-arg="${v}" data-cd="${v}" aria-keyshortcuts="${v}">${esc(t(v === 1 ? 'dq.dart1' : 'dq.darts', { n: v }))}</button>`).join('');
+  } else {
+    const [min, max] = askRange(q);
+    title = q.cds ? t('dq.ofThem') : q.title;
+    if (q.cds) sub = t('dq.coSub', { n: q.cd, pre: q.pre });
+    n = max - min + 1;
+    keys = Array.from({ length: n }, (_, i) => min + i).map(v => `<button class="key dq" data-act="g.dd" data-arg="${v}" data-dd="${v}" aria-keyshortcuts="${v}">${v}</button>`).join('');
+  }
+  const darts = q.darts ? `<span class="dq-darts">${q.darts.map(x => `<i class="${x.c}">${esc(tokLabel(x.g))}</i>`).join('')}</span>` : '';
+  return `<div class="dbl-row" role="group" aria-label="${esc(title)}">
+    <div class="dq-h"><b>${esc(title)}</b>${darts || `<span>${esc(sub || '')}</span>`}</div>
+    <div class="dq-keys" style="--n:${n}">${keys}</div></div>`;
+}
 function deckHtml(kind, ac, as) {
+  const q = G.ui.ask, lock = !!q && (kind === 'visit' || kind === 'dart');
+  const dis = lock ? ' disabled' : '';
   const toggle = ac.params.input === 'visit'
-    ? `<div class="seg" role="group" aria-label="Eingabemodus"><button aria-pressed="${kind === 'visit'}" data-act="g.mode" data-arg="visit">Summe</button><button aria-pressed="${kind === 'dart'}" data-act="g.mode" data-arg="dart">Dart für Dart</button></div>` : '';
+    ? `<div class="seg" role="group" aria-label="Eingabemodus"><button aria-pressed="${kind === 'visit'}" data-act="g.mode" data-arg="visit"${dis}>Summe</button><button aria-pressed="${kind === 'dart'}" data-act="g.mode" data-arg="dart"${dis}>Dart für Dart</button></div>` : '';
   const undoKey = `<button class="key ghost wide" data-act="g.undo" aria-label="Rückgängig">${icon('undo')} Undo</button>`;
+  const backKey = cls => `<button class="key ghost back ${cls}" data-act="g.undo" data-back aria-label="${esc(t('dq.back.aria'))}" aria-keyshortcuts="Backspace">${icon('undo')}<span class="ul">${esc(t('dq.back'))}</span></button>`;
+  const lockHint = lock ? `<div class="lock-hint" aria-hidden="true">${icon('lock')}${esc(t('dq.locked'))}</div>` : '';
   if (kind === 'visit') {
     const x01 = ac.type === 'leg';
-    const chips = (x01 ? SUM_CHIPS_X01 : SUM_CHIPS).map(v => `<button class="${HOT_CHIPS.includes(v) ? 'hot' : ''}" data-act="g.chip" data-arg="${v}">${v}</button>`).join('') + (x01 ? `<button class="bust" data-act="g.bust">Bust</button>` : '');
-    return `<div class="deck">${toggle}<div class="chips" aria-label="Schnelltasten">${chips}</div>
-      <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button class="key n" data-act="g.digit" data-arg="${d}">${d}</button>`).join('')}
-      <button class="key ghost" data-act="g.del" aria-label="${G.ui.entry ? 'Ziffer löschen' : 'Letzte Aufnahme rückgängig'}">${icon('undo')}</button>
-      <button class="key n" data-act="g.digit" data-arg="0">0</button>
-      <button class="key ok" data-act="g.ok" aria-label="Aufnahme bestätigen">${icon('check')}</button></div></div>`;
+    const chips = quickChips(ac, as, x01 ? 9 : 10).map(c => `<button class="${c.cls}${c.sub ? ' sub' : ''}" data-act="g.chip" data-arg="${c.v}" aria-label="${esc(c.cls === 'co' ? t('chip.check.aria', { n: c.v }) : c.sub ? t('chip.setup.aria', { n: c.v, leave: c.sub }) : String(c.v))}">${c.v}${c.sub ? `<small>${esc(c.sub)}</small>` : ''}</button>`).join('') + (x01 ? `<button class="bust" data-act="g.bust">Bust</button>` : '');
+    const last = lastOwnEvent(), ll = evLabel(last);
+    const del = lock ? backKey('')
+      : G.ui.entry ? `<button class="key ghost del" data-act="g.del" aria-label="Ziffer löschen" aria-keyshortcuts="Backspace">${icon('backspace')}</button>`
+      : `<button class="key ghost del" data-act="g.del" aria-label="${esc(ll ? t('undo.aria', { what: ll }) : 'Rückgängig')}" aria-keyshortcuts="Backspace">${icon('undo')}${ll ? `<span class="ul">${esc(ll)}</span>` : ''}</button>`;
+    return `<div class="deck${lock ? ' asking' : ''}">${toggle}${lock ? askRowHtml(q) : `<div class="chips" aria-label="Schnelltasten">${chips}</div>`}
+      <div class="pad${lock ? ' locked' : ''}">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button class="key n" data-act="g.digit" data-arg="${d}" aria-keyshortcuts="${d}"${dis}>${d}</button>`).join('')}
+      ${del}
+      <button class="key n" data-act="g.digit" data-arg="0" aria-keyshortcuts="0"${dis}>0</button>
+      <button class="key ok" data-act="g.ok" aria-label="Aufnahme bestätigen" aria-keyshortcuts="Enter"${dis}>${icon('check')}</button>${lockHint}</div></div>`;
   }
   if (kind === 'dart' || kind === 'quiz') {
-    const m = G.ui.mult, fav = kind === 'quiz' ? [] : favNums(ac, as);
+    const m = G.ui.mult, fav = kind === 'quiz' || lock ? [] : favNums(ac, as);
     const lt = G.ui.lpT && G.ui.lpT.until > performance.now() ? G.ui.lpT.n : 0;   // Long-Press-Feedback übersteht Neuzeichnen
-    const keys = Array.from({ length: 20 }, (_, i) => i + 1).map(n => `<button class="key n ${fav.includes(n) ? 'fav' : ''}${n === lt ? ' lp-t" data-lp="T' + n : ''}" data-act="g.num" data-arg="${n}">${n}</button>`).join('');
+    const keys = Array.from({ length: 20 }, (_, i) => i + 1).map(n => `<button class="key n ${fav.includes(n) ? 'fav' : ''}${n === lt ? ' lp-t" data-lp="T' + n : ''}" data-act="g.num" data-arg="${n}"${dis}>${n}</button>`).join('');
     const last = kind === 'quiz'
       ? (G.ui.fb ? `<button class="key ghost" data-act="g.undo" aria-label="Rückgängig">${icon('undo')}</button><button class="key ok" style="grid-column:span 4" data-act="g.qnext">${as.answers.length >= ac.params.nums.length ? 'Ergebnis' : 'Weiter'}</button>`
         : `<button class="key" data-act="g.tok" data-arg="25">25</button><button class="key" data-act="g.tok" data-arg="BULL">Bull</button><button class="key ghost" data-act="g.undo" aria-label="Rückgängig">${icon('undo')}</button><button class="key ok wide" data-act="g.qcheck">Prüfen</button>`)
-      : `<button class="key" data-act="g.tok" data-arg="25">25</button><button class="key" data-act="g.tok" data-arg="BULL">Bull</button><button class="key ghost miss" data-act="g.tok" data-arg="MISS">Miss</button>${undoKey}`;
-    return `<div class="deck">${toggle}
-      <div class="mult-row" role="group" aria-label="Multiplikator">
-        <button class="s" aria-pressed="${m === 'S'}" data-act="g.mult" data-arg="S">Single</button>
-        <button class="d" aria-pressed="${m === 'D'}" data-act="g.mult" data-arg="D">Double</button>
-        <button class="t" aria-pressed="${m === 'T'}" data-act="g.mult" data-arg="T">Triple</button>
-      </div>
-      <div class="keys" data-mult="${m}">${keys}${last}</div></div>`;
+      : `<button class="key" data-act="g.tok" data-arg="25"${dis}>25</button><button class="key" data-act="g.tok" data-arg="BULL"${dis}>Bull</button><button class="key ghost miss" data-act="g.tok" data-arg="MISS"${dis}>Miss</button>${lock ? backKey('wide') : undoKey}`;
+    const multRow = `<div class="mult-row" role="group" aria-label="Multiplikator">
+        <button class="s" aria-pressed="${m === 'S'}" data-act="g.mult" data-arg="S" aria-keyshortcuts="S">Single</button>
+        <button class="d" aria-pressed="${m === 'D'}" data-act="g.mult" data-arg="D" aria-keyshortcuts="D">Double</button>
+        <button class="t" aria-pressed="${m === 'T'}" data-act="g.mult" data-arg="T" aria-keyshortcuts="T">Triple</button>
+      </div>`;
+    return `<div class="deck${lock ? ' asking' : ''}">${toggle}
+      ${lock ? askRowHtml(q) : multRow}
+      <div class="keys${lock ? ' locked' : ''}" data-mult="${m}">${keys}${last}${lockHint}</div></div>`;
   }
   const big = (cols, btns) => `<div class="deck"><div class="big-keys" style="--cols:${cols}">${btns}</div><div class="undo-row">${undoKey.replace(' wide', '')}</div></div>`;
   if (kind === 'hit_sdt') return big(4, `<button class="key k-miss" data-act="g.hit" data-arg="MISS">0<small>Daneben</small></button><button class="key" data-act="g.hit" data-arg="S">S<small>Single</small></button><button class="key k-d" data-act="g.hit" data-arg="D">D<small>Double</small></button><button class="key k-t" data-act="g.hit" data-arg="T">T<small>Triple</small></button>`);
@@ -444,19 +605,23 @@ function deckHtml(kind, ac, as) {
    ========================================================= */
 function dispatch(ev) {
   if (!G || G.finishing) return;
+  if (G.ui.ask && !ev.bot) return;          // offene Doppel-Abfrage: erst beantworten
   const mt = G.cfg.type === 'match';
   if (mt && !ev.bot && (G.ui.hold || G.cfg.players[G.st.cur].k === 'bot')) return;
   const before = G.cfg.type === 'multi' ? G.st.si : null;
   const lastBefore = mt ? G.st.lastV : active(G.st, G.cfg).st.last;
+  const piBefore = mt ? G.st.cur : 0;
   G.events.push(ev);
   applyEv(G.st, ev, G.cfg);
   G.ui.err = '';
+  G.redo = null;                            // neue Eingabe: „Wiederherstellen“ verfällt
   const a = active(G.st, G.cfg);
   const lastAfter = mt ? G.st.lastV : a.st.last;
   if (lastAfter && lastAfter !== lastBefore && lastAfter.s != null) {
     const thr = visitThreshold(a.c);
     G.ui.flash = lastAfter.b ? 'bad' : thr != null ? (lastAfter.s >= thr ? 'ok' : 'bad') : null;
     if (lastAfter.s === 180) vib([20, 40, 20]); else vib(10);
+    onVisitDone(lastAfter, mt ? lastAfter.pi : piBefore, ev);
   } else vib(10);
   if (ev.k === 'hit' || ev.k === 'hpr') G.ui.flash = null;
   saveGame();
@@ -471,8 +636,20 @@ function dispatch(ev) {
   }
   render();
 }
+/* Nach jeder vollständigen Aufnahme: Wert einblenden (UX-08), Erfolgs-Moment (UX-07), Caller (F01), Screenreader (T20) */
+function onVisitDone(v, pi, ev) {
+  const c = G.cfg, mt = c.type === 'match', ac = active(G.st, c).c;
+  const legType = mt || (ac && (ac.type === 'leg'));
+  const p = mt ? c.players[pi] : { k: 'me', nm: '' };
+  const mk = p.k !== 'bot' && !ev.bot ? moment(v, legType, mt ? p.nm : '') : null;
+  // Wert einblenden – außer ein Moment (180, Ton+, High Finish) zeigt ihn schon
+  if (legType) G.ui.tf = mk ? null : { pi: mt ? pi : 0, t: performance.now(), txt: v.b ? t('tf.bust') : v.co ? t('tf.check') : (v.s ? '−' + v.s : '0'), cls: v.b ? 'b' : v.co ? 'c' : v.s >= 100 ? 'hi' : '' };
+  callVisit(v, pi, legType);
+  srAnnounce();
+}
 function undo() {
   if (!G) return;
+  if (G.ui.ask) { cancelAsk(); return; }
   if (G.cfg.type === 'match') { if (G.finishing) { clearTimeout(G.finishing); G.finishing = null; } matchUndo(); return; }
   if (G.finishing) { clearTimeout(G.finishing); G.finishing = null; }
   if (G.cfg.type === 'quiz' && !G.ui.fb && G.ui.qpath.length) { G.ui.qpath.pop(); render(); return; }
@@ -482,136 +659,184 @@ function undo() {
   if (ev.k === 'ans') G.ui.fb = null;
   replay(); saveGame(); vib(10);
   render();
+  if (ev.k !== 'ans') redoToast([ev]);
+}
+/* UX-06: zurückgenommene Aufnahme per Toast wiederherstellen (5 s), solange danach nichts eingetragen wurde */
+function redoToast(evs) {
+  const own = evs.filter(e => !e.bot), lbl = evLabel(own[own.length - 1]);
+  G.redo = { evs, n: G.events.length, g: G };
+  const what = own.length && own[own.length - 1].k === 'visit' ? t('undo.visit', { what: lbl }) : lbl ? t('undo.dart', { what: lbl }) : t('undo.input');
+  toast(esc(t('undo.done', { what })), { label: t('undo.restore'), fn: redo }, 5000);
+}
+function redo() {
+  const r = G && G.redo;
+  if (!r || r.g !== G || G.events.length !== r.n || G.ui.ask || G.finishing) return;
+  G.redo = null;
+  if (isMatch()) { clearBotTimers(); G.ui.hold = null; G.ui.aim = null; G.ui.fast = false; }
+  G.events.push(...r.evs);
+  replay(); saveGame(); vib(10);
+  toast(esc(t('undo.restored')));
+  if (isDone(G.st, G.cfg) && G.cfg.type !== 'quiz') { render(); G.finishing = setTimeout(() => finishGame(false), 700); return; }
+  render();
 }
 function entryError(msg) { G.ui.err = msg; vib([30, 30, 30]); render(); setTimeout(() => { if (G && G.ui.err === msg) { G.ui.err = ''; } }, 1600); }
-async function submitVisit(s, bustFlag = false) {
-  if (!G || G.finishing) return;
-  if (!bustFlag && (isNaN(s) || G.ui.entry === '' && s == null)) return entryError('Zahl eingeben');
-  if (s > 180 || IMPOSSIBLE_VISITS.includes(s)) return entryError(`${s} ist mit 3 Darts nicht möglich`);
-  const a = active(G.st, G.cfg);
-  if (a.c.type === 'leg' && a.c.params.doubleOut === false) {
-    const pre = a.st.rem;
-    const ev = { k: 'visit', s };
-    if (bustFlag || s > pre) { ev.b = true; ev.s = 0; if (!bustFlag) toast(`Überworfen – Rest bleibt ${pre}`); }
-    else if (s === pre) {
-      const cd = await ask({ title: 'Gecheckt!', text: `${pre} ausgemacht. Mit welchem Dart?`, opts: [1, 2, 3].map(v => ({ label: `Dart ${v}`, value: v })), cols: 3, buttons: [{ label: 'Abbrechen', value: null, kind: 'ghost' }] });
-      if (cd == null) return;
-      ev.cd = cd;
-    }
-    G.ui.entry = '';
-    dispatch(ev);
-    return;
-  }
-  if (a.c.type === 'leg') {
-    const pre = a.st.rem, opened = a.st.opened !== false;
-    const ev = { k: 'visit', s };
-    let bust = !!bustFlag;
-    if (!bust && (s > pre || pre - s === 1)) bust = true;
-    if (bust) {
-      ev.b = true; ev.s = 0;
-      const max = dblMaxFor({ pre, bust: true, opened });
-      if (max >= 1) {
-        const r = await askDbl({ title: 'Überworfen', text: `Rest bleibt ${pre}. Wie viele Darts gingen aufs Doppel?`, max });
-        if (!r) return;
-        ev.dd = r.dd;
-      } else toast(`Überworfen – Rest bleibt ${pre}`);
-    } else if (s === pre) {
-      const cds = CHECKOUTS[pre] && opened ? coDartOptions(pre) : [];
-      if (!cds.length) return entryError(`${pre} ist nicht checkbar`);
-      const r = await askDbl({ title: 'Gecheckt!', text: `${pre} ausgemacht.`, cds, maxFor: cd => dblMaxFor({ pre, co: true, cd }) });
-      if (!r) return;
-      ev.cd = r.cd; ev.dd = r.dd;
-    } else {
-      const max = dblMaxFor({ pre, s, opened });
-      if (max >= 1) {
-        const r = await askDbl({ title: 'Darts aufs Doppel?', text: `Rest war ${pre}, geworfen ${s}. Wie viele Darts gingen aufs Doppel?`, max });
-        if (!r) return;
-        ev.dd = r.dd;
-      }
-    }
-    G.ui.entry = '';
-    dispatch(ev);
-    return;
-  }
-  G.ui.entry = '';
-  dispatch({ k: 'visit', s });
+/* Darts, mit denen sich s im Single-Out werfen lässt */
+function canScore(s, k) {
+  if (k >= 3) return s <= 180 && !IMPOSSIBLE_VISITS.includes(s);
+  const vals = [...new Set(ALL_SEGS.map(segVal))];
+  if (k === 1) return vals.includes(s);
+  return vals.some(a => vals.includes(s - a));
 }
-/* Doppel-Abfrage: große Tasten, ein Tipp bestätigt. Beim Checkout zusätzlich die Dartzahl (im selben Dialog).
-   o = { title, text, max, min, cds, maxFor, darts }  →  { cd, dd } | null (Zurück) */
-function askDbl(o) {
-  closeLayer();
-  return new Promise(resolve => {
-    dlgResolve = resolve;
-    const layer = $('#layer');
-    const scrim = document.createElement('div'); scrim.className = 'scrim';
-    const d = document.createElement('div');
-    d.className = 'dlg dbl-dlg'; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', o.title);
-    let cd = o.cds ? (o.cds.length === 1 ? o.cds[0] : null) : null;
-    const keys = () => {
-      if (o.cds && cd == null) return '<p class="dbl-wait">Erst die Dartzahl wählen</p>';
-      const max = o.cds ? o.maxFor(cd) : o.max, min = o.cds ? 1 : (o.min || 0);
-      let h = '';
-      for (let v = min; v <= max; v++) h += `<button class="key dkey" data-dd="${v}">${v}</button>`;
-      return `<div class="dbl-keys" style="--n:${max - min + 1}">${h}</div>`;
-    };
-    const draw = () => {
-      d.innerHTML = `<h2>${esc(o.title)}</h2>${o.text ? `<p>${esc(o.text)}</p>` : ''}${o.darts ? `<div class="dbl-darts">${o.darts}</div>` : ''}
-        ${o.cds ? `<span class="eyebrow">Darts für den Checkout</span><div class="dbl-keys cd" style="--n:${o.cds.length}">${o.cds.map(v => `<button class="key ckey" data-cd="${v}" aria-pressed="${cd === v}">${v} ${v === 1 ? 'Dart' : 'Darts'}</button>`).join('')}</div>
-        <span class="eyebrow">davon aufs Doppel</span>` : '<span class="eyebrow">Darts aufs Doppel</span>'}
-        ${keys()}
-        <div class="acts"><button class="btn ghost" data-back>${icon('undo')}Zurück</button></div>`;
-      const f = d.querySelector('[data-dd]') || d.querySelector('[data-cd]');
-      if (f) setTimeout(() => f.focus({ preventScroll: true }), 30);
-    };
-    d.addEventListener('click', e => {
-      const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.cd) { cd = +b.dataset.cd; vib(8); draw(); return; }
-      if (b.dataset.dd != null) { done({ cd, dd: +b.dataset.dd }); return; }
-      if (b.hasAttribute('data-back')) done(null);
-    });
-    function done(v) {
-      if (dlgResolve !== resolve) return;
-      dlgResolve = null; scrim.remove(); d.remove(); resolve(v);
+/* Doppel-Abfrage-Modus des Spielers am Zug (B2): Bots nie fragen; Gäste je nach Einstellung */
+function dblModeFor() {
+  const set = S.profile.settings, mode = ['exact', 'co', 'off'].includes(set.dblMode) ? set.dblMode : 'exact';
+  if (isMatch()) { const p = G.cfg.players[G.st.cur]; if (p.k === 'guest' && set.askGuests === false) return 'off'; }
+  return mode;
+}
+/* Was muss zu einem Eingabe-Event gefragt werden? → { ev, q }; q = null: direkt eintragen.
+   Regeln wie bisher (exaktes Maximum über dblMaxFor); neu: Stufe entfällt, wenn eindeutig; „Nur Checkout“/„Aus“
+   markieren nicht gefragte Doppel-Darts mit nd (fließen nicht in Doppel- und Checkout-Quote). */
+function planDbl(ev0) {
+  const a = active(G.st, G.cfg), st = a.st, c = a.c, mode = dblModeFor(), ev = { ...ev0 };
+  const dOut = c.params.doubleOut !== false, pre = st.rem, opened = st.opened !== false;
+  if (ev.k === 'visit') {
+    if (!dOut) {
+      if (ev.b || ev.s !== pre) return { ev, q: null };
+      const cds = [1, 2, 3].filter(k => canScore(pre, k));
+      if (cds.length === 1) { ev.cd = cds[0]; return { ev, q: null }; }
+      return { ev, q: { cds, cd: null, noDd: true, pre, title: t('dq.co.title'), sub: t('dq.co.sub', { pre }) } };
     }
-    draw();
-    layer.append(scrim, d);
+    if (ev.b) {
+      const max = dblMaxFor({ pre, bust: true, opened });
+      if (max < 1) return { ev, q: null };
+      if (mode !== 'exact') { ev.nd = 1; return { ev, q: null }; }
+      return { ev, q: { min: 0, max, pre, title: t('dq.bust.title'), sub: t('dq.bust.sub', { pre }) } };
+    }
+    if (ev.s === pre) {
+      const cds = coDartOptions(pre), noDd = mode === 'off';
+      const maxFor = cd => dblMaxFor({ pre, co: true, cd });
+      if (cds.length === 1) {
+        ev.cd = cds[0];
+        if (noDd) { ev.nd = 1; return { ev, q: null }; }
+        const m = maxFor(ev.cd);
+        if (m <= 1) { ev.dd = 1; return { ev, q: null }; }
+        return { ev, q: { cds: null, min: 1, max: m, pre, title: t('dq.ofThem'), sub: t('dq.coSub', { n: ev.cd, pre }) } };
+      }
+      return { ev, q: { cds, cd: null, maxFor, noDd, pre, title: t('dq.co.title'), sub: t('dq.co.sub', { pre }) } };
+    }
+    const max = dblMaxFor({ pre, s: ev.s, opened });
+    if (max < 1) return { ev, q: null };
+    if (mode !== 'exact') { ev.nd = 1; return { ev, q: null }; }
+    return { ev, q: { min: 0, max, pre, title: t('dq.title'), sub: t('dq.sub', { pre, s: ev.s }) } };
+  }
+  // Dart für Dart: nur fragen, wenn mehrdeutig (wie bisher); „Aus“: Aufnahmen mit Doppel-Bezug nicht erfassen
+  const pv = x01DartPreview(st, ev.seg, c);
+  if (!pv.ends || !dOut) return { ev, q: null };
+  if (mode === 'off' && (pv.cand >= 1 || pv.hit)) { ev.nd = 1; return { ev, q: null }; }
+  if (pv.cand < 1) return { ev, q: null };
+  if (mode === 'co' && !pv.hit) { ev.nd = 1; return { ev, q: null }; }
+  const h = pv.hit ? 1 : 0;
+  const darts = pv.darts.map((x, i) => ({ g: x.g, c: pv.hit && i === pv.darts.length - 1 ? 'h' : x.t ? 'c' : '' }));   // grün: Doppel stand, voll: Treffer
+  return { ev, q: { min: h, max: h + pv.cand, offset: h, pre, darts, title: pv.hit ? t('dq.hit.title') : pv.bust ? t('dq.bust.title') : t('dq.title') } };
+}
+function runPlan(ev, back) {
+  const { ev: e2, q } = planDbl(ev);
+  if (!q) {
+    if (e2.k === 'visit') G.ui.entry = '';
+    if (e2.k === 'visit' && e2.b) toast(`Überworfen – Rest bleibt ${active(G.st, G.cfg).st.rem}`);
+    dispatch(e2);
+    return Promise.resolve(true);
+  }
+  return new Promise(res => {
+    G.ui.ask = { ...q, ev: e2, cd: q.cd ?? null, entry: back.entry || '', prevMult: back.prevMult || null, done: res };
+    if (e2.k === 'visit') G.ui.entry = '';
+    saveGame(); vib(8); render();
+    focusAsk();
   });
 }
-async function dartToken(tok, prevMult) {
-  // → true, wenn der Dart eingetragen wurde (false: ignoriert oder im Doppel-Dialog „Zurück“)
-  if (!G || G.finishing || $('#layer .dlg')) return false;
+function focusAsk() { setTimeout(() => { const f = $('.dbl-row .key'); if (f && document.activeElement && document.activeElement.closest && document.activeElement.closest('.deck')) f.focus({ preventScroll: true }); }, 0); }
+function askAnswer(kind, v) {
+  const q = G && G.ui.ask;
+  if (!q) return;
+  if (kind === 'cd') {
+    if (!q.cds || q.cd != null || !q.cds.includes(v)) return;
+    q.cd = v;
+    if (q.noDd) { finishAsk({ cd: v, nd: 1 }); return; }
+    if (q.maxFor(v) <= 1) { finishAsk({ cd: v, dd: 1 }); return; }
+    vib(8); saveGame(); render(); focusAsk();
+    return;
+  }
+  if (q.cds && q.cd == null) return;
+  const [min, max] = askRange(q);
+  if (!(v >= min && v <= max)) return;
+  finishAsk(q.cds ? { cd: q.cd, dd: v } : { dd: v - (q.offset || 0) });
+}
+function finishAsk(patch) {
+  const q = G.ui.ask, ev = { ...q.ev, ...patch };
+  G.ui.ask = null;
+  dispatch(ev);
+  if (q.done) q.done(true);
+}
+/* „Zurück“: Stufe 2 → Stufe 1; sonst Aufnahme zurücknehmen (Eingabe bzw. S/D/T-Umschalter wie vorher) */
+function cancelAsk() {
+  const q = G.ui.ask;
+  if (q.cds && q.cd != null) { q.cd = null; saveGame(); render(); focusAsk(); return; }
+  G.ui.ask = null;
+  if (q.ev.k === 'visit') G.ui.entry = q.entry || '';
+  if (q.prevMult) G.ui.mult = q.prevMult;
+  saveGame(); vib(8); render();
+  if (q.done) q.done(false);
+}
+/* Offene Abfrage nach Reload/Hot-Reload wiederherstellen: Event neu planen (gleiche Regeln), sonst verwerfen */
+function restoreAsk(o) {
+  const evs = cleanEvents([o.ev]);
+  if (evs.length !== 1 || evs[0].bot || (evs[0].k !== 'visit' && evs[0].k !== 'dart')) return;
+  const ev = evs[0];
+  delete ev.dd; delete ev.nd; delete ev.cd;
+  const a = active(G.st, G.cfg);
+  if (a.c.type !== 'leg' || a.st.checked || isDone(G.st, G.cfg)) return;
+  if (isMatch() && G.cfg.players[G.st.cur].k === 'bot') return;
+  if (ev.k === 'visit' && a.st.vd > 0) return;
+  const { ev: e2, q } = planDbl(ev);
+  if (!q) return;
+  const cd = q.cds && q.cds.includes(o.cd) ? o.cd : (q.cd ?? null);
+  G.ui.ask = { ...q, ev: e2, cd, entry: typeof o.entry === 'string' && /^\d{0,3}$/.test(o.entry) ? o.entry : '', prevMult: ['S', 'D', 'T'].includes(o.pm) ? o.pm : null, done: null };
+}
+function submitVisit(s, bustFlag = false) {
+  if (!G || G.finishing) return Promise.resolve(false);
+  if (G.ui.ask) { toast(esc(t('dq.first'))); return Promise.resolve(false); }
+  const entry0 = G.ui.entry;
+  if (!bustFlag && (isNaN(s) || G.ui.entry === '' && s == null)) { entryError('Zahl eingeben'); return Promise.resolve(false); }
+  if (s > 180 || IMPOSSIBLE_VISITS.includes(s)) { entryError(`${s} ist mit 3 Darts nicht möglich`); return Promise.resolve(false); }
+  const a = active(G.st, G.cfg);
+  if (a.c.type !== 'leg') { G.ui.entry = ''; dispatch({ k: 'visit', s }); return Promise.resolve(true); }
+  const pre = a.st.rem, opened = a.st.opened !== false, dOut = a.c.params.doubleOut !== false;
+  const ev = { k: 'visit', s };
+  if (bustFlag || s > pre || (dOut && pre - s === 1)) { ev.b = true; ev.s = 0; }
+  else if (dOut && s === pre && !(CHECKOUTS[pre] && opened && coDartOptions(pre).length)) { entryError(`${pre} ist nicht checkbar`); return Promise.resolve(false); }
+  return runPlan(ev, { entry: entry0 });
+}
+function dartToken(tok, prevMult) {
+  // → Promise<true>, wenn der Dart eingetragen wurde (false: ignoriert oder in der Doppel-Abfrage „Zurück“)
+  if (!G || G.finishing || $('#layer .dlg') || G.ui.ask) return Promise.resolve(false);
   const a = active(G.st, G.cfg);
   if (a.c.type === 'quiz') {
-    if (G.ui.fb) return false;
-    if (tok === 'MISS') return false;
-    if (G.ui.qpath.length >= 3) { toast('Maximal 3 Darts'); return false; }
-    G.ui.qpath.push(tok); vib(10); render(); return true;
+    if (G.ui.fb) return Promise.resolve(false);
+    if (tok === 'MISS') return Promise.resolve(false);
+    if (G.ui.qpath.length >= 3) { toast('Maximal 3 Darts'); return Promise.resolve(false); }
+    G.ui.qpath.push(tok); vib(10); render(); return Promise.resolve(true);
   }
   if (a.c.type === 'leg' && !a.st.checked) {
-    if (isMatch() && (G.ui.hold || G.cfg.players[G.st.cur].k === 'bot')) return false;
-    const pv = x01DartPreview(a.st, tok, a.c);
-    if (pv.ends && pv.cand >= 1) {
-      const g0 = G;
-      const h = pv.hit ? 1 : 0;
-      const darts = pv.darts.map((x, i) => `<span class="${pv.hit && i === pv.darts.length - 1 ? 'h' : x.t ? 'c' : ''}">${esc(tokLabel(x.g))}</span>`).join('');   // grün: Doppel stand, voll: Treffer
-      const r = await askDbl({ title: pv.hit ? 'Gecheckt!' : pv.bust ? 'Überworfen' : 'Darts aufs Doppel?',
-        text: pv.hit ? 'Wie viele Darts gingen insgesamt aufs Doppel (inkl. Treffer)?' : 'Wie viele Darts gingen aufs Doppel?', darts, min: h, max: h + pv.cand });
-      if (!r || G !== g0) {
-        if (G && G === g0 && prevMult) G.ui.mult = prevMult;    // „Zurück“: exakt wie vorher, auch der S/D/T-Umschalter
-        if (G) render();
-        return false;
-      }
-      dispatch({ k: 'dart', seg: tok, dd: r.dd - h });
-      return true;
-    }
+    if (isMatch() && (G.ui.hold || G.cfg.players[G.st.cur].k === 'bot')) return Promise.resolve(false);
+    return runPlan({ k: 'dart', seg: tok }, { prevMult });
   }
   dispatch({ k: 'dart', seg: tok });
-  return true;
+  return Promise.resolve(true);
 }
 function pressNum(n, forceMult) {
   const prev = G.ui.mult, m = forceMult || prev;
   G.ui.mult = 'S';
-  dartToken(m + n, prev);
+  return dartToken(m + n, prev);
 }
 function quizCheck() {
   if (!G.ui.qpath.length) { toast('Erst einen Weg eintippen'); return; }
@@ -805,7 +1030,7 @@ function resultTiles(R) {
   switch (c.mode) {
     case 'x01': {
       const L = st.checked;
-      return tile('Darts', st.darts) + tile('3-Dart-Ø', fmt(avgOf(sm))) + tile('First 9', st.nv >= 3 ? fmt(st.f9 / 3) : '–') + tile('Checkout', coPct(sm) != null ? fmt(coPct(sm), 0) + '<small>%</small>' : (L ? '–' : 'offen'));
+      return tile('Darts', st.darts) + tile('3-Dart-Ø', fmt(avgOf(sm))) + tile('First 9', st.nv >= 3 ? fmt(st.f9 / 3) : '–') + (cs => tile(cs.l, cs.v != null ? fmt(cs.v, 0) + '<small>%</small>' : (L ? '–' : 'offen')))(coStat(sm));
     }
     case 'atc': return tile('Darts', st.n) + tile('Doppel', `${st.prog}<small>/21</small>`) + tile('Quote', dp ? fmt(dp.p, 0) + '<small>%</small>' : '–') + tile('Bestwert', esc(rec('atcDarts')));
     case 'drill': return tile('Treffer', `${sum(st.throws)}<small>/${st.throws.length}</small>`) + tile('Quote', R.value != null ? fmt(R.value, 0) + '<small>%</small>' : '–') + tile('Doppel', esc(c.params.target)) + tile('Gesamt-Quote', esc(dblTotal(c.params.target)));
@@ -829,6 +1054,15 @@ function resultTiles(R) {
   return tile('Darts', log.darts);
 }
 function dblTotal(t) { const a = periodSm(null).dbl[t]; return a && a[0] ? `${fmt(a[1] / a[0] * 100, 0)} % (${a[0]})` : '–'; }
+/* Finish-Karte im Ergebnis: „Checkout 121 · T20 T11 D14 · 3 Darts“ (Darts nur bei Dart-für-Dart bekannt) */
+function finishCard(v, who) {
+  if (!v || !v.co) return '';
+  const g = Array.isArray(v.g) && v.g.length ? v.g : null;
+  return `<section class="card finish-card"><span class="eyebrow">${icon('target')}${esc(t('res.finish'))}${who ? ' · ' + esc(who) : ''}</span>
+    <div class="fc-row"><span class="fc-num num">${v.pre}</span>
+      ${g ? `<span class="fc-darts">${g.map(x => `<b class="${isDbl(x) ? 'd' : ''}">${esc(tokLabel(x))}</b>`).join('')}</span>` : ''}
+      <span class="fc-n">${esc(t('res.finish.darts', { n: v.d }))}</span></div></section>`;
+}
 function viewResult() {
   if (RES.cfg.type === 'match') return viewMatchResult();
   const R = RES, c = R.cfg, level = c.src === 'level';
@@ -861,6 +1095,7 @@ function viewResult() {
       <span class="pill brass">+${fmtI(R.xp)} XP · Rang ${rank(S.profile.xp)}</span>
     </div>
     <div class="tiles">${resultTiles(R)}</div>
+    ${c.mode === 'x01' || c.type === 'leg' ? finishCard(R.st && R.st.checked ? R.st.last : null) : ''}
     ${recs ? `<section class="card"><span class="eyebrow">Neuer Rekord</span><div class="rec-list">${recs}</div></section>` : ''}
     ${plCard}
     ${tips}

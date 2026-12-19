@@ -41,8 +41,8 @@ async function run(w, h, theme, tag) {
     return fb;
   };
   const rest = async () => +(await p.textContent('.x01 .rest')).trim();
-  const ddKeys = () => p.locator('.dbl-dlg [data-dd]').allTextContents().then(a => a.join());
-  const dbl = async (dd, cd) => { if (cd != null) { await p.locator(`.dbl-dlg [data-cd="${cd}"]`).tap(); await wait(120); } await p.locator(`.dbl-dlg [data-dd="${dd}"]`).tap(); await wait(200); };
+  const ddKeys = () => p.locator('.dbl-row [data-dd]').allTextContents().then(a => a.join());
+  const dbl = async (dd, cd) => { if (cd != null) { await p.locator(`.dbl-row [data-cd="${cd}"]`).tap(); await wait(120); if (!(await p.locator('.dbl-row [data-dd]').count())) { ok('Doppel-Abfrage Stufe 2 nur übersprungen, wenn eindeutig 1', dd === 1, 'erwartet dd ' + dd); return; } } await p.locator(`.dbl-row [data-dd="${dd}"]`).tap(); await wait(200); };
   const overflow = () => p.evaluate(() => { const v = document.querySelector('#view'); return Math.max(document.documentElement.scrollWidth - innerWidth, v.scrollWidth - v.clientWidth); });
   const small = () => p.evaluate(() => Array.from(document.querySelectorAll('#view button, #layer button')).filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' && r.height < 43.5; }).map(e => (e.dataset.act || e.textContent.trim()) + ':' + Math.round(e.getBoundingClientRect().height)));
   const shot = async n => { await p.screenshot({ path: SH + tag + '-' + n + '.png' }); const o = await overflow(); ok(`[${tag}] kein Overflow ${n}`, o <= 0, 'px ' + o); const s = await small(); ok(`[${tag}] Touch ≥44 ${n}`, !s.length, s.join(' ')); };
@@ -83,7 +83,7 @@ async function run(w, h, theme, tag) {
   await newX01('visit');
   for (const v of ['180', '180']) await tap('g.chip', v);
   await digits(31);                                    // Rest 110
-  ok(`[${tag}] 31 von 141: keine Doppel-Frage`, await p.locator('.dbl-dlg').count() === 0);
+  ok(`[${tag}] 31 von 141: keine Doppel-Frage`, await p.locator('.dbl-row').count() === 0);
   let co = (await p.textContent('.co-chips')).replace(/\s+/g, ' ').trim(), alt = (await p.textContent('.co-alt')).replace(/\s+/g, ' ').trim();
   ok(`[${tag}] 110: Haupt T20 Bull, oder T20 18 D16`, co.replace(/\s/g, '') === 'T20Bull' && alt.replace(/\s/g, '') === 'oder:T2018D16', co + ' | ' + alt);
   await shot('routes');
@@ -103,17 +103,17 @@ async function run(w, h, theme, tag) {
   await digits(20);                                    // 40 → 20: drei Darts aufs Doppel möglich
   ok(`[${tag}] 20 von 40 fragt 0..3`, await ddKeys() === '0,1,2,3', await ddKeys());
   await shot('dbl-dialog');
-  const dlgBox = await p.locator('.dbl-dlg [data-dd="0"]').boundingBox();
+  const dlgBox = await p.locator('.dbl-row [data-dd="0"]').boundingBox();
   ok(`[${tag}] Doppel-Tasten ≥56 px`, dlgBox.height >= 56 && dlgBox.width >= 56, JSON.stringify(dlgBox));
-  await p.locator('.dbl-dlg [data-back]').tap(); await wait(200);
-  ok(`[${tag}] Zurück: Aufnahme verworfen (Rest 40)`, await rest() === 40 && await p.locator('.dbl-dlg').count() === 0, String(await rest()));
+  await p.locator('.deck [data-back]').tap(); await wait(200);
+  ok(`[${tag}] Zurück: Aufnahme verworfen (Rest 40)`, await rest() === 40 && await p.locator('.dbl-row').count() === 0, String(await rest()));
   ok(`[${tag}] Zurück: Eingabe 20 bleibt zum Korrigieren`, (await p.textContent('.entry .num')).trim() === '20');
   await tap('g.ok'); await wait(150); await dbl(3);
   ok(`[${tag}] Rest 20 nach Antwort`, await rest() === 20);
   // Dart-Modus: S10 (aus 20), MISS (aus 10), D5 → 1..3
   await tap('g.mode', 'dart');   // nach manuellem Wechsel auf Summe bleibt die Wahl bestehen
   await tap('g.num', '10'); await tap('g.tok', 'MISS');
-  ok(`[${tag}] Dart-Modus fragt erst am Ende`, await p.locator('.dbl-dlg').count() === 0);
+  ok(`[${tag}] Dart-Modus fragt erst am Ende`, await p.locator('.dbl-row').count() === 0);
   await tap('g.mult', 'D'); await tap('g.num', '5'); await wait(200);
   ok(`[${tag}] S10 · Miss · D5 fragt 1..3`, await ddKeys() === '1,2,3', await ddKeys());
   await shot('dbl-dart');
@@ -128,9 +128,9 @@ async function run(w, h, theme, tag) {
   if (await p.locator('.mult-row').count()) await tap('g.mode', 'visit');
   for (const v of ['180', '180']) await tap('g.chip', v); await digits(80);      // Rest 61
   await digits(61);
-  ok(`[${tag}] Checkout 61: 2 oder 3 Darts`, (await p.locator('.dbl-dlg [data-cd]').allTextContents()).join() === '2 Darts,3 Darts');
-  ok(`[${tag}] Erst Dartzahl wählen`, await p.locator('.dbl-dlg [data-dd]').count() === 0);
-  await p.locator('.dbl-dlg [data-cd="3"]').tap(); await wait(150);
+  ok(`[${tag}] Checkout 61: 2 oder 3 Darts`, (await p.locator('.dbl-row [data-cd]').allTextContents()).join() === '2 Darts,3 Darts');
+  ok(`[${tag}] Erst Dartzahl wählen`, await p.locator('.dbl-row [data-dd]').count() === 0);
+  await p.locator('.dbl-row [data-cd="3"]').tap(); await wait(150);
   ok(`[${tag}] 3 Darts → 1..2 aufs Doppel`, await ddKeys() === '1,2', await ddKeys());
   await shot('co-dialog');
   await dbl(1); await wait(1300);

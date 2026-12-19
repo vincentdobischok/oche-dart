@@ -36,8 +36,9 @@ async function run(w, h, theme, tag) {
   }).map(e => (e.dataset.act || e.id || e.tagName) + ':' + Math.round(e.getBoundingClientRect().height)));
   const shot = async n => { await p.screenshot({ path: SH + tag + '-' + n + '.png' }); const o = await overflow(); ok(`[${tag}] kein Overflow ${n}`, o <= 0, 'px ' + o); const s = await small(); ok(`[${tag}] Touch ≥44 px ${n}`, !s.length, s.join(' ')); };
   const state = () => p.evaluate(() => JSON.parse(localStorage.getItem('oche.v1') || 'null'));
-  const dbl = async (dd, cd) => { if (cd != null) { await p.locator(`.dbl-dlg [data-cd="${cd}"]`).click(); await p.waitForTimeout(120); } await p.locator(`.dbl-dlg [data-dd="${dd}"]`).click(); await p.waitForTimeout(150); };
-  const visit = async v => { await act('g.chip', v); await wait(80); };
+  const dbl = async (dd, cd) => { if (cd != null) { await p.locator(`.dbl-row [data-cd="${cd}"]`).click(); await p.waitForTimeout(120); if (!(await p.locator('.dbl-row [data-dd]').count())) { ok('Doppel-Abfrage Stufe 2 nur übersprungen, wenn eindeutig 1', dd === 1, 'erwartet dd ' + dd); return; } } await p.locator(`.dbl-row [data-dd="${dd}"]`).click(); await p.waitForTimeout(150); };
+  // Phase B: Schnelltasten sind personalisiert – fehlt der Wert als Chip, über das Tastenfeld eingeben
+  const visit = async v => { if (await p.locator(`[data-act="g.chip"][data-arg="${v}"]:visible`).count()) await act('g.chip', v); else { for (const d of String(v)) await act('g.digit', d); await act('g.ok'); } await wait(80); };
   const digits = async v => { for (const d of String(v)) await act('g.digit', d); await act('g.ok'); await wait(80); };
   const rems = () => p.$$eval('.pcard .pr', els => els.map(e => +e.textContent));
   const curName = () => p.textContent('.pcard.on .pn');
@@ -86,7 +87,7 @@ async function run(w, h, theme, tag) {
   ok(`[${tag}] vs Bot gestartet`, await p.locator('.pstrip .pcard').count() === 2);
   let botShot = false, guard = 0;
   while (guard++ < 400 && await p.locator('.result').count() === 0) {
-    if (await p.locator('.dbl-dlg').count()) await dbl(0);
+    if (await p.locator('.dbl-row').count()) await dbl(0);
     else if (await p.locator('[data-act="g.chip"][data-arg="26"]:visible').count()) await visit(26);
     else {
       if (!botShot && await p.locator('.mzone.bot .mini-board .mark').count() >= 2) { botShot = true; await shot('game-bot'); }
@@ -137,7 +138,7 @@ async function run(w, h, theme, tag) {
   await visit(45);                        // Ben → 196
   await digits(61);                       // Max checkt 61
   await wait(200);
-  ok(`[${tag}] Checkout 61: Darts 2 oder 3`, (await p.locator('.dbl-dlg [data-cd]').allTextContents()).join() === '2 Darts,3 Darts');
+  ok(`[${tag}] Checkout 61: Darts 2 oder 3`, (await p.locator('.dbl-row [data-cd]').allTextContents()).join() === '2 Darts,3 Darts');
   await dbl(1, 2);
   await wait(1200);
   ok(`[${tag}] Match-Ende: Gewonnen`, (await p.textContent('.res-head h1')).includes('Gewonnen'));
@@ -167,7 +168,7 @@ async function run(w, h, theme, tag) {
 (async () => {
   URL = (await env.serve()).url;
   try { await run(390, 844, 'dark', 'w390-dark');
-  await run(360, 740, 'light', 'w360-light'); } catch (e) { results.push('FAIL Abbruch – ' + e.message.split('\n')[0]); }
+  await run(360, 740, 'light', 'w360-light'); } catch (e) { results.push('FAIL Abbruch – ' + e.message.split('\n').slice(0, 3).join(' ')); }
   console.log(results.join('\n'));
   const f = results.filter(r => r.startsWith('FAIL')).length;
   console.log(f ? f + ' FAIL' : 'ALLE PASS (' + results.length + ')');

@@ -9,7 +9,12 @@ const FRESH = {v:1,updatedAt:1,profile:{name:'',xp:0,settings:{dailyGoal:150,def
   const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   let errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type()==='error') errs.push(m.text()); });
   const wait = (ms=120) => p.waitForTimeout(ms);
-  const act = async (a, arg) => { const sel = arg != null ? `[data-act="${a}"][data-arg="${arg}"]` : `[data-act="${a}"]`; await p.locator(sel + ':visible').first().click(); await wait(); };
+  const act = async (a, arg) => {
+    const sel = arg != null ? `[data-act="${a}"][data-arg="${arg}"]` : `[data-act="${a}"]`;
+    // Phase B: Schnelltasten personalisiert/Finish-Werte – fehlt der Wert als Chip, über das Tastenfeld eingeben
+    if (a === 'g.chip' && !(await p.locator(sel + ':visible').count())) { for (const d of String(arg)) await act('g.digit', d); await act('g.ok'); return; }
+    await p.locator(sel + ':visible').first().click(); await wait();
+  };
   const dart = async (m, n) => { if (m !== 'S') await act('g.mult', m); await act('g.num', String(n)); };
   const state = () => p.evaluate(() => JSON.parse(localStorage.getItem('oche.v1')));
   const setState = async (s, game = null) => { await p.evaluate(([s, g]) => { localStorage.setItem('oche.v1', s); if (g == null) localStorage.removeItem('oche.v1.game'); else localStorage.setItem('oche.v1.game', g); }, [typeof s === 'string' ? s : JSON.stringify(s), game]); await p.reload(); await wait(500); };

@@ -1,19 +1,23 @@
-"""Baut die Artifact-Variante von Oche: dev/dist/artifact.html (eine Datei, kein Backend).
+"""Baut Oche als eine Datei (kein Backend):
+  dev/dist/artifact.html  – Claude-Artifact: Code zwischen /*<pwa>*/ und /*</pwa>*/ entfernt
+                            (z. B. Datei-Download über Blob-URL, B8: im Artifact kein toter Download-Code)
+  dev/dist/pwa-src.html   – Vorlage der PWA (alles enthalten); daraus baut dev/pwa/build-pwa.py die PWA im Root.
 
 Aufruf:  python3 dev/tools/build.py [--out PFAD]
-Alle Pfade sind relativ zu diesem Skript. Die PWA entsteht daraus mit dev/pwa/build-pwa.py.
+Alle Pfade sind relativ zu diesem Skript.
 """
-import argparse, hashlib, json, pathlib
+import argparse, hashlib, json, pathlib, re
 
 DEV = pathlib.Path(__file__).resolve().parent.parent
 SRC, DATA = DEV / 'src', DEV / 'data'
 
 # Reihenfolge der Quelldateien. Wichtig: ui3.js kommt zuletzt, weil es ACT aus
 # MP_ACT (ui4.js) und STATS_ACT (ui5.js) zusammensetzt und danach start() aufruft.
-JS_ORDER = ['i18n.js', 'core.js', 'engine.js', 'bot.js', 'ui1.js', 'ui2.js', 'ui4.js', 'ui5.js', 'ui6.js', 'ui3.js']
+JS_ORDER = ['i18n.js', 'core.js', 'engine.js', 'bot.js', 'ui1.js', 'ui2.js', 'ui4.js', 'ui5.js', 'ui6.js', 'audio.js', 'ui3.js']
+PWA_RE = re.compile(r'/\*<pwa>\*/.*?/\*</pwa>\*/', re.S)
 
 
-def build():
+def build(pwa=False):
     levels = json.loads((DATA / 'levels.json').read_text(encoding='utf-8'))
     cos = json.loads((DATA / 'checkouts.json').read_text(encoding='utf-8'))
     alt = json.loads((DATA / 'checkouts_alt.json').read_text(encoding='utf-8'))
@@ -23,6 +27,7 @@ def build():
            'const CHECKOUTS_ALT = ' + json.dumps(alt, separators=(',', ':')) + ';')
     parts = [(SRC / f).read_text(encoding='utf-8') for f in JS_ORDER if (SRC / f).exists()]
     body_js = '\n'.join(parts)
+    body_js = body_js.replace('/*<pwa>*/', '').replace('/*</pwa>*/', '') if pwa else PWA_RE.sub('/* (nur PWA) */', body_js)
     # Build-Kennung: Hash über Quellen und Daten (für „Über Oche“ und Fehlerberichte)
     h = hashlib.sha256()
     for p in sorted(list(SRC.iterdir()) + list(DATA.iterdir())):
@@ -70,3 +75,6 @@ if __name__ == '__main__':
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(html, encoding='utf-8')
     print(f'OK: {a.out} ({len(html) // 1024} KB)')
+    pw = a.out.with_name('pwa-src.html')
+    pw.write_text(build(pwa=True), encoding='utf-8')
+    print(f'OK: {pw}')

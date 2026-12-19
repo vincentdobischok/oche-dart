@@ -205,6 +205,7 @@ function cleanEvents(evs) {
     if (e.k === 'dart' && typeof e.seg === 'string' && validToken(e.seg)) {
       const o = { k: 'dart', seg: e.seg };
       if (numN(e.dd) != null) o.dd = clamp(Math.round(e.dd), 0, 3);   // Antwort der Doppel-Abfrage (T2)
+      if (e.nd) o.nd = 1;                                              // Doppel-Darts nicht erfasst (B2)
       if (e.bot) { o.bot = 1; if (numN(e.x) != null && numN(e.y) != null) { o.x = clamp(e.x, -400, 400); o.y = clamp(e.y, -400, 400); } }
       out.push(o);
     } else if (e.k === 'visit') {
@@ -213,6 +214,7 @@ function cleanEvents(evs) {
       if (e.b) o.b = true;
       if (numN(e.cd) != null) o.cd = clamp(Math.round(e.cd), 1, 3);
       if (numN(e.dd) != null) o.dd = clamp(Math.round(e.dd), 0, 3);
+      if (e.nd) o.nd = 1;
       out.push(o);
     } else if (e.k === 'hit' && HIT_VALUES.includes(e.v)) out.push({ k: 'hit', v: e.v });
     else if (e.k === 'hpr' && numN(e.h) != null) out.push({ k: 'hpr', h: clamp(Math.round(e.h), 0, 3) });
@@ -230,8 +232,9 @@ function viewMatch() {
   const c = G.cfg, st = G.st, P = c.params, hold = G.ui.hold;
   const cur = hold ? hold.pi : st.cur, pl = c.players[cur], ls = st.pl[st.cur];
   const botTurn = !!hold || pl.k === 'bot';
-  if (!botTurn && !G.ui.manual && G.ui.mode === 'visit' && ls.rem <= 40 && P.dOut !== false && ls.opened) G.ui.mode = 'dart';
-  const kind = botTurn ? 'bot' : (G.ui.mode === 'dart' ? 'dart' : 'visit');
+  const kind = botTurn ? 'bot' : (curMode(st.lc, ls) === 'dart' ? 'dart' : 'visit');
+  if (!botTurn) { G.ui.mode = kind; autoDartHint(st.lc, ls); }
+  if (G.ui.big) return bigViewMatch();
   const ms = matchStats(st, c);
   const turnKey = cur + '|' + st.legNo + '|' + (hold ? 'h' : '');
   const turnIn = G.ui.turnKey !== turnKey && !hold;
@@ -247,17 +250,17 @@ function viewMatch() {
     const rem = st.pl[i].rem, on = i === cur, sg = sugFor(i);
     const route = sg && sg.route ? `<span class="pco" role="group" aria-label="${esc(coAria(sg.route, sg.now))}">${routeChips(sg.route, sg.now)}</span>${duo && sg.alt ? `<span class="pco alt"><i>${esc(t('co.or.short'))}</i>${routeChips(sg.alt, sg.now)}</span>` : ''}`
       : duo ? `<span class="pco note">${sg ? esc(sg.note) : ''}</span>` : '';
-    if (duo) return `<div class="pcard big ${on ? 'on' : 'off'} ${p.k}" ${on ? 'aria-current="true"' : ''}>
+    if (duo) return `<div class="pcard big ${on ? 'on' : 'off'} ${p.k}${tfAttr(i)}" ${on ? 'aria-current="true"' : ''}>
       <span class="pn">${p.k === 'bot' ? icon('cpu') : ''}<span class="pn-t">${esc(p.nm)}</span>${on ? '<em>wirft</em>' : ''}</span>
-      <span class="pr num ${on ? 'flashable' : ''} ${on && G.ui.flash ? 'flash-' + G.ui.flash : ''}" aria-label="Rest ${esc(p.nm)}">${rem}</span>
-      <span class="pco-wrap">${route}</span>
+      <button class="pr num ${on ? 'flashable' : ''} ${on && G.ui.flash ? 'flash-' + G.ui.flash : ''}" data-act="g.big" aria-label="${esc(t('big.restOf', { n: rem, name: p.nm }))}">${rem}</button>
+      <span class="pco-wrap">${route}</span>${tflashHtml(i)}
       <span class="pm">Ø <b>${fmt(ms[i].avg)}</b> · <b>${ms[i].d}</b> Darts</span>
       <span class="pm">${P.sets ? `Sets <b>${st.setW[i]}</b> · ` : ''}Legs <b>${st.legW[i]}</b></span>
     </div>`;
-    return `<div class="pcard ${on ? 'on' : ''} ${p.k}" ${on ? 'aria-current="true"' : ''}>
+    return `<div class="pcard ${on ? 'on' : ''} ${p.k}${tfAttr(i)}" ${on ? 'aria-current="true"' : ''}>
       <span class="pn">${p.k === 'bot' ? icon('cpu') : ''}<span class="pn-t">${esc(p.nm)}</span></span>
-      <span class="pr num">${rem}</span>
-      ${route}
+      <button class="pr num" data-act="g.big" aria-label="${esc(t('big.restOf', { n: rem, name: p.nm }))}">${rem}</button>
+      ${route}${tflashHtml(i)}
       <span class="pm">${P.sets ? `Sets <b>${st.setW[i]}</b> · Legs <b>${st.legW[i]}</b>` : `Legs <b>${st.legW[i]}</b> · Ø ${fmt(ms[i].avg)}`}</span>
       ${P.sets ? `<span class="pm">Ø ${fmt(ms[i].avg)}</span>` : ''}
     </div>`;
@@ -279,12 +282,13 @@ function viewMatch() {
     const dartsLeft = 3 - ls.vd;
     const sug = S.profile.settings.checkoutHint ? (P.dOut === false ? null : !ls.opened ? { note: 'Double-In: erst ein Doppel treffen' } : suggestion(ls.rem, dartsLeft)) : null;
     const e = G.ui.entry;
-    const restEl = duo ? '' : `<div class="rest num flashable ${G.ui.flash ? 'flash-' + G.ui.flash : ''}" aria-label="Rest">${ls.rem}</div>`;
+    const restEl = duo ? '' : restBtn(ls.rem, G.ui.flash ? 'flash-' + G.ui.flash : '', pl.nm);
     const top = kind === 'visit'
       ? `<div class="mrow">${restEl}<div class="mentry ${G.ui.err ? 'shake' : ''}" aria-live="polite"><span class="eyebrow">Aufnahme</span><span class="num ${e ? '' : 'ph'}">${e || '0'}</span></div></div>`
       : `${restEl}`;
     zone = `<div class="mzone ${turnIn ? 'turn-in' : ''} ${kind} ${duo ? 'duo' : ''}">
       <div class="now-throw"><span class="eyebrow">Jetzt wirft</span><b>${esc(pl.nm)}</b></div>
+      ${lastChips(cur)}
       ${top}
       ${duo ? '' : coHtml(sug)}
       ${kind === 'dart' ? slotsHtml(ls.cur) : ''}
@@ -307,6 +311,20 @@ function viewMatch() {
   ${deck}`;
 }
 const tokLabel = t => t === 'BULL' ? 'Bull' : t === 'MISS' ? '0' : t[0] === 'S' ? t.slice(1) : t;
+/* „Letzte“: die letzten Aufnahmen des Spielers am Zug in diesem Leg (UX-08) */
+function lastChips(pi) {
+  const st = G.st, h = st.hist.filter(x => x.pi === pi && x.leg === st.legNo && x.set === st.setNo).slice(-4);
+  if (!h.length) return '';
+  return `<div class="last-chips" aria-label="${esc(t('last.aria'))}"><span class="eyebrow">${esc(t('last'))}</span>${h.map(x => `<i class="${x.b ? 'b' : x.co ? 'c' : x.s >= 100 ? 'hi' : ''}">${x.b ? 'B' : x.co ? x.pre : x.s}</i>`).join('')}</div>`;
+}
+/* Großanzeige im Match (UX-09): Spieler am Zug, Rest, Checkout-Weg groß; bei 2 Spielern der Gegner darunter */
+function bigViewMatch() {
+  const c = G.cfg, st = G.st, P = c.params, hold = G.ui.hold, cur = hold ? hold.pi : st.cur, L = st.pl[cur];
+  let sug = null;
+  if (S.profile.settings.checkoutHint && P.dOut !== false && L.rem <= 170) sug = !L.opened ? { note: 'Double-In: erst ein Doppel treffen' } : suggestion(L.rem, cur === st.cur && !hold ? 3 - L.vd : 3);
+  const opp = c.players.length === 2 ? c.players.map((p, i) => ({ nm: p.nm, rem: st.pl[i].rem, i })).filter(o => o.i !== cur) : [];
+  return bigHtml({ title: c.title, eyebrow: `${P.sets ? `Set ${st.setNo} · ` : ''}Leg ${st.legNo} · ${formatText(P)}`, name: c.players[cur].nm, rem: L.rem, sug, opp: opp[0] });
+}
 function mpAfter() {
   const mb = $('#mini-board');
   if (mb) {
@@ -367,12 +385,13 @@ function matchUndo() {
   clearBotTimers();
   G.ui.hold = null; G.ui.fast = false; G.ui.aim = null;
   if (G.ui.entry) { G.ui.entry = G.ui.entry.slice(0, -1); render(); return; }
-  let popped = false;
-  while (G.events.length && G.events[G.events.length - 1].bot) { G.events.pop(); popped = true; }
-  if (G.events.length) G.events.pop();
-  else if (!popped) { toast('Nichts zum Rückgängigmachen'); return; }
+  const popped = [];
+  while (G.events.length && G.events[G.events.length - 1].bot) popped.unshift(G.events.pop());
+  if (G.events.length) popped.unshift(G.events.pop());
+  else if (!popped.length) { toast('Nichts zum Rückgängigmachen'); return; }
   replay(); saveGame(); vib(10);
   render();
+  redoToast(popped);
 }
 
 /* ---------- Match beenden ---------- */
@@ -430,6 +449,7 @@ function viewMatchResult() {
       ${sc}
       <span class="pill brass">+${fmtI(R.xp)} XP · Rang ${rank(S.profile.xp)}</span>
     </div>
+    ${!R.aborted && st.lastV && st.lastV.co && wp ? finishCard(st.lastV, wp.nm) : ''}
     <section class="card mtable-card"><span class="eyebrow">Match-Statistik</span>
       <div class="mtable-wrap"><table class="tbl mtable"><thead><tr><th>Spieler</th><th>${sets ? 'S/L' : 'Legs'}</th><th>Ø</th><th>F9</th><th>Dop.</th><th>HF</th></tr></thead><tbody>${rowsH}</tbody></table></div>
       <p class="faint" style="font-size:12px;margin-top:8px">Ø = 3-Dart-Schnitt · F9 = First 9 · Dop. = Doppelquote · HF = höchstes Finish. In deine Statistik fließen nur deine eigenen Würfe.</p>

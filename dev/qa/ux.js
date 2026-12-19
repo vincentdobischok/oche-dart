@@ -77,7 +77,9 @@ const ONLY = process.argv[2];
     await act('g.digit', '4'); await act('g.digit', '5'); await act('g.ok'); await wait(1100); await check('result');
     // 501 Summe + Dart
     await fresh(); await act('nav', 'train'); await act('setup', 'x01'); await check('setup-x01'); await act('setOpt', 'input=visit'); await act('setupGo'); await check('x01-sum');
-    await act('g.chip', '180'); await act('g.chip', '140'); await act('g.chip', '140'); await check('x01-41-dart');
+    // Phase B: Schnelltasten personalisiert – fehlender Wert über das Tastenfeld
+    for (const v of ['180', '140', '140']) { if (await p.locator(`[data-act="g.chip"][data-arg="${v}"]:visible`).count()) await act('g.chip', v); else { for (const d of v) await act('g.digit', d); await act('g.ok'); } }
+    await check('x01-41-dart');
     await act('g.mode', 'visit'); await act('g.digit', '4'); await act('g.digit', '1'); await act('g.ok'); await wait(200); await check('x01-checkout-dlg');
     await p.keyboard.press('Escape'); await wait(150);
     await act('g.close'); await p.locator('.dlg .btn.danger').click(); await wait(500); await check('x01-result');

@@ -3,4 +3,4 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 python3 tools/build.py
-python3 pwa/build-pwa.py --src dist/artifact.html
+python3 pwa/build-pwa.py --src dist/pwa-src.html

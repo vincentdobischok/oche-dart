@@ -11,7 +11,7 @@ const { chromium } = require('playwright'); const { testHtml } = require('./harn
     const T = window.T, R = T.mulberry32(SEED), ri = n => Math.floor(R() * n), pick = a => a[ri(a.length)];
     const sleep = ms => new Promise(r => setTimeout(r, ms));
     const finds = [], add = (k, m, c) => { if (finds.length < 40) finds.push({ k, m, ...c }); };
-    let games = 0, finished = 0, steps = 0, undos = 0;
+    let games = 0, finished = 0, steps = 0, undos = 0, answers = 0;
     function start() {
       const r = R(); let cfg;
       if (r < .35) cfg = T.freeCfg('x01', { start: pick([301, 501]) });
@@ -25,6 +25,9 @@ const { chromium } = require('playwright'); const { testHtml } = require('./harn
     function candidates() {
       const dlg = document.querySelector('#layer .dlg');
       if (dlg) return Array.from(dlg.querySelectorAll('button:not(:disabled)'));
+      // Doppel-Abfrage als Inline-Zeile über dem gesperrten Tastenfeld: beantworten oder zurück
+      const row = document.querySelector('.deck .dbl-row');
+      if (row) return Array.from(row.querySelectorAll('button:not(:disabled)')).concat(Array.from(document.querySelectorAll('.deck [data-back]')));
       if (document.querySelector('#layer .sheet')) return Array.from(document.querySelectorAll('#layer .sheet [data-act]:not(:disabled)'));
       return Array.from(document.querySelectorAll('#view [data-act]:not(:disabled)')).filter(e => e.offsetParent !== null && !/^(g\.mic)$/.test(e.dataset.act));
     }
@@ -57,16 +60,18 @@ const { chromium } = require('playwright'); const { testHtml } = require('./harn
       for (let i = 0; i < cs.length; i++) { x -= w[i]; if (x <= 0) { el = cs[i]; break; } }
       c.act = el.dataset.act || el.dataset.dd && 'dd' + el.dataset.dd || el.dataset.cd && 'cd' + el.dataset.cd || el.textContent.trim().slice(0, 15);
       if (/undo|del/.test(el.dataset.act || '')) undos++;
+      if (el.closest('.dbl-row')) answers++;
       try { el.click(); } catch (e) { add('exc', e.message, c); }
       await sleep(R() < .1 ? 12 : 1);
       check(c);
     }
-    return { steps, games, finished, undos, finds };
+    return { steps, games, finished, undos, answers, finds };
   }, { SEED, STEPS });
   console.log(JSON.stringify({ ...res, finds: res.finds.length }));
   const seen = new Set(); for (const f of res.finds) { const k = f.k + f.m.replace(/\d+/g, '#'); if (!seen.has(k)) { seen.add(k); console.log(JSON.stringify(f)); } }
   console.log('pageerrors:', errs.length); [...new Set(errs)].slice(0, 8).forEach(e => console.log('  ', e));
   await b.close();
+  if (!res.answers) res.finds.push({ k: 'dq', m: 'Inline-Doppel-Abfrage nie beantwortet' });
   const bad = res.finds.length + errs.length;
   console.log(bad ? 'FAIL UI-Fuzz: ' + res.finds.length + ' Funde, ' + errs.length + ' Fehler' : 'PASS UI-Fuzz (Seed ' + SEED + ', ' + res.steps + ' Schritte, ' + res.games + ' Spiele)');
   process.exit(bad ? 1 : 0);

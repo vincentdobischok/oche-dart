@@ -62,3 +62,43 @@ Geprüft: Checkout-Hilfe für alle Reste 2–170 × 1/2/3 Darts (Bull normal/ver
 - Match ohne Double-Out: keine Doppel-Wege mehr als hervorgehobene Tasten.
 - CI: python3 wird bei Bedarf im Playwright-Container nachinstalliert.
 - Neuer Regressionstest `dev/test/qa_phase_a.js`.
+
+## Phase B – Bedienung, Layouts, Ton
+
+**B1 Quer- und Tablet-Layouts**
+- Im Spiel stehen Anzeige (`.play-main`) und Eingabe-Deck im Querformat (ab 4:3) und auf Tablets (ab 768 px) nebeneinander; Deck rechts in voller Höhe, auf großen Tablets mit größeren Tasten unten in Daumennähe.
+- Geprüft bei 844×390, 932×430, 667×375, 1024×768, 768×1024, 1366×1024 (+ 390×844) in Dark/Light: Rest, Checkout-Weg, Spielerkarten und alle Tasten ohne Scrollen sichtbar, Touch ≥ 44 px (`dev/qa/ux_b.js`). Lang drücken = Triple auch quer.
+- Toasts und Momente erscheinen über der Anzeige-Spalte, nicht über dem Deck.
+
+**B2 Doppel-Abfrage als Inline-Zeile**
+- Statt Modal eine große Zeile über dem Tastenfeld (Tasten ≥ 56 px, nur 0…max, keine Vorauswahl, ein Tipp antwortet; Tastatur 0–9, Backspace = zurück). Die Eingabetasten sind sichtbar gesperrt („Erst oben antippen“).
+- Checkout in zwei Stufen „Wie viele Darts?“ → „Davon aufs Doppel?“; eindeutige Stufen entfallen (z. B. 141: 3 Darts, 1 aufs Doppel → keine Frage). „Zurück“ geht von Stufe 2 auf Stufe 1, dann wird die Aufnahme zurückgenommen (Eingabe bleibt stehen).
+- Offene Abfrage übersteht Reload (wird mit denselben Regeln neu geplant). Regeln inkl. exaktem `dblMaxFor` unverändert.
+- Einstellung „Doppelquote erfassen: Genau / Nur Checkout / Aus“ und „Gäste fragen an/aus“ (Standard an). Nicht gefragte Aufnahmen tragen `nd: 1` und zählen weder in Doppel- noch Checkout-Quote; Checkouts ohne Angabe zählen als `coU`. Bei „Nur Checkout“/„Aus“ zeigen Ergebnis, Karriere und Statistik statt der Checkout-Quote die gekennzeichnete **Chancen-Quote*** (Checkouts pro Aufnahme mit checkbarem Rest) mit Erklärung.
+
+**B3 Eingabe**
+- UX-06: Backspace (Ziffer löschen, eigenes Icon) und Undo getrennt; die Undo-Taste zeigt, was zurückgenommen wird. Nach Undo 5 s „Wiederherstellen“ (auch im Match samt Bot-Aufnahmen).
+- UX-08: Geworfener Wert groß über dem Rest („−60“, „Bust“, „Check“), im Match in der Spielerkarte; „Letzte“ Aufnahmen des Spielers am Zug.
+- UX-10: Im Finish (Rest ≤ 40) automatisch Dart für Dart, einmalig angesagt mit „Immer Summe“; Einstellung „Im Finish Dart für Dart“. Die Eingabe-Art wird pro Spieler gemerkt.
+
+**B4 Großanzeige**: Tipp auf den Rest → Rest bildschirmfüllend mit Profi-Weg („jetzt“/„nächste“) und zweitem Weg, im Match Name und Gegnerrest; Tipp oder Escape zurück. Gegnerrest bei 2 Spielern voll deckend.
+
+**B5 Schnelltasten**: die häufigsten eigenen Aufnahmen der letzten 30 Tage (ab 30 Aufnahmen), vorher ein Start-Set nach Spielstärke (Ø bzw. Einstufung). Im Finish zuerst „Rest checken“, dann Setup-Werte des Profi-Wegs (mit Rest-Doppel als Unterzeile).
+
+**B6 Momente, Ton, Caller**
+- 180 / Ton+ / High Finish (≥ 100) dezent eingeblendet („Chalker bei Nacht“, kein Konfetti), nur für eigene/menschliche Würfe; blockiert nie, jeder Tipp schließt sofort; bei reduzierter Bewegung ohne Animation. Abschaltbar; optional kurze Töne (WebAudio, Freigabe nach erster Geste, `audioSession` per Feature-Erkennung).
+- Ergebnis: Finish-Karte (Rest, bei Dart für Dart die Darts, Anzahl Darts), auch im Match.
+- Caller (speechSynthesis): Aus / Score / Score + Rest, Deutsch oder Englisch, Stimme wählbar mit Probe; Bust, Game shot, „Anna, du brauchst 141“.
+- Eigene Ansagen nur in der PWA (Mikrofon, MediaRecorder, IndexedDB `oche-calls`, getrennt vom Spielstand): Assistent springt zur nächsten fehlenden Zahl, Abspielen, Löschen, separat sichern/laden; wo keine Aufnahme existiert, spricht die Gerätestimme. Im Artifact ausgeblendet.
+
+**B7 Barrierefreiheit**: Farbenblind-Modus (Blau/Orange, zusätzliche ✓/✕- und ◆-Zeichen), Rest und Weg nach jeder Aufnahme per `aria-live`, Fokus-Trap in Dialogen/Sheets mit Rückgabe des Fokus, Tastenkürzel per `aria-keyshortcuts`.
+
+**B8 Backup im Artifact**: `window.claude.use('downloads')`; vorhanden → „Backup speichern“ ruft `dl.save({ filename: 'oche-backup-JJJJ-MM-TT.json', data })` nur auf Klick (Fehler → Hinweis), sonst „Backup kopieren“ in die Zwischenablage. Download-Code (`<a download>`, Teilen) steckt zwischen `/*<pwa>*/`-Markern und wird nur in die PWA gebaut (`dist/pwa-src.html`).
+
+**Einstellungen** neu gruppiert: Spiel · Ton & Caller · Darstellung & Gerät.
+
+**Tests**: neue Suite `dev/test/phase_b.js` (134 Prüfungen, Mocks für speechSynthesis, MediaRecorder/getUserMedia, Audio, `claude.use('downloads')`), UX-Matrix `dev/qa/ux_b.js`; UI-Fuzzer bedient die Inline-Zeile, Reload-Fuzzer prüft offene Abfragen. Bestehende Tests nur dort angepasst, wo die UI bewusst geändert wurde (Doppel-Dialog → Inline-Zeile, eindeutige Checkout-Stufe entfällt, personalisierte Schnelltasten → fehlender Wert per Tastenfeld, Eingabe-Art pro Spieler).
+
+**Kleine Höhen**: Bei 2 Spielern steht „Jetzt wirft“ nur noch als Badge auf der Karte; unter 760 px Höhe entfallen die „Letzte“-Chips im Duo und bei Dart für Dart; Wert-Einblendung unter 700 px kleiner; Rest-Knopf der kompakten Karten hat 44 px Tippfläche ohne die Karte zu vergrößern. Aufnahmeliste schneidet keine Zeile mehr an (unterschiedlich hohe Zeilen werden aufsummiert).
+
+**Bekannte Grenzen**: Bei „Nur Checkout“ werden Doppel-Darts nur in Checkout-Aufnahmen erfasst – die Doppelquote dieser Zeit ist daher zu hoch und die Statistik zeigt bewusst die Chancen-Quote. Bei „Aus“ wird die Dartzahl eines Checkouts weiter gefragt, wenn sie mehrdeutig ist (sonst stimmt der Schnitt nicht).

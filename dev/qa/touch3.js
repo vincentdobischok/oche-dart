@@ -53,21 +53,21 @@ const R = []; const ok = (n, c, x = '') => R.push((c ? 'PASS ' : 'FAIL ') + n + 
   const keysUnder = [];
   const c7 = await center(sel('g.num', 7));
   await touch('touchStart', c7.x, c7.y); await wait(420);
-  const dlgOpen = await p.locator('.dbl-dlg').count();
+  const dlgOpen = await p.locator('.dbl-row').count();
   const under = await p.evaluate(({ x, y }) => { const e = document.elementFromPoint(x, y); const b = e && e.closest('button'); return b ? b.outerHTML.slice(0, 80) : (e ? e.className : ''); }, c7);
   await touch('touchEnd'); await wait(400);
   // iOS: nach kurzem Halten (< ~500 ms) folgt ein click am Fingerpunkt → simulieren
   await p.mouse.click(c7.x, c7.y).catch(() => {}); await wait(200);
   ok('Long-Press 3. Dart (Bust) öffnet Doppel-Dialog', dlgOpen === 1, 'unter Finger: ' + under);
-  ok('Klick nach Long-Press beantwortet Dialog NICHT', await p.locator('.dbl-dlg').count() === 1, 'Rest ' + (await p.locator('.x01 .rest').count() ? await rest() : '?'));
+  ok('Klick nach Long-Press beantwortet Dialog NICHT', await p.locator('.dbl-row').count() === 1, 'Rest ' + (await p.locator('.x01 .rest').count() ? await rest() : '?'));
   await p.screenshot({ path: require('../test/env').out('touch3') + 'touch-bust-dialog.png' });
   // Zurück → Zustand wie vorher (Rest 20, zwei Darts S10,S10 in der Aufnahme)
-  await p.locator('.dbl-dlg [data-back]').tap(); await wait(250);
+  await p.locator('.deck [data-back]').tap(); await wait(250);
   ok('Zurück: Rest 20, Aufnahme S10,S10 unverändert', await rest() === 20 && /10,10/.test(await slots()), (await rest()) + ' ' + await slots());
   // Long-Press 10 als 3. Dart: T10=30 → Bust → Dialog, Antwort 2
   await holdSel(sel('g.num', 10), 420);
-  ok('Bust-Dialog nach Long-Press 10 bietet 0..3 (40, 30, 20 checkbar)', (await p.locator('.dbl-dlg [data-dd]').allTextContents()).join() === '0,1,2,3', (await p.locator('.dbl-dlg [data-dd]').allTextContents()).join());
-  await p.locator('.dbl-dlg [data-dd="2"]').tap(); await wait(300);
+  ok('Bust-Dialog nach Long-Press 10 bietet 0..3 (40, 30, 20 checkbar)', (await p.locator('.dbl-row [data-dd]').allTextContents()).join() === '0,1,2,3', (await p.locator('.dbl-row [data-dd]').allTextContents()).join());
+  await p.locator('.dbl-row [data-dd="2"]').tap(); await wait(300);
   ok('nach Bust Rest 40', await rest() === 40, String(await rest()));
   // iOS-Klick nach dem Loslassen landet auf einem Dialog-Knopf → darf nicht antworten
   await p.locator(sel('g.num', 10)).first().tap(); await wait(150);   // 30
@@ -75,29 +75,29 @@ const R = []; const ok = (n, c, x = '') => R.push((c ? 'PASS ' : 'FAIL ') + n + 
   await p.evaluate(() => { window.__clicks = 0; document.addEventListener('click', () => window.__clicks++, true); });
   { const c = await center(sel('g.num', 10)); await touch('touchStart', c.x, c.y); await wait(420);
     // Dialog so verschieben, dass „1“ genau unter dem Finger liegt (wie auf kleinen Displays möglich)
-    await p.evaluate(({ x, y }) => { const d = document.querySelector('.dbl-dlg'), k = d.querySelector('[data-dd="1"]'), r = k.getBoundingClientRect();
+    await p.evaluate(({ x, y }) => { const d = document.querySelector('.dbl-row'), k = d.querySelector('[data-dd="1"]'), r = k.getBoundingClientRect();
       d.style.transform = (getComputedStyle(d).transform === 'none' ? '' : getComputedStyle(d).transform) + ` translate(${x - (r.left + r.width / 2)}px, ${y - (r.top + r.height / 2)}px)`; }, c);
     const hit = await p.evaluate(({ x, y }) => { const e = document.elementFromPoint(x, y); return e && e.closest('[data-dd]') ? e.closest('[data-dd]').dataset.dd : null; }, c);
     R.push('INFO unter Finger: dd=' + hit);
     await touch('touchEnd'); }
   await wait(300);
   const nat = await p.evaluate(() => window.__clicks);
-  await p.evaluate(() => { document.querySelector('.dbl-dlg').style.transform = ''; });
-  ok('Klick auf Dialog-Knopf direkt nach Long-Press wird verworfen', await p.locator('.dbl-dlg').count() === 1, 'native Klicks: ' + nat);
-  await p.locator('.dbl-dlg [data-dd="1"]').tap(); await wait(300);
-  ok('danach normales Antippen beantwortet (Rest 40)', await p.locator('.dbl-dlg').count() === 0 && await rest() === 40, String(await rest()));
+  await p.evaluate(() => { document.querySelector('.dbl-row').style.transform = ''; });
+  ok('Klick auf Dialog-Knopf direkt nach Long-Press wird verworfen', await p.locator('.dbl-row').count() === 1, 'native Klicks: ' + nat);
+  await p.locator('.dbl-row [data-dd="1"]').tap(); await wait(300);
+  ok('danach normales Antippen beantwortet (Rest 40)', await p.locator('.dbl-row').count() === 0 && await rest() === 40, String(await rest()));
   // „Zurück“ stellt auch den S/D/T-Umschalter wieder her (Rest 40: S10, S10, dann D-Umschalter + 10 → D10 = 20 > 20? nein: Rest 20 → D10 checkt)
   await p.locator(sel('g.num', 10)).first().tap(); await wait(150);   // 30
   await p.locator(sel('g.num', 5)).first().tap(); await wait(150);    // 25
   await p.locator(sel('g.mult', 'D')).first().tap(); await wait(120);
   await p.locator(sel('g.num', 20)).first().tap(); await wait(250);   // D20 = 40 > 25 → Bust → Dialog
-  ok('D20 aus 25 → Bust-Dialog', await p.locator('.dbl-dlg').count() === 1);
-  await p.locator('.dbl-dlg [data-back]').tap(); await wait(250);
+  ok('D20 aus 25 → Bust-Dialog', await p.locator('.dbl-row').count() === 1);
+  await p.locator('.deck [data-back]').tap(); await wait(250);
   const multNow = await p.evaluate(() => { const b = document.querySelector('.mult-row [aria-pressed="true"]'); return b ? b.textContent.trim() : ''; });
   ok('Zurück: Umschalter wieder auf Double, Rest 25', /double/i.test(multNow) && await rest() === 25, multNow + ' ' + await rest());
   await p.locator(sel('g.num', 10)).first().tap(); await wait(250);   // D10 = 20 → Rest 5, Aufnahme fertig (40 D, 30 D, 25 nein) → Dialog 0..2
-  ok('danach D10 eingetragen → Dialog 0..2', (await p.locator('.dbl-dlg [data-dd]').allTextContents()).join() === '0,1,2', (await p.locator('.dbl-dlg [data-dd]').allTextContents()).join());
-  await p.locator('.dbl-dlg [data-dd="2"]').tap(); await wait(250);
+  ok('danach D10 eingetragen → Dialog 0..2', (await p.locator('.dbl-row [data-dd]').allTextContents()).join() === '0,1,2', (await p.locator('.dbl-row [data-dd]').allTextContents()).join());
+  await p.locator('.dbl-row [data-dd="2"]').tap(); await wait(250);
   ok('Rest 5', await rest() === 5, String(await rest()));
   // Sprach-Eingabe über Aufnahme-Ende mit Doppel-Frage hinweg: restliche Darts warten auf die Antwort
   await p.locator(sel('g.close')).first().tap(); await wait(250); await p.locator('.dlg .btn.danger').tap(); await wait(500);
@@ -109,12 +109,12 @@ const R = []; const ok = (n, c, x = '') => R.push((c ? 'PASS ' : 'FAIL ') + n + 
   if (hasSpeech) {
     await p.evaluate(() => onSpeech('zehn fünf'));
     await wait(250);
-    ok('Sprache „zehn fünf“: Doppel-Frage nach S10', (await p.locator('.dbl-dlg [data-dd]').allTextContents()).join() === '0,1');
-    await p.locator('.dbl-dlg [data-dd="1"]').tap(); await wait(300);
+    ok('Sprache „zehn fünf“: Doppel-Frage nach S10', (await p.locator('.dbl-row [data-dd]').allTextContents()).join() === '0,1');
+    await p.locator('.dbl-row [data-dd="1"]').tap(); await wait(300);
     ok('… danach S5 in der nächsten Aufnahme (Rest 25)', await rest() === 25, String(await rest()));
     await p.evaluate(() => onSpeech('fünf fünf fünf'));   // 25 → 20, dann 15 = 3. Dart der Aufnahme (30 und 20 standen) → Frage; 3. Token wartet
     await wait(250);
-    if (await p.locator('.dbl-dlg').count()) { await p.locator('.dbl-dlg [data-back]').tap(); await wait(250); }
+    if (await p.locator('.dbl-row').count()) { await p.locator('.deck [data-back]').tap(); await wait(250); }
     ok('„Zurück“ bei Sprache: abgebrochener und folgender Dart nicht eingetragen (Rest 20)', await rest() === 20, String(await rest()));
   } else R.push('INFO onSpeech nicht global – Sprachtest übersprungen');
   ok('keine Konsolenfehler', !errs.length, errs.join(' | '));

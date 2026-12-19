@@ -75,7 +75,7 @@ const ONLY = process.argv[2];
     await act('mp.opt', 'start=301'); await act('mp.opt', 'legs=1'); await act('mp.opt', 'startMode=fix'); await act('mp.start'); await wait(200);
     await act('g.chip', '180'); await act('g.chip', '26');
     await act('g.digit', '1'); await act('g.digit', '2'); await act('g.digit', '1'); await act('g.ok'); await wait(200); await check('checkout-dialog');
-    /* Runde 3: neuer Doppel-Dialog – 121 geht nur mit 3 Darts, daher nur „davon aufs Doppel“ */ await p.locator('.dbl-dlg [data-dd="1"]').click(); await wait(1200);
+    /* Phase B: 121 geht nur mit 3 Darts und genau 1 Dart aufs Doppel → beide Stufen eindeutig, keine Abfrage */ if (await p.locator('.dbl-row').count()) throw new Error('121: eindeutiger Checkout darf nicht fragen'); await wait(1200);
     await check('result-win');
     // Bot-Spiel: Bot-Zug anzeigen (langsam)
     await p.evaluate(() => sessionStorage.setItem('botDelay', '400')); await p.reload(); await wait(300); await setTheme();

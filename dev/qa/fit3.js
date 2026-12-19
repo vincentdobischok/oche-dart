@@ -6,7 +6,14 @@ const R = []; const ok = (n, c, x = '') => R.push((c ? 'PASS ' : 'FAIL ') + n + 
     const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 }); const p = await ctx.newPage();
     await p.addInitScript(() => { window.__ocheBotDelay = 5; if (!localStorage.getItem('oche.v1')) localStorage.setItem('oche.v1', JSON.stringify({ v: 1, profile: { name: 'WWWWWWWWWWWWWWWWWWWW', settings: { theme: 'dark' } } })); });
     await p.goto(srv.url); await p.waitForTimeout(500);
-    const a = async (x, y) => { await p.locator(`[data-act="${x}"]${y != null ? `[data-arg="${y}"]` : ''}:visible`).first().tap(); await p.waitForTimeout(x === 'g.chip' ? 450 : 150); };
+    const a = async (x, y) => {
+      const s = `[data-act="${x}"]${y != null ? `[data-arg="${y}"]` : ''}:visible`;
+      // Phase B: Schnelltasten personalisiert/Finish-Werte – fehlt der Wert als Chip, über das Tastenfeld eingeben
+      // Phase B (UX-10): Eingabe-Art gilt pro Spieler – steht der Spieler auf Dart für Dart, für die Summen-Eingabe umschalten
+      if (x === 'g.chip' && !(await p.locator(s).count()) && await p.locator('.mult-row').count()) await a('g.mode', 'visit');
+      if (x === 'g.chip' && !(await p.locator(s).count())) { for (const d of String(y)) await a('g.digit', d); await a('g.ok'); await p.waitForTimeout(300); return; }
+      await p.locator(s).first().tap(); await p.waitForTimeout(x === 'g.chip' ? 450 : 150);
+    };
     const probe = async tag => {
       const r = await p.evaluate(() => {
         const z = document.querySelector('.mzone, .x01, .botzone'); const d = document.querySelector('.deck'); if (!z) return { err: 'keine Zone' };

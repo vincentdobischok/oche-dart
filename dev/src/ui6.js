@@ -129,17 +129,17 @@ function backupDone(msg) {
   commit(); toast(msg);
   if (route === 'settings' || route === 'home') render();
 }
-async function exportBackup() {
-  const txt = JSON.stringify(S), name = `oche-backup-${dayKey()}.json`;
+/* Datei speichern (PWA): ① Teilen-Menü mit Datei, ② Download über Blob-URL. → true | 'abort' | false
+   Der Download-Code wird nur in die PWA-Variante gebaut (build.py entfernt die pwa-Marker im Artifact). */
+async function saveFile(name, txt, title) {
+  /*<pwa>*/
   if (!IS_ARTIFACT) {
-    // ① Teilen-Menü mit Datei (iOS/Android: Dateien, Mail, AirDrop)
     try {
       if (typeof File === 'function' && navigator.canShare && navigator.share) {
         const file = new File([txt], name, { type: 'application/json' });
-        if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Oche-Backup' }); backupDone(t('data.shared')); return; }
+        if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title }); return 'shared'; }
       }
-    } catch (e) { if (e && e.name === 'AbortError') return; /* abgebrochen; NotAllowedError u. a.: nächsten Weg probieren */ }
-    // ② Download über Blob-URL
+    } catch (e) { if (e && e.name === 'AbortError') return 'abort'; /* NotAllowedError u. a.: nächsten Weg probieren */ }
     try {
       if ('download' in HTMLAnchorElement.prototype && window.URL && URL.createObjectURL) {
         const url = URL.createObjectURL(new Blob([txt], { type: 'application/json' }));
@@ -147,11 +147,31 @@ async function exportBackup() {
         a.href = url; a.download = name; a.style.display = 'none';
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
-        backupDone(t('data.saved')); return;
+        return 'saved';
       }
-    } catch (e) { /* weiter zur Zwischenablage */ }
+    } catch (e) { /* weiter */ }
   }
-  // ③ Zwischenablage (Artifact: kein Teilen, kein Download)
+  /*</pwa>*/
+  return false;
+}
+/* B8: Artifact-Backup als Datei über die Plattform-Funktion „downloads“ (null → nur Zwischenablage) */
+let DL = null;
+async function initDownloads() {
+  if (!IS_ARTIFACT) return;
+  try { DL = (await window.claude?.use?.('downloads')) || null; } catch (e) { DL = null; }
+  if (DL && route === 'settings') render();
+}
+async function exportBackup() {
+  const txt = JSON.stringify(S), name = `oche-backup-${dayKey()}.json`;
+  if (IS_ARTIFACT && DL && typeof DL.save === 'function') {
+    try { await DL.save({ filename: name, data: txt }); backupDone(t('data.saved')); return; }
+    catch (e) { toast(esc(t('data.dlFail'))); return; }   // abgelehnt oder fehlgeschlagen: nichts gesichert
+  }
+  const r = await saveFile(name, txt, 'Oche-Backup');
+  if (r === 'abort') return;
+  if (r === 'shared') { backupDone(t('data.shared')); return; }
+  if (r === 'saved') { backupDone(t('data.saved')); return; }
+  // ③ Zwischenablage (Artifact ohne downloads)
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(txt); backupDone(t('data.copied')); return; }
   } catch (e) { /* Fallback: Text markieren */ }

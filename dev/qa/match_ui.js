@@ -101,7 +101,7 @@ const DAY = 864e5;
   await act('mp.start'); await wait(200);
   await act('g.chip', '180'); for (let i = 0; i < 4; i++) await act('g.chip', '26');
   await act('g.digit', '1'); await act('g.digit', '2'); await act('g.digit', '1'); await act('g.ok'); await wait(200);
-  /* Runde 3: neuer Doppel-Dialog – 121 geht nur mit 3 Darts, daher nur „davon aufs Doppel“ */ await p.locator('.dbl-dlg [data-dd="1"]').click(); await wait(1200);
+  /* Phase B: 121 geht nur mit 3 Darts und genau 1 Dart aufs Doppel → beide Stufen eindeutig, keine Abfrage */ if (await p.locator('.dbl-row').count()) throw new Error('121: eindeutiger Checkout darf nicht fragen'); await wait(1200);
   let s = await state();
   const proto = await p.evaluate(() => ({ ts: ({}).ts, n: ({}).n, hw: Object.prototype.hasOwnProperty('hw') }));
   const rawG = await p.evaluate(() => { const g = JSON.parse(localStorage.getItem('oche.v1')).vs.guests; return Object.prototype.hasOwnProperty.call(g, '__proto__') ? g['__proto__'].n : -1; });

@@ -6,8 +6,6 @@ const GAME_KEY = 'oche.v1.game';
 const BOGEYS = [159, 162, 163, 165, 166, 168, 169];
 const IMPOSSIBLE_VISITS = [163, 166, 169, 172, 173, 175, 176, 178, 179];
 const SUM_CHIPS = [26, 40, 41, 45, 60, 81, 85, 100, 140, 180];   // 2 Reihen à 5
-const SUM_CHIPS_X01 = [26, 41, 45, 60, 81, 85, 100, 140, 180];   // + Bust = 2 Reihen à 5
-const HOT_CHIPS = [26, 45, 60];
 const NUM_ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
 const ALL_DOUBLES = Array.from({ length: 20 }, (_, i) => 'D' + (i + 1)).concat(['BULL']);
 const KEEP_SESSIONS = 60;
@@ -150,7 +148,10 @@ function suggestion(r, k = 3) {
 function freshState() {
   return {
     v: 1, updatedAt: 0, resetAt: 0,   // resetAt: Zeitpunkt von Reset/Import – ältere Stände werden beim Zusammenführen verworfen
-    profile: { name: '', xp: 0, settings: { dailyGoal: 150, defaultInput: 'visit', theme: 'system', checkoutHint: true, bullFinish: 'normal', wake: true }, placement: null, lastBackupAt: 0, backupN: 0, backupSnooze: 0, hintInstall: 0 },
+    profile: { name: '', xp: 0, settings: { dailyGoal: 150, defaultInput: 'visit', theme: 'system', checkoutHint: true, bullFinish: 'normal', wake: true,
+      // Phase B: Doppel-Abfrage, Finish-Automatik, Ton & Caller, Darstellung
+      dblMode: 'exact', askGuests: true, autoDart: true, caller: 'off', callerLang: 'de', callerVoice: '', moments: true, sfx: false, cb: false },
+      placement: null, lastBackupAt: 0, backupN: 0, backupSnooze: 0, hintInstall: 0, hintAutoDart: 0 },
     levels: {}, sessions: [], agg: {}, records: {}, tipsShown: {}, lastTrain: {},
     days: {},      // schlanke Tageskarte {Tag: [Darts, Level]} für Tage, deren Aggregate auf Monate verdichtet sind (Streak, Kalender)
     sq: [],        // IDs der zuletzt verdichteten Sessions (für das Zusammenführen von Ständen, T10/T19)
@@ -233,6 +234,12 @@ function migrate(d) {
   if (['system', 'light', 'dark'].includes(ps.theme)) set.theme = ps.theme;
   if (typeof ps.checkoutHint === 'boolean') set.checkoutHint = ps.checkoutHint;
   if (typeof ps.wake === 'boolean') set.wake = ps.wake;
+  if (['exact', 'co', 'off'].includes(ps.dblMode)) set.dblMode = ps.dblMode;
+  for (const k of ['askGuests', 'autoDart', 'moments', 'sfx', 'cb']) if (typeof ps[k] === 'boolean') set[k] = ps[k];
+  if (['off', 'score', 'rest'].includes(ps.caller)) set.caller = ps.caller;
+  if (ps.callerLang === 'de' || ps.callerLang === 'en') set.callerLang = ps.callerLang;
+  set.callerVoice = str(ps.callerVoice, 200);
+  out.profile.hintAutoDart = Math.max(0, num(p.hintAutoDart));
   out.profile.lastBackupAt = Math.max(0, num(p.lastBackupAt));
   out.profile.backupN = cnt(p.backupN);
   out.profile.backupSnooze = Math.max(0, num(p.backupSnooze));
@@ -496,12 +503,12 @@ function mergeStates(A, B) {
    ========================================================= */
 function emptySm() {
   return { xa: 0, xh: 0, ll: 0, d: 0, p: 0, pd: 0, f9p: 0, f9n: 0, sv: 0, lo: 0, n26: 0, b: [0, 0, 0, 0, 0, 0, 0, 0], h60: 0, h100: 0, h140: 0, h180: 0, hv: 0,
-    coL: 0, coD: 0, coC: 0, legs: 0, legD: 0, hf: 0, bu: 0, near: 0, dbl: {}, lv: 0, avgS: 0, avgSd: 0 };
+    coL: 0, coD: 0, coC: 0, coU: 0, legs: 0, legD: 0, hf: 0, bu: 0, near: 0, dbl: {}, lv: 0, avgS: 0, avgSd: 0 };
 }
 const BUCKETS = [[0, 25, '0–25'], [26, 40, '26–40'], [41, 59, '41–59'], [60, 80, '60–80'], [81, 99, '81–99'], [100, 139, '100–139'], [140, 179, '140–179'], [180, 180, '180']];
 function summarize(log, extra = {}) {
   const sm = emptySm();
-  sm.d = log.darts; sm.coL = log.coL; sm.coD = log.coD; sm.coC = log.coC;
+  sm.d = log.darts; sm.coL = log.coL; sm.coD = log.coD; sm.coC = log.coC; sm.coU = log.coU || 0;
   for (const v of log.sv) {
     sm.p += v.s; sm.pd += v.d;
     if (v.b) sm.bu++;
@@ -534,7 +541,7 @@ function summarize(log, extra = {}) {
 }
 function mergeSm(a, b) {
   if (!b) return a;
-  for (const k of ['xa', 'xh', 'll', 'd', 'p', 'pd', 'f9p', 'f9n', 'sv', 'lo', 'n26', 'h60', 'h100', 'h140', 'h180', 'coL', 'coD', 'coC', 'legs', 'legD', 'bu', 'near', 'lv', 'avgS', 'avgSd']) a[k] = (a[k] || 0) + (b[k] || 0);
+  for (const k of ['xa', 'xh', 'll', 'd', 'p', 'pd', 'f9p', 'f9n', 'sv', 'lo', 'n26', 'h60', 'h100', 'h140', 'h180', 'coL', 'coD', 'coC', 'coU', 'legs', 'legD', 'bu', 'near', 'lv', 'avgS', 'avgSd']) a[k] = (a[k] || 0) + (b[k] || 0);
   a.hv = Math.max(a.hv || 0, b.hv || 0);
   a.hf = Math.max(a.hf || 0, b.hf || 0);
   for (let i = 0; i < 8; i++) a.b[i] = (a.b[i] || 0) + ((b.b && b.b[i]) || 0);
@@ -581,6 +588,13 @@ function periodSm(fromKey, toKey) {
 const avgOf = sm => sm.pd > 0 ? sm.p / sm.pd * 3 : null;
 const f9Of = sm => sm.f9n > 0 ? sm.f9p / sm.f9n / 3 : null;  // f9p = Punkte der ersten 9 Darts → /9*3
 const coPct = sm => sm.coD >= 1 ? sm.coL / sm.coD * 100 : null;
+/* Chancen-% (B2): genutzte Checkout-Chancen pro Aufnahme mit checkbarem Rest – auch ohne erfasste Doppel-Darts */
+const chancePct = sm => sm.coC >= 1 ? ((sm.coL || 0) + (sm.coU || 0)) / sm.coC * 100 : null;
+/* Doppelquote „Genau“? Sonst zeigt die Statistik statt der Checkout-Quote die Chancen-Quote (gekennzeichnet). */
+const dblExact = () => (S.profile.settings.dblMode || 'exact') === 'exact';
+/* Checkout-Kennzahl: bei Doppelquote „Genau“ Treffer pro Doppel-Dart, sonst gekennzeichnete Chancen-Quote */
+const coStat = sm => dblExact() ? { l: 'Checkout', v: coPct(sm), ch: false } : { l: t('stat.chance.short') + '*', v: chancePct(sm), ch: true };
+const chanceNote = () => dblExact() ? '' : `<p class="faint chance-note">* ${esc(t('stat.chance.note', { mode: t('set.dbl.' + S.profile.settings.dblMode) }))}</p>`;
 function dblPct(sm) {
   let a = 0, h = 0;
   for (const t in sm.dbl) { a += sm.dbl[t][0]; h += sm.dbl[t][1]; }

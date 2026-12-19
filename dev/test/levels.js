@@ -9,7 +9,7 @@ const res = []; const ok = (n, c, x='') => res.push((c?'PASS ':'FAIL ')+n+(x?' �
   const wait = (ms=120) => p.waitForTimeout(ms);
   const act = async (a, arg) => { const sel = arg != null ? `[data-act="${a}"][data-arg="${arg}"]` : `[data-act="${a}"]`; await p.locator(sel + ':visible').first().click(); await wait(); };
   const dart = async (m, n) => { if (m !== 'S') await act('g.mult', m); await act('g.num', String(n)); };
-  const dbl = async (dd, cd) => { if (cd != null) { await p.locator(`.dbl-dlg [data-cd="${cd}"]`).click(); await p.waitForTimeout(120); } await p.locator(`.dbl-dlg [data-dd="${dd}"]`).click(); await p.waitForTimeout(150); };
+  const dbl = async (dd, cd) => { if (cd != null) { await p.locator(`.dbl-row [data-cd="${cd}"]`).click(); await p.waitForTimeout(120); if (!(await p.locator('.dbl-row [data-dd]').count())) { ok('Doppel-Abfrage Stufe 2 nur übersprungen, wenn eindeutig 1', dd === 1, 'erwartet dd ' + dd); return; } } await p.locator(`.dbl-row [data-dd="${dd}"]`).click(); await p.waitForTimeout(150); };
   const state = () => p.evaluate(() => JSON.parse(localStorage.getItem('oche.v1')));
   const startLvl = async n => {
     await p.evaluate(n => { const s = JSON.parse(localStorage.getItem('oche.v1') || 'null') || {v:1,updatedAt:1,profile:{name:'',xp:0,settings:{dailyGoal:150,defaultInput:'visit',theme:'system',checkoutHint:true}},levels:{},sessions:[],agg:{},records:{},tipsShown:{},lastTrain:{}};
@@ -36,7 +36,7 @@ const res = []; const ok = (n, c, x='') => res.push((c?'PASS ':'FAIL ')+n+(x?' �
   // L8 Leg 170 in 33
   await startLvl(8);
   await act('g.chip','60'); await act('g.chip','60'); await wait(200);
-  ok('L8 60 von 110 fragt 0..2 (T20 → 50 Bull)', (await p.locator('.dbl-dlg [data-dd]').allTextContents()).join() === '0,1,2');
+  ok('L8 60 von 110 fragt 0..2 (T20 → 50 Bull)', (await p.locator('.dbl-row [data-dd]').allTextContents()).join() === '0,1,2');
   await dbl(0);
   await p.screenshot({ path: SH + 'lv8-dd.png' });
   await act('g.digit','5'); await act('g.digit','0'); await act('g.ok'); await wait(200);
@@ -79,7 +79,7 @@ const res = []; const ok = (n, c, x='') => res.push((c?'PASS ':'FAIL ')+n+(x?' �
   await wait(200);
   // Rest 96 → dart mode? 96 > 40 → visit: 56 → Rest 40, dann D20
   await act('g.digit','5'); await act('g.digit','6'); await act('g.ok'); await wait(200);
-  ok('Einstufung fragt 56 von 96 → 0..1', (await p.locator('.dbl-dlg [data-dd]').allTextContents()).join() === '0,1');
+  ok('Einstufung fragt 56 von 96 → 0..1', (await p.locator('.dbl-row [data-dd]').allTextContents()).join() === '0,1');
   await dbl(0);
   await act('g.mode','dart'); await dart('D', 20); await wait(300);
   await p.screenshot({ path: SH + 'placement-d16.png' });
