@@ -27,8 +27,8 @@ function careerCard() {
   const dp = dblPct(sm);
   const games = S.sessions.length + Object.values(S.agg).reduce((a, g) => a + ((g.x && g.x.n) || 0), 0);
   const it = (l, v) => `<div><span class="eyebrow">${l}</span><b class="num">${v}</b></div>`;
-  return `<section class="card career">
-    <div class="card-h"><span class="eyebrow">${icon('trophy')}Karriere · alle Spiele</span><span class="pill brass">${fmtI(sm.d)} Darts</span></div>
+  return `<details class="card career">
+    <summary><span class="card-h"><span class="eyebrow">${icon('trophy')}Karriere · alle Spiele</span><span class="pill brass">${fmtI(sm.d)} Darts</span>${icon('down')}</span></summary>
     <div class="career-top"><div><span class="big num">${fmt(avgOf(sm))}</span><span class="eyebrow">3-Dart-Ø gesamt</span></div>
       <div><span class="big num">${dp ? fmt(dp.p, 0) + '<small>%</small>' : '–'}</span><span class="eyebrow">Doppelquote</span></div></div>
     <div class="career-grid">
@@ -42,7 +42,7 @@ function careerCard() {
       ${it('Legs gewonnen', fmtI(sm.legs))}
       ${it('Spiele', fmtI(games))}
     </div>
-  </section>`;
+  </details>`;
 }
 const MODE_GROUPS = [
   { id: 'x01', name: '501 / 301', modes: ['x01'], tiles: d => {
@@ -80,7 +80,7 @@ function matchTiles(d) {
 function viewStatsModes() {
   const data = MODE_GROUPS.map(g => ({ g, d: modeData(g.modes) }));
   const has = data.filter(x => x.d.x.n > 0 || x.d.sm.d > 0);
-  if (!has.length) return `<div class="page"><section class="card tip-card">${icon('chart')}<p>Noch keine Spiele. Sobald du trainierst, ein Level oder ein Match spielst, erscheint hier jeder Modus mit eigenen Zahlen.</p></section></div>`;
+  if (!has.length) return `<div class="page">${emptyState('Noch keine Spiele. Sobald du trainierst, ein Level oder ein Match spielst, erscheint hier jeder Modus mit eigenen Zahlen.', t('empty.stats.btn'), 'setup', 'x01')}</div>`;
   if (!statsMode || !has.some(x => x.g.id === statsMode)) statsMode = has[0].g.id;
   const cur = has.find(x => x.g.id === statsMode);
   const chips = `<div class="mode-chips" role="group" aria-label="Spielmodus">${has.map(x => `<button aria-pressed="${x.g.id === statsMode}" data-act="statsMode" data-arg="${x.g.id}">${x.g.name}<small>${x.d.x.n}</small></button>`).join('')}</div>`;
@@ -110,7 +110,7 @@ function gameList(list) {
 }
 function viewStatsGames() {
   const list = S.sessions.slice().reverse();
-  if (!list.length) return `<div class="page"><section class="card tip-card">${icon('calendar')}<p>Noch keine Spiele gespeichert.</p></section></div>`;
+  if (!list.length) return `<div class="page">${emptyState(t('empty.games'), t('empty.stats.btn'), 'setup', 'x01')}</div>`;
   const older = Object.keys(S.agg).length;
   return `<div class="page"><section class="card"><span class="eyebrow">Letzte ${list.length} Spiele · antippen für Details</span>${gameList(list)}</section>
     ${older ? '<p class="faint" style="font-size:13px">Ältere Spiele sind zu Tages- bzw. Monatswerten zusammengefasst und zählen weiter in Karriere und „Pro Modus“.</p>' : ''}</div>`;

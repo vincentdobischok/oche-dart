@@ -3,6 +3,9 @@
    ========================================================= */
 const STORE_KEY = 'oche.v1';
 const GAME_KEY = 'oche.v1.game';
+/* Phase C: Schlüssel des aktiven Profils (C3). Hauptprofil = STORE_KEY, weitere Profile = STORE_KEY + '.p.' + id */
+let PKEY = STORE_KEY;
+const NEWS_VER = 3;                // „Was ist neu“: Version der zuletzt gezeigten Neuigkeiten (3 = Phase C)
 const BOGEYS = [159, 162, 163, 165, 166, 168, 169];
 const IMPOSSIBLE_VISITS = [163, 166, 169, 172, 173, 175, 176, 178, 179];
 const SUM_CHIPS = [26, 40, 41, 45, 60, 81, 85, 100, 140, 180];   // 2 Reihen à 5
@@ -151,7 +154,11 @@ function freshState() {
     profile: { name: '', xp: 0, settings: { dailyGoal: 150, defaultInput: 'visit', theme: 'system', checkoutHint: true, bullFinish: 'normal', wake: true,
       // Phase B: Doppel-Abfrage, Finish-Automatik, Ton & Caller, Darstellung
       dblMode: 'exact', askGuests: true, autoDart: true, caller: 'off', callerLang: 'de', callerVoice: '', moments: true, sfx: false, cb: false },
-      placement: null, lastBackupAt: 0, backupN: 0, backupSnooze: 0, hintInstall: 0, hintAutoDart: 0 },
+      placement: null, lastBackupAt: 0, backupN: 0, backupSnooze: 0, hintInstall: 0, hintAutoDart: 0,
+      // Phase C: Onboarding (ob 0 = noch offen), Neuigkeiten, Ziel aus dem Onboarding, Spielstärke, Bot-Vorgabe, Coach-Hinweise im ersten Spiel,
+      // Tagesplan (F05), eigenes Ziel (F14), zuletzt gezeigter Wochenreport (F06), letztes Match („Wie letztes Mal“, UX-11)
+      ob: 0, news: NEWS_VER, goal: '', lvl: '', botAvg: 0, coachTips: 0, plan: null, target: null, wk: '', lastMatch: null },
+    tipRef: {},    // F13: Bezugswert je Coach-Tipp {id: [ts, wert, erledigt]}
     levels: {}, sessions: [], agg: {}, records: {}, tipsShown: {}, lastTrain: {},
     days: {},      // schlanke Tageskarte {Tag: [Darts, Level]} für Tage, deren Aggregate auf Monate verdichtet sind (Streak, Kalender)
     sq: [],        // IDs der zuletzt verdichteten Sessions (für das Zusammenführen von Ständen, T10/T19)
@@ -179,7 +186,7 @@ function cleanMp(a) {
   const out = [];
   for (const p of a.slice(0, 8)) {
     if (!isObj(p)) continue;
-    const o = { nm: cleanName(p.nm) || 'Spieler', k: ['me', 'guest', 'bot'].includes(p.k) ? p.k : 'guest', w: p.w ? 1 : 0, legs: cnt(p.legs), sets: cnt(p.sets) };
+    const o = { nm: cleanName(p.nm) || 'Spieler', k: ['me', 'guest', 'bot', 'prof'].includes(p.k) ? p.k : 'guest', w: p.w ? 1 : 0, legs: cnt(p.legs), sets: cnt(p.sets) };
     for (const k of ['avg', 'f9', 'dq', 'ba']) { const v = numN(p[k]); if (v != null) o[k] = Math.max(0, v); }
     for (const k of ['h100', 'h140', 'h180', 'hf', 'da', 'dh', 'd']) o[k] = cnt(p[k]);
     if (Array.isArray(p.v)) o.v = p.v.slice(0, 400).map(x => clamp(Math.round(num(x)), -1, 180));
@@ -220,6 +227,42 @@ function cleanSession(s) {
   if (s.mf != null) o.mf = str(s.mf, 40);
   return o;
 }
+/* Phase C: Tagesplan (F05), eigenes Ziel (F14), letztes Match (UX-11) streng prüfen */
+const PLAN_MODES = ['warmup', 'drill', 'score100', 'random', 'x01', 'level', 'atc', 'bobs', 'ladder'];
+function cleanPlan(x) {
+  if (!isObj(x) || typeof x.day !== 'string' || !DAY_RE.test(x.day) || !Array.isArray(x.b)) return null;
+  const b = [];
+  for (const it of x.b.slice(0, 5)) {
+    if (!isObj(it) || !PLAN_MODES.includes(it.m)) continue;
+    const o = { m: it.m, min: clamp(Math.round(num(it.min, 5)), 1, 60) };
+    if (ALL_DOUBLES.includes(it.t)) o.t = it.t;
+    if (it.tg === '19' || it.tg === '20') o.tg = it.tg;
+    if (numN(it.n) != null) o.n = clamp(Math.round(it.n), 1, 100);
+    if (Array.isArray(it.r) && it.r.length === 2 && it.r.every(v => Number.isInteger(v) && v >= 2 && v <= 170) && it.r[0] <= it.r[1]) o.r = it.r.slice();
+    if (typeof it.why === 'string') o.why = str(it.why, 30);
+    b.push(o);
+  }
+  return b.length ? { day: x.day, len: [10, 20, 40].includes(x.len) ? x.len : 20, ts: num(x.ts), b } : null;
+}
+function cleanTarget(x) {
+  if (!isObj(x) || !['avg', 'co', 'dbl', 'lvl'].includes(x.k) || numN(x.v) == null) return null;
+  const lim = { avg: [10, 120], co: [1, 100], dbl: [1, 100], lvl: [2, 300] }[x.k];
+  return { k: x.k, v: clamp(x.k === 'lvl' ? Math.round(x.v) : Math.round(x.v * 10) / 10, lim[0], lim[1]), by: typeof x.by === 'string' && DAY_RE.test(x.by) ? x.by : '',
+    ts: num(x.ts), base: numN(x.base) };
+}
+function cleanLastMatch(x) {
+  if (!isObj(x) || !Array.isArray(x.players) || x.players.length < 2 || x.players.length > 8) return null;
+  const players = [];
+  for (const p of x.players) {
+    if (!isObj(p) || !['me', 'guest', 'bot', 'prof'].includes(p.k)) return null;
+    const o = { k: p.k, nm: cleanName(p.nm) || 'Spieler' };
+    if (p.k === 'bot') { o.avg = clamp(num(p.avg, 60), BOT_MIN_AVG, BOT_MAX_AVG); o.dq = numN(p.dq) != null ? clamp(p.dq, 3, 60) : null; o.my = !!p.my; }
+    if (p.k === 'prof') { if (typeof p.pid !== 'string' || !/^[a-z0-9]{4,12}$/.test(p.pid)) return null; o.pid = p.pid; }
+    players.push(o);
+  }
+  return { vs: x.vs === 'bot' ? 'bot' : 'mp', players, start: [301, 501, 701].includes(x.start) ? x.start : 501, dOut: x.dOut === 'off' ? 'off' : 'on', dIn: x.dIn === 'on' ? 'on' : 'off',
+    fmt: x.fmt === 'bo' ? 'bo' : 'ft', legs: clamp(Math.round(num(x.legs, 3)), 1, 7), sets: [0, 3, 5].includes(x.sets) ? x.sets : 0, startMode: ['rnd', 'fix', 'bull'].includes(x.startMode) ? x.startMode : 'rnd', ts: num(x.ts) };
+}
 function migrate(d) {
   const f = freshState();
   if (!isObj(d)) return f;
@@ -246,6 +289,21 @@ function migrate(d) {
   out.resetAt = Math.max(0, num(d.resetAt));
   out.profile.hintInstall = Math.max(0, num(p.hintInstall));
   if (ps.bullFinish === 'normal' || ps.bullFinish === 'avoid') set.bullFinish = ps.bullFinish;
+  // Phase C: fehlt ob, ist es ein bestehender Stand → kein Onboarding, aber einmal „Was ist neu“
+  out.profile.ob = p.ob === 0 ? 0 : 1;
+  out.profile.news = clamp(Math.round(num(p.news, 0)), 0, 999);
+  if (['train', 'play', 'bot'].includes(p.goal)) out.profile.goal = p.goal;
+  if (['beg', 'hob', 'liga', 'pro'].includes(p.lvl)) out.profile.lvl = p.lvl;
+  if (numN(p.botAvg) != null && p.botAvg >= BOT_MIN_AVG && p.botAvg <= BOT_MAX_AVG) out.profile.botAvg = Math.round(p.botAvg);
+  out.profile.coachTips = clamp(Math.round(num(p.coachTips)), 0, 2);
+  out.profile.plan = cleanPlan(p.plan);
+  out.profile.target = cleanTarget(p.target);
+  if (typeof p.wk === 'string' && DAY_RE.test(p.wk)) out.profile.wk = p.wk;
+  out.profile.lastMatch = cleanLastMatch(p.lastMatch);
+  if (isObj(d.tipRef)) for (const k in d.tipRef) {
+    const a = d.tipRef[k];
+    if (/^[a-z0-9_]{1,30}$/.test(k) && Array.isArray(a) && numN(a[0]) != null && numN(a[1]) != null) out.tipRef[k] = [a[0], a[1], a[2] ? 1 : 0];
+  }
   const pl = p.placement;
   if (isObj(pl) && numN(pl.avg) != null) {
     out.profile.placement = { avg: pl.avg, d16: numN(pl.d16), start: clamp(Math.round(num(pl.start, 1)), 1, LEVELS.length), ts: num(pl.ts, Date.now()) };
@@ -302,13 +360,13 @@ let otherTab = null;       // Stand aus einem anderen Tab, der während eines Sp
 
 function loadLocal() {
   try {
-    const raw = localStorage.getItem(STORE_KEY);
+    const raw = localStorage.getItem(PKEY);
     if (raw) {
       let d;
       try { d = JSON.parse(raw); }
       catch (e) {
         // Unlesbarer Stand: Rohdaten aufheben, bevor der Startzustand ihn überschreibt
-        try { localStorage.setItem(STORE_KEY + '.corrupt', raw); } catch (e2) { /* egal */ }
+        try { localStorage.setItem(PKEY + '.corrupt', raw); } catch (e2) { /* egal */ }
         throw e;
       }
       S = migrate(d); compact(); hadLocal = true;
@@ -319,7 +377,7 @@ function loadLocal() {
 function probeStorage() {
   try { localStorage.setItem('oche.probe', '1'); localStorage.removeItem('oche.probe'); return true; } catch (e) { return false; }
 }
-function writeState() { localStorage.setItem(STORE_KEY, JSON.stringify(S)); }
+function writeState() { localStorage.setItem(PKEY, JSON.stringify(S)); }
 function saveLocal() {
   // Nie Startdaten schreiben, solange die Cloud noch nicht geantwortet hat
   if (!hadLocal && !dirty && cloud.state === 'pending') return;
@@ -330,7 +388,7 @@ function saveLocal() {
     try {
       const c = migrate(JSON.parse(JSON.stringify(S))); c.updatedAt = S.updatedAt;
       compact(c, { keep: 15 });
-      localStorage.setItem(STORE_KEY, JSON.stringify(c));
+      localStorage.setItem(PKEY, JSON.stringify(c));
       S = c; hadLocal = true; if (storeState === 'broken') setStoreState('ok'); return;
     } catch (e2) { /* weiter unten */ }
     setStoreState('broken');
@@ -349,14 +407,16 @@ function commit() {
   saveLocal();
   schedulePush();
 }
+/* Cloud-Sync nur für das Hauptprofil (C3) */
+const cloudProfile = () => PKEY === STORE_KEY;
 function schedulePush() {
-  if (!cloud.ready) return;
+  if (!cloud.ready || !cloudProfile()) return;
   clearTimeout(pushTimer);
   setSync('pending');
   pushTimer = setTimeout(pushCloud, 2000);
 }
 async function pushCloud() {
-  if (!cloud.ready || !cloud.doc) return;
+  if (!cloud.ready || !cloud.doc || !cloudProfile()) return;
   try {
     await cloud.doc.set({ v: 1, updatedAt: S.updatedAt, data: JSON.stringify(S) });
     setSync('synced');
@@ -376,6 +436,7 @@ function withTimeout(p, ms) {
 const hasCloud = () => !!(window.claude && typeof window.claude.use === 'function');
 async function initCloud() {
   if (!hasCloud()) { setSync('local'); saveLocal(); return; }
+  if (!cloudProfile()) { cloud.retry = true; setSync('local'); saveLocal(); return; }   // anderes Profil: erst beim Wechsel aufs Hauptprofil
   if (cloud.busy || cloud.ready) return;
   cloud.busy = true;
   const c = window.claude;
@@ -406,7 +467,8 @@ async function initCloud() {
       S = rs; hadLocal = true;
       try { writeState(); } catch (e) { /* egal */ }
       setSync('synced');
-      if (route !== 'game') render();
+      if (route === 'welcome' && S.profile.ob) route = 'home';   // Cloud-Stand vorhanden: kein Onboarding
+      if (route !== 'game') { applyTheme(); render(); }
     } else if (rs) {
       // Beide Seiten haben Daten: zusammenführen statt ersetzen (T10). Hochladen nur, wenn lokal etwas Neues dazukam.
       const before = JSON.stringify(rs);
@@ -414,7 +476,7 @@ async function initCloud() {
       const changedRemote = JSON.stringify({ ...m, updatedAt: rs.updatedAt }) !== before;
       const changedLocal = JSON.stringify(m) !== JSON.stringify(S);
       S = m;
-      if (changedLocal) { try { writeState(); hadLocal = true; } catch (e) { /* egal */ } if (route !== 'game') render(); }
+      if (changedLocal) { try { writeState(); hadLocal = true; } catch (e) { /* egal */ } if (route === 'welcome' && S.profile.ob) route = 'home'; if (route !== 'game') render(); }
       if (changedRemote) { S.updatedAt = Math.max(S.updatedAt, Date.now()); setSync('pending'); await pushCloud(); }
       else setSync('synced');
     } else if (hadLocal || dirty) {
@@ -443,6 +505,11 @@ function mergeStates(A, B) {
   o.profile.xp = Math.max(A.profile.xp || 0, B.profile.xp || 0);
   o.profile.lastBackupAt = Math.max(A.profile.lastBackupAt || 0, B.profile.lastBackupAt || 0);
   if (!o.profile.placement && od.profile.placement) o.profile.placement = { ...od.profile.placement };
+  // Phase C: Onboarding/Neuigkeiten gelten als erledigt, sobald eine Seite sie erledigt hat
+  o.profile.ob = (A.profile.ob || B.profile.ob) ? 1 : 0;
+  o.profile.news = Math.max(A.profile.news || 0, B.profile.news || 0);
+  o.profile.coachTips = Math.max(A.profile.coachTips || 0, B.profile.coachTips || 0);
+  for (const k in od.tipRef || {}) { const x = od.tipRef[k], y = o.tipRef[k]; if (!y || x[0] > y[0] || (x[0] === y[0] && x[2] && !y[2])) o.tipRef[k] = x.slice(); }
   // Level: bester Stand je Level
   for (const k in od.levels) {
     const x = od.levels[k], y = o.levels[k];
@@ -696,6 +763,16 @@ function streakInfo() {
   });
 }
 const rank = xp => Math.floor(Math.sqrt((xp || 0) / 100));
+/* Benannte Ränge (UX-12): Start bei Rang 1 „Kneipe I“, Fortschritt bis zum nächsten Rang */
+const RANKS = [[0, 'Kneipe I'], [150, 'Kneipe II'], [400, 'Kneipe III'], [800, 'Verein I'], [1400, 'Verein II'], [2200, 'Verein III'], [3200, 'Liga I'], [4500, 'Liga II'],
+  [6000, 'Liga III'], [8000, 'Oberliga I'], [10500, 'Oberliga II'], [13500, 'Oberliga III'], [17000, 'Bühne I'], [21000, 'Bühne II'], [26000, 'Bühne III']];
+function rankInfo(xp) {
+  xp = Math.max(0, xp || 0);
+  let i = 0;
+  while (i + 1 < RANKS.length && xp >= RANKS[i + 1][0]) i++;
+  const nx = RANKS[i + 1] || null, from = RANKS[i][0];
+  return { no: i + 1, name: RANKS[i][1], next: nx ? nx[1] : null, xp, have: xp - from, need: nx ? nx[0] - from : 0, p: nx ? (xp - from) / (nx[0] - from) : 1 };
+}
 function todaySm() { return dayMap()[dayKey()] || emptySm(); }
 function lastActiveDays() {
   const dm = streakDays();

@@ -1,18 +1,20 @@
 // Erzeugt die Manifest-Screenshots (screenshots/home.png, game.png, stats.png; 390×844) aus dev/dist/artifact.html
-// mit einem Demo-Stand (60 Tage Training). Aufruf: node dev/tools/shots.js
+// mit einem Demo-Stand (60 Tage Training). Aufruf: node dev/tools/shots.js [ausgabeordner [light]]
+// Mit Ausgabeordner (z. B. dev/qa/out/c_after) entstehen zusätzlich Prüf-Screenshots weiterer Screens.
 const { chromium } = require('playwright');
 const path = require('path');
 const { REPO } = require('../test/env');
 const { testHtml } = require('../qa/harness');
+const THEME = process.argv[3] === 'light' ? 'light' : 'dark';
 (async () => {
   const URL = await testHtml();
   const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, colorScheme: 'dark', hasTouch: true, isMobile: true });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, colorScheme: THEME, hasTouch: true, isMobile: true });
   const p = await ctx.newPage();
   await p.goto(URL); await p.waitForTimeout(300);
-  await p.evaluate(() => {
+  await p.evaluate(THEME => {
     const T = window.T, Rn = T.mulberry32(5), ri = n => Math.floor(Rn() * n);
-    const S = T.freshState(); S.profile.name = 'Alex'; S.profile.settings.theme = 'dark';
+    const S = T.freshState(); S.profile.name = 'Alex'; S.profile.settings.theme = THEME;
     const DAY = 864e5, now = new Date(); now.setHours(19, 0, 0, 0);
     let lvl = 1;
     const play = c => { const st = T.mkState(c); let g = 0;
@@ -41,19 +43,37 @@ const { testHtml } = require('../qa/harness');
     S.profile.lastBackupAt = Date.now(); S.profile.backupN = S.sessions.length;
     S.updatedAt = Date.now();
     localStorage.setItem('oche.v1', JSON.stringify(S));
-  });
+  }, THEME);
   await p.reload(); await p.waitForTimeout(500);
-  const dir = path.join(REPO, 'screenshots') + path.sep;
+  const fs = require('fs');
+  const dir = (process.argv[2] ? path.resolve(process.argv[2]) : path.join(REPO, 'screenshots')) + path.sep;
+  fs.mkdirSync(dir, { recursive: true });
   await p.screenshot({ path: dir + 'home.png' });
   await p.evaluate(() => { T.startGame(T.freeCfg('x01', { start: 501 })); });
   await p.waitForTimeout(300);
-  for (const v of ['140', '140', '140']) { await p.locator(`[data-act="g.chip"][data-arg="${v}"]:visible`).first().tap(); await p.waitForTimeout(700); }
+  for (const v of ['140', '140', '140']) {
+    for (const d of v) await p.locator(`[data-act="g.digit"][data-arg="${d}"]:visible`).first().tap();
+    await p.locator('[data-act="g.ok"]:visible').first().tap(); await p.waitForTimeout(700);
+    const q = p.locator('.dbl-row .dq:visible'); if (await q.count()) { await q.first().tap(); await p.waitForTimeout(300); }
+  }
   await p.locator('[data-act="g.mode"][data-arg="dart"]').tap(); await p.waitForTimeout(250);
   await p.screenshot({ path: dir + 'game.png' });
   await p.evaluate(() => { localStorage.removeItem('oche.v1.game'); });
   await p.reload(); await p.waitForTimeout(400);
   await p.locator('[data-act="nav"][data-arg="stats"]:visible').first().tap(); await p.waitForTimeout(600);
   await p.screenshot({ path: dir + 'stats.png' });
+  if (process.argv[2]) {
+    // Prüf-Screenshots weiterer Screens (nur mit Ausgabeordner)
+    for (const r of ['play', 'train', 'path', 'settings', 'home']) {
+      const n = p.locator(`[data-act="nav"][data-arg="${r}"]:visible`).first();
+      if (!(await n.count())) continue;
+      await n.tap(); await p.waitForTimeout(500);
+      await p.screenshot({ path: dir + r + '.png' });
+      if (r === 'home') await p.screenshot({ path: dir + 'home-full.png', fullPage: true });
+    }
+    await p.evaluate(() => { const v = document.querySelector('#view'); v.style.height = 'auto'; v.style.overflow = 'visible'; document.querySelector('#app').style.height = 'auto'; document.body.style.overflow = 'visible'; });
+    await p.screenshot({ path: dir + 'home-long.png', fullPage: true });
+  }
   await b.close();
   console.log('Screenshots in ' + dir);
 })();

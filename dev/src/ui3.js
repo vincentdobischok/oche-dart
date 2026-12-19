@@ -57,13 +57,13 @@ function barChart(data, { h = 150, fmtV = v => fmtI(v), labelEvery = 1, showVals
   });
   return `<div class="chart-wrap"><svg viewBox="0 0 ${W} ${h}" height="${h}" role="img">${s}</svg></div>`;
 }
-function kpi(l, v, delta, goodUp = true, d = 1, unit = '') {
+function kpi(l, v, delta, goodUp = true, d = 1, unit = '', gk = '', cls = '') {
   let pill = '';
   if (delta != null && isFinite(delta) && Math.abs(delta) >= 0.05) {
     const good = goodUp ? delta > 0 : delta < 0;
     pill = `<span class="pill ${good ? 'up' : 'down'}">${icon(delta > 0 ? 'up' : 'down')}${fmt(Math.abs(delta), d)}</span>`;
   }
-  return `<div class="tile"><span class="eyebrow">${l}</span><span class="v num">${v}${unit ? `<small>${unit}</small>` : ''}${pill}</span></div>`;
+  return `<div class="tile ${cls}"><span class="eyebrow">${l}${gk ? glossBtn(gk) : ''}</span><span class="v num">${v}${unit ? `<small>${unit}</small>` : ''}${pill}</span></div>`;
 }
 function viewStats() {
   const today = dayKey();
@@ -81,7 +81,8 @@ function viewStats() {
   if (statsTab === 'modes') return head + viewStatsModes();
   if (statsTab === 'games') return head + viewStatsGames();
   if (!hasData) {
-    return `${head}<div class="page">${careerCard()}${seg}<section class="card tip-card">${icon('chart')}<p>Noch keine Würfe in diesem Zeitraum. Spiel ein Level oder ein 501 – danach füllt sich hier alles: Schnitt, Doppel-Heatmap, Rekorde.</p></section>${recordsCard()}${levelStarsCard()}</div>`;
+    const none = !S.sessions.length;
+    return `${head}<div class="page">${seg}${emptyState(none ? t('empty.stats') : t('empty.statsPeriod'), none ? t('empty.stats.btn') : '', 'setup', 'x01')}${calendarCard()}${none ? '' : careerCard()}${recordsCard()}${levelStarsCard()}</div>`;
   }
   // Verlauf
   const dm = dayMap(), mm = N ? {} : monthMap();
@@ -105,25 +106,29 @@ function viewStats() {
   for (let i = 29; i >= 0; i--) { const k = addDays(today, -i); vol.push({ l: fmtDayShort(k), v: (dm[k] && dm[k].d) || 0 }); }
   // Verteilung
   const buckets = BUCKETS.map((b, i) => ({ l: b[2].replace('–', '-'), v: sm.b[i], tip: `${b[2]}: ${sm.b[i]} Aufnahmen` }));
+  const cs = coStat(sm), pHf = prev ? prev.hf : null;
   return `${head}<div class="page">
-    ${careerCard()}
     ${seg}
-    <div class="kpis">
-      ${kpi('3-Dart-Ø', fmt(a), dd(avgOf))}
-      ${kpi('First-9-Ø', fmt(f9Of(sm)), dd(f9Of))}
-      ${kpi('Doppel-Quote', dp ? fmt(dp.p, 0) : '–', dp && dpp ? dp.p - dpp.p : null, true, 0, dp ? '%' : '')}
-      ${(cs => kpi(cs.ch ? t('stat.chance') + '*' : 'Checkout-Quote', cs.v != null ? fmt(cs.v, 0) : '–', dd(cs.ch ? chancePct : coPct), true, 0, cs.v != null ? '%' : ''))(coStat(sm))}
-      ${kpi('100+', fmtI(sm.h100), null)}
-      ${kpi('140+', fmtI(sm.h140), null)}
-      ${kpi('180er', fmtI(sm.h180), null)}
-      ${kpi('Level geschafft', fmtI(N ? lvls : passedCount()), null)}
-    </div>
-    ${chanceNote()}
     <section class="card chart-card">
       <div class="card-h"><span class="eyebrow">Verlauf 3-Dart-Ø pro Tag</span><button class="link-btn" data-act="avgTable" aria-pressed="${showAvgTable}">${icon('table')}${showAvgTable ? 'Chart' : 'Tabelle'}</button></div>
-      ${pts.length ? (showAvgTable ? table : lineChart(pts, { goal })) : '<p class="empty-note">Noch keine Scoring-Aufnahmen.</p>'}
+      ${pts.length ? (showAvgTable ? table : lineChart(pts, { goal })) : `<p class="empty-note">${esc(t('empty.chart'))}</p>`}
       <p class="faint" style="font-size:13px;margin-top:8px">Gestrichelt: Ziel-Ø deines aktuellen Levels (${goal}). Ausrutscher (&lt; 26): <b class="muted">${sm.sv ? fmt(sm.lo / sm.sv * 100, 0) + ' %' : '–'}</b> · 26er-Quote: <b class="muted">${sm.sv ? fmt(sm.n26 / sm.sv * 100, 0) + ' %' : '–'}</b> · Höchste: <b class="muted">${sm.hv || '–'}</b></p>
     </section>
+    <div class="kpis main">
+      ${kpi('3-Dart-Ø', fmt(a), dd(avgOf), true, 1, '', 'avg', 'k-avg')}
+      ${kpi('Doppelquote', dp ? fmt(dp.p, 0) : '–', dp && dpp ? dp.p - dpp.p : null, true, 0, dp ? '%' : '', 'dq', 'k-dq')}
+      ${kpi('180er', fmtI(sm.h180), prev ? sm.h180 - prev.h180 : null, true, 0, '', 'h180', 'k-180')}
+      ${kpi('Höchstes Finish', sm.hf || '–', pHf && sm.hf ? sm.hf - pHf : null, true, 0, '', 'hf', 'k-hf')}
+    </div>
+    <div class="kpis small">
+      ${kpi('First-9-Ø', fmt(f9Of(sm)), dd(f9Of), true, 1, '', 'f9')}
+      ${kpi(cs.ch ? t('stat.chance') + '*' : 'Checkout-Quote', cs.v != null ? fmt(cs.v, 0) : '–', dd(cs.ch ? chancePct : coPct), true, 0, cs.v != null ? '%' : '', cs.ch ? 'chance' : 'co')}
+      ${kpi('100+', fmtI(sm.h100), null)}
+      ${kpi('140+', fmtI(sm.h140), null)}
+      ${kpi('Level geschafft', fmtI(N ? lvls : passedCount()), null)}
+      <button class="tile wk-tile" data-act="wk.open">${icon('calendar')}<span><b>${esc(t('wk.btn'))}</b><small>${esc(t('wk.btn.sub'))}</small></span></button>
+    </div>
+    ${chanceNote()}
     <section class="card chart-card">
       <span class="eyebrow">Doppel-Heatmap</span>
       <svg class="heat-board" id="heat-board" role="img" aria-label="Doppel-Trefferquote auf dem Board"></svg>
@@ -131,9 +136,11 @@ function viewStats() {
       <div class="heat-info" id="heat-info" aria-live="polite">Tippe auf ein Doppel</div>
       ${dblListsHtml(sm)}
     </section>
+    ${calendarCard()}
     <section class="card chart-card"><span class="eyebrow">Checkout-Quote pro Woche (%)</span>${barChart(weeks, { fmtV: v => fmt(v, 0), labelEvery: nW > 8 ? 3 : 2 })}</section>
     <section class="card chart-card"><span class="eyebrow">Verteilung Aufnahmen (Scoring-Phase)</span>${barChart(buckets, { showVals: true, alt: d => d.l === '0-25' })}</section>
     <section class="card chart-card"><span class="eyebrow">Darts pro Tag · 30 Tage</span>${barChart(vol, { labelEvery: 7 })}</section>
+    ${careerCard()}
     ${levelStarsCard()}
     ${recordsCard()}
   </div>`;
@@ -162,6 +169,14 @@ function recordsCard() {
   return `<section class="card"><span class="eyebrow">Rekorde</span>${keys.length ? `<div class="rec-list">${keys.map(k => `<div>${icon('trophy')}<span>${RECORDS[k].label}</span><div style="border:0;padding:0;display:block;text-align:right"><b>${esc(RECORDS[k].f(S.records[k].v))}</b><small>${fmtDate(S.records[k].ts)}</small></div></div>`).join('')}</div>` : '<p class="empty-note">Noch keine Rekorde – die kommen mit den ersten Legs und Drills.</p>'}</section>`;
 }
 AFTER.stats = () => {
+  const cal = $('#cal');
+  if (cal) cal.addEventListener('click', e => {
+    const c = e.target.closest('i[data-k]');
+    if (!c || c.classList.contains('lf')) return;
+    $$('#cal i.sel').forEach(x => x.classList.toggle('sel', false));
+    c.classList.add('sel');
+    $('#calInfo').textContent = calInfo(c.dataset.k);
+  });
   const hb = $('#heat-board');
   if (hb) {
     const N = statsPeriod === '7' ? 7 : statsPeriod === '30' ? 30 : null;
@@ -337,14 +352,13 @@ const ACT = {
   openLevel: n => openLevel(n),
   lockedLevel: n => {
     const el = $('#node-' + n); if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
-    vib(20); toast(`Erst Level ${currentLevel()} schaffen`);
+    vib(20); previewLevel(n);
   },
   startLevel: n => startGame(levelCfg(+n)),
   closeSheet: () => closeLayer(),
   setup: id => openSetup(id),
   setOpt: kv => { const [k, v] = kv.split('='); SETUP[k] = v; sheetBody(setupHtml()); },
   setupGo: () => setupGo(),
-  trainFilter: f => { trainFilter = f; render(); },
   statsPeriod: p => { statsPeriod = p; render(); },
   avgTable: () => { showAvgTable = !showAvgTable; render(); },
   setPref: kv => {
@@ -402,12 +416,12 @@ const ACT = {
   'res.next': () => { const n = RES.cfg.n + 1; go('path'); setTimeout(() => openLevel(n), 60); },
   'res.fix': () => resultFix()
 };
-Object.assign(ACT, MP_ACT, STATS_ACT, SYS_ACT, AUDIO_ACT);   // ui3.js wird zuletzt eingebunden (siehe dev/tools/build.py)
+Object.assign(ACT, MP_ACT, STATS_ACT, SYS_ACT, AUDIO_ACT, PROF_ACT, C_ACT);   // ui3.js wird zuletzt eingebunden (siehe dev/tools/build.py)
 /* Long-Press-Zustand (Triple per Halten) */
 const LP_MS = 350, LP_MOVE = 10;
 let lpS = null, lpSuppress = 0;
 /* Abschicken-Aktionen: versehentliches Doppel-Tippen (Doppelklick bzw. < 100 ms) nur einmal werten */
-const ONCE_ACTS = new Set(['g.chip', 'g.ok', 'g.bust', 'g.qcheck', 'g.qnext', 'startLevel', 'setupGo', 'res.again', 'res.next', 'res.fix', 'doImport', 'resetData', 'backupExport', 'backupFile', 'mp.start', 'mp.rematch', 'mp.botOk', 'mp.add']);
+const ONCE_ACTS = new Set(['g.chip', 'g.ok', 'g.bust', 'g.qcheck', 'g.qnext', 'startLevel', 'setupGo', 'res.again', 'res.next', 'res.fix', 'doImport', 'resetData', 'backupExport', 'backupFile', 'mp.start', 'mp.rematch', 'mp.botOk', 'mp.add', 'mp.bull', 'play.last', 'prof.create', 'plan.go', 'tip.go', 'goal.save', 'ob.finish', 'share.go', 'ics.save']);
 let lastOnce = { k: '', t: 0 };
 /* Klick direkt nach einem Long-Press (oder nach Wischen) verwerfen – egal wohin er fällt:
    öffnet der Long-Press als 3. Dart den Doppel-Dialog, darf der Klick beim Loslassen dort nichts auswählen. */
@@ -513,10 +527,15 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: light)').addEventListe
    ========================================================= */
 function start(hotData) {
   if (!probeStorage()) setStoreState('none');
+  const snap = (hotData && hotData.game) || (() => { try { return JSON.parse(localStorage.getItem(GAME_KEY) || 'null'); } catch (e) { return null; } })();
+  loadProfiles();
+  // Laufendes Spiel gehört zu einem Profil: dieses Profil zuerst aktivieren
+  if (isObj(snap) && typeof snap.pid === 'string' && snap.pid !== PROF.cur && profById(snap.pid)) { PROF.cur = snap.pid; PKEY = profKey(snap.pid); saveProfiles(); }
   loadLocal();
+  if (!S.profile.ob && noIntro()) S.profile.ob = 1;
   applyTheme();
   let restored = false;
-  const snap = (hotData && hotData.game) || (() => { try { return JSON.parse(localStorage.getItem(GAME_KEY) || 'null'); } catch (e) { return null; } })();
+  if (!S.profile.ob) route = 'welcome';
   if (snap && restoreGame(snap)) {
     restored = true;
     route = 'game';

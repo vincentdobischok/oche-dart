@@ -25,6 +25,7 @@ function isLight() {
 }
 function go(r, opts = {}) {
   closeLayer();
+  if (r === 'mpsetup') r = 'play';
   route = r;
   const v = $('#view');
   if (!opts.keepScroll) v.scrollTop = 0;
@@ -51,7 +52,8 @@ function routeChanged() {
 }
 function renderView() {
   const v = $('#view'), nav = $('#nav');
-  const focus = route === 'game' || route === 'result';
+  if (route === 'mpsetup') route = 'play';
+  const focus = route === 'game' || route === 'result' || route === 'welcome';
   nav.hidden = focus;
   v.className = route === 'game' ? 'play' : '';
   let html = '';
@@ -61,7 +63,8 @@ function renderView() {
     case 'train': html = viewTrain(); break;
     case 'stats': html = viewStats(); break;
     case 'settings': html = viewSettings(); break;
-    case 'mpsetup': html = viewMpSetup(); break;
+    case 'play': html = viewMpSetup(); break;
+    case 'welcome': html = viewWelcome(); break;
     case 'game': html = G ? viewGame() : viewHome(); break;
     case 'result': html = RES ? viewResult() : viewHome(); break;
   }
@@ -73,7 +76,8 @@ function renderView() {
     const m = document.createElement('div'); m.className = 'play-main';
     [...v.childNodes].forEach(n => n !== d && m.appendChild(n)); v.insertBefore(m, d);
   }
-  $$('#nav button').forEach(b => b.dataset.arg === (route === 'mpsetup' ? 'train' : route) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  const tab = { path: 'home', settings: 'home' }[route] || route;
+  $$('#nav button').forEach(b => b.dataset.arg === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   const after = AFTER[route];
   if (after) after();
 }
@@ -205,81 +209,123 @@ function sparkline(pts) {
   return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="var(--brass)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
     <div style="position:relative;height:0"><span style="position:absolute;right:${((W - l[0]) / W * 100).toFixed(1)}%;top:${-(H - l[1]) - 4}px;width:8px;height:8px;margin-right:-4px;border-radius:50%;background:var(--brass)"></span></div>`;
 }
+/* Start-Screen (UX-03/04, C9): Heute-Karte mit Tagesplan, nächstes Level + Pfad, Ziel, Modi als farbige Kacheln, Trend, Coach */
 function viewHome() {
   const h = new Date().getHours();
-  const greet = (h < 11 ? 'Guten Morgen' : h < 18 ? 'Guten Tag' : 'Guten Abend') + (S.profile.name ? ', ' + S.profile.name : '');
+  const greet = (h < 11 ? t('home.morning') : h < 18 ? t('home.day') : t('home.evening')) + (S.profile.name ? ', ' + S.profile.name : '');
   const si = streakInfo(), ts = todaySm(), goal = S.profile.settings.dailyGoal;
   const prog = si.todayMet ? 1 : Math.min(1, (ts.d || 0) / goal);
-  const n = currentLevel(), L = lvl(n), allDone = passedCount() >= LEVELS.length;
-  const ch = chapterOf(n);
-  const boss = L.type === 'boss';
   const today = dayKey();
   const cur = periodSm(addDays(today, -29)), prev = periodSm(addDays(today, -59), addDays(today, -30));
   const a = avgOf(cur), pa = avgOf(prev);
   const delta = a != null && pa != null ? a - pa : null;
-  const series = dailyAvgSeries(30);
-  const showPlacement = !S.profile.placement && passedCount() === 0;
-  const q = (mode, ic, name, last) => `<button data-act="setup" data-arg="${mode}">${icon(ic)}<b>${name}</b><small>${last ? 'zuletzt: ' + esc(last) : 'noch nicht gespielt'}</small></button>`;
-  const tip = homeTip();
+  const play = S.profile.goal === 'play' || S.profile.goal === 'bot';
+  const danger = h >= 18 && si.cur > 0 && !si.todayMet;
+  const tip = homeTipInfo();
+  const prof = curProf();
   return `
   <header class="topbar">
+    <button class="icon-btn avatar-btn" data-act="prof.open" aria-label="${esc(t('prof.aria', { name: profName(prof) }))}">${avatarHtml(prof)}</button>
     <div class="title home-title"><span class="eyebrow">${esc(greet)}</span><h1>Oche</h1></div>
-    <button class="icon-btn" data-act="nav" data-arg="settings" aria-label="Einstellungen">${icon('settings')}</button>
+    <button class="icon-btn" data-act="nav" data-arg="settings" aria-label="${esc(t('nav.settings'))}">${icon('settings')}</button>
   </header>
-  <div class="page">
+  <div class="page home">
     <div class="chip-row">
-      <span class="stat-chip streak ${si.cur ? '' : 'cold'}" title="Streak">${icon('flame')}${si.cur} ${si.cur === 1 ? 'Tag' : 'Tage'}</span>
-      <span class="stat-chip stars">${icon('star')}<span class="num" style="font-size:17px">${totalStars()}/${LEVELS.length * 3}</span></span>
-      <span class="stat-chip ${si.todayMet ? 'done' : ''}" title="Tagesziel">${ringSvg(prog)}Heute ${si.todayMet ? icon('check') : `<span class="num" style="font-size:17px">${ts.d || 0}/${goal}</span>`}</span>
+      <button class="stat-chip streak ${si.cur ? '' : 'cold'}" data-act="info" data-arg="streak" aria-label="${esc(t('chip.streak.aria', { n: si.cur }))}">${icon('flame')}${esc(t('chip.streak', { n: si.cur }))}</button>
+      <button class="stat-chip stars" data-act="info" data-arg="stars" aria-label="${esc(t('chip.stars.aria', { n: totalStars(), max: LEVELS.length * 3 }))}">${icon('star')}<span class="num">${totalStars()}</span></button>
+      <button class="stat-chip ${si.todayMet ? 'done' : ''}" data-act="info" data-arg="today" aria-label="${esc(t('chip.today.aria', { n: ts.d || 0, goal }))}">${ringSvg(prog)}<span>${esc(t('chip.today'))} ${si.todayMet ? icon('check') : `<span class="num">${ts.d || 0}/${goal}</span>`}</span></button>
     </div>
-    <section class="card hero-card">
-      <div class="lvl-badge ${boss ? 'boss' : ''}">${boss ? icon('crown') : n}</div>
-      <span class="eyebrow">${allDone ? 'Alle Level geschafft' : `Nächstes Level · Kapitel ${ch + 1}`}</span>
-      <h2>${allDone ? 'Bühnenreif' : `${n} · ${esc(boss ? L.title : TYPE_NAMES[L.type])}`}</h2>
-      <p>${allDone ? 'Hol dir die fehlenden Sterne oder spiel freies Training.' : esc(L.desc)}</p>
-      <button class="btn primary" data-act="openLevel" data-arg="${n}">${icon('play')}${passedCount() ? 'Weiter spielen' : 'Los geht\u2019s'}</button>
-    </section>
+    ${danger ? `<section class="card danger-card" role="status">${icon('flame')}<div><b>${esc(t('danger.title', { n: si.cur }))}</b><p>${esc(t('danger.text', { n: Math.max(0, goal - (ts.d || 0)) }))}</p></div></section>` : ''}
+    ${play ? quickPlayCard() : ''}
+    ${planCard()}
     ${installCard()}${backupCard()}
-    ${showPlacement ? `<section class="card tip-card">${icon('scale')}<div><p><b style="color:var(--chalk)">Schon erfahren?</b> Ein kurzer Einstufungstest (1 Leg 501 + 10 Darts auf D16) zeigt, ab welchem Level du einsteigen kannst.</p><button class="link-btn" data-act="setup" data-arg="placement">Einstufung starten ${icon('chev')}</button></div></section>` : ''}
-    <section class="card">
-      <span class="eyebrow">3-Dart-Schnitt · 30 Tage</span>
-      ${a != null ? `<div class="trend-row"><span class="big num">${fmt(a)}</span>${delta != null ? `<span class="pill ${delta >= 0 ? 'up' : 'down'}">${icon(delta >= 0 ? 'up' : 'down')}${delta >= 0 ? '+' : '−'}${fmt(Math.abs(delta))} ggü. Vormonat</span>` : ''}</div>${sparkline(series)}`
-        : `<p class="empty-note">Noch keine Aufnahmen. Sobald du Scoring-Level oder 501 spielst, siehst du hier deinen Schnitt.</p>`}
-    </section>
-    <div class="section-h"><h2>Schnellstart</h2></div>
+    ${levelCard()}
+    ${goalCard()}
+    <div class="section-h"><h2>${esc(t('home.modes'))}</h2></div>
     <div class="quick">
-      ${q('x01', 'target', '501', S.lastTrain.x01)}
-      ${q('doubles', 'ring', 'Doppel-Training', S.lastTrain.atc || S.lastTrain.drill)}
-      ${q('checkout', 'bolt', 'Checkout-Trainer', S.lastTrain.ladder || S.lastTrain.random)}
-      ${q('score100', 'chart', 'Scoring-Drill', S.lastTrain.score100)}
-      ${q('mp', 'users', 'Multiplayer', S.lastTrain.mp)}
-      ${q('bot', 'cpu', 'Gegen Bot', S.lastTrain.bot)}
+      ${modeTile('x01', 'x01', 'target', t('mode.x01'), S.lastTrain.x01, t('mode.x01.sub'))}
+      ${modeTile('mp', 'x01', 'users', t('mode.mp'), S.lastTrain.mp, t('mode.mp.sub'))}
+      ${modeTile('bot', 'x01', 'cpu', t('mode.bot'), S.lastTrain.bot, t('mode.bot.sub'))}
+      ${modeTile('doubles', 'atc', 'ring', t('mode.doubles'), S.lastTrain.atc || S.lastTrain.drill, t('mode.doubles.sub'))}
+      ${modeTile('checkout', 'atc', 'bolt', t('mode.checkout'), S.lastTrain.ladder || S.lastTrain.random, t('mode.checkout.sub'))}
+      ${modeTile('score100', 'train', 'chart', t('mode.score'), S.lastTrain.score100, t('mode.score.sub'))}
     </div>
-    <section class="card tip-card">${icon('info')}<p>${esc(tip)}</p></section>
+    ${!play ? quickPlayCard(true) : ''}
+    <section class="card trend-card">
+      <div class="card-h"><span class="eyebrow">${esc(t('home.trend'))}</span>${glossBtn('avg')}</div>
+      ${a != null ? `<div class="trend-row"><span class="big num">${fmt(a)}</span>${delta != null ? `<span class="pill ${delta >= 0 ? 'up' : 'down'}">${icon(delta >= 0 ? 'up' : 'down')}${delta >= 0 ? '+' : '−'}${fmt(Math.abs(delta))} ${esc(t('home.vsPrev'))}</span>` : ''}</div>${sparkline(dailyAvgSeries(30))}`
+        : `<div class="empty-inline">${chalkBoard()}<p class="empty-note">${esc(t('empty.trend'))}</p><button class="btn secondary small" data-act="setup" data-arg="x01">${icon('play')}${esc(t('empty.trend.btn'))}</button></div>`}
+    </section>
+    ${tip ? `<section class="card tip-card ${tip.fu ? 'coach fu' : ''}">${icon('info')}<div>${tip.fu ? `<span class="t">${esc(t('fu.title'))}</span>` : ''}<p>${esc(tip.text)}</p>${tip.fu ? `<button class="link-btn" data-act="tip.ok" data-arg="${esc(tip.id)}">${icon('check')}${esc(t('fu.ok'))}</button>` : tipBtn(tip.id)}</div></section>` : ''}
   </div>`;
 }
+function modeTile(arg, mc, ic, name, last, sub) {
+  return `<button class="mode-tile m-${mc}" data-act="setup" data-arg="${arg}"><span class="mt-ic">${icon(ic)}</span><b>${esc(name)}</b><small>${last ? esc(t('home.last', { v: last })) : esc(sub)}</small></button>`;
+}
+/* Nächstes Level (der Pfad ist Teil des Start-Screens, UX-04) */
+function levelCard() {
+  const n = currentLevel(), L = lvl(n), allDone = passedCount() >= LEVELS.length, boss = L.type === 'boss';
+  const p = lp(n) || {}, st = p.stars || 0;
+  const showPlacement = !S.profile.placement && passedCount() === 0;
+  return `<section class="card hero-card m-train">
+    <div class="lvl-badge ${boss ? 'boss' : ''}">${boss ? icon('crown') : n}</div>
+    <span class="eyebrow">${allDone ? esc(t('home.allDone')) : esc(t('home.next', { c: chapterOf(n) + 1, name: CHAPTERS[chapterOf(n)].name }))}</span>
+    <h2>${allDone ? esc(t('home.allDone.h')) : `${n} · ${esc(boss ? L.title : TYPE_NAMES[L.type])}`}</h2>
+    <p>${allDone ? esc(t('home.allDone.p')) : esc(L.desc)}</p>
+    ${!allDone && p.attempts ? `<div class="mini-stars" aria-label="${esc(t('home.starsAria', { n: st }))}">${starSvg(st >= 1)}${starSvg(st >= 2)}${starSvg(st >= 3)}<span class="faint">${esc(t('home.tries', { n: p.attempts }))}</span></div>` : ''}
+    <div class="btn-row hero-acts"><button class="btn primary" data-act="openLevel" data-arg="${n}">${icon('play')}${esc(passedCount() ? t('home.cont') : t('home.go'))}</button><button class="btn secondary" data-act="nav" data-arg="path">${icon('path')}${esc(t('home.path'))}</button></div>
+    ${showPlacement ? `<button class="link-btn" data-act="setup" data-arg="placement">${icon('scale')}${esc(t('home.placement'))}</button>` : ''}
+  </section>`;
+}
+/* „Schnell spielen“ (UX-04): letztes Match mit einem Tipp wiederholen */
+function quickPlayCard(compact) {
+  const lm = S.profile.lastMatch;
+  if (compact && !lm) return '';
+  const who = lm ? lm.players.map(p => p.k === 'me' ? meName() : p.k === 'prof' ? ((profById(p.pid) && profName(profById(p.pid))) || p.nm) : p.nm).join(' · ') : '';
+  return `<section class="card quick-play m-x01">
+    <div class="card-h"><span class="eyebrow">${icon('users')}${esc(t('qp.eyebrow'))}</span></div>
+    ${lm ? `<p class="qp-line"><b>${lm.start}</b> · ${esc(formatText({ fmt: lm.fmt, legs: lm.legs, sets: lm.sets }))}</p><p class="qp-who">${esc(who)}</p>` : `<p class="qp-who">${esc(t('qp.none'))}</p>`}
+    <div class="btn-row">${lm ? `<button class="btn primary" data-act="play.last">${icon('refresh')}${esc(t('qp.again'))}</button>` : ''}<button class="btn secondary" data-act="nav" data-arg="play" ${lm ? '' : 'style="grid-column:1/-1"'}>${icon('users')}${esc(lm ? t('qp.other') : t('qp.setup'))}</button></div>
+  </section>`;
+}
+AFTER.home = () => {
+  if (noIntro()) return;
+  const tip = homeTipInfo();
+  if (tip && !tip.fu && tipRefSet(tip.id)) commit();
+  homeIntro();
+};
 
 /* =========================================================
    LEVEL-PFAD
    ========================================================= */
 const STEP = 104;
+/* Pfad-Kapitel einklappbar (UX-19): offen ist das Kapitel des aktuellen Levels plus die selbst geöffneten */
+const pathOpen = new Set();
+let pathOpenFor = null;
 function nodeX(n, W) { const amp = Math.min(88, W / 2 - 64); return W / 2 + Math.sin(n * 1.05 + 0.4) * amp; }
 function viewPath() {
   const W = Math.min(480, $('#app').clientWidth || 390);
-  const cur = currentLevel();
+  const cur = currentLevel(), curCh = chapterOf(cur);
+  if (pathOpenFor !== PKEY + cur) { pathOpenFor = PKEY + cur; pathOpen.clear(); pathOpen.add(curCh); }
   const a = avgOf(periodSm(addDays(dayKey(), -29)));
   const si = streakInfo();
   let html = `
-  <header class="topbar"><div class="title"><span class="eyebrow">Dein Weg</span><h1>Level-Pfad</h1></div></header>
+  <header class="topbar"><button class="icon-btn" data-act="nav" data-arg="home" aria-label="${esc(t('back'))}">${icon('back')}</button><div class="title"><span class="eyebrow">${esc(t('path.eyebrow'))}</span><h1>${esc(t('path.title'))}</h1></div></header>
   <div class="path-head">
-    <span class="stat-chip streak ${si.cur ? '' : 'cold'}">${icon('flame')}${si.cur} ${si.cur === 1 ? 'Tag' : 'Tage'}</span>
-    <span class="stat-chip stars">${icon('star')}<span class="num" style="font-size:17px">${totalStars()} / ${LEVELS.length * 3}</span></span>
-    <span class="stat-chip">${icon('target', 'faint')}Ø&nbsp;<span class="num" style="font-size:17px">${a != null ? fmt(a) : '–'}</span></span>
+    <button class="stat-chip streak ${si.cur ? '' : 'cold'}" data-act="info" data-arg="streak">${icon('flame')}${esc(t('chip.streak', { n: si.cur }))}</button>
+    <button class="stat-chip stars" data-act="info" data-arg="stars">${icon('star')}<span class="num">${totalStars()} / ${LEVELS.length * 3}</span></button>
+    <span class="stat-chip">${icon('target', 'faint')}Ø&nbsp;<span class="num">${a != null ? fmt(a) : '–'}</span></span>
   </div>`;
   for (let c = 0; c < 6; c++) {
-    const from = c * 50 + 1, to = from + 49;
+    const from = c * 50 + 1, to = from + 49, open = pathOpen.has(c);
     let passed = 0;
     for (let n = from; n <= to; n++) if (isPassed(n)) passed++;
+    const head = `<button class="chapter ${open ? 'open' : ''} ${c === curCh ? 'cur' : ''}" style="--p:${(passed / 50 * 100).toFixed(0)}%" data-act="path.chap" data-arg="${c}" aria-expanded="${open}">
+        <span class="ch-no num">${String(c + 1).padStart(2, '0')}</span>
+        <span class="ch-tx"><b>${esc(CHAPTERS[c].name)}</b><small>${esc(CHAPTERS[c].sub)}</small><small class="ch-rec">${esc(t('path.rec', { a: Math.round(levelAvg(from)), from, to }))}</small></span>
+        <span class="ch-meta"><b class="num">${passed}/50</b>${icon(open ? 'up' : 'down')}</span>
+      </button>`;
+    if (!open) { html += `<section class="chap-wrap closed">${head}</section>`; continue; }
     const H = 50 * STEP + 40;
     const pos = [];
     for (let i = 0; i < 50; i++) { const n = from + i; pos.push({ n, x: nodeX(n, W), y: 60 + i * STEP }); }
@@ -288,16 +334,12 @@ function viewPath() {
     for (let i = 0; i < 49; i++) trail += `<path class="${isPassed(pos[i].n) ? 'done' : 'todo'}" d="${seg(pos[i], pos[i + 1])}"/>`;
     let nodes = '';
     for (const p of pos) nodes += nodeHtml(p, cur, W);
-    html += `<section class="chap-wrap">
-      <div class="chapter" style="--p:${(passed / 50 * 100).toFixed(0)}%">
-        <span class="ch-no num">${String(c + 1).padStart(2, '0')}</span>
-        <div><h2>${CHAPTERS[c].name}</h2><p>${CHAPTERS[c].sub}</p></div>
-        <div class="ch-meta"><b class="num">${passed}/50</b>Level</div>
-      </div>
+    html += `<section class="chap-wrap">${head}
       <div class="path" style="height:${H}px"><svg class="trail" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${trail}</svg>${nodes}</div>
     </section>`;
   }
-  html += `<p class="path-end">Level 300 ist das Ende des Pfads – danach zählen nur noch Sterne und Rekorde.</p>`;
+  html += `<p class="path-end">${esc(t('path.end'))}</p>
+  <button class="mine-btn" data-act="path.mine">${icon('target')}${esc(t('path.mine'))}</button>`;
   return html;
 }
 function nodeHtml(p, cur, W) {
@@ -306,7 +348,7 @@ function nodeHtml(p, cur, W) {
   const st = (lp(n) || {}).stars || 0;
   const cls = `node ${state}${boss ? ' boss' : ''}${big ? ' big' : ''}${p.x > W / 2 ? ' cta-left' : ''}`;
   const stars = `<div class="stars">${starSvg(st >= 1)}${starSvg(st >= 2)}${starSvg(st >= 3)}</div>`;
-  const label = `Level ${n}: ${L.title}${state === 'locked' ? ' (gesperrt)' : state === 'passed' ? ` (${st} Sterne)` : ' (aktuell)'}`;
+  const label = `Level ${n}: ${L.title}${state === 'locked' ? ' (gesperrt, Vorschau)' : state === 'passed' ? ` (${st} Sterne)` : ' (aktuell)'}`;
   let inner;
   if (boss) {
     inner = `${state === 'current' ? '<span class="spot"></span><span class="cta">Starten</span>' : ''}<div class="disc"><div class="boss-inner">${icon(state === 'locked' ? 'lock' : 'crown')}<span>${n}</span></div></div>${state === 'passed' ? stars : `<span class="tag">${big ? 'Kapitel-Boss' : 'Boss'}</span>`}`;
@@ -315,14 +357,14 @@ function nodeHtml(p, cur, W) {
   else inner = `<div class="disc">${n}</div>${stars}`;
   return `<div class="${cls}" id="node-${n}" style="left:${p.x.toFixed(1)}px;top:${p.y}px">${inner}<button class="hit" data-act="${state === 'locked' ? 'lockedLevel' : 'openLevel'}" data-arg="${n}" aria-label="${esc(label)}"></button></div>`;
 }
-AFTER.path = () => {
-  const el = $('#node-' + currentLevel());
-  if (el) {
-    const v = $('#view');
-    const top = el.getBoundingClientRect().top - v.getBoundingClientRect().top + v.scrollTop;
-    v.scrollTop = Math.max(0, top - v.clientHeight / 2);
-  }
-};
+function scrollToNode(n, smooth) {
+  const el = $('#node-' + n);
+  if (!el) return;
+  const v = $('#view');
+  const top = el.getBoundingClientRect().top - v.getBoundingClientRect().top + v.scrollTop;
+  v.scrollTo({ top: Math.max(0, top - v.clientHeight / 2), behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
+}
+AFTER.path = () => scrollToNode(currentLevel());
 
 /* =========================================================
    LEVEL-SHEET
@@ -367,7 +409,8 @@ function levelSheetHtml(n) {
     <ul class="crit">${[0, 1, 2].map(i => `<li class="${stars > i ? 'got' : ''}"><span class="st">${starSvg(true)}${starSvg(i >= 1)}${starSvg(i >= 2)}</span>${esc(critText(L.pass, i))}${i === 0 ? ' · bestanden' : ''}</li>`).join('')}</ul>
     <div class="tip-card" style="margin-bottom:16px">${icon('info')}<p>${esc(levelTip(n))}</p></div>
     <div class="stack">
-      <button class="btn primary" data-act="startLevel" data-arg="${n}">${icon('play')}${p.passed ? 'Nochmal spielen' : 'Starten'}</button>
+      ${isUnlocked(n) ? `<button class="btn primary" data-act="startLevel" data-arg="${n}">${icon('play')}${p.passed ? 'Nochmal spielen' : 'Starten'}</button>`
+        : `<p class="lock-note">${icon('lock')}${esc(t('path.locked', { n: currentLevel() }))}</p>`}
       <button class="btn ghost" data-act="closeSheet">Schließen</button>
     </div>`;
 }
@@ -375,6 +418,12 @@ function openLevel(n) {
   n = +n;
   if (!isUnlocked(n)) return;
   openSheet(levelSheetHtml(n), 'Level ' + n);
+}
+/* Gesperrtes Level: Vorschau statt nur Hinweis (UX-19) */
+function previewLevel(n) {
+  n = +n;
+  if (!Number.isInteger(n) || n < 1 || n > LEVELS.length) return;
+  openSheet(levelSheetHtml(n), t('path.preview', { n }));
 }
 
 /* =========================================================
@@ -398,21 +447,28 @@ function botBest() {
   return w + l ? `<span>${w}:${l}</span><em>Bilanz</em>` : '';
 }
 function recVal(key, f, lbl) { const r = S.records[key]; return r ? `<span>${esc(f(r.v))}</span><em>${lbl}</em>` : ''; }
+/* Training (UX-04): Level-Pfad oben, darunter die Drills in drei Abschnitten */
+const TRAIN_GROUPS = [['scoring', ['score100', 'warmup', 'placement']], ['finish', ['doubles', 'bobs', 'checkout']], ['head', ['quiz']]];
+const TRAIN_MC = { score100: 'train', warmup: 'train', placement: 'train', doubles: 'atc', bobs: 'atc', checkout: 'atc', quiz: 'train', x01: 'x01' };
 function viewTrain() {
-  const list = TRAIN.filter(t => trainFilter === 'all' || t.cat === trainFilter || (trainFilter === 'scoring' && t.cat === 'match'));
+  const n = currentLevel(), pc = passedCount();
+  const item = t0 => `<button class="train-item m-${TRAIN_MC[t0.id] || 'train'}" data-act="setup" data-arg="${t0.id}">
+        <span class="ti-icon">${icon(t0.icon)}</span>
+        <span class="ti-body"><b>${t0.name}</b><small>${t0.desc}</small></span>
+        <span class="ti-best"><span style="display:block">${t0.best()}</span>${icon('chev')}</span>
+      </button>`;
   return `
-  <header class="topbar"><div class="title"><span class="eyebrow">Freies Spiel ohne Level-Druck</span><h1>Training</h1></div></header>
+  <header class="topbar"><div class="title"><span class="eyebrow">${esc(t('train.eyebrow'))}</span><h1>${esc(t('train.title'))}</h1></div></header>
   <div class="page">
-    <div class="seg three" role="group" aria-label="Filter">
-      ${[['all', 'Alle'], ['scoring', 'Scoring'], ['finish', 'Finishing']].map(([k, l]) => `<button aria-pressed="${trainFilter === k}" data-act="trainFilter" data-arg="${k}">${l}</button>`).join('')}
-    </div>
-    <div class="train-list">
-      ${list.map(t => `<button class="train-item" data-act="setup" data-arg="${t.id}">
-        <span class="ti-icon">${icon(t.icon)}</span>
-        <span class="ti-body"><b>${t.name}</b><small>${t.desc}</small></span>
-        <span class="ti-best"><span style="display:block">${t.best()}</span>${icon('chev')}</span>
-      </button>`).join('')}
-    </div>
+    <button class="train-item path-item m-train" data-act="nav" data-arg="path">
+      <span class="ti-icon">${icon('path')}</span>
+      <span class="ti-body"><b>${esc(t('train.path'))}</b><small>${esc(t('train.path.sub', { n, p: pc }))}</small></span>
+      <span class="ti-best"><span style="display:block"><span>${pc}</span><em>${esc(t('train.path.done'))}</em></span>${icon('chev')}</span>
+    </button>
+    ${TRAIN_GROUPS.map(([g, ids]) => `<div class="section-h"><h2>${esc(t('train.g.' + g))}</h2></div>
+    <div class="train-list">${ids.map(id => item(TRAIN.find(x => x.id === id))).join('')}</div>`).join('')}
+    <div class="section-h"><h2>${esc(t('train.g.match'))}</h2></div>
+    <div class="train-list">${item(TRAIN.find(x => x.id === 'x01'))}</div>
   </div>`;
 }
 let SETUP = null;
@@ -424,6 +480,7 @@ function weakestDouble() {
 }
 function openSetup(id) {
   if (id === 'mp' || id === 'bot') { openMatchSetup(id); return; }
+  if (!TRAIN.some(x => x.id === id)) return;
   const defaults = {
     x01: { start: 501, input: S.profile.settings.defaultInput },
     doubles: { mode: 'atc', target: weakestDouble(), darts: 30 },
@@ -506,41 +563,17 @@ function viewSettings() {
   return `
   <header class="topbar">
     <button class="icon-btn" data-act="nav" data-arg="home" aria-label="Zurück">${icon('back')}</button>
-    <div class="title"><span class="eyebrow">Profil</span><h1>Einstellungen</h1></div>
+    <div class="title"><span class="eyebrow">${esc(t('set.eyebrow'))}</span><h1>Einstellungen</h1></div>
   </header>
-  <div class="page">
+  <div class="page settings">
+    <div class="set-group-h"><h2>${esc(t('set.g.profile'))}</h2></div>
     <section class="card">
       <label class="eyebrow" for="nameIn">Name (optional)</label>
       <input id="nameIn" type="text" maxlength="30" autocomplete="nickname" value="${esc(S.profile.name)}" placeholder="Wie soll dich die App nennen?">
-      <div class="set-row" style="margin-top:8px"><span>Rang</span><b class="num" style="font-size:20px">${rank(S.profile.xp)} · ${fmtI(S.profile.xp)} XP</b></div>
-      <div class="set-row"><span>Speicher</span>${syncBadge()}</div>
+      <div class="set-rank">${rankBar(S.profile.xp)}<span class="faint num">${fmtI(S.profile.xp)} XP</span></div>
+      <div class="set-row"><span>${esc(t('prof.title'))}<small class="set-sub">${esc(hasProfiles() ? t('prof.count', { n: PROF.list.length, name: profName(curProf()) }) : t('prof.none'))}</small></span><button class="btn secondary small" data-act="prof.open">${avatarHtml(curProf(), 'sm')}${esc(t('prof.manage'))}</button></div>
+      <div class="set-row"><span>Speicher${PKEY !== STORE_KEY ? `<small class="set-sub">${esc(t('prof.noCloud'))}</small>` : ''}</span>${syncBadge()}</div>
       ${IS_ARTIFACT ? '' : `<div class="set-row"><span>${esc(t('about.storage'))}</span><span class="store-info" id="storeInfo">…</span></div>`}
-    </section>
-    <section class="card set-card">
-      <span class="eyebrow">${esc(t('set.game'))}</span>
-      <div class="set-row"><span>${esc(t('set.input'))}</span>${segS('defaultInput', [['visit', 'Summe'], ['dart', 'Dart']])}</div>
-      <div class="set-row"><span>${esc(t('set.autoDart'))}<small class="set-sub">${esc(t('set.autoDart.sub'))}</small></span>${segS('autoDart', [[true, t('set.on')], [false, t('set.off')]])}</div>
-      <div class="set-row col"><span>${esc(t('set.dbl'))}<small class="set-sub">${esc(t('set.dbl.sub.' + (st.dblMode || 'exact')))}</small></span>${segS('dblMode', [['exact', t('set.dbl.exact')], ['co', t('set.dbl.co')], ['off', t('set.dbl.off')]])}</div>
-      <div class="set-row"><span>${esc(t('set.guests'))}<small class="set-sub">${esc(t('set.guests.sub'))}</small></span>${segS('askGuests', [[true, t('set.on')], [false, t('set.off')]])}</div>
-      <div class="set-row"><span>Checkout-Hilfe</span>${segS('checkoutHint', [[true, 'An'], [false, 'Aus']])}</div>
-      <div class="set-row"><span>Bull im Finish<small class="set-sub">„Vermeiden“ zeigt zuerst den Weg ohne Bull</small></span>${segS('bullFinish', [['normal', 'Normal'], ['avoid', 'Vermeiden']])}</div>
-    </section>
-    <section class="card set-card">
-      <span class="eyebrow">${esc(t('set.sound'))}</span>
-      ${hasTTS() ? `<div class="set-row col"><span>${esc(t('set.caller'))}<small class="set-sub">${esc(t('set.caller.sub'))}</small></span>${segS('caller', [['off', t('set.caller.off')], ['score', t('set.caller.score')], ['rest', t('set.caller.rest')]])}</div>
-      ${st.caller !== 'off' ? `<div class="set-row"><span>${esc(t('set.callerLang'))}</span>${segS('callerLang', [['de', 'Deutsch'], ['en', 'English']])}</div>
-      <div class="set-row voice-row"><label for="callerVoice">${esc(t('set.voice'))}</label><div class="voice-ctl">${voiceSelect(st)}<button class="btn secondary small" data-act="caller.test">${icon('play')}${esc(t('set.test'))}</button></div></div>` : ''}`
-      : `<div class="set-row"><span>${esc(t('set.caller'))}<small class="set-sub">${esc(t('set.caller.na'))}</small></span></div>`}
-      ${REC.on ? `<div class="set-row"><span>${esc(t('set.rec'))}<small class="set-sub">${esc(t('set.rec.sub', { n: REC.keys.size }))}</small></span><button class="btn secondary small" data-act="rec.open">${icon('mic')}${esc(t('rec.title'))}</button></div>` : ''}
-      <div class="set-row"><span>${esc(t('set.moments'))}<small class="set-sub">${esc(t('set.moments.sub'))}</small></span>${segS('moments', [[true, t('set.on')], [false, t('set.off')]])}</div>
-      <div class="set-row"><span>${esc(t('set.sfx'))}<small class="set-sub">${esc(t('set.sfx.sub'))}</small></span>${segS('sfx', [[true, t('set.on')], [false, t('set.off')]])}</div>
-    </section>
-    <section class="card set-card">
-      <span class="eyebrow">${esc(t('set.look'))}</span>
-      <div class="set-row"><span>Darstellung</span>${segS('theme', [['system', 'System'], ['light', 'Hell'], ['dark', 'Dunkel']])}</div>
-      <div class="set-row"><span>${esc(t('set.cb'))}<small class="set-sub">${esc(t('set.cb.sub'))}</small></span>${segS('cb', [[true, t('set.on')], [false, t('set.off')]])}</div>
-      <div class="set-row"><span>Tagesziel (Darts)</span>${segS('dailyGoal', [[100, '100'], [150, '150'], [250, '250']])}</div>
-      <div class="set-row"><span>${esc(t('set.wake'))}<small class="set-sub">${esc(wakeSupported() ? t('set.wake.sub') : t('set.wake.na'))}</small></span>${segS('wake', [[true, t('set.on')], [false, t('set.off')]])}</div>
     </section>
     <section class="card">
       <span class="eyebrow">Einstufung</span>
@@ -562,8 +595,39 @@ function viewSettings() {
         <button class="btn danger small" data-act="resetData">${esc(t('data.reset'))}</button>
       </div>
     </section>
-    <section class="card">
-      <div class="stack">
+    <div class="set-group-h"><h2>${esc(t('set.game'))}</h2></div>
+    <section class="card set-card">
+      <div class="set-row"><span>${esc(t('set.input'))}</span>${segS('defaultInput', [['visit', 'Summe'], ['dart', 'Dart']])}</div>
+      <div class="set-row"><span>${esc(t('set.autoDart'))}<small class="set-sub">${esc(t('set.autoDart.sub'))}</small></span>${segS('autoDart', [[true, t('set.on')], [false, t('set.off')]])}</div>
+      <div class="set-row col"><span>${esc(t('set.dbl'))}<small class="set-sub">${esc(t('set.dbl.sub.' + (st.dblMode || 'exact')))}</small></span>${segS('dblMode', [['exact', t('set.dbl.exact')], ['co', t('set.dbl.co')], ['off', t('set.dbl.off')]])}</div>
+      <div class="set-row"><span>${esc(t('set.guests'))}<small class="set-sub">${esc(t('set.guests.sub'))}</small></span>${segS('askGuests', [[true, t('set.on')], [false, t('set.off')]])}</div>
+      <div class="set-row"><span>Checkout-Hilfe</span>${segS('checkoutHint', [[true, 'An'], [false, 'Aus']])}</div>
+      <div class="set-row"><span>Bull im Finish<small class="set-sub">„Vermeiden“ zeigt zuerst den Weg ohne Bull</small></span>${segS('bullFinish', [['normal', 'Normal'], ['avoid', 'Vermeiden']])}</div>
+    </section>
+    <div class="set-group-h"><h2>${esc(t('set.g.sound'))}</h2></div>
+    <section class="card set-card">
+      ${hasTTS() ? `<div class="set-row col"><span>${esc(t('set.caller'))}<small class="set-sub">${esc(t('set.caller.sub'))}</small></span>${segS('caller', [['off', t('set.caller.off')], ['score', t('set.caller.score')], ['rest', t('set.caller.rest')]])}</div>
+      ${st.caller !== 'off' ? `<div class="set-row"><span>${esc(t('set.callerLang'))}</span>${segS('callerLang', [['de', 'Deutsch'], ['en', 'English']])}</div>
+      <div class="set-row voice-row"><label for="callerVoice">${esc(t('set.voice'))}</label><div class="voice-ctl">${voiceSelect(st)}<button class="btn secondary small" data-act="caller.test">${icon('play')}${esc(t('set.test'))}</button></div></div>` : ''}`
+      : `<div class="set-row"><span>${esc(t('set.caller'))}<small class="set-sub">${esc(t('set.caller.na'))}</small></span></div>`}
+      ${REC.on ? `<div class="set-row"><span>${esc(t('set.rec'))}<small class="set-sub">${esc(t('set.rec.sub', { n: REC.keys.size }))}</small></span><button class="btn secondary small" data-act="rec.open">${icon('mic')}${esc(t('rec.title'))}</button></div>` : ''}
+      <div class="set-row"><span>${esc(t('set.moments'))}<small class="set-sub">${esc(t('set.moments.sub'))}</small></span>${segS('moments', [[true, t('set.on')], [false, t('set.off')]])}</div>
+      <div class="set-row"><span>${esc(t('set.sfx'))}<small class="set-sub">${esc(t('set.sfx.sub'))}</small></span>${segS('sfx', [[true, t('set.on')], [false, t('set.off')]])}</div>
+      <div class="set-row"><span>${esc(t('set.wake'))}<small class="set-sub">${esc(wakeSupported() ? t('set.wake.sub') : t('set.wake.na'))}</small></span>${segS('wake', [[true, t('set.on')], [false, t('set.off')]])}</div>
+      ${typeof reminderRow === 'function' ? reminderRow() : ''}
+    </section>
+    <div class="set-group-h"><h2>${esc(t('set.look'))}</h2></div>
+    <section class="card set-card">
+      <div class="set-row"><span>Darstellung</span>${segS('theme', [['system', 'System'], ['light', 'Hell'], ['dark', 'Dunkel']])}</div>
+      <div class="set-row"><span>${esc(t('set.cb'))}<small class="set-sub">${esc(t('set.cb.sub'))}</small></span>${segS('cb', [[true, t('set.on')], [false, t('set.off')]])}</div>
+      <div class="set-row"><span>Tagesziel (Darts)</span>${segS('dailyGoal', [[100, '100'], [150, '150'], [250, '250']])}</div>
+    </section>
+    <div class="set-group-h"><h2>${esc(t('set.g.help'))}</h2></div>
+    <section class="card help-card">
+      <div class="help-list">
+        ${[['x01', 'target'], ['dq', 'ring'], ['match', 'users'], ['ranks', 'trophy'], ['gloss', 'info']].map(([k, ic]) => `<button class="help-row" data-act="help" data-arg="${k}">${icon(ic)}<span>${esc(t(k === 'gloss' ? 'help.gloss' : 'help.' + k))}</span>${icon('chev')}</button>`).join('')}
+      </div>
+      <div class="stack" style="margin-top:10px">
         <button class="btn ghost small" data-act="about">${icon('info')}${esc(t('about.title'))}</button>
         ${errLog().length ? `<button class="btn ghost small" data-act="copyErrlog">${esc(t('err.copy'))}</button>` : ''}
       </div>
@@ -584,7 +648,7 @@ AFTER.settings = () => {
   const vs = $('#callerVoice');
   if (vs) vs.addEventListener('change', () => { S.profile.settings.callerVoice = vs.value.slice(0, 200); commit(); });
   const n = $('#nameIn');
-  if (n) n.addEventListener('change', () => { S.profile.name = n.value.trim().slice(0, 30); commit(); toast('Name gespeichert'); });
+  if (n) n.addEventListener('change', () => { S.profile.name = n.value.trim().slice(0, 30); commit(); syncProfName(); toast('Name gespeichert'); });
 };
 function skipTo(start) {
   start = +start;

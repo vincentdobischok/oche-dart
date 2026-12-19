@@ -92,7 +92,12 @@ async function wakeSync() {
 
 /* ---------- T19: Änderungen aus anderen Tabs ---------- */
 window.addEventListener('storage', e => {
-  if (e.key !== STORE_KEY || e.newValue == null) return;
+  if (e.key === PROF_KEY) {   // Profil-Liste in einem anderen Tab geändert: Liste nachladen, eigenes Profil bleibt
+    loadProfiles(true);
+    if (!G && route !== 'game' && route !== 'result') render();
+    return;
+  }
+  if (e.key !== PKEY || e.newValue == null) return;
   let d;
   try { d = migrate(JSON.parse(e.newValue)); } catch (err) { return; }
   if (G || route === 'game' || route === 'result') {
@@ -122,7 +127,8 @@ function syncThemeColor() {
 }
 
 /* ---------- T7: Backup ---------- */
-const BAK_KEY = 'oche.v1.bak';
+const BAK_KEY = 'oche.v1.bak';   // Hauptprofil; weitere Profile: <Profil-Schlüssel>.bak
+const bakKey = () => PKEY + '.bak';
 const careerGames = () => S.sessions.length + Object.values(S.agg).reduce((a, g) => a + ((g.x && g.x.n) || 0), 0);
 function backupDone(msg) {
   S.profile.lastBackupAt = Date.now(); S.profile.backupN = careerGames();
@@ -131,18 +137,18 @@ function backupDone(msg) {
 }
 /* Datei speichern (PWA): ① Teilen-Menü mit Datei, ② Download über Blob-URL. → true | 'abort' | false
    Der Download-Code wird nur in die PWA-Variante gebaut (build.py entfernt die pwa-Marker im Artifact). */
-async function saveFile(name, txt, title) {
+async function saveFile(name, txt, title, mime = 'application/json') {
   /*<pwa>*/
   if (!IS_ARTIFACT) {
     try {
       if (typeof File === 'function' && navigator.canShare && navigator.share) {
-        const file = new File([txt], name, { type: 'application/json' });
+        const file = new File([txt], name, { type: mime });
         if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title }); return 'shared'; }
       }
     } catch (e) { if (e && e.name === 'AbortError') return 'abort'; /* NotAllowedError u. a.: nächsten Weg probieren */ }
     try {
       if ('download' in HTMLAnchorElement.prototype && window.URL && URL.createObjectURL) {
-        const url = URL.createObjectURL(new Blob([txt], { type: 'application/json' }));
+        const url = URL.createObjectURL(new Blob([txt], { type: mime }));
         const a = document.createElement('a');
         a.href = url; a.download = name; a.style.display = 'none';
         document.body.appendChild(a); a.click(); a.remove();
@@ -183,13 +189,13 @@ async function exportBackup() {
 let bakMem = null;   // Sicherung auch im Speicher: klappt das Schreiben nicht, darf „Rückgängig“ keinen älteren Stand holen
 function stashBackup() {
   bakMem = JSON.stringify(S);
-  try { localStorage.setItem(BAK_KEY, bakMem); return true; }
-  catch (e) { try { localStorage.removeItem(BAK_KEY); } catch (e2) { /* egal */ } return false; }
+  try { localStorage.setItem(bakKey(), bakMem); return true; }
+  catch (e) { try { localStorage.removeItem(bakKey()); } catch (e2) { /* egal */ } return false; }
 }
 function undoToast(msg) {
   toast(esc(msg), { label: t('data.undo'), fn: () => {
     let d = null;
-    try { d = JSON.parse(bakMem || localStorage.getItem(BAK_KEY) || 'null'); } catch (e) { d = null; }
+    try { d = JSON.parse(bakMem || localStorage.getItem(bakKey()) || 'null'); } catch (e) { d = null; }
     if (!d) return;
     S = migrate(d); compact(); S.resetAt = Date.now(); commit(); applyTheme(); render(); toast(t('data.undone'));
   } }, 8000);
@@ -223,7 +229,7 @@ async function resetAll() {
   const ok = await ask({ title: t('data.reset.title'), text: hasCloud() ? t('data.reset.text.cloud') : t('data.reset.text'), buttons: [{ label: t('cancel'), value: false, kind: 'primary' }, { label: t('data.reset.ok'), value: true, kind: 'danger' }] });
   if (!ok) return;
   stashBackup();
-  S = freshState(); S.resetAt = Date.now(); commit(); clearGame(); G = null; applyTheme(); go('home');
+  S = freshState(); S.profile.ob = 1; S.resetAt = Date.now(); commit(); clearGame(); G = null; applyTheme(); go('home');
   undoToast(t('data.resetDone'));
 }
 /* Erinnerung (nur PWA ohne Cloud): > 14 Tage und ≥ 10 Sessions seit dem letzten Backup */

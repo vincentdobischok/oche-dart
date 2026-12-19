@@ -15,6 +15,7 @@ function gameSnap() {
   o.def0 = G.ui.def0;
   if (G.ui.ask) o.ask = { ev: G.ui.ask.ev, cd: G.ui.ask.cd, entry: G.ui.ask.entry || '', pm: G.ui.ask.prevMult || 'S' };
   if (G.ui.big) o.big = 1;
+  if (PROF.cur !== 'main') o.pid = PROF.cur;
   return JSON.parse(JSON.stringify(o));
 }
 function saveGame() { try { localStorage.setItem(GAME_KEY, JSON.stringify(gameSnap())); } catch (e) { setStoreState('broken'); } }
@@ -132,7 +133,7 @@ function viewGame() {
   else zone = zoneVisit(as, ac, kind);
   const showTask = !(c.mode === 'x01');
   const html = `
-  <header class="topbar">
+  <header class="topbar ${modeCls(cfgMode(c))}">
     <button class="icon-btn" data-act="g.close" aria-label="Spiel abbrechen">${icon('close')}</button>
     <div class="title"><span class="eyebrow ${c.boss ? 'boss' : ''}">${esc(eyebrowOf(c))}</span><h1>${esc(title)}</h1></div>
     ${mic}
@@ -144,6 +145,7 @@ function viewGame() {
   return html;
 }
 AFTER.game = () => {
+  coachTour();
   if (isMatch()) { mpAfter(); const t = $('.flashable'); if (t) { t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop'); } return; }
   const mb = $('#mini-board');
   if (mb && G) {
@@ -189,7 +191,7 @@ function perVisitCells(arr, total, okFn) {
 }
 function taskCard(c, a) {
   const ac = a.c, as = a.st, p = ac.params, pass = ac.pass, s1 = pass ? pass.stars[0] : null;
-  let txt = '', gl = '', gv = '', cells = [], ml = '', mr = '';
+  let txt = '', gl = '', gv = '', cells = [], ml = '', mr = '', bar = '';
   const lpv = c.src === 'level' ? lp(c.n) : null;
   const bestR = lpv && lpv.best != null && !c.boss ? `Bestwert <b>${esc(metricLabel(c.pass, lpv.best))}</b>` : '';
   switch (ac.type) {
@@ -199,6 +201,7 @@ function taskCard(c, a) {
       gl = 'Punkte'; gv = `${cur}<small> / ${s1}</small>`;
       for (let i = 0; i < p.visits; i++) cells.push(i < as.visits.length ? (as.visits[i] >= s1 / p.visits ? 'ok' : 'bad') : i === as.visits.length ? 'now' : '');
       ml = `Aufnahme <b>${Math.min(as.visits.length + 1, p.visits)}</b> von ${p.visits}`; mr = bestR || `Noch <b>${Math.max(0, s1 - cur)}</b>`;
+      if (pass && pass.stars.length === 3) bar = ptsBar(cur, pass.stars);
       break;
     }
     case 'score_streak': {
@@ -314,9 +317,15 @@ function taskCard(c, a) {
   }
   return `<section class="task">${stageLine}
     <div class="row"><p>${txt}</p><div class="goal"><span class="eyebrow">${gl}</span><span class="num">${gv}</span></div></div>
-    ${cells.length ? turnsHtml(cells) : ''}
+    ${bar}${cells.length ? turnsHtml(cells) : ''}
     <div class="turns-meta"><span>${ml}</span><span>${mr}</span></div>
   </section>`;
+}
+/* Punkte-Balken mit Stern-Marken (UX-18) */
+function ptsBar(cur, stars) {
+  const max = Math.max(1, Math.round(stars[2] * 1.12)), pc = v => Math.min(100, v / max * 100).toFixed(1);
+  return `<div class="pts-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${stars[2]}" aria-valuenow="${cur}" aria-label="${esc(t('ux18.bar', { cur, a: stars[0], b: stars[1], c: stars[2] }))}">
+    <i class="fill" style="width:${pc(cur)}%"></i>${stars.map((v, k) => `<span class="mark ${cur >= v ? 'hit' : ''}" style="left:${pc(v)}%">${starSvg(cur >= v)}<small class="num">${v}</small></span>`).join('')}</div>`;
 }
 function visitThreshold(ac) {
   switch (ac.type) {
@@ -1075,7 +1084,7 @@ function viewResult() {
     sub = `Level ${c.n} · ${esc(c.title)}`;
   } else { cls = 'neutral'; ic = R.aborted ? 'close' : 'trophy'; h = R.aborted ? 'Beendet' : 'Fertig!'; }
   const recs = R.newRecords.map(r => `<div>${icon('trophy')}<span>${RECORDS[r.key].label}</span><div style="border:0;padding:0;display:block;text-align:right"><b>${esc(RECORDS[r.key].f(r.v))}</b><small>vorher ${esc(RECORDS[r.key].f(r.prev))}</small></div></div>`).join('');
-  const tips = R.tips.map(t => `<section class="card tip-card coach">${icon('info')}<div><span class="t">Coach</span><p>${esc(t.text)}</p></div></section>`).join('');
+  const tips = R.tips.map(x => `<section class="card tip-card coach">${icon('info')}<div><span class="t">Coach</span><p>${esc(x.text)}</p>${tipBtn(x.id)}</div></section>`).join('');
   const next = level && R.passed && c.n < LEVELS.length;
   const pl = R.placement;
   const plCard = pl ? `<section class="card"><span class="eyebrow">Einstufung</span><p style="font-size:15px;margin-bottom:12px">Mit Ø ${fmt(pl.avg)} passt dein Niveau zu <b>Level ${pl.start}</b>. Der Pfad startet trotzdem bei 1 – du kannst die leichteren Level überspringen.</p>
@@ -1089,19 +1098,23 @@ function viewResult() {
     actions = `<div class="btn-row"><button class="btn secondary" data-act="nav" data-arg="${c.mode === 'placement' ? 'home' : 'train'}">Fertig</button><button class="btn primary" data-act="res.again">${icon('refresh')}${c.mode === 'x01' ? 'Nächstes Leg' : 'Nochmal'}</button></div>`;
   }
   const fix = !R.aborted && R.game && R.game.events.length ? `<button class="btn ghost" data-act="res.fix">${icon('undo')}Letzte Eingabe korrigieren</button>` : '';
-  return `<div class="result">
+  const vals = R.st && R.st.log && Array.isArray(R.st.log.sv) ? R.st.log.sv.map(v => v.b ? -1 : v.s) : [];
+  const showV = !R.aborted && vals.length >= 3 && (c.type === 'leg' || c.type === 'score_total');
+  const share = R.aborted ? '' : (typeof shareBtn === 'function' ? shareBtn('res') : `<button class="btn ghost" data-act="share.copy" data-arg="res">${icon('copy')}${esc(t('share.copy'))}</button>`);
+  return `<div class="result ${modeCls(cfgMode(c))}">
     <div class="res-head">
       <div class="res-icon ${cls}">${icon(ic)}</div>
       <h1>${h}</h1><p>${sub}</p>
       ${level ? `<div class="big-stars" aria-label="${R.stars} von 3 Sternen">${starSvg(R.stars >= 1)}${starSvg(R.stars >= 2)}${starSvg(R.stars >= 3)}</div>` : ''}
-      <span class="pill brass">+${fmtI(R.xp)} XP · Rang ${rank(S.profile.xp)}</span>
+      <button class="pill brass" data-act="info" data-arg="xp">+${fmtI(R.xp)} XP · ${esc(rankInfo(S.profile.xp).name)}</button>
     </div>
     <div class="tiles">${resultTiles(R)}</div>
+    ${showV ? visitBars(vals) + coachLineHtml(coachLine(vals, c.type === 'leg')) : ''}
     ${c.mode === 'x01' || c.type === 'leg' ? finishCard(R.st && R.st.checked ? R.st.last : null) : ''}
     ${recs ? `<section class="card"><span class="eyebrow">Neuer Rekord</span><div class="rec-list">${recs}</div></section>` : ''}
     ${plCard}
     ${tips}
-    <div class="res-actions">${actions}${fix}</div>
+    <div class="res-actions">${actions}${share}${fix}</div>
   </div>`;
 }
 function resultFix() {
@@ -1109,6 +1122,7 @@ function resultFix() {
   if (!R || !R.game) return;
   S = migrate(JSON.parse(R.snapshot));
   commit();
+  for (const [k, raw] of (R.profUndo || [])) { try { if (raw == null) localStorage.removeItem(k); else localStorage.setItem(k, raw); } catch (e) { /* bleibt */ } }
   restoreGame(R.game);
   G.events.pop();
   replay(); saveGame();
@@ -1191,7 +1205,9 @@ function pickTips(c, R, sess) {
   for (const r of coachRules()) {
     if (res.length >= 2) break;
     if (S.tipsShown[r.id] && now - S.tipsShown[r.id] < 7 * 864e5) continue;
+    if (r.id === 't_26') { const k = res.findIndex(x => x.id === 'ctx26'); if (k >= 0) res.splice(k, 1); }
     S.tipsShown[r.id] = now;
+    if (!noIntro()) tipRefSet(r.id);   // F13: nach 14–21 Tagen nachfragen, ob es geholfen hat
     res.push(r);
   }
   if (!res.length && c.src === 'level' && !R.passed && !R.aborted) res.push({ id: 'type', text: TYPE_TIPS[c.ltype] });
