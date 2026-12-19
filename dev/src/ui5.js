@@ -4,7 +4,8 @@
 let statsTab = 'over';
 let statsMode = null;
 const MODE_NAMES = { x01: '501 / 301', level: 'Level', atc: 'Doppel-Runde', drill: 'Doppel-Drill', bobs: "Bob's 27", ladder: '121-Leiter', random: 'Checkout-Trainer',
-  score100: 'Scoring-Drill', quiz: 'Checkout-Quiz', warmup: 'Aufwärmen', placement: 'Einstufung', mp: 'Multiplayer', bot: 'Gegen Bot' };
+  score100: 'Scoring-Drill', quiz: 'Checkout-Quiz', warmup: 'Aufwärmen', placement: 'Einstufung', mp: 'Multiplayer', bot: 'Gegen Bot',
+  cricket: 'Cricket', clock: 'Around the Clock', halveit: 'Halve-It', shanghai: 'Shanghai', killer: 'Killer', konter: 'Konter-Check', droute: 'Doppel-Route' };
 const pctS = (v, d = 0) => v == null ? '–' : fmt(v, d) + '<small>%</small>';
 function statsTabs() {
   return `<div class="seg three tabs" role="tablist" aria-label="Statistik-Bereich">${[['over', 'Überblick'], ['modes', 'Pro Modus'], ['games', 'Spiele']].map(([k, l]) => `<button role="tab" aria-selected="${statsTab === k}" aria-pressed="${statsTab === k}" data-act="statsTab" data-arg="${k}">${l}</button>`).join('')}</div>`;
@@ -78,7 +79,7 @@ function matchTiles(d) {
     ['First 9', fmt(f9Of(s))], ['Doppelquote', pctS(dp && dp.p)], ['Legs gewonnen', `${s.legs}<small>/${s.legs + s.ll}</small>`], ['100+ / 140+ / 180', `${s.h100}/${s.h140}/${s.h180}`]];
 }
 function viewStatsModes() {
-  const data = MODE_GROUPS.map(g => ({ g, d: modeData(g.modes) }));
+  const data = MODE_GROUPS.concat(pGroups()).map(g => ({ g, d: modeData(g.modes) }));
   const has = data.filter(x => x.d.x.n > 0 || x.d.sm.d > 0);
   if (!has.length) return `<div class="page">${emptyState('Noch keine Spiele. Sobald du trainierst, ein Level oder ein Match spielst, erscheint hier jeder Modus mit eigenen Zahlen.', t('empty.stats.btn'), 'setup', 'x01')}</div>`;
   if (!statsMode || !has.some(x => x.g.id === statsMode)) statsMode = has[0].g.id;
@@ -94,6 +95,8 @@ function viewStatsModes() {
     const g = guestList();
     extra = g.length ? `<section class="card"><span class="eyebrow">Gäste · Du gegen …</span><table class="tbl"><thead><tr><th>Gast</th><th>Ø</th><th>Siege</th><th>Du</th></tr></thead><tbody>${g.map(nm => { const x = S.vs.guests[nm]; return `<tr><td>${esc(nm)}</td><td>${x.d ? fmt(x.p / x.d * 3) : '–'}</td><td>${x.w}/${x.n}</td><td>${x.hw}:${x.hl}</td></tr>`; }).join('')}</tbody></table></section>` : '';
   }
+  if (cur.g.extra) extra = cur.g.extra(cur.d) + extra;
+  if (cur.g.id === 'bot') extra += `<section class="card"><span class="eyebrow">${icon('ladder')}${esc(t('lad.title'))}</span><p class="muted" style="font-size:15px">${esc(t('lad.progress', { n: S.profile.lad || 0 }))}</p><button class="link-btn" data-act="lad.open">${icon('chev')}${esc(t('lad.toLadder'))}</button></section>`;
   const recent = cur.d.sess.slice(-8).reverse();
   return `<div class="page">${chips}
     <div class="tiles">${tiles}</div>
@@ -119,6 +122,7 @@ function visitChips(v) {
   return `<div class="vchips">${v.map(x => { const s = typeof x === 'number' ? x : (x.b ? -1 : x.s); return `<span class="${s < 0 ? 'b' : s >= 100 ? 'hi' : ''}">${s < 0 ? 'B' : s}</span>`; }).join('')}</div>`;
 }
 function gameDetailHtml(s) {
+  if (s.pg) return partyDetailHtml(s);
   const sm = s.sm, dp = dblPct(sm);
   const tiles = [['Ergebnis', esc(s.res.label || '–')], ['Darts', fmtI(sm.d)], ['3-Dart-Ø', fmt(avgOf(sm))], ['Doppelquote', dp ? `${fmt(dp.p, 0)}<small>% (${dp.h}/${dp.a})</small>` : '–']];
   if (sm.hf) tiles.push(['Finish', sm.hf]);

@@ -130,11 +130,12 @@ function viewStats() {
     </div>
     ${chanceNote()}
     <section class="card chart-card">
-      <span class="eyebrow">Doppel-Heatmap</span>
+      <div class="card-h"><span class="eyebrow">Doppel-Heatmap</span>${heatSeg()}</div>
       <svg class="heat-board" id="heat-board" role="img" aria-label="Doppel-Trefferquote auf dem Board"></svg>
       <div class="legend">0 %${['#4A3A22', '#6E5020', '#A0701F', '#D69A2A', '#F5C451'].map((c, i) => `<i style="background:${isLight() ? HEAT_LIGHT[i] : c}"></i>`).join('')}100 %<i class="nod"></i>&lt; 10 Würfe</div>
       <div class="heat-info" id="heat-info" aria-live="polite">Tippe auf ein Doppel</div>
-      ${dblListsHtml(sm)}
+      ${dblListsHtml(statsHeat === 'train' ? { dbl: routeTrainSm(sm) } : sm)}
+      ${trainNote(sm)}
     </section>
     ${calendarCard()}
     <section class="card chart-card"><span class="eyebrow">Checkout-Quote pro Woche (%)</span>${barChart(weeks, { fmtV: v => fmt(v, 0), labelEvery: nW > 8 ? 3 : 2 })}</section>
@@ -169,6 +170,7 @@ function recordsCard() {
   return `<section class="card"><span class="eyebrow">Rekorde</span>${keys.length ? `<div class="rec-list">${keys.map(k => `<div>${icon('trophy')}<span>${RECORDS[k].label}</span><div style="border:0;padding:0;display:block;text-align:right"><b>${esc(RECORDS[k].f(S.records[k].v))}</b><small>${fmtDate(S.records[k].ts)}</small></div></div>`).join('')}</div>` : '<p class="empty-note">Noch keine Rekorde – die kommen mit den ersten Legs und Drills.</p>'}</section>`;
 }
 AFTER.stats = () => {
+  pHeatAfter();
   const cal = $('#cal');
   if (cal) cal.addEventListener('click', e => {
     const c = e.target.closest('i[data-k]');
@@ -180,7 +182,9 @@ AFTER.stats = () => {
   const hb = $('#heat-board');
   if (hb) {
     const N = statsPeriod === '7' ? 7 : statsPeriod === '30' ? 30 : null;
-    const sm = periodSm(N ? addDays(dayKey(), -(N - 1)) : null);
+    const sm0 = periodSm(N ? addDays(dayKey(), -(N - 1)) : null);
+    // Phase D: „Training“ zeigt die Doppel-Route-Quote je Doppel – getrennt von der Match-Doppelquote
+    const sm = statsHeat === 'train' ? { dbl: routeTrainSm(sm0) } : sm0;
     const light = isLight();
     drawBoard(hb, {
       mode: 'heatmap', geometry: 'schematic', heat: heatData(sm),
@@ -416,7 +420,7 @@ const ACT = {
   'res.next': () => { const n = RES.cfg.n + 1; go('path'); setTimeout(() => openLevel(n), 60); },
   'res.fix': () => resultFix()
 };
-Object.assign(ACT, MP_ACT, STATS_ACT, SYS_ACT, AUDIO_ACT, PROF_ACT, C_ACT);   // ui3.js wird zuletzt eingebunden (siehe dev/tools/build.py)
+Object.assign(ACT, MP_ACT, STATS_ACT, SYS_ACT, AUDIO_ACT, PROF_ACT, C_ACT, D_ACT);   // ui3.js wird zuletzt eingebunden (siehe dev/tools/build.py)
 /* Long-Press-Zustand (Triple per Halten) */
 const LP_MS = 350, LP_MOVE = 10;
 let lpS = null, lpSuppress = 0;
@@ -501,6 +505,7 @@ document.addEventListener('keydown', e => {
     else if (e.key === 'Backspace') { cancelAsk(); e.preventDefault(); }
     return;
   }
+  if (isParty()) { pKey(e); return; }
   if (isMatch() && (G.ui.hold || G.cfg.players[G.st.cur].k === 'bot')) return;
   const a = active(G.st, G.cfg), kind = inputOf(a.c, a.st);
   if (kind === 'visit') {

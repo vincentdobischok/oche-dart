@@ -1,0 +1,850 @@
+/* =========================================================
+   PHASE D – SPIELMODI (Oberfläche)
+   Cricket, Around the Clock (Varianten), Halve-It, Shanghai, Killer, Konter-Check, Doppel-Route, Bot-Leiter.
+   Setup im Screen „Spielen“ (Modus-Leiste), Solo-Varianten auch unter „Training“.
+   Spiel-Screen, Bots, Ergebnis, Statistik je Modus/Variante, Hilfe & Regeln.
+   ========================================================= */
+Object.assign(I18N.de, {
+  'pm.cricket': 'Cricket', 'pm.clock': 'Around the Clock', 'pm.halveit': 'Halve-It', 'pm.shanghai': 'Shanghai', 'pm.killer': 'Killer',
+  'pm.konter': 'Konter-Check', 'pm.droute': 'Doppel-Route', 'pm.x01': 'X01', 'pm.botlad': 'Bot-Leiter', 'pm.party': 'Party & Spiele',
+  'pm.cricket.sub': '15–20 + Bull schließen', 'pm.clock.sub': '1 bis 20 der Reihe nach', 'pm.party.sub': 'Halve-It, Shanghai, Killer …',
+  'pm.halveit.sub': 'Ohne Treffer wird halbiert', 'pm.shanghai.sub': 'S + D + T = Sofortsieg', 'pm.konter.sub': 'Scoren, dann kontern',
+  'pm.droute.sub': 'Doppel-Ketten, 1 Dart je Doppel', 'pm.killer.sub': 'Leben nehmen über Doppel', 'pm.botlad.sub': '6 Gegner, Best of 5',
+  'pm.mode': 'Spielmodus', 'pm.opts': 'Regeln', 'pm.need': '{name}: {min}–{max} Spieler', 'pm.needMin': '{name}: mindestens {min} Spieler',
+  'pm.start': 'Spiel starten', 'pm.solo': 'Allein spielen',
+  'cr.v': 'Variante', 'cr.std': 'Standard', 'cr.ct': 'Cut-Throat', 'cr.rounds': 'Rundenlimit', 'cr.noLimit': 'Ohne',
+  'ck.v': 'Felder', 'ck.any': 'Einzel', 'ck.single': 'Nur Single', 'ck.double': 'Doppel', 'ck.triple': 'Triple',
+  'ck.order': 'Reihenfolge', 'ck.up': '1 → 20', 'ck.down': '20 → 1', 'ck.rnd': 'Zufällig', 'ck.bull': 'Bull am Ende', 'ck.skip': 'Treffer überspringen',
+  'ck.skip.hint': 'D zählt 2, T zählt 3 Felder weiter (nur bei „Einzel“).',
+  'sh.rounds': 'Runden', 'kl.lives': 'Leben', 'kl.nums': 'Die Zahlen werden beim Start zufällig verteilt.',
+  'ko.fmt': 'Spiel über', 'ko.rounds': 'Runden', 'ko.ft': 'First to', 'ko.n': 'Anzahl', 'ko.maxD': 'Darts pro Checkout (max.)',
+  'rt.tpl': 'Route', 'rt.std': 'A/B wechselnd', 'rt.own': 'Eigene', 'rt.rounds': 'Runden', 'rt.ownHint': 'Tippe Doppel in der Reihenfolge der Route (max. 6).',
+  'rt.clear': 'Leeren', 'rt.ownEmpty': 'Eigene Route: erst Doppel antippen', 'hv.targets': 'Ziele',
+  'on': 'An', 'off': 'Aus', 'st.start': 'Anwurf',
+  'p.round': 'Runde {r}', 'p.roundOf': 'Runde {r}/{n}', 'p.restMiss': 'Rest daneben', 'p.restMiss.aria': 'Übrige Darts dieser Aufnahme als daneben eintragen',
+  'p.miss': 'Daneben', 'p.other': 'Daneben / andere', 'p.target': 'Ziel', 'p.score': 'Punkte', 'p.done': 'durch',
+  'p.botAim': 'zielt auf {t}', 'p.botReady': 'macht sich bereit …', 'p.turn': 'Jetzt wirft', 'p.last': '{name}: {darts}',
+  'p.mpr': 'MPR', 'p.closed': '{n}/7 zu', 'p.lives': '{n} Leben', 'p.lives.one': '1 Leben', 'p.lives.other': '{n} Leben', 'p.killer': 'Killer', 'p.out': 'raus',
+  'p.own': 'Deine Zahl', 'p.becomeKiller': 'Triff D{n}, um Killer zu werden', 'p.hunt': 'Triff die Doppel der Gegner',
+  'p.ko.score': 'Scoring-Aufnahme', 'p.ko.scoreSub': 'So viele Punkte wie möglich – damit muss {name} kontern',
+  'p.ko.check': 'Checke {n}', 'p.ko.from': 'Score von {name}', 'p.ko.dartsLeft': 'noch {n} Darts', 'p.ko.checked': 'gecheckt in {n} Darts',
+  'p.ko.capped': '{s} gekappt auf {n}', 'p.sum': 'Summe', 'p.dart': 'Dart für Dart',
+  'p.sh.hint': 'Single + Double + Triple = Shanghai', 'p.hv.half': 'halbiert', 'p.dbl': 'Doppel', 'p.single': 'Single',
+  'p.route': 'Route {r}', 'p.mark1': '1 Mark', 'p.mark2': '2 Marks', 'p.mark3': 'geschlossen',
+  'news.modes': 'Neue Spielmodi', 'news.modes.sub': ' – Cricket, Around the Clock, Halve-It, Shanghai und Killer, mit Gästen, Profilen und Bots.',
+  'news.train': 'Konter-Check & Doppel-Route', 'news.train.sub': ' – Checkouts unter Druck und Doppel-Routen; Trainingswerte bleiben getrennt von deiner Match-Statistik.',
+  'news.lad': 'Bot-Leiter', 'news.lad.sub': ' – sechs Bots, Stufe für Stufe stärker.',
+  'pr.won': 'Gewonnen!', 'pr.wins': '{name} gewinnt', 'pr.draw': 'Unentschieden', 'pr.share': '{name} gewinnen gemeinsam', 'pr.done': 'Fertig!', 'pr.ab': 'Beendet',
+  'pr.table': 'Endstand', 'pr.again': 'Nochmal', 'pr.rematch': 'Revanche', 'pr.new': 'Neues Spiel', 'pr.home': 'Zur Startseite',
+  'pr.note': 'Diese Werte zählen nur für diesen Modus – 3-Dart-Ø und Doppelquote aus X01 bleiben unberührt.',
+  'pl.win': 'Sieg', 'pl.lose': 'Niederlage · {name} gewinnt', 'pl.draw': 'Unentschieden', 'pl.loseN': 'Niederlage · {name} gewinnen', 'pl.ab': 'abgebrochen',
+  'lad.title': 'Bot-Leiter', 'lad.intro': 'Sechs Gegner, jeder ein Stück stärker. Schlag sie nacheinander – jeweils Best of 5 Legs, 501 Double-Out.',
+  'lad.go': 'Herausfordern', 'lad.again': 'Nochmal', 'lad.beaten': 'geschlagen', 'lad.next': 'nächster Gegner', 'lad.locked': 'gesperrt',
+  'lad.done': 'Alle sechs geschlagen – du bist oben angekommen.', 'lad.up': 'Stufe {n} geschafft!', 'lad.upNext': 'Nächster Gegner: {name}',
+  'lad.toLadder': 'Zur Bot-Leiter', 'lad.stage': 'Bot-Leiter · Stufe {n}', 'lad.progress': '{n}/6 geschlagen',
+  'lad.s1': 'Wirft locker, Doppel wackeln', 'lad.s2': 'Solide 20er, nervös auf Doppel', 'lad.s3': 'Konstanter Scorer',
+  'lad.s4': 'Stark auf den Doppeln', 'lad.s5': 'Viele 100er, kühl im Finish', 'lad.s6': 'Fast fehlerfrei',
+  'train.g.modes': 'Spielmodi solo',
+  'st.heat.match': 'Spiel', 'st.heat.train': 'Training', 'st.heat.trainNote': 'Doppel-Route (Trainingswert, getrennt von der Match-Doppelquote): {v}',
+  'st.var': 'Variante', 'st.games': 'Spiele', 'st.wins': 'Siege', 'st.winRate': 'Siegquote', 'st.perNum': 'Trefferquote pro Zahl',
+  'st.perDbl': 'Trefferquote pro Doppel', 'st.coRange': 'Checkout-Quote nach Bereich', 'st.hvTargets': 'Treffer-Runden je Ziel',
+  'help.cricket': 'Regeln Cricket', 'help.clock': 'Regeln Around the Clock', 'help.halveit': 'Regeln Halve-It', 'help.shanghai': 'Regeln Shanghai',
+  'help.killer': 'Regeln Killer', 'help.konter': 'Regeln Konter-Check', 'help.droute': 'Regeln Doppel-Route', 'help.botlad': 'Bot-Leiter',
+  'help.cricket.p': 'Gespielt wird auf 15, 16, 17, 18, 19, 20 und Bull. Single = 1 Mark, Double = 2, Triple = 3; Single-Bull 1, Bull 2.\nMit 3 Marks ist eine Zahl geschlossen. Weitere Treffer darauf bringen Punkte (Wert der Zahl, Bull 25), solange mindestens ein Gegner sie noch offen hat.\nStandard: Die Punkte bekommst du selbst. Es gewinnt, wer alle Zahlen geschlossen hat und mindestens so viele Punkte hat wie jeder Gegner.\nCut-Throat: Die Punkte bekommen die Gegner, die die Zahl noch offen haben. Es gewinnt, wer alles geschlossen hat und höchstens so viele Punkte hat wie jeder Gegner.\nRundenlimit: Danach entscheiden die Punkte (Cut-Throat: die wenigsten), bei Gleichstand die Marks, sonst unentschieden.\nMPR = Marks pro Runde (3 Darts). Gezählt werden Marks, die schließen oder punkten.',
+  'help.clock.p': 'Die Zahlen 1 bis 20 der Reihe nach treffen (oder 20 → 1 oder zufällig), optional am Ende das Bull. Pro Aufnahme 3 Darts.\nEinzel: Jedes Feld der Zahl zählt (Single, Double, Triple). Nur Single: nur die Single-Felder. Doppel: nur das Doppel der Zahl, am Ende das Bull (50). Triple: nur das Triple, am Ende das Bull (50).\nTreffer überspringen (nur Einzel): Double bringt 2, Triple 3 Felder weiter – über das Bull hinaus springt man nie.\nMit mehreren Spielern gewinnt, wer zuerst durch ist. Allein zählt die Anzahl Darts.',
+  'help.halveit.p': 'Neun Runden mit festen Zielen: 15, 16, beliebiges Doppel, 17, 18, beliebiges Triple, 19, 20, Bull.\nJeder Treffer aufs Ziel zählt seinen Wert (Double doppelt, Triple dreifach; Single-Bull 25, Bull 50). Alle starten bei 0.\nTriffst du in einer Aufnahme das Ziel kein einziges Mal, wird dein Stand halbiert (ungerade Zahlen aufgerundet).\nNach der Bull-Runde gewinnt der höchste Stand; Gleichstand = unentschieden.',
+  'help.shanghai.p': 'In Runde 1 zählt nur die 1, in Runde 2 nur die 2 und so weiter (7, 10 oder 20 Runden).\nSingle zählt den Wert, Double doppelt, Triple dreifach.\nShanghai: Single, Double und Triple der Rundenzahl in einer Aufnahme – das gewinnt sofort.\nSonst gewinnt nach der letzten Runde der höchste Stand; Gleichstand = unentschieden.',
+  'help.killer.p': 'Jeder bekommt zufällig eine eigene Zahl (1–20) und 3 oder 5 Leben. Es zählen nur Doppel.\nTriffst du das Doppel deiner Zahl, wirst du Killer.\nAls Killer nimmt jedes Doppel einer gegnerischen Zahl diesem Spieler ein Leben. Triffst du als Killer dein eigenes Doppel, verlierst du selbst ein Leben.\nWer keine Leben mehr hat, ist raus. Wer als Letzter übrig ist, gewinnt.\nKiller wird mit vielen Hausregeln gespielt; Oche nutzt diese gängige Grundform.',
+  'help.konter.p': 'Jede Runde hat zwei Teile. Zuerst wirft jeder eine Aufnahme auf Punkte – so hoch wie möglich.\nDann checkt jeder den Score seines Nachfolgers mit Double-Out: Spieler 1 den von Spieler 2, Spieler 2 den von Spieler 3 … der Letzte den von Spieler 1 (zu zweit über Kreuz).\nIst der Score über 170 oder nicht checkbar (z. B. 169, 168, 166, 165, 163, 162, 159), gilt der nächste checkbare Wert darunter. Unter 2 gilt 2.\nGeworfen wird Aufnahme um Aufnahme, Dart für Dart. Bust: Der Rest bleibt wie vor der Aufnahme. Nach jedem Durchgang bekommt, wer gecheckt hat, 1 Punkt – bei mehreren der mit den wenigsten Darts, bei Gleichstand alle. Nach der Höchstzahl Darts ohne Check gibt es keinen Punkt.\nGespielt wird über N Runden (meiste Punkte gewinnt) oder First to N Punkte. Die Checkout-Hilfe zeigt den Profi-Weg und eine Alternative.',
+  'help.droute.p': 'Pro Aufnahme ein Dart auf jedes Doppel der Route – zum Beispiel D20, D10, D5. Standard: Runde A D20 → D10 → D5, Runde B D16 → D8 → D4, abwechselnd.\nJeder Treffer bringt 1 Punkt. Eingabe je Dart: Doppel, Single oder daneben (Single zählt nur für die Statistik).\nNach den Runden gewinnt, wer die meisten Punkte hat. Eigene Routen: beliebige Doppel inkl. Bull, 1 bis 6 Darts.\nDie Trefferquote pro Doppel erscheint als Trainingswert in der Doppel-Heatmap (Umschalter „Training“) – getrennt von deiner Match-Doppelquote.',
+  'help.botlad.p': 'Sechs erfundene Gegner mit steigender Stärke. Jedes Duell ist ein Match über Best of 5 Legs, 501 Double-Out.\nGewinnst du, ist der nächste Gegner frei. Geschlagene Gegner kannst du jederzeit erneut fordern.\nDie Bots werfen jeden Dart auf echter Board-Geometrie, kalibriert auf Schnitt und Doppelquote.'
+});
+
+const isParty = () => !!G && G.cfg.type === 'party';
+const pmName = m => t('pm.' + m);
+/* Titel einer Party-Konfiguration (Modus + Variante) */
+function partyTitle(mode, P) {
+  const n = pmName(mode);
+  switch (mode) {
+    case 'cricket': return `${n} · ${t(P.v === 'ct' ? 'cr.ct' : 'cr.std')}`;
+    case 'clock': return `${n} · ${t('ck.' + P.v)}`;
+    case 'shanghai': return `${n} · ${P.rounds} ${t('sh.rounds')}`;
+    case 'konter': return `${n} · ${P.fmt === 'ft' ? t('ko.ft') + ' ' + P.n : P.n + ' ' + t('ko.rounds')}`;
+    case 'droute': return `${n} · ${P.routes.map(r => r.map(tokLabel).join('→')).join(' / ')}`.slice(0, 80);
+  }
+  return n;
+}
+function partyVariant(c) {
+  const P = c.params;
+  switch (c.mode) {
+    case 'cricket': return t(P.v === 'ct' ? 'cr.ct' : 'cr.std') + (P.rounds ? ` · ${P.rounds} ${t('sh.rounds')}` : '');
+    case 'clock': return [t('ck.' + P.v), t('ck.' + P.order), P.bull ? 'Bull' : '', P.skip ? t('ck.skip') : ''].filter(Boolean).join(' · ');
+    case 'shanghai': return `${P.rounds} ${t('sh.rounds')}`;
+    case 'killer': return t('p.lives', { n: P.lives });
+    case 'konter': return `${P.fmt === 'ft' ? t('ko.ft') + ' ' + P.n : P.n + ' ' + t('ko.rounds')} · max. ${P.maxD} Darts`;
+    case 'droute': return P.routes.map(r => r.map(tokLabel).join('→')).join(' / ');
+  }
+  return '';
+}
+const pmCls = m => modeCls(m);
+
+/* ---------- Setup („Spielen“) ---------- */
+const GM_LIST = ['x01', 'cricket', 'clock', 'halveit', 'shanghai', 'killer', 'konter', 'droute', 'botlad'];
+function poDefaults() {
+  return { cricket: { v: 'std', rounds: 20 }, clock: { v: 'any', order: 'up', bull: 'on', skip: 'off' }, halveit: {}, shanghai: { rounds: 7 }, killer: { lives: 3 },
+    konter: { fmt: 'rounds', n: 10, maxD: 9 }, droute: { tpl: 'std', rounds: 10, own: [] } };
+}
+function gmRow() {
+  const gm = MPS.gm || 'x01';
+  const ic = { x01: 'target', botlad: 'ladder' };
+  return `<div class="gm-row" role="group" aria-label="${esc(t('pm.mode'))}">${GM_LIST.map(m => `<button class="gm-chip ${pmCls(m === 'x01' ? 'x01' : m)}" aria-pressed="${gm === m}" data-act="mp.gm" data-arg="${m}">${icon(ic[m] || PARTY_META[m].icon)}<span>${esc(pmName(m))}</span></button>`).join('')}</div>`;
+}
+function poSeg(key, options) {
+  const cur = MPS.po[MPS.gm][key];
+  return `<div class="seg ${options.length === 3 ? 'three' : options.length === 4 ? 'four' : ''} big" role="group">${options.map(([v, l]) => `<button aria-pressed="${String(cur) === String(v)}" data-act="pm.opt" data-arg="${key}=${v}">${esc(l)}</button>`).join('')}</div>`;
+}
+function partyOptsCard() {
+  const gm = MPS.gm, o = MPS.po[gm];
+  let f = '';
+  switch (gm) {
+    case 'cricket':
+      f = `<div class="field"><span class="eyebrow">${esc(t('cr.v'))}</span>${poSeg('v', [['std', t('cr.std')], ['ct', t('cr.ct')]])}</div>
+        <div class="field"><span class="eyebrow">${esc(t('cr.rounds'))}</span>${poSeg('rounds', [[15, '15'], [20, '20'], [25, '25'], [0, t('cr.noLimit')]])}</div>`;
+      break;
+    case 'clock':
+      f = `<div class="field"><span class="eyebrow">${esc(t('ck.v'))}</span>${poSeg('v', [['any', t('ck.any')], ['single', t('ck.single')], ['double', t('ck.double')], ['triple', t('ck.triple')]])}</div>
+        <div class="field"><span class="eyebrow">${esc(t('ck.order'))}</span>${poSeg('order', [['up', t('ck.up')], ['down', t('ck.down')], ['rnd', t('ck.rnd')]])}</div>
+        <div class="field two"><div><span class="eyebrow">${esc(t('ck.bull'))}</span>${poSeg('bull', [['on', t('on')], ['off', t('off')]])}</div>
+        <div><span class="eyebrow">${esc(t('ck.skip'))}</span>${o.v === 'any' ? poSeg('skip', [['off', t('off')], ['on', t('on')]]) : `<p class="faint po-note">${esc(t('ck.skip.hint'))}</p>`}</div></div>`;
+      break;
+    case 'halveit':
+      f = `<div class="field"><span class="eyebrow">${esc(t('hv.targets'))}</span><div class="tg-chips">${HALVE_T.map(x => `<span>${esc(halveLabel(x))}</span>`).join('')}</div></div>`;
+      break;
+    case 'shanghai':
+      f = `<div class="field"><span class="eyebrow">${esc(t('sh.rounds'))}</span>${poSeg('rounds', [[7, '1–7'], [10, '1–10'], [20, '1–20']])}</div>`;
+      break;
+    case 'killer':
+      f = `<div class="field"><span class="eyebrow">${esc(t('kl.lives'))}</span>${poSeg('lives', [[3, '3'], [5, '5']])}</div><p class="faint po-note">${esc(t('kl.nums'))}</p>`;
+      break;
+    case 'konter':
+      f = `<div class="field"><span class="eyebrow">${esc(t('ko.fmt'))}</span>${poSeg('fmt', [['rounds', t('ko.rounds')], ['ft', t('ko.ft')]])}${poSeg('n', o.fmt === 'ft' ? [[3, '3'], [5, '5'], [7, '7']] : [[5, '5'], [10, '10'], [15, '15']])}</div>
+        <div class="field"><span class="eyebrow">${esc(t('ko.maxD'))}</span>${poSeg('maxD', [[6, '6'], [9, '9'], [12, '12']])}</div>`;
+      break;
+    case 'droute': {
+      const own = o.own || [];
+      f = `<div class="field"><span class="eyebrow">${esc(t('rt.tpl'))}</span>${poSeg('tpl', [['std', t('rt.std')], ['d18', 'D18→D9'], ['d12', 'D12→D6→D3'], ['own', t('rt.own')]])}</div>
+        ${o.tpl === 'own' ? `<div class="field"><p class="faint po-note">${esc(t('rt.ownHint'))}</p>
+          <div class="rt-own" aria-live="polite">${own.length ? own.map(tokLabel).map(esc).join(' → ') : '–'}${own.length ? ` <button class="link-btn" data-act="pm.rtClear">${icon('close')}${esc(t('rt.clear'))}</button>` : ''}</div>
+          <div class="dbl-grid">${ALL_DOUBLES.map(d => `<button data-act="pm.rtAdd" data-arg="${d}" ${own.length >= ROUTE_MAX ? 'disabled' : ''}>${d === 'BULL' ? 'Bull' : d.slice(1)}</button>`).join('')}</div></div>` : ''}
+        <div class="field"><span class="eyebrow">${esc(t('rt.rounds'))}</span>${poSeg('rounds', [[5, '5'], [10, '10'], [20, '20']])}</div>`;
+      break;
+    }
+  }
+  const n = MPS.players.length;
+  const st = n > 1 ? `<div class="field"><span class="eyebrow">${esc(t('st.start'))}</span>${mpSeg('startMode', [['rnd', t('mp.st.rndShort')], ['fix', t('mp.st.fixShort')], ['bull', t('mp.st.bullShort')]])}</div>` : '';
+  return `<section class="card ${pmCls(gm)} po-card"><div class="card-h"><span class="eyebrow">${icon(PARTY_META[gm].icon)}${esc(t('pm.opts'))}</span><button class="link-btn" data-act="help" data-arg="${gm}">${icon('info')}${esc(t('help.eyebrow'))}</button></div>${f}${st}</section>`;
+}
+const halveLabel = x => x === 'D' ? 'Doppel' : x === 'T' ? 'Triple' : x === 'B' ? 'Bull' : x;
+function partyWhy() {
+  const gm = MPS.gm, n = MPS.players.length, mn = PM_MIN[gm], mx = pmMax(gm);
+  if (n < mn || n > mx) return mx >= 8 ? t('pm.needMin', { name: pmName(gm), min: mn }) : t('pm.need', { name: pmName(gm), min: mn, max: mx });
+  if (gm === 'droute' && MPS.po.droute.tpl === 'own' && !(MPS.po.droute.own || []).length) return t('rt.ownEmpty');
+  return '';
+}
+function partyFoot() {
+  const why = partyWhy(), n = MPS.players.length;
+  return `<div class="play-foot">
+    <p class="pf-sum">${esc(pmName(MPS.gm))} · ${esc(partyVariant({ mode: MPS.gm, params: partyParams(MPS.gm, poToParams(), Math.max(1, n)) }))}<br><span class="faint">${n === 1 ? esc(t('pm.solo')) : esc(n + ' Spieler')}</span></p>
+    <button class="btn primary ${pmCls(MPS.gm)}" data-act="mp.start" ${why ? 'disabled aria-describedby="pfWhy"' : ''}>${icon('play')}${esc(n === 1 ? t('pm.solo') : t('pm.start'))}</button>
+    ${why ? `<p class="pf-why" id="pfWhy">${esc(why)}</p>` : ''}
+  </div>`;
+}
+/* Entwurf → Parameter (partyParams prüft alles) */
+function poToParams() {
+  const gm = MPS.gm, o = MPS.po[gm] || {};
+  switch (gm) {
+    case 'clock': return { v: o.v, order: o.order, bull: o.bull !== 'off', skip: o.skip === 'on' };
+    case 'droute': return { tpl: o.tpl, rounds: o.rounds, routes: o.tpl === 'own' ? [o.own || []] : null };
+    default: return { ...o };
+  }
+}
+function startPartyFromSetup(first) {
+  const s = MPS, gm = s.gm, n = s.players.length;
+  const why = partyWhy();
+  if (why) { toast(esc(why)); return; }
+  if (s.startMode === 'bull' && first == null && n > 1) { openBullSheet(); return; }
+  const players = s.players.map(p => {
+    if (p.k === 'bot') { const cb = calibrateBot(p.avg, p.dq); return { nm: p.nm, k: 'bot', avg: p.avg, dq: p.dq, my: p.my, sig: cb.sig, sigD: cb.sigD }; }
+    return p.k === 'prof' ? { nm: p.nm, k: 'prof', pid: p.pid } : { nm: p.nm, k: p.k };
+  });
+  const now = Date.now();
+  for (const p of s.players) if (p.k === 'guest' && S.vs.guests[p.nm]) S.vs.guests[p.nm].ts = now;
+  const P = poToParams();
+  P.first = first != null ? clamp(+first, 0, n - 1) : s.startMode === 'rnd' ? Math.floor(Math.random() * n) : 0;
+  startGame(partyCfg(gm, players, P));
+}
+/* Aus Start-Kacheln/Training: Spielen-Screen mit Modus öffnen (solo = nur du) */
+function openPartySetup(gm, solo) {
+  if (!MPS) openMatchSetup('mp', true);
+  if (gm === 'party') gm = 'halveit';
+  if (!GM_LIST.includes(gm)) gm = 'x01';
+  MPS.gm = gm;
+  if (!MPS.po) MPS.po = poDefaults();
+  if (gm === 'botlad' && MPS.vs !== 'bot') { MPS.vs = 'bot'; MPS.players = [{ nm: meName(), k: 'me' }, mkBotPlayer(lastBotAvg(), null, false)]; }
+  if (solo) { MPS.vs = 'mp'; MPS.players = [{ nm: meName(), k: 'me' }]; }
+  closeLayer(); go('play');
+}
+function poGuard() {
+  if (!MPS.po) MPS.po = poDefaults();
+  if (!MPS.gm) MPS.gm = 'x01';
+}
+
+/* ---------- Bot-Leiter (D3) ---------- */
+const BOT_LADDER = [
+  { nm: 'Kalle Kreide', avg: 32, dq: 12 }, { nm: 'Mira Messing', avg: 42, dq: 17 }, { nm: 'Udo Umlauf', avg: 52, dq: 22 },
+  { nm: 'Fenja Flight', avg: 62, dq: 30 }, { nm: 'Bruno Bogey', avg: 75, dq: 35 }, { nm: 'Lotte Lichtwurf', avg: 90, dq: 42 }
+];
+function ladderCard() {
+  const lad = S.profile.lad || 0;
+  const rows = BOT_LADDER.map((b, i) => {
+    const beaten = i < lad, next = i === lad, locked = i > lad;
+    return `<li class="lad-row ${beaten ? 'beaten' : next ? 'next' : 'locked'}">
+      <span class="lad-n num">${i + 1}</span>
+      <span class="lad-b"><b>${esc(b.nm)}</b><small>Ø ${b.avg} · Doppel ${b.dq} % · ${esc(t('lad.s' + (i + 1)))}</small></span>
+      ${locked ? `<span class="lad-st">${icon('lock')}<span class="sr">${esc(t('lad.locked'))}</span></span>`
+        : `<button class="btn ${next ? 'primary' : 'secondary'} small" data-act="lad.go" data-arg="${i}" aria-label="${esc((next ? t('lad.go') : t('lad.again')) + ': ' + b.nm)}">${beaten ? icon('check') : icon('play')}${esc(next ? t('lad.go') : t('lad.again'))}</button>`}
+    </li>`;
+  }).join('');
+  return `<section class="card m-x01 lad-card"><div class="card-h"><span class="eyebrow">${icon('ladder')}${esc(t('lad.title'))}</span><span class="pill brass">${esc(t('lad.progress', { n: lad }))}</span></div>
+    <p class="muted lad-intro">${esc(lad >= 6 ? t('lad.done') : t('lad.intro'))}</p><ol class="lad-list">${rows}</ol>
+    <button class="link-btn" data-act="help" data-arg="botlad">${icon('info')}${esc(t('help.botlad'))}</button></section>`;
+}
+function startLadder(i) {
+  const b = BOT_LADDER[i];
+  if (!b || i > (S.profile.lad || 0)) return;
+  const cb = calibrateBot(b.avg, b.dq);
+  const players = [{ nm: meName(), k: 'me' }, { nm: b.nm, k: 'bot', avg: b.avg, dq: b.dq, my: false, sig: cb.sig, sigD: cb.sigD }];
+  startGame({ src: 'free', mode: 'bot', type: 'match', free: true, lad: i, title: t('lad.stage', { n: i + 1 }), players,
+    params: { start: 501, dOut: true, dIn: false, fmt: 'bo', legs: 5, sets: 0, first: Math.floor(Math.random() * 2), input: 'visit' } });
+}
+function ladResultHtml(R) {
+  const c = R.cfg;
+  if (c.lad == null || R.aborted) return '';
+  const lad = S.profile.lad || 0, nx = BOT_LADDER[lad];
+  return `<section class="card m-x01 lad-res">${icon('ladder')}<div><b>${esc(R.ladUp ? t('lad.up', { n: c.lad + 1 }) : t('lad.progress', { n: lad }))}</b>
+    <p class="muted">${esc(lad >= 6 ? t('lad.done') : t('lad.upNext', { name: nx.nm }))}</p>
+    <button class="link-btn" data-act="lad.open">${icon('chev')}${esc(t('lad.toLadder'))}</button></div></section>`;
+}
+
+/* Gespeicherte Party-Konfiguration prüfen (Spieler wie im Match, Parameter über partyParams) */
+function cleanPartyCfg(c) {
+  if (!isObj(c) || !PARTY_MODES.includes(c.mode) || !Array.isArray(c.players) || !isObj(c.params)) return null;
+  const n = c.players.length;
+  if (n < PM_MIN[c.mode] || n > pmMax(c.mode)) return null;
+  const players = c.players.map(p => {
+    if (!isObj(p)) return null;
+    let k = ['me', 'guest', 'bot', 'prof'].includes(p.k) ? p.k : 'guest';
+    if (k === 'prof' && (typeof p.pid !== 'string' || !PROF_ID_RE.test(p.pid))) k = 'guest';
+    const o = { nm: cleanName(p.nm) || 'Spieler', k };
+    if (k === 'prof') o.pid = p.pid;
+    if (k === 'bot') {
+      o.avg = clamp(num(p.avg, 60), BOT_MIN_AVG, BOT_MAX_AVG); o.dq = clamp(num(p.dq, botDqFor(o.avg)), 3, 60); o.my = !!p.my;
+      o.sig = clamp(num(p.sig, 20), 1, 400); o.sigD = clamp(num(p.sigD, 15), 1, 200);
+    }
+    return o;
+  });
+  if (players.some(p => !p) || players.filter(p => p.k === 'me').length !== 1) return null;
+  return partyCfg(c.mode, players, c.params);
+}
+
+/* ---------- Spiel-Screen ---------- */
+function pEyebrow(c, st) {
+  const P = c.params;
+  switch (c.mode) {
+    case 'cricket': return P.rounds ? t('p.roundOf', { r: Math.min(st.rnd, P.rounds), n: P.rounds }) : t('p.round', { r: st.rnd });
+    case 'halveit': return t('p.roundOf', { r: Math.min(st.rnd, 9), n: 9 });
+    case 'shanghai': return t('p.roundOf', { r: Math.min(st.rnd, P.rounds), n: P.rounds });
+    case 'konter': return P.fmt === 'ft' ? `${t('p.round', { r: st.rnd })} · ${t('ko.ft')} ${P.n}` : t('p.roundOf', { r: Math.min(st.rnd, P.n), n: P.n });
+    case 'droute': return t('p.roundOf', { r: Math.min(st.rnd, P.rounds), n: P.rounds });
+  }
+  return partyVariant(c);
+}
+const ckLabel = (v, n) => n === 25 ? 'Bull' : ({ any: '', single: 'S', double: 'D', triple: 'T' }[v] || '') + n;
+function pCard(c, st, i) {
+  const P = c.params;
+  switch (c.mode) {
+    case 'cricket': return { main: st.pts[i], sub: `${t('p.closed', { n: CR_T.filter(x => st.mk[i][x] >= 3).length })} · ${t('p.mpr')} ${fmt(PR.cricket.value(st, c, i), 2)}` };
+    case 'clock': { const t0 = P.seq[Math.min(st.prog[i], P.seq.length - 1)]; return { main: st.prog[i] >= P.seq.length ? icon('check') : esc(ckLabel(P.v, t0)), sub: `${st.prog[i]}/${P.seq.length} · ${st.pd[i]} Darts` }; }
+    case 'halveit': case 'shanghai': case 'droute': return { main: st.sc[i], sub: `${st.pd[i]} Darts` };
+    case 'killer': return { main: P.nums[i], sub: st.out[i] ? t('p.out') : `${st.kil[i] ? t('p.killer') + ' · ' : ''}${t('p.lives', { n: st.lv[i] })}` };
+    case 'konter': {
+      const sub = st.ph === 'check' ? (st.ok[i] != null ? t('p.ko.checked', { n: st.ok[i] }) : `${t('p.ko.check', { n: st.rem[i] })}`) : (st.hist.some(h => h.pi === i && h.rnd === st.rnd && h.ph === 'score') ? `${st.ss[i]}` : '–');
+      return { main: st.pts[i], sub };
+    }
+  }
+  return { main: '', sub: '' };
+}
+function pSlots(n, vis, marks) {
+  let h = `<div class="darts p-slots" style="--n:${n}" aria-label="Darts dieser Aufnahme">`;
+  for (let i = 0; i < n; i++) {
+    const tk = vis[i];
+    if (tk) h += segHtml(tk, 'dart-slot' + (marks && marks[i] ? ' ' + marks[i] : ''));
+    else h += `<div class="dart-slot empty ${i === vis.length ? 'active' : ''}">${marks && marks.lbl ? esc(marks.lbl[i] || '–') : '–'}</div>`;
+  }
+  return h + '</div>';
+}
+function crMarkSvg(m) {
+  if (!m) return '';
+  const p = m >= 1 ? '<path d="M5 15L15 5"/>' : '';
+  const x = m >= 2 ? '<path d="M5 5L15 15"/>' : '';
+  const o = m >= 3 ? '<circle cx="10" cy="10" r="8.2"/>' : '';
+  return `<svg class="mk" viewBox="0 0 20 20" aria-hidden="true">${p}${x}${o}</svg>`;
+}
+function pPanel(c, st, cur) {
+  const P = c.params, pcs = playerColors(c.players);
+  switch (c.mode) {
+    case 'cricket': {
+      const head = c.players.map((p, i) => `<th scope="col" class="pc${pcs[i]} ${i === cur ? 'on' : ''}"><i class="pdot-s" aria-hidden="true"></i><span>${esc(p.nm)}</span></th>`).join('');
+      const rows = CR_T.map(tg => {
+        const dead = c.players.every((p, i) => st.mk[i][tg] >= 3);
+        return `<tr class="${dead ? 'dead' : ''}"><th scope="row" class="num">${tg === 25 ? 'Bull' : tg}</th>${c.players.map((p, i) => { const m = st.mk[i][tg]; return `<td class="m${m} ${i === cur ? 'on' : ''}" aria-label="${esc(p.nm)} ${tg === 25 ? 'Bull' : tg}: ${esc(m ? t('p.mark' + m) : '0')}">${crMarkSvg(m)}</td>`; }).join('')}</tr>`;
+      }).join('');
+      return `<div class="cr-wrap"><table class="cr-tbl ${c.players.length > 3 ? 'many' : ''}"><thead><tr><th></th>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+    }
+    case 'clock': {
+      const i0 = Math.min(st.prog[cur], P.seq.length - 1), tg = P.seq[i0];
+      const track = P.seq.map((x, k) => `<i class="${k < st.prog[cur] ? 'ok' : k === st.prog[cur] ? 'now' : ''}">${x === 25 ? 'B' : x}</i>`).join('');
+      return `<div class="p-target"><span class="eyebrow">${esc(t('p.target'))}</span><b class="num">${esc(ckLabel(P.v, tg))}</b><small>${esc(t('ck.' + P.v))}</small></div><div class="ck-track" aria-hidden="true">${track}</div>`;
+    }
+    case 'halveit': {
+      const tg = PR.halveit.tgt(st, c);
+      return `<div class="p-target"><span class="eyebrow">${esc(t('p.target'))}</span><b class="num">${esc(halveLabel(tg))}</b><small>${esc(t('help.halveit').replace('Regeln ', ''))}</small></div>
+        <div class="tg-chips">${HALVE_T.map((x, k) => `<span class="${k + 1 < st.rnd ? 'done' : k + 1 === st.rnd ? 'now' : ''}">${esc(halveLabel(x))}</span>`).join('')}</div>`;
+    }
+    case 'shanghai': return `<div class="p-target"><span class="eyebrow">${esc(t('p.target'))}</span><b class="num">${Math.min(st.rnd, P.rounds)}</b><small>${esc(t('p.sh.hint'))}</small></div>`;
+    case 'killer': {
+      const own = P.nums[cur];
+      return `<div class="p-target"><span class="eyebrow">${esc(t('p.own'))}</span><b class="num">${own}</b><small>${esc(st.kil[cur] ? t('p.hunt') : t('p.becomeKiller', { n: own }))}</small></div>`;
+    }
+    case 'konter': {
+      if (st.ph === 'score') {
+        const prev = c.players[(cur - 1 + c.players.length) % c.players.length];
+        return `<div class="p-target ko"><span class="eyebrow">${esc(t('p.ko.score'))}</span><small>${esc(t('p.ko.scoreSub', { name: prev.nm }))}</small></div>`;
+      }
+      const from = c.players[(cur + 1) % c.players.length], rem = st.rem[cur];
+      const left = Math.min(3 - st.vis.length, P.maxD - st.cd[cur]);
+      const sug = S.profile.settings.checkoutHint ? suggestion(rem, Math.max(1, left)) : null;
+      const capped = st.ss[(cur + 1) % c.players.length] !== st.tg[cur] ? ` · ${t('p.ko.capped', { s: st.ss[(cur + 1) % c.players.length], n: st.tg[cur] })}` : '';
+      return `<div class="p-target ko"><span class="eyebrow">${esc(t('p.ko.check', { n: st.tg[cur] }))} · ${esc(t('p.ko.from', { name: from.nm }))}${esc(capped)}</span><b class="num rest-n">${rem}</b><small>${esc(t('p.ko.dartsLeft', { n: P.maxD - st.cd[cur] }))}</small></div>${coHtml(sug)}`;
+    }
+    case 'droute': {
+      const r = PR.droute.route(st, c), ri = (st.rnd - 1) % P.routes.length;
+      const chips = r.map((d, k) => { const g = st.vis[k]; const cls = g ? (g === d ? 'ok' : 'bad') : k === st.vis.length ? 'now' : ''; return `<span class="${cls}">${esc(tokLabel(d))}${g ? (g === d ? icon('check') : icon('close')) : ''}</span>`; }).join(`<i aria-hidden="true">→</i>`);
+      return `<div class="p-target"><span class="eyebrow">${esc(P.routes.length > 1 ? t('p.route', { r: 'AB'[ri] }) : t('rt.tpl'))}</span><div class="rt-chips">${chips}</div></div>`;
+    }
+  }
+  return '';
+}
+/* Eingabe-Deck je Modus */
+function pDeckKind(c, st, cur) {
+  switch (c.mode) {
+    case 'cricket': return 'cricket';
+    case 'clock': return 'sdt';
+    case 'shanghai': return 'sdt';
+    case 'halveit': { const tg = PR.halveit.tgt(st, c); return tg === 'D' || tg === 'T' ? 'full' : 'sdt'; }
+    case 'killer': return 'killer';
+    case 'konter': return st.ph === 'score' && st.vis.length === 0 && G.ui.pv === 'visit' ? 'visit' : 'full';
+    case 'droute': return 'route';
+  }
+  return 'full';
+}
+function pTargetNum(c, st, cur) {
+  switch (c.mode) {
+    case 'clock': return c.params.seq[Math.min(st.prog[cur], c.params.seq.length - 1)];
+    case 'shanghai': return Math.min(st.rnd, 20);
+    case 'halveit': { const tg = PR.halveit.tgt(st, c); return tg === 'B' ? 25 : +tg; }
+    case 'droute': { const d = PR.droute.route(st, c)[st.vis.length] || 'D20'; return d === 'BULL' ? 25 : +d.slice(1); }
+  }
+  return 20;
+}
+function pDeck(c, st, cur) {
+  const kind = pDeckKind(c, st, cur), dpv = PR[c.mode].dpv(st, c, cur), left = dpv - st.vis.length;
+  const undo = `<button class="key ghost" data-act="g.undo" aria-label="Rückgängig" aria-keyshortcuts="Backspace">${icon('undo')} Undo</button>`;
+  const restMiss = `<button class="key ghost" data-act="p.miss" aria-label="${esc(t('p.restMiss.aria'))}" ${left > 0 && left < dpv ? '' : 'disabled'}>${esc(t('p.restMiss'))}</button>`;
+  const row2 = `<div class="p-row2">${undo}${restMiss}</div>`;
+  const big = (cols, btns) => `<div class="deck p-deck"><div class="big-keys" style="--cols:${cols}">${btns}</div>${row2}</div>`;
+  const sk = (tok, cls, main, sub) => `<button class="key ${cls}" data-act="p.seg" data-arg="${tok}">${main}<small>${esc(sub)}</small></button>`;
+  const inpSeg = c.mode === 'konter' && st.ph === 'score' && st.vis.length === 0
+    ? `<div class="seg" role="group" aria-label="Eingabemodus"><button aria-pressed="${G.ui.pv === 'visit'}" data-act="p.inp" data-arg="visit">${esc(t('p.sum'))}</button><button aria-pressed="${G.ui.pv !== 'visit'}" data-act="p.inp" data-arg="dart">${esc(t('p.dart'))}</button></div>` : '';
+  if (kind === 'sdt' || kind === 'route') {
+    const n = pTargetNum(c, st, cur);
+    if (n === 25) return big(3, sk('MISS', 'k-miss', '0', t('p.miss')) + sk('25', '', '25', 'Single-Bull') + sk('BULL', 'k-hit', 'Bull', '50'));
+    if (kind === 'route') return big(3, sk('MISS', 'k-miss', icon('close'), t('p.miss')) + sk('S' + n, '', n, t('p.single')) + sk('D' + n, 'k-hit', 'D' + n, t('p.dbl')));
+    return big(4, sk('MISS', 'k-miss', '0', t('p.miss')) + sk('S' + n, '', 'S' + n, 'Single') + sk('D' + n, 'k-d', 'D' + n, 'Double') + sk('T' + n, 'k-t', 'T' + n, 'Triple'));
+  }
+  if (kind === 'killer') {
+    const P = c.params, pcs = playerColors(c.players);
+    const keys = c.players.map((p, i) => `<button class="key kl-key pc${pcs[i]} ${st.out[i] ? 'out' : ''}" data-act="p.seg" data-arg="D${P.nums[i]}" ${st.out[i] ? 'disabled' : ''} aria-label="D${P.nums[i]} – ${esc(p.nm)}">D${P.nums[i]}<small>${esc(p.nm)}</small></button>`).join('');
+    return `<div class="deck p-deck"><div class="big-keys kl-keys" style="--cols:${c.players.length > 4 ? 3 : 2}">${keys}<button class="key k-miss" data-act="p.seg" data-arg="MISS">0<small>${esc(t('p.other'))}</small></button></div>${row2}</div>`;
+  }
+  if (kind === 'cricket') {
+    const m = G.ui.mult, lt = G.ui.lpT && G.ui.lpT.until > performance.now() ? G.ui.lpT.n : 0;
+    const nums = [20, 19, 18, 17, 16, 15].map(n => `<button class="key n${n === lt ? ' lp-t" data-lp="T' + n : ''}" data-act="g.num" data-arg="${n}">${n}</button>`).join('');
+    return `<div class="deck p-deck"><div class="mult-row" role="group" aria-label="Multiplikator">
+        <button class="s" aria-pressed="${m === 'S'}" data-act="g.mult" data-arg="S" aria-keyshortcuts="S">Single</button>
+        <button class="d" aria-pressed="${m === 'D'}" data-act="g.mult" data-arg="D" aria-keyshortcuts="D">Double</button>
+        <button class="t" aria-pressed="${m === 'T'}" data-act="g.mult" data-arg="T" aria-keyshortcuts="T">Triple</button></div>
+      <div class="keys cr-keys" data-mult="${m}">${nums}<button class="key" data-act="g.tok" data-arg="25">25</button><button class="key" data-act="g.tok" data-arg="BULL">Bull</button><button class="key ghost miss wide" data-act="g.tok" data-arg="MISS">${esc(t('p.other'))}</button></div>${row2}</div>`;
+  }
+  if (kind === 'visit') {
+    const e = G.ui.entry;
+    const del = e ? `<button class="key ghost del" data-act="g.del" aria-label="Ziffer löschen" aria-keyshortcuts="Backspace">${icon('backspace')}</button>` : `<button class="key ghost del" data-act="g.undo" aria-label="Rückgängig" aria-keyshortcuts="Backspace">${icon('undo')}</button>`;
+    return `<div class="deck p-deck">${inpSeg}<div class="p-entry ${G.ui.err ? 'shake' : ''}" aria-live="polite"><span class="eyebrow">${esc(t('p.ko.score'))}</span><span class="num ${e ? '' : 'ph'}">${e || '0'}</span>${G.ui.err ? `<span class="hint bad">${esc(G.ui.err)}</span>` : ''}</div>
+      <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button class="key n" data-act="g.digit" data-arg="${d}" aria-keyshortcuts="${d}">${d}</button>`).join('')}${del}
+      <button class="key n" data-act="g.digit" data-arg="0" aria-keyshortcuts="0">0</button><button class="key ok" data-act="g.ok" aria-label="Aufnahme bestätigen" aria-keyshortcuts="Enter">${icon('check')}</button></div></div>`;
+  }
+  // Volle Tastatur (S/D/T + 1–20 + 25/Bull/Miss), lang drücken = Triple
+  const m = G.ui.mult, lt = G.ui.lpT && G.ui.lpT.until > performance.now() ? G.ui.lpT.n : 0;
+  const fav = c.mode === 'konter' && st.ph === 'check' ? (() => { const s = suggestion(st.rem[cur], Math.max(1, Math.min(3 - st.vis.length, c.params.maxD - st.cd[cur]))); return s.route ? s.route.slice(0, s.now).map(segNum).filter(Boolean) : []; })() : [];
+  const keys = Array.from({ length: 20 }, (_, i) => i + 1).map(n => `<button class="key n ${fav.includes(n) ? 'fav' : ''}${n === lt ? ' lp-t" data-lp="T' + n : ''}" data-act="g.num" data-arg="${n}">${n}</button>`).join('');
+  return `<div class="deck p-deck">${inpSeg}<div class="mult-row" role="group" aria-label="Multiplikator">
+      <button class="s" aria-pressed="${m === 'S'}" data-act="g.mult" data-arg="S" aria-keyshortcuts="S">Single</button>
+      <button class="d" aria-pressed="${m === 'D'}" data-act="g.mult" data-arg="D" aria-keyshortcuts="D">Double</button>
+      <button class="t" aria-pressed="${m === 'T'}" data-act="g.mult" data-arg="T" aria-keyshortcuts="T">Triple</button></div>
+    <div class="keys" data-mult="${m}">${keys}<button class="key" data-act="g.tok" data-arg="25">25</button><button class="key" data-act="g.tok" data-arg="BULL">Bull</button><button class="key ghost miss" data-act="g.tok" data-arg="MISS">Miss</button>${undo.replace('class="key ghost"', 'class="key ghost wide"')}</div></div>`;
+}
+function pLastLine(c, st) {
+  const h = st.lastV;
+  if (!h) return '<div class="last-visit"></div>';
+  const p = c.players[h.pi];
+  let extra = '';
+  if (c.mode === 'halveit') extra = h.half ? ` · ${t('p.hv.half')} → ${h.sc}` : h.pts ? ` · +${h.pts}` : '';
+  if (c.mode === 'konter' && h.ph === 'score' && h.g.length) extra = ` · ${h.s}`;
+  if (c.mode === 'konter' && h.ph === 'check') extra = h.ok ? ` · ${t('tf.check')}` : ` · ${h.rem}`;
+  const darts = h.g.length ? h.g.map(tokLabel).join(' ') : String(h.s);
+  return `<div class="last-visit">${esc(p.nm)}: <b>${esc(darts)}</b>${esc(extra)}</div>`;
+}
+function viewParty() {
+  const c = G.cfg, st = G.st, hold = G.ui.hold;
+  if (!G.ui.pv) G.ui.pv = S.profile.settings.defaultInput === 'dart' ? 'dart' : 'visit';
+  const cur = hold ? hold.pi : st.cur, pl = c.players[cur];
+  const botTurn = !st.done && (!!hold || pl.k === 'bot');
+  const pcs = playerColors(c.players), n = c.players.length;
+  const cards = c.players.map((p, i) => {
+    const k = pCard(c, st, i), on = i === cur && !st.done;
+    return `<div class="pcard pc${pcs[i]} ${on ? 'on' : ''} ${p.k} ${st.out[i] ? 'out' : ''} ${st.win && st.win.includes(i) ? 'win' : ''}" ${on ? 'aria-current="true"' : ''}>
+      <span class="pn">${p.k === 'bot' ? icon('cpu') : ''}<span class="pn-t">${esc(p.nm)}</span></span>
+      <span class="pr num">${k.main}</span><span class="pm">${esc(k.sub)}</span></div>`;
+  }).join('');
+  const turnKey = cur + '|' + st.rnd + '|' + (hold ? 'h' : '');
+  const turnIn = G.ui.turnKey !== turnKey && !hold;
+  G.ui.turnKey = turnKey;
+  const dpv = PR[c.mode].dpv(st, c, cur);
+  let zone;
+  if (botTurn) {
+    const g = hold ? hold.g : st.vis;
+    const marks = matchMarks(hold ? hold.g.length : st.vis.length);
+    const status = hold ? (hold.g.length ? hold.g.map(tokLabel).join(' · ') : String(hold.s)) : (G.ui.aim ? t('p.botAim', { t: tokLabel(G.ui.aim) }) : t('p.botReady'));
+    zone = `<div class="pzone bot ${turnIn ? 'turn-in' : ''}">
+      <div class="now-throw pc${pcs[cur]}"><span class="eyebrow">${esc(t('p.turn'))}</span><b>${esc(pl.nm)}</b></div>
+      <div class="botzone"><svg class="mini-board" id="mini-board" data-marks='${JSON.stringify(marks)}' aria-label="Treffer des Bots"></svg>
+        <div class="bz-info">${pSlots(Math.max(dpv, g.length), g)}<span class="hint" aria-live="polite">${esc(status)}</span></div></div>
+      ${pLastLine(c, st)}</div>`;
+  } else {
+    zone = `<div class="pzone ${turnIn ? 'turn-in' : ''} pz-${c.mode}">
+      ${n > 1 ? `<div class="now-throw pc${pcs[cur]}"><span class="eyebrow">${esc(t('p.turn'))}</span><b>${esc(pl.nm)}</b></div>` : ''}
+      ${pPanel(c, st, cur)}
+      ${pDeckKind(c, st, cur) === 'visit' ? '' : pSlots(dpv, st.vis)}
+      ${pLastLine(c, st)}</div>`;
+  }
+  const deck = botTurn
+    ? `<div class="deck"><div class="bot-deck"><button class="key ghost" data-act="g.undo" aria-label="Rückgängig">${icon('undo')} Undo</button><button class="key ok" data-act="mp.fast">${icon('fast')}${hold ? 'Weiter' : 'Schnell'}</button></div></div>`
+    : (st.done ? '<div class="deck"></div>' : pDeck(c, st, cur));
+  G.ui.flash = null;
+  return `
+  <header class="topbar ${pmCls(c.mode)}">
+    <button class="icon-btn" data-act="g.close" aria-label="Spiel abbrechen">${icon('close')}</button>
+    <div class="title"><span class="eyebrow">${esc(pEyebrow(c, st))}</span><h1>${esc(pmName(c.mode))}</h1></div>
+    <button class="icon-btn" data-act="help" data-arg="${c.mode}" aria-label="${esc(t('help.' + c.mode))}">${icon('info')}</button>
+  </header>
+  <div class="pstrip ${n > 2 ? 'many' : n === 1 ? 'solo' : 'duo'} p-strip" aria-label="Spielstand">${cards}</div>
+  ${zone}
+  ${deck}`;
+}
+function pAfter() {
+  const mb = $('#mini-board');
+  if (mb) {
+    drawBoard(mb, { numbers: false, highlight: G.ui.aim && !G.ui.hold ? [G.ui.aim === '25' ? 'OB' : G.ui.aim] : [] });
+    let marks = [];
+    try { marks = JSON.parse(mb.dataset.marks || '[]'); } catch (e) { marks = []; }
+    marks.forEach(([x, y], i) => {
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 13);
+      c.setAttribute('class', 'mark' + (i === marks.length - 1 ? ' new' : ''));
+      mb.appendChild(c);
+    });
+  }
+  const on = $('.pstrip.many .pcard.on');
+  if (on) { const s = on.parentElement; s.scrollLeft = on.offsetLeft - (s.clientWidth - on.offsetWidth) / 2; }
+  if ($('.pzone.turn-in')) vib(15);
+  pScheduleBot();
+}
+/* Eingabe */
+function pDispatch(ev) {
+  if (!G || G.finishing) return;
+  const st = G.st, c = G.cfg;
+  if (!ev.bot && (G.ui.hold || c.players[st.cur].k === 'bot')) return;
+  if (!partyAccepts(st, ev, c)) return;
+  const nh = st.hist.length;
+  G.events.push(ev);
+  applyEv(st, ev, c);
+  G.ui.err = ''; G.redo = null; G.ui.entry = '';
+  vib(st.hist.length > nh ? [12] : 10);
+  if (st.hist.length > nh) srAnnounceParty();
+  saveGame();
+  if (isDone(st, c)) { clearBotTimers(); G.ui.hold = null; render(); G.finishing = setTimeout(() => finishGame(false), 900); return; }
+  render();
+}
+function srAnnounceParty() {
+  const el = $('#sr-live'); if (!el || !G) return;
+  const c = G.cfg, st = G.st, h = st.lastV;
+  if (!h) return;
+  el.textContent = `${c.players[h.pi].nm}: ${h.g.length ? h.g.map(tokLabel).join(' ') : h.s}. ${st.done ? '' : t('sr.turn', { name: c.players[st.cur].nm })}`;
+}
+function pUndo() {
+  clearBotTimers();
+  G.ui.hold = null; G.ui.fast = false; G.ui.aim = null;
+  if (G.finishing) { clearTimeout(G.finishing); G.finishing = null; }
+  if (G.ui.entry) { G.ui.entry = G.ui.entry.slice(0, -1); render(); return; }
+  const popped = [];
+  while (G.events.length && G.events[G.events.length - 1].bot) popped.unshift(G.events.pop());
+  if (G.events.length) popped.unshift(G.events.pop());
+  else if (!popped.length) { toast('Nichts zum Rückgängigmachen'); return; }
+  replay(); saveGame(); vib(10);
+  render();
+  redoToast(popped);
+}
+/* Rest der Aufnahme als daneben (MISS) */
+function pRestMiss() {
+  if (!isParty() || G.finishing) return;
+  const st = G.st, pi = st.cur, nh = st.hist.length;
+  if (!st.vis.length) return;
+  for (let k = 0; k < 6 && G && G.st === st && st.cur === pi && st.hist.length === nh && !st.done; k++) pDispatch({ k: 'dart', seg: 'MISS' });
+}
+/* Bots */
+function pScheduleBot() {
+  if (!isParty() || G.finishing || G.st.done || G.ui.hold || G.botT) return;
+  if (G.cfg.players[G.st.cur].k !== 'bot') return;
+  const d = G.ui.fast ? 60 : (G.st.vis.length === 0 ? BOT_DELAY() * 1.3 : BOT_DELAY());
+  G.botT = setTimeout(pBotTick, d);
+}
+function pBotTick() {
+  if (!G) return;
+  G.botT = null;
+  if (!isParty() || G.finishing || G.st.done || G.ui.hold || route !== 'game') return;
+  if ($('#layer .dlg')) { G.botT = setTimeout(pBotTick, 250); return; }
+  const st = G.st, c = G.cfg, pi = st.cur, p = c.players[pi];
+  if (p.k !== 'bot') return;
+  const aim = PR[c.mode].aim(st, c, pi, p) || 'T20';
+  const tr = botThrow(aim, p, Math.random);
+  G.ui.aim = aim;
+  const nh = st.hist.length;
+  pDispatch({ k: 'dart', seg: tr.seg, bot: 1, x: tr.x, y: tr.y });
+  if (!G || G.st !== st || G.finishing) return;
+  if (G.st.hist.length === nh) { render(); return; }
+  const h = G.st.lastV;
+  G.ui.hold = { pi, g: h.g, s: h.s };
+  const fast = G.ui.fast;
+  G.ui.fast = false;
+  G.holdT = setTimeout(endHold, fast ? 250 : Math.max(300, BOT_DELAY() * 2.4));
+  render();
+}
+/* Tastatur (Desktop) */
+function pKey(e) {
+  const c = G.cfg, st = G.st;
+  if (G.ui.hold || c.players[st.cur].k === 'bot' || st.done) { if (e.key === 'Backspace') { undo(); e.preventDefault(); } return; }
+  const kind = pDeckKind(c, st, st.cur);
+  if (kind === 'visit') {
+    if (/^\d$/.test(e.key)) { ACT['g.digit'](e.key); e.preventDefault(); }
+    else if (e.key === 'Enter') { ACT['g.ok'](); e.preventDefault(); }
+    else if (e.key === 'Backspace') { undo(); e.preventDefault(); }
+    return;
+  }
+  if ((kind === 'full' || kind === 'cricket') && /^[sdt]$/i.test(e.key)) { ACT['g.mult'](e.key.toUpperCase()); e.preventDefault(); return; }
+  if (e.key === 'Backspace') { undo(); e.preventDefault(); return; }
+  if ((kind === 'sdt' || kind === 'route') && /^[0-3]$/.test(e.key)) {
+    const n = pTargetNum(c, st, st.cur), k = +e.key;
+    const tok = n === 25 ? ['MISS', '25', 'BULL', 'BULL'][k] : kind === 'route' ? ['MISS', 'S' + n, 'D' + n, 'D' + n][k] : ['MISS', 'S' + n, 'D' + n, 'T' + n][k];
+    dartToken(tok); e.preventDefault();
+  }
+}
+
+/* ---------- Ende, Ergebnis, Profile ---------- */
+function partyLabelFor(c, st, i, aborted) {
+  if (aborted) return t('pl.ab');
+  const n = c.players.length, R = PR[c.mode], v = R.value(st, c, i);
+  if (n === 1) {
+    if (c.mode === 'clock') return v != null ? v + ' Darts' : '–';
+    if (c.mode === 'cricket') return 'MPR ' + fmt(v, 2);
+    return fmtI(v || 0) + ' Pkt';
+  }
+  if (!st.win || !st.win.length) return t('pl.draw');
+  if (st.win.length > 1) return st.win.includes(i) ? t('pl.draw') : t('pl.loseN', { name: st.win.map(j => c.players[j].nm).join(' & ') });
+  return st.win[0] === i ? `${t('pl.win')} (${n} Spieler)` : t('pl.lose', { name: c.players[st.win[0]].nm });
+}
+const P_PREFIX = { cricket: 'cr', clock: 'ck', halveit: 'hv', shanghai: 'sh', killer: 'kl', konter: 'ko', droute: 'rt' };
+function partyQP(st, c, i, aborted) {
+  const q = partyQ(st, c, i, aborted), o = {}, pf = P_PREFIX[c.mode] + '_';
+  // Abgebrochene Spiele: Darts und Wurf-Kennzahlen zählen, aber nicht als Spiel/Ergebnis (Anzahl, Score, Punkte, Bestzeiten)
+  const skip = k => k === 'n' || k === 'sc' || k === 'pt' || /^(n|f|fd|g|sc)_/.test(k);
+  for (const k in q) { if (aborted && skip(k)) continue; o[(pf + k).slice(0, 24)] = q[k]; }
+  return o;
+}
+function partyPg(c, st, i, aborted) {
+  return { v: partyVariant(c).slice(0, 40), dr: !aborted && st.win && st.win.length > 1 ? 1 : 0,
+    pl: c.players.map((p, j) => ({ nm: p.nm, k: j === i ? 'me' : p.k === 'me' ? 'prof' : p.k, w: !aborted && st.win && st.win.length === 1 && st.win[0] === j ? 1 : 0, v: PR[c.mode].value(st, c, j), d: st.pd[j], l: pMainLabel(c, st, j) })) };
+}
+function pMainLabel(c, st, i) {
+  const v = PR[c.mode].value(st, c, i);
+  switch (c.mode) {
+    case 'cricket': return `${st.pts[i]} Pkt · MPR ${fmt(v, 2)}`;
+    case 'clock': return v != null ? `${v} Darts` : `${st.prog[i]}/${c.params.seq.length}`;
+    case 'killer': return st.out[i] ? t('p.out') : t('p.lives', { n: st.lv[i] });
+    case 'konter': return `${st.pts[i]} Pkt`;
+    case 'droute': return `${st.sc[i]}/${st.hist.filter(h => h.pi === i).reduce((a, h) => a + h.g.length, 0)}`;
+  }
+  return `${fmtI(v || 0)} Pkt`;
+}
+/* Aufruf aus finishGame: Sieger, Profile, Rekorde */
+function finishParty(R, aborted) {
+  const c = R.cfg, st = R.st, meI = c.players.findIndex(p => p.k === 'me');
+  const solo = c.players.length === 1;
+  R.passedMatch = aborted || solo || !st.win || !st.win.length ? null : st.win.length === 1 ? st.win[0] === meI : (st.win.includes(meI) ? null : false);
+  R.partyQ = meI >= 0 ? partyQP(st, c, meI, aborted) : {};
+  if (aborted) return;
+  c.players.forEach((p, i) => { if (p.k === 'prof') recordProfileParty(R, i); });
+  if (meI < 0) return;
+  const v = PR[c.mode].value(st, c, meI);
+  if (c.mode === 'clock' && v != null && !c.params.skip) setRecord(R, 'clk_' + CLOCK_V[c.params.v], v);
+  if (c.mode === 'cricket' && st.nv[meI] >= 5) setRecord(R, 'crMpr', v);
+  if (c.mode === 'halveit') setRecord(R, 'halveit', v);
+}
+function recordProfileParty(R, i) {
+  const c = R.cfg, st = R.st, p = c.players[i];
+  if (!p || p.k !== 'prof' || !profById(p.pid) || p.pid === PROF.cur) return false;
+  const key = profKey(p.pid);
+  let T2 = null, raw = null;
+  try { raw = localStorage.getItem(key); T2 = raw ? migrate(JSON.parse(raw)) : null; }
+  catch (e) { T2 = null; if (raw) { try { localStorage.setItem(key + '.corrupt', raw); } catch (e2) { /* egal */ } } }
+  (R.profUndo || (R.profUndo = [])).push([key, raw]);
+  if (!T2) { T2 = freshState(); T2.profile.name = cleanName(p.nm); T2.profile.ob = 0; }
+  const log = st.logs[i], now = Date.now(), won = st.win && st.win.length === 1 && st.win[0] === i;
+  const sm = summarize(log);
+  sm.q = partyQP(st, c, i, false);
+  const label = partyLabelFor(c, st, i, false);
+  T2.sessions.push({ id: uid(), ts: now, mode: c.mode, n: null, t: c.title.slice(0, 80), sm, v: [],
+    res: { value: PR[c.mode].value(st, c, i), stars: null, passed: c.players.length > 1 && st.win && st.win.length === 1 ? won : null, label, ab: 0 }, pg: partyPg(c, st, i, false) });
+  T2.profile.xp = (T2.profile.xp || 0) + log.darts + (won && c.players.length > 1 ? 25 : 0);
+  T2.lastTrain[c.mode] = label;
+  T2.updatedAt = now;
+  compact(T2);
+  try { localStorage.setItem(key, JSON.stringify(T2)); return true; }
+  catch (e) {
+    try { compact(T2, { keep: 15 }); localStorage.setItem(key, JSON.stringify(T2)); return true; }
+    catch (e2) { toast(esc(t('prof.recordFail', { name: p.nm }))); return false; }
+  }
+}
+function pResTiles(R) {
+  const c = R.cfg, st = R.st, i = c.players.findIndex(p => p.k === 'me');
+  if (i < 0) return '';
+  const P = c.params, pct0 = (h, a) => a ? fmt(h / a * 100, 0) + '<small>%</small>' : '–';
+  switch (c.mode) {
+    case 'cricket': return tile('MPR', fmt(PR.cricket.value(st, c, i), 2)) + tile('Marks', st.eff[i]) + tile('Runden', st.nv[i]) + tile(t('p.score'), st.pts[i]);
+    case 'clock': {
+      let a = 0, h = 0; for (const k in st.ta[i]) { a += st.ta[i][k][0]; h += st.ta[i][k][1]; }
+      return tile('Darts', st.pd[i]) + tile('Fortschritt', `${st.prog[i]}<small>/${P.seq.length}</small>`) + tile('Trefferquote', pct0(h, a)) + tile('Bestwert', esc(S.records['clk_' + CLOCK_V[P.v]] ? S.records['clk_' + CLOCK_V[P.v]].v + ' Darts' : '–'));
+    }
+    case 'halveit': { const hr = st.hr[i]; let a = 0, h = 0; for (const k in hr) { a += hr[k][0]; h += hr[k][1]; } return tile(t('p.score'), st.sc[i]) + tile('Treffer-Runden', `${h}<small>/${a}</small>`) + tile('Darts', st.pd[i]) + tile('Bestwert', esc(S.records.halveit ? fmtI(S.records.halveit.v) : '–')); }
+    case 'shanghai': return tile(t('p.score'), st.sc[i]) + tile('Treffer', `${st.ht[i]}<small>/${st.pd[i]}</small>`) + tile('Quote', pct0(st.ht[i], st.pd[i])) + tile('Shanghai', st.sh[i]);
+    case 'killer': return tile('Leben', st.lv[i]) + tile('Leben genommen', st.kills[i]) + tile('Killer nach', st.kd[i] != null ? st.kd[i] + '<small> Darts</small>' : '–') + tile('Eigentreffer', st.self[i]);
+    case 'konter': {
+      const sv = st.hist.filter(h => h.pi === i && h.ph === 'score'), cc = sum(st.ch[i]), ca = sum(st.ca[i]);
+      return tile(t('p.score'), st.pts[i]) + tile('Ø 1. Aufnahme', sv.length ? fmt(sum(sv.map(h => h.s)) / sv.length) : '–') + tile('Checkouts', `${cc}<small>/${ca}</small>`) + tile('Darts/Checkout', cc ? fmt(st.cdS[i] / cc) : '–');
+    }
+    case 'droute': { let a = 0, h = 0; for (const k in st.ta[i]) { a += st.ta[i][k][0]; h += st.ta[i][k][1]; } return tile('Treffer', `${h}<small>/${a}</small>`) + tile('Quote', pct0(h, a)) + tile('Runden', Math.min(st.rnd, P.rounds)) + tile('Route', esc(P.routes.length > 1 ? 'A/B' : P.routes[0].map(tokLabel).join('→'))); }
+  }
+  return '';
+}
+function viewPartyResult() {
+  const R = RES, c = R.cfg, st = R.st, n = c.players.length, pcs = playerColors(c.players);
+  const meI = c.players.findIndex(p => p.k === 'me');
+  const win = st.win || [];
+  let h, ic = 'crown', cls = '';
+  if (R.aborted) { h = t('pr.ab'); ic = 'close'; cls = 'neutral'; }
+  else if (n === 1) { h = t('pr.done'); ic = 'trophy'; cls = 'neutral'; }
+  else if (win.length > 1) { h = win.includes(meI) || meI < 0 ? t('pr.draw') : t('pr.share', { name: win.map(j => c.players[j].nm).join(' & ') }); cls = 'neutral'; }
+  else if (win[0] === meI) h = t('pr.won');
+  else { h = t('pr.wins', { name: c.players[win[0]].nm }); cls = 'neutral'; }
+  const val = i => PR[c.mode].value(st, c, i);
+  const order = c.players.map((p, i) => i).sort((a, b) => ((win.includes(b) ? 1 : 0) - (win.includes(a) ? 1 : 0)) || (c.mode === 'killer' ? (st.lv[b] - st.lv[a]) : c.mode === 'clock' ? (st.prog[b] - st.prog[a]) || ((val(a) ?? 1e9) - (val(b) ?? 1e9)) : c.mode === 'cricket' ? (c.params.v === 'ct' ? st.pts[a] - st.pts[b] : st.pts[b] - st.pts[a]) : ((val(b) || 0) - (val(a) || 0))));
+  const rows = order.map((i, r) => `<tr class="${win.includes(i) && !R.aborted ? 'win' : ''} ${c.players[i].k} pc${pcs[i]}"><th scope="row"><span class="mt-nm"><i class="pdot-s" aria-hidden="true"></i>${win.includes(i) && !R.aborted && n > 1 ? icon('crown') : ''}<span class="nm-t">${esc(c.players[i].nm)}</span></span></th><td>${esc(pMainLabel(c, st, i))}</td><td>${st.pd[i]}</td></tr>`).join('');
+  const recs = R.newRecords.map(r => `<div>${icon('trophy')}<span>${RECORDS[r.key].label}</span><div style="border:0;padding:0;display:block;text-align:right"><b>${esc(RECORDS[r.key].f(r.v))}</b><small>vorher ${esc(RECORDS[r.key].f(r.prev))}</small></div></div>`).join('');
+  return `<div class="result ${pmCls(c.mode)}">
+    <div class="res-head">
+      <div class="res-icon ${cls}">${icon(ic)}</div>
+      <h1>${esc(h)}</h1><p>${esc(pmName(c.mode))} · ${esc(partyVariant(c))}</p>
+      <button class="pill brass" data-act="info" data-arg="xp">+${fmtI(R.xp)} XP · ${esc(rankInfo(S.profile.xp).name)}</button>
+    </div>
+    <div class="tiles">${pResTiles(R)}</div>
+    ${n > 1 ? `<section class="card mtable-card"><span class="eyebrow">${esc(t('pr.table'))}</span><div class="mtable-wrap"><table class="tbl mtable p-tbl"><thead><tr><th>Spieler</th><th>Ergebnis</th><th>Darts</th></tr></thead><tbody>${rows}</tbody></table></div></section>` : ''}
+    ${recs ? `<section class="card"><span class="eyebrow">Neuer Rekord</span><div class="rec-list">${recs}</div></section>` : ''}
+    <p class="faint pr-note">${esc(t('pr.note'))}</p>
+    <div class="res-actions"><div class="btn-row"><button class="btn secondary" data-act="p.new">${icon('users')}${esc(t('pr.new'))}</button><button class="btn primary" data-act="p.again">${icon('refresh')}${esc(n > 1 ? t('pr.rematch') : t('pr.again'))}</button></div>
+    ${R.aborted ? '' : (typeof shareBtn === 'function' ? shareBtn('res') : '')}
+    ${!R.aborted && R.game && R.game.events.length ? `<button class="btn ghost" data-act="res.fix">${icon('undo')}Letzte Eingabe korrigieren</button>` : ''}
+    <button class="btn ghost" data-act="nav" data-arg="home">${esc(t('pr.home'))}</button></div>
+  </div>`;
+}
+
+/* ---------- Statistik je Modus/Variante ---------- */
+let statsVar = { clock: 'a', shanghai: '7' };
+const qv = (q, k) => (q && q[k]) || 0;
+const pq = (h, a) => a ? fmt(h / a * 100, 0) + '<small>%</small>' : '–';
+function pGroups() {
+  return [
+    { id: 'cricket', name: pmName('cricket'), modes: ['cricket'], tiles: d => { const q = d.sm.q || {};
+      return [['Spiele', fmtI(qv(q, 'cr_n'))], ['Siege', fmtI(qv(q, 'cr_w'))], ['Siegquote', pq(qv(q, 'cr_w'), qv(q, 'cr_n'))],
+        ['MPR Standard', qv(q, 'cr_rd_std') ? fmt(qv(q, 'cr_mk_std') / qv(q, 'cr_rd_std'), 2) : '–'], ['MPR Cut-Throat', qv(q, 'cr_rd_ct') ? fmt(qv(q, 'cr_mk_ct') / qv(q, 'cr_rd_ct'), 2) : '–'],
+        ['Beste MPR', S.records.crMpr ? fmt(S.records.crMpr.v, 2) : '–']]; } },
+    { id: 'clock', name: pmName('clock'), modes: ['clock'], tiles: d => { const q = d.sm.q || {}, v = statsVar.clock, f = qv(q, 'ck_f_' + v);
+      return [['Spiele', fmtI(qv(q, 'ck_n_' + v))], ['Durchgespielt', fmtI(f)], ['Ø Darts bis Ende', f ? fmt(qv(q, 'ck_fd_' + v) / f, 0) : '–'], ['Bestwert', S.records['clk_' + v] ? S.records['clk_' + v].v + '<small>Darts</small>' : '–'],
+        ['Siege', fmtI(qv(q, 'ck_w'))], ['Darts gesamt', fmtI(qv(q, 'ck_d'))]]; }, extra: d => clockExtra(d) },
+    { id: 'halveit', name: pmName('halveit'), modes: ['halveit'], tiles: d => { const q = d.sm.q || {};
+      return [['Spiele', fmtI(qv(q, 'hv_n'))], ['Siege', fmtI(qv(q, 'hv_w'))], ['Ø Score', qv(q, 'hv_n') ? fmt(qv(q, 'hv_sc') / qv(q, 'hv_n'), 0) : '–'], ['Bestwert', S.records.halveit ? fmtI(S.records.halveit.v) : '–']]; }, extra: d => halveExtra(d) },
+    { id: 'shanghai', name: pmName('shanghai'), modes: ['shanghai'], tiles: d => { const q = d.sm.q || {}, r = statsVar.shanghai;
+      return [['Spiele', fmtI(qv(q, 'sh_n'))], ['Siege', fmtI(qv(q, 'sh_w'))], [`Ø Score (1–${r})`, '–'], ['Trefferquote', pq(qv(q, 'sh_ht_' + r), qv(q, 'sh_da_' + r))], ['Shanghais', fmtI(qv(q, 'sh_sh'))]]
+        .map(x => x[0].startsWith('Ø Score') ? [x[0], shAvg(d, r)] : x); }, extra: () => varChips('shanghai', [['7', '1–7'], ['10', '1–10'], ['20', '1–20']]) },
+    { id: 'killer', name: pmName('killer'), modes: ['killer'], tiles: d => { const q = d.sm.q || {};
+      return [['Spiele', fmtI(qv(q, 'kl_n'))], ['Siege', fmtI(qv(q, 'kl_w'))], ['Siegquote', pq(qv(q, 'kl_w'), qv(q, 'kl_n'))], ['Leben genommen', fmtI(qv(q, 'kl_kl'))],
+        ['Ø Darts bis Killer', qv(q, 'kl_kn') ? fmt(qv(q, 'kl_kd') / qv(q, 'kl_kn'), 1) : '–'], ['Eigentreffer', fmtI(qv(q, 'kl_sf'))]]; } },
+    { id: 'konter', name: pmName('konter'), modes: ['konter'], tiles: d => { const q = d.sm.q || {}, h = [0, 1, 2, 3].reduce((a, b) => a + qv(q, 'ko_h' + b), 0), a = [0, 1, 2, 3].reduce((x, b) => x + qv(q, 'ko_a' + b), 0);
+      return [['Spiele', fmtI(qv(q, 'ko_n'))], ['Siege', fmtI(qv(q, 'ko_w'))], ['Ø 1. Aufnahme', qv(q, 'ko_s1n') ? fmt(qv(q, 'ko_s1s') / qv(q, 'ko_s1n')) : '–'], ['Darts pro Checkout', h ? fmt(qv(q, 'ko_cds') / h) : '–'],
+        ['Checkout-Quote', pq(h, a)], ['Punkte gesamt', fmtI(qv(q, 'ko_pt'))]]; }, extra: d => konterExtra(d) },
+    { id: 'droute', name: pmName('droute'), modes: ['droute'], tiles: d => { const q = d.sm.q || {}; let a = 0, h = 0, s = 0; for (const k in q) { if (/^rt_.*_a$/.test(k)) a += q[k]; if (/^rt_.*_h$/.test(k)) h += q[k]; if (/^rt_.*_s$/.test(k)) s += q[k]; }
+      return [['Spiele', fmtI(qv(q, 'rt_n'))], ['Trefferquote', pq(h, a)], ['Darts', fmtI(a)], ['Single (knapp)', pq(s, a)]]; }, extra: d => routeExtra(d) }
+  ];
+}
+function shAvg(d, r) {
+  // Ø aus allen (auch verdichteten) beendeten Spielen dieser Rundenzahl
+  const q = d.sm.q || {}, n = qv(q, 'sh_g_' + r);
+  return n ? fmt(qv(q, 'sh_sc_' + r) / n, 0) : '–';
+}
+function varChips(id, opts) {
+  return `<div class="mode-chips var-chips" role="group" aria-label="${esc(t('st.var'))}">${opts.map(([k, l]) => `<button aria-pressed="${statsVar[id] === k}" data-act="st.var" data-arg="${id}=${k}">${esc(l)}</button>`).join('')}</div>`;
+}
+function rateRows(list) {
+  return `<ul class="rate-list">${list.map(x => `<li><span>${esc(x.l)}</span><span class="rate-bar"><i style="width:${x.a ? Math.round(x.h / x.a * 100) : 0}%"></i></span><b class="num">${x.a ? fmt(x.h / x.a * 100, 0) + ' %' : '–'}</b><small>${x.a}</small></li>`).join('')}</ul>`;
+}
+function clockExtra(d) {
+  const q = d.sm.q || {}, v = statsVar.clock;
+  const nums = Array.from({ length: 20 }, (_, i) => i + 1).concat([25]).map(n => ({ l: n === 25 ? 'Bull' : String(n), a: qv(q, `ck_x_${v}_${n}_a`), h: qv(q, `ck_x_${v}_${n}_h`), n })).filter(x => x.a);
+  return varChips('clock', [['a', t('ck.any')], ['s', t('ck.single')], ['d', t('ck.double')], ['t', t('ck.triple')]]) +
+    `<section class="card chart-card"><span class="eyebrow">${esc(t('st.perNum'))}</span>${nums.length ? `<svg class="heat-board p-heat" id="p-heat" data-kind="clock" role="img" aria-label="${esc(t('st.perNum'))}"></svg>${rateRows(nums)}` : `<p class="empty-note">${esc(t('empty.chart'))}</p>`}</section>`;
+}
+function halveExtra(d) {
+  const q = d.sm.q || {};
+  const list = HALVE_T.map(x => ({ l: halveLabel(x), a: qv(q, `hv_r_${qk(x)}_a`), h: qv(q, `hv_r_${qk(x)}_h`) })).filter(x => x.a);
+  return list.length ? `<section class="card"><span class="eyebrow">${esc(t('st.hvTargets'))}</span>${rateRows(list)}</section>` : '';
+}
+function konterExtra(d) {
+  const q = d.sm.q || {};
+  const list = KONTER_B.map(([a, b], i) => ({ l: `${a}–${b}`, a: qv(q, 'ko_a' + i), h: qv(q, 'ko_h' + i) }));
+  return list.some(x => x.a) ? `<section class="card"><span class="eyebrow">${esc(t('st.coRange'))}</span>${rateRows(list)}</section>` : '';
+}
+function routeExtra(d) {
+  const q = d.sm.q || {};
+  const list = ALL_DOUBLES.map(x => ({ l: x === 'BULL' ? 'Bull' : x, a: qv(q, `rt_${qk(x)}_a`), h: qv(q, `rt_${qk(x)}_h`) })).filter(x => x.a);
+  return list.length ? `<section class="card chart-card"><span class="eyebrow">${esc(t('st.perDbl'))}</span><svg class="heat-board p-heat" id="p-heat" data-kind="droute" role="img" aria-label="${esc(t('st.perDbl'))}"></svg>${rateRows(list)}</section>` : '';
+}
+/* Heatmap im Modus-Tab (ATC: Felder der Variante, Doppel-Route: Doppel) */
+function pHeatAfter() {
+  const el = $('#p-heat');
+  if (!el) return;
+  const kind = el.dataset.kind, d = modeData([kind]), q = d.sm.q || {}, heat = {};
+  if (kind === 'clock') {
+    const v = statsVar.clock, pre = { a: ['S', 'D', 'T'], s: ['S'], d: ['D'], t: ['T'] }[v];
+    for (let n = 1; n <= 20; n++) { const a = qv(q, `ck_x_${v}_${n}_a`); if (a) pre.forEach(p => { heat[p + n] = qv(q, `ck_x_${v}_${n}_h`) / a; }); }
+    const a = qv(q, `ck_x_${v}_25_a`); if (a) { heat.BULL = qv(q, `ck_x_${v}_25_h`) / a; if (v === 'a' || v === 's') heat.OB = heat.BULL; }
+  } else {
+    for (const x of ALL_DOUBLES) { const a = qv(q, `rt_${qk(x)}_a`); if (a) heat[x] = qv(q, `rt_${qk(x)}_h`) / a; }
+  }
+  drawHeat(el, heat);
+}
+function drawHeat(el, heat) {
+  const light = isLight();
+  drawBoard(el, { mode: 'heatmap', geometry: 'schematic', heat, heatRamp: light ? (v => HEAT_LIGHT[Math.min(4, Math.floor(v * 5))]) : null,
+    colors: light ? { noData: '#E3DDD0', noDataAlt: '#D8D1C2', rim: '#EFEAE0', numbers: '#1A1F1D', wire: '#B9B1A1', rimLine: '#D3CCBE' } : {} });
+}
+/* Überblick: Doppel-Heatmap Spiel / Training (Doppel-Route) */
+let statsHeat = 'match';
+function routeTrainSm(sm) {
+  const q = sm.q || {}, dbl = {};
+  for (const x of ALL_DOUBLES) { const a = qv(q, `rt_${qk(x)}_a`); if (a) dbl[x] = [a, qv(q, `rt_${qk(x)}_h`)]; }
+  return dbl;
+}
+function heatSeg() {
+  return `<div class="seg heat-seg" role="group" aria-label="Datenquelle"><button aria-pressed="${statsHeat === 'match'}" data-act="st.heat" data-arg="match">${esc(t('st.heat.match'))}</button><button aria-pressed="${statsHeat === 'train'}" data-act="st.heat" data-arg="train">${esc(t('st.heat.train'))}</button></div>`;
+}
+function trainNote(sm) {
+  const d = routeTrainSm(sm);
+  let a = 0, h = 0; for (const k in d) { a += d[k][0]; h += d[k][1]; }
+  return a ? `<p class="faint heat-train">${esc(t('st.heat.trainNote', { v: `${fmt(h / a * 100, 0)} % (${h}/${a})` }))}</p>` : '';
+}
+function partyDetailHtml(s) {
+  const pg = s.pg, q = s.sm.q || {};
+  void q;
+  const rows = pg.pl.map(p => `<tr class="${p.w ? 'win' : ''}"><th scope="row"><span class="mt-nm">${p.w ? icon('crown') : ''}${esc(p.nm)}</span></th><td>${esc(p.l || (p.v != null ? fmt(p.v, 0) : '–'))}</td><td>${p.d != null ? p.d : '–'}</td></tr>`).join('');
+  return `<span class="eyebrow">${esc(MODE_NAMES[s.mode] || 'Spiel')} · ${fmtDate(s.ts)}</span>
+    <h2>${esc(s.t || MODE_NAMES[s.mode] || 'Spiel')}</h2>
+    <div class="tiles">${tile('Ergebnis', esc(s.res.label || '–'))}${tile('Darts', fmtI(s.sm.d))}</div>
+    <p class="faint" style="font-size:13px">${esc(pg.v)}</p>
+    ${pg.pl.length > 1 ? `<div class="mtable-wrap"><table class="tbl mtable p-tbl"><thead><tr><th>Spieler</th><th>Ergebnis</th><th>Darts</th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}
+    <div class="stack" style="margin-top:16px"><button class="btn ghost" data-act="closeSheet">Schließen</button></div>`;
+}
+
+/* ---------- Training: Solo-Modi ---------- */
+const P_TRAIN = [['clock', 'pm.clock.sub'], ['droute', 'pm.droute.sub'], ['shanghai', 'pm.shanghai.sub'], ['halveit', 'pm.halveit.sub']];
+function partyTrainHtml() {
+  return `<div class="section-h"><h2>${esc(t('train.g.modes'))}</h2></div><div class="train-list">${P_TRAIN.map(([m, sub]) => `<button class="train-item ${pmCls(m)}" data-act="p.solo" data-arg="${m}">
+      <span class="ti-icon">${icon(PARTY_META[m].icon)}</span><span class="ti-body"><b>${esc(pmName(m))}</b><small>${esc(t(sub))}</small></span>
+      <span class="ti-best"><span style="display:block">${S.lastTrain[m] ? `<span>${esc(S.lastTrain[m])}</span><em>${esc(t('home.last', { v: '' }).replace(/[:\s]+$/, ''))}</em>` : ''}</span>${icon('chev')}</span></button>`).join('')}</div>`;
+}
+
+const D_ACT = {
+  'mp.gm': m => { if (!MPS || !GM_LIST.includes(m)) return; poGuard(); MPS.gm = m; if (m === 'botlad' && MPS.vs !== 'bot') ACT['mp.vs']('bot'); render(); },
+  'pm.opt': kv => {
+    if (!MPS || !MPS.po || !MPS.po[MPS.gm]) return;
+    const [k, v] = kv.split('='), o = MPS.po[MPS.gm];
+    o[k] = /^\d+$/.test(v) ? +v : v;
+    if (MPS.gm === 'konter' && k === 'fmt') o.n = v === 'ft' ? 5 : 10;
+    if (MPS.gm === 'clock' && k === 'v' && v !== 'any') o.skip = 'off';
+    render();
+  },
+  'pm.rtAdd': d => { if (!MPS || !ALL_DOUBLES.includes(d)) return; const o = MPS.po.droute; o.own = (o.own || []).concat([d]).slice(0, ROUTE_MAX); render(); },
+  'pm.rtClear': () => { if (MPS) { MPS.po.droute.own = []; render(); } },
+  'lad.go': i => { const n = +i; if (Number.isInteger(n)) startLadder(n); },
+  'lad.open': () => openPartySetup('botlad'),
+  'p.seg': tok => { if (validToken(tok)) dartToken(tok); },
+  'p.miss': () => pRestMiss(),
+  'p.inp': m => { if (!isParty() || (m !== 'visit' && m !== 'dart')) return; G.ui.pv = m; G.ui.entry = ''; render(); },
+  'p.again': () => {
+    const c = RES && RES.cfg; if (!c) return;
+    const P = { ...c.params }; delete P.seq; delete P.nums;
+    if (c.players.length > 1) P.first = (c.params.first + 1) % c.players.length;
+    startGame(partyCfg(c.mode, c.players.map(p => ({ ...p })), P));
+  },
+  'p.new': () => { const c = RES && RES.cfg; openMatchSetup(c && c.players.some(p => p.k === 'bot') ? 'bot' : 'mp', true); poGuard(); if (c) { MPS.gm = c.mode; MPS.players = c.players.map(p => p.k === 'me' ? { nm: meName(), k: 'me' } : { ...p }); } go('play'); },
+  'p.solo': m => openPartySetup(m, true),
+  'st.var': kv => { const [k, v] = kv.split('='); if (k in statsVar) { statsVar[k] = v; render(); } },
+  'st.heat': v => { statsHeat = v === 'train' ? 'train' : 'match'; render(); }
+};

@@ -31,6 +31,7 @@ function startGame(cfg) {
 function cleanGameCfg(c) {
   if (!isObj(c)) return null;
   if (c.type === 'match') return cleanMatchCfg(c);
+  if (c.type === 'party') return cleanPartyCfg(c);
   if (c.src === 'level') {
     const n = c.n;
     return Number.isInteger(n) && n >= 1 && n <= LEVELS.length ? levelCfg(n) : null;
@@ -117,6 +118,7 @@ function autoDartHint(ac, as) {
 }
 function viewGame() {
   if (G.cfg.type === 'match') return viewMatch();
+  if (G.cfg.type === 'party') return viewParty();
   const c = G.cfg, a = active(G.st, c), ac = a.c, as = a.st;
   const kind = inputOf(ac, as);
   G.ui.mode = kind === 'dart' ? 'dart' : kind === 'visit' ? 'visit' : G.ui.mode;
@@ -146,6 +148,7 @@ function viewGame() {
 }
 AFTER.game = () => {
   coachTour();
+  if (isParty()) { pAfter(); return; }
   if (isMatch()) { mpAfter(); const t = $('.flashable'); if (t) { t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop'); } return; }
   const mb = $('#mini-board');
   if (mb && G) {
@@ -614,6 +617,7 @@ function deckHtml(kind, ac, as) {
    ========================================================= */
 function dispatch(ev) {
   if (!G || G.finishing) return;
+  if (G.cfg.type === 'party') { pDispatch(ev); return; }
   if (G.ui.ask && !ev.bot) return;          // offene Doppel-Abfrage: erst beantworten
   const mt = G.cfg.type === 'match';
   if (mt && !ev.bot && (G.ui.hold || G.cfg.players[G.st.cur].k === 'bot')) return;
@@ -659,6 +663,7 @@ function onVisitDone(v, pi, ev) {
 function undo() {
   if (!G) return;
   if (G.ui.ask) { cancelAsk(); return; }
+  if (G.cfg.type === 'party') { pUndo(); return; }
   if (G.cfg.type === 'match') { if (G.finishing) { clearTimeout(G.finishing); G.finishing = null; } matchUndo(); return; }
   if (G.finishing) { clearTimeout(G.finishing); G.finishing = null; }
   if (G.cfg.type === 'quiz' && !G.ui.fb && G.ui.qpath.length) { G.ui.qpath.pop(); render(); return; }
@@ -681,7 +686,7 @@ function redo() {
   const r = G && G.redo;
   if (!r || r.g !== G || G.events.length !== r.n || G.ui.ask || G.finishing) return;
   G.redo = null;
-  if (isMatch()) { clearBotTimers(); G.ui.hold = null; G.ui.aim = null; G.ui.fast = false; }
+  if (isMatch() || isParty()) { clearBotTimers(); G.ui.hold = null; G.ui.aim = null; G.ui.fast = false; }
   G.events.push(...r.evs);
   replay(); saveGame(); vib(10);
   toast(esc(t('undo.restored')));
@@ -867,7 +872,7 @@ function quizNext() {
 }
 async function askAbort() {
   if (!G) return;
-  const lvlGame = G.cfg.src === 'level', mt = G.cfg.type === 'match';
+  const lvlGame = G.cfg.src === 'level', mt = G.cfg.type === 'match' || (G.cfg.type === 'party' && G.cfg.players.length > 1);
   const has = G.events.length > 0;
   const r = await ask(mt ? {
     title: 'Match abbrechen?',
@@ -897,7 +902,14 @@ const RECORDS = {
   score100_20: { label: 'Scoring-Drill 20 (Ø)', f: v => fmt(v) },
   score100_19: { label: 'Scoring-Drill 19 (Ø)', f: v => fmt(v) },
   quiz: { label: 'Checkout-Quiz', f: v => v + '/10' },
-  longestStreak: { label: 'Längster Streak', f: v => v + ' Tage' }
+  longestStreak: { label: 'Längster Streak', f: v => v + ' Tage' },
+  // Phase D
+  clk_a: { label: 'Around the Clock Einzel (wenigste Darts)', f: v => v + ' Darts', min: true },
+  clk_s: { label: 'Around the Clock nur Single (wenigste Darts)', f: v => v + ' Darts', min: true },
+  clk_d: { label: 'Around the Clock Doppel (wenigste Darts)', f: v => v + ' Darts', min: true },
+  clk_t: { label: 'Around the Clock Triple (wenigste Darts)', f: v => v + ' Darts', min: true },
+  crMpr: { label: 'Cricket: beste MPR', f: v => fmt(v, 2) },
+  halveit: { label: 'Halve-It Highscore', f: v => fmtI(v) }
 };
 function setRecord(R, key, v) {
   if (v == null || !isFinite(v) || v <= 0) return;
@@ -910,9 +922,9 @@ function setRecord(R, key, v) {
 function finishGame(aborted) {
   if (!G) return;
   clearTimeout(G.finishing); G.finishing = null;
-  if (G.cfg.type === 'match') clearBotTimers();
+  if (G.cfg.type === 'match' || G.cfg.type === 'party') clearBotTimers();
   const c = G.cfg, st = G.st, log = st.log;
-  if (aborted && (G.events.length === 0 || (c.type === 'match' && log.darts === 0 && !st.hist.length))) { clearGame(); G = null; go(c.src === 'level' ? 'path' : 'train'); return; }
+  if (aborted && (G.events.length === 0 || ((c.type === 'match' || c.type === 'party') && log.darts === 0 && !st.hist.length))) { clearGame(); G = null; go(c.src === 'level' ? 'path' : 'train'); return; }
   const snapshot = JSON.stringify(S);
   const value = aborted ? null : metricOf(st, c);
   const now = Date.now();
@@ -920,10 +932,12 @@ function finishGame(aborted) {
   let stars = null, passed = null;
   if (c.src === 'level') { stars = aborted ? 0 : starsFor(c.pass, value); passed = stars > 0; }
   if (c.type === 'match') { finishMatch(R, aborted); passed = R.passedMatch; }
-  R.stars = stars; R.passed = c.type === 'match' ? null : passed;
+  if (c.type === 'party') { finishParty(R, aborted); passed = R.passedMatch; }
+  R.stars = stars; R.passed = c.type === 'match' || c.type === 'party' ? null : passed;
   const sm = summarize(log, { lv: passed && c.src === 'level' ? 1 : 0 });
+  if (c.type === 'party' && R.partyQ && Object.keys(R.partyQ).length) sm.q = R.partyQ;   // Phase D: nur Modus-Zähler, nie X01-Kennzahlen
   R.sm = sm;
-  let xp = log.darts + (c.type === 'match' && passed ? 25 : 0);
+  let xp = log.darts + ((c.type === 'match' || c.type === 'party') && passed ? 25 : 0);
   if (c.src === 'level') {
     const p = S.levels[c.n] || (S.levels[c.n] = { stars: 0, best: null, attempts: 0, fs: 0 });
     R.prevBest = p.best; R.prevStars = p.stars || 0; R.wasPassed = !!p.passed && !p.skipped;
@@ -965,6 +979,7 @@ function finishGame(aborted) {
     res: { value, stars, passed, label, ab: aborted ? 1 : 0 } };
   if (c.mode === 'score100') sess.tg = c.params.target;
   if (c.src === 'level') sess.lt = c.ltype;
+  if (c.type === 'party') { const meI = c.players.findIndex(p => p.k === 'me'); sess.res.passed = passed; sess.pg = partyPg(c, st, meI, aborted); }
   if (c.type === 'match') {
     const me = R.match.find(m => m.k === 'me');
     sess.res.value = aborted || !me ? null : me.avg;
@@ -1004,6 +1019,7 @@ function finishGame(aborted) {
 function resultLabel(c, st, v, aborted) {
   if (c.src === 'level') return aborted ? 'abgebrochen' : metricLabel(c.pass, v);
   if (c.type === 'match') return matchLabel(c, st, aborted);
+  if (c.type === 'party') return partyLabelFor(c, st, c.players.findIndex(p => p.k === 'me'), aborted);
   const log = st.log;
   switch (c.mode) {
     case 'x01': { const s = summarize(log); return avgOf(s) != null ? fmt(avgOf(s)) + ' Ø' : '–'; }
@@ -1076,6 +1092,7 @@ function finishCard(v, who) {
 }
 function viewResult() {
   if (RES.cfg.type === 'match') return viewMatchResult();
+  if (RES.cfg.type === 'party') return viewPartyResult();
   const R = RES, c = R.cfg, level = c.src === 'level';
   let ic = 'check', cls = '', h = 'Fertig!', sub = esc(c.title);
   if (level) {
@@ -1124,6 +1141,7 @@ function resultFix() {
   commit();
   for (const [k, raw] of (R.profUndo || [])) { try { if (raw == null) localStorage.removeItem(k); else localStorage.setItem(k, raw); } catch (e) { /* bleibt */ } }
   restoreGame(R.game);
+  if (G.cfg.type === 'party') while (G.events.length > 1 && G.events[G.events.length - 1].bot) G.events.pop();   // Bot-Darts mit zurücknehmen
   G.events.pop();
   replay(); saveGame();
   RES = null;

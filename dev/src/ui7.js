@@ -10,7 +10,8 @@ const noIntro = () => !!window.__ocheNoIntro;
 
 /* ---------- Modusfarben (C9) ---------- */
 const MODE_COLOR = { x01: 'x01', mp: 'x01', bot: 'x01', match: 'x01', level: 'train', score100: 'train', warmup: 'train', placement: 'train', quiz: 'train',
-  checkout: 'atc', ladder: 'atc', random: 'atc', doubles: 'atc', atc: 'atc', drill: 'atc', bobs: 'atc', cricket: 'cricket' };
+  checkout: 'atc', ladder: 'atc', random: 'atc', doubles: 'atc', atc: 'atc', drill: 'atc', bobs: 'atc', cricket: 'cricket',
+  clock: 'atc', halveit: 'party', shanghai: 'party', killer: 'party', party: 'party', konter: 'konter', droute: 'route', botlad: 'x01' };
 const modeCls = m => 'm-' + (MODE_COLOR[m] || 'train');
 function cfgMode(c) { return c.type === 'match' ? 'x01' : c.src === 'level' ? 'level' : c.mode; }
 
@@ -140,10 +141,13 @@ function coachTour() {
   $('#layer').appendChild(el);
 }
 /* „Was ist neu“ (einmal für bestehende Nutzer) */
-function newsHtml() {
+function newsHtml(prev) {
   const it = (ic, k) => `<li>${icon(ic)}<span><b>${esc(t('news.' + k))}</b>${esc(t('news.' + k + '.sub'))}</span></li>`;
+  // Phase D immer; die Phase-C-Punkte nur für alle, die sie noch nicht gesehen haben (news < 3)
+  const d = it('grid', 'modes') + it('swap', 'train') + it('ladder', 'lad');
+  const c = (prev || 0) < 3 ? it('home', 'nav') + it('calendar', 'plan') + it('users', 'prof') + it('chart', 'stats') + it('flag', 'goal') + it('sun', 'look') : '';
   return `<span class="eyebrow">${esc(t('news.eyebrow'))}</span><h2>${esc(t('news.title'))}</h2>
-    <ul class="news-list">${it('home', 'nav')}${it('calendar', 'plan')}${it('users', 'prof')}${it('chart', 'stats')}${it('flag', 'goal')}${it('sun', 'look')}</ul>
+    <ul class="news-list">${d}${c}</ul>
     <div class="stack"><button class="btn primary" data-act="closeSheet">${esc(t('news.ok'))}</button></div>`;
 }
 /* Nach dem Zeichnen des Start-Screens: höchstens ein Sheet (Neuigkeiten vor Wochenreport) */
@@ -151,7 +155,7 @@ function homeIntro() {
   if (noIntro() || route !== 'home' || G || $('#layer .sheet, #layer .dlg')) return;
   const P = S.profile;
   if (!P.ob) return;
-  if ((P.news || 0) < NEWS_VER) { P.news = NEWS_VER; commit(); openSheet(newsHtml(), t('news.title')); return; }
+  if ((P.news || 0) < NEWS_VER) { const prev = P.news || 0; P.news = NEWS_VER; commit(); openSheet(newsHtml(prev), t('news.title')); return; }
   const wk = weekStart(dayKey());
   if (P.wk !== wk) {
     P.wk = wk; commit();

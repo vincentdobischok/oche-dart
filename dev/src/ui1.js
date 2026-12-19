@@ -249,6 +249,10 @@ function viewHome() {
       ${modeTile('doubles', 'atc', 'ring', t('mode.doubles'), S.lastTrain.atc || S.lastTrain.drill, t('mode.doubles.sub'))}
       ${modeTile('checkout', 'atc', 'bolt', t('mode.checkout'), S.lastTrain.ladder || S.lastTrain.random, t('mode.checkout.sub'))}
       ${modeTile('score100', 'train', 'chart', t('mode.score'), S.lastTrain.score100, t('mode.score.sub'))}
+      ${modeTile('cricket', 'cricket', 'grid', t('pm.cricket'), S.lastTrain.cricket, t('pm.cricket.sub'))}
+      ${modeTile('clock', 'atc', 'clock', t('pm.clock'), S.lastTrain.clock, t('pm.clock.sub'))}
+      ${modeTile('party', 'party', 'layers', t('pm.party'), S.lastTrain.halveit || S.lastTrain.shanghai || S.lastTrain.killer, t('pm.party.sub'))}
+      ${modeTile('botlad', 'x01', 'ladder', t('pm.botlad'), (S.profile.lad || 0) ? t('lad.progress', { n: S.profile.lad }) : '', t('pm.botlad.sub'))}
     </div>
     ${!play ? quickPlayCard(true) : ''}
     <section class="card trend-card">
@@ -469,6 +473,7 @@ function viewTrain() {
     <div class="train-list">${ids.map(id => item(TRAIN.find(x => x.id === id))).join('')}</div>`).join('')}
     <div class="section-h"><h2>${esc(t('train.g.match'))}</h2></div>
     <div class="train-list">${item(TRAIN.find(x => x.id === 'x01'))}</div>
+    ${partyTrainHtml()}
   </div>`;
 }
 let SETUP = null;
@@ -479,7 +484,8 @@ function weakestDouble() {
   return worst ? worst.t : 'D16';
 }
 function openSetup(id) {
-  if (id === 'mp' || id === 'bot') { openMatchSetup(id); return; }
+  if (id === 'mp' || id === 'bot') { openMatchSetup(id); if (MPS) MPS.gm = 'x01'; return; }
+  if (PARTY_MODES.includes(id) || id === 'party' || id === 'botlad') { openPartySetup(id); return; }
   if (!TRAIN.some(x => x.id === id)) return;
   const defaults = {
     x01: { start: 501, input: S.profile.settings.defaultInput },
@@ -625,7 +631,7 @@ function viewSettings() {
     <div class="set-group-h"><h2>${esc(t('set.g.help'))}</h2></div>
     <section class="card help-card">
       <div class="help-list">
-        ${[['x01', 'target'], ['dq', 'ring'], ['match', 'users'], ['ranks', 'trophy'], ['gloss', 'info']].map(([k, ic]) => `<button class="help-row" data-act="help" data-arg="${k}">${icon(ic)}<span>${esc(t(k === 'gloss' ? 'help.gloss' : 'help.' + k))}</span>${icon('chev')}</button>`).join('')}
+        ${[['x01', 'target'], ['dq', 'ring'], ['match', 'users'], ['cricket', 'grid'], ['clock', 'clock'], ['halveit', 'half'], ['shanghai', 'layers'], ['killer', 'cross'], ['konter', 'swap'], ['droute', 'route'], ['botlad', 'ladder'], ['ranks', 'trophy'], ['gloss', 'info']].map(([k, ic]) => `<button class="help-row" data-act="help" data-arg="${k}">${icon(ic)}<span>${esc(t(k === 'gloss' ? 'help.gloss' : 'help.' + k))}</span>${icon('chev')}</button>`).join('')}
       </div>
       <div class="stack" style="margin-top:10px">
         <button class="btn ghost small" data-act="about">${icon('info')}${esc(t('about.title'))}</button>

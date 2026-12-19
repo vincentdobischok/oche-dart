@@ -110,6 +110,10 @@
   --m-train:light-dark(#1F7A4D, #5CC98F);  --m-train-soft:light-dark(#DFF2E7, #13281D);
   --m-cricket:light-dark(#2361A8, #6FA8E8); --m-cricket-soft:light-dark(#E0ECF9, #14213A);
   --m-atc:  light-dark(#0E7477, #4CC3C0);  --m-atc-soft:  light-dark(#DBF1F0, #102A2A);
+  /* Phase D: weitere Modusfarben aus derselben Familie (gedeckt) */
+  --m-party:light-dark(#A63D2F, #F08A6E);  --m-party-soft:light-dark(#FBE6E0, #2E1A15);   /* Halve-It, Shanghai, Killer */
+  --m-konter:light-dark(#6B4FB0, #B79BE8); --m-konter-soft:light-dark(#EEE8FA, #221B33);  /* Konter-Check */
+  --m-route:light-dark(#5E6414, #C9C46A);  --m-route-soft:light-dark(#EFF0D6, #23240F);   /* Doppel-Route */
   /* Spieler-Farben (C9): Gold, Blau, Grün, Koralle, Türkis, Violett, Oliv, Rosé */
   --pc-1: light-dark(#9A6700, #E9B44C); --pc-2: light-dark(#2F6DB5, #6FA8E8); --pc-3: light-dark(#23845A, #5CC98F); --pc-4: light-dark(#C2522F, #F08A6E);
   --pc-5: light-dark(#127D7A, #4CC3C0); --pc-6: light-dark(#7754B8, #B79BE8); --pc-7: light-dark(#7D6A3A, #CDB88A); --pc-8: light-dark(#B4457A, #E88FB4);
@@ -1211,6 +1215,9 @@ button.rest{ min-height:44px; min-width:44px; }   /* kleine Höhen (360×640, 3+
 .m-train{ --mc:var(--m-train); --mc-soft:var(--m-train-soft); }
 .m-cricket{ --mc:var(--m-cricket); --mc-soft:var(--m-cricket-soft); }
 .m-atc{ --mc:var(--m-atc); --mc-soft:var(--m-atc-soft); }
+.m-party{ --mc:var(--m-party); --mc-soft:var(--m-party-soft); }
+.m-konter{ --mc:var(--m-konter); --mc-soft:var(--m-konter-soft); }
+.m-route{ --mc:var(--m-route); --mc-soft:var(--m-route-soft); }
 .pc1{ --pc:var(--pc-1); } .pc2{ --pc:var(--pc-2); } .pc3{ --pc:var(--pc-3); } .pc4{ --pc:var(--pc-4); }
 .pc5{ --pc:var(--pc-5); } .pc6{ --pc:var(--pc-6); } .pc7{ --pc:var(--pc-7); } .pc8{ --pc:var(--pc-8); }
 
@@ -1596,6 +1603,153 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
   .ob-demo.dart .od-keys{ grid-template-columns:repeat(6, 36px); }
 }
 
+/* =========================================================
+   PHASE D – Spielmodi
+   ========================================================= */
+/* Setup: Modus-Leiste */
+.gm-row{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:0 calc(-1 * var(--s4)); padding:2px var(--s4) 4px; scroll-snap-type:x proximity; }
+.gm-row::-webkit-scrollbar{ display:none; }
+.gm-chip{ flex:none; min-height:44px; padding:0 14px 0 10px; border-radius:var(--r-pill); background:var(--surface-1); border:1.5px solid var(--line); display:inline-flex; align-items:center; gap:6px;
+  font:600 14px var(--f-ui); color:var(--chalk-2); scroll-snap-align:start; box-shadow:var(--sh-card); }
+.gm-chip .icon{ width:18px; height:18px; color:var(--mc); }
+.gm-chip[aria-pressed="true"]{ background:var(--mc-soft); border-color:var(--mc); color:var(--chalk); }
+.po-card .card-h .eyebrow{ color:var(--mc); display:inline-flex; align-items:center; gap:6px; }
+.po-card .card-h .eyebrow .icon{ width:16px; height:16px; }
+.po-card{ box-shadow:4px 0 0 var(--mc) inset, var(--sh-card); }
+.po-note{ font-size:13px; margin:4px 0 0; }
+.tg-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+.tg-chips span{ min-height:32px; padding:4px 10px; border-radius:var(--r-sm); background:var(--surface-2); font:700 15px var(--f-display); text-transform:uppercase; color:var(--chalk-2); display:inline-flex; align-items:center; }
+.tg-chips span.now{ background:var(--mc-soft); color:var(--chalk); box-shadow:0 0 0 2px var(--mc) inset; }
+.tg-chips span.done{ opacity:.55; }
+.rt-own{ font:700 20px var(--f-display); margin:6px 0 8px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.btn.primary.m-party, .btn.primary.m-konter, .btn.primary.m-route, .btn.primary.m-cricket, .btn.primary.m-atc{ }
+/* Bot-Leiter */
+.lad-intro{ font-size:15px; margin:4px 0 10px; }
+.lad-list{ list-style:none; margin:0 0 8px; padding:0; display:flex; flex-direction:column; gap:6px; }
+.lad-row{ display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:var(--r-md); background:var(--surface-2); min-height:56px; }
+.lad-row.next{ background:var(--m-x01-soft); box-shadow:0 0 0 1.5px var(--m-x01) inset; }
+.lad-row.locked{ opacity:.62; }
+.lad-n{ font:800 22px var(--f-display); width:24px; text-align:center; color:var(--m-x01); flex:none; }
+.lad-b{ flex:1; min-width:0; display:flex; flex-direction:column; }
+.lad-b b{ font:700 16px var(--f-ui); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.lad-b small{ font:500 12px var(--f-ui); color:var(--chalk-3); }
+.lad-row .btn.small{ width:auto; flex:none; min-height:44px; padding:0 12px; }
+.lad-st{ flex:none; width:44px; display:flex; justify-content:center; color:var(--chalk-3); }
+.lad-row.beaten .lad-n{ color:var(--hit); }
+.sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+.lad-res{ display:flex; gap:12px; align-items:flex-start; }
+.lad-res > .icon{ color:var(--m-x01); flex:none; margin-top:2px; }
+.lad-res p{ margin:2px 0 4px; font-size:14px; }
+/* Spiel-Screen */
+.p-strip .pcard{ border-color:color-mix(in srgb, var(--pc) 35%, var(--line)); }
+.p-strip .pcard.on{ border-color:var(--pc); background:color-mix(in srgb, var(--pc) 14%, var(--surface-1)); box-shadow:0 0 0 3px color-mix(in srgb, var(--pc) 22%, transparent); }
+.p-strip .pcard.on .pn{ color:var(--chalk); }
+.p-strip .pcard .pr{ display:flex; align-items:center; min-height:30px; }
+.p-strip .pcard .pr .icon{ width:26px; height:26px; color:var(--hit); }
+.p-strip .pcard.out{ opacity:.5; }
+.p-strip .pcard.out .pr{ text-decoration:line-through; }
+.pstrip.solo{ grid-template-columns:1fr; }
+.pstrip.solo .pcard{ flex-direction:row; align-items:baseline; justify-content:space-between; gap:12px; }
+.pzone{ flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:var(--s2) var(--s4); position:relative; z-index:1; overflow:hidden; }
+.pzone .now-throw b{ color:var(--chalk); }
+.p-target{ display:flex; flex-direction:column; align-items:center; gap:2px; text-align:center; max-width:100%; }
+.p-target .eyebrow{ color:var(--mc); }
+.p-target b{ font:800 76px/0.9 var(--f-display); font-variant-numeric:tabular-nums; }
+.p-target small{ font:500 13px var(--f-ui); color:var(--chalk-3); }
+.p-target.ko b{ font-size:72px; }
+.p-target.ko .eyebrow{ white-space:normal; }
+.ck-track{ display:flex; flex-wrap:wrap; justify-content:center; gap:3px; max-width:340px; }
+.ck-track i{ font:700 12px/20px var(--f-display); font-style:normal; min-width:20px; height:20px; border-radius:5px; background:var(--surface-2); color:var(--chalk-3); text-align:center; }
+.ck-track i.ok{ background:var(--hit-soft); color:var(--hit); }
+.ck-track i.now{ background:var(--mc); color:light-dark(#fff, #08161A); }
+.rt-chips{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:6px; }
+.rt-chips span{ font:800 30px var(--f-display); padding:4px 12px; border-radius:var(--r-md); background:var(--surface-1); border:1.5px solid var(--line); display:inline-flex; align-items:center; gap:4px; }
+.rt-chips span.now{ border-color:var(--mc); box-shadow:0 0 0 3px color-mix(in srgb, var(--mc) 22%, transparent); }
+.rt-chips span.ok{ border-color:var(--hit); color:var(--hit); }
+.rt-chips span.bad{ border-color:var(--miss); color:var(--miss); opacity:.85; }
+.rt-chips span .icon{ width:18px; height:18px; }
+.rt-chips i{ font-style:normal; color:var(--chalk-3); }
+.p-slots{ flex-wrap:wrap; justify-content:center; }
+.p-slots[style*="--n:4"] .dart-slot, .p-slots[style*="--n:5"] .dart-slot, .p-slots[style*="--n:6"] .dart-slot{ width:60px; height:42px; font-size:20px; }
+/* Cricket-Tafel */
+.cr-wrap{ width:100%; max-width:420px; overflow-x:auto; }
+.cr-tbl{ width:100%; border-collapse:separate; border-spacing:0 2px; font-variant-numeric:tabular-nums; }
+.cr-tbl th, .cr-tbl td{ text-align:center; padding:0 4px; height:26px; }
+.cr-tbl thead th{ font:600 12px var(--f-ui); color:var(--chalk-2); max-width:90px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cr-tbl thead th span{ vertical-align:middle; }
+.cr-tbl thead th.on{ color:var(--chalk); }
+.cr-tbl .pdot-s{ width:9px; height:9px; border-radius:50%; background:var(--pc); display:inline-block; margin-right:4px; vertical-align:middle; }
+.cr-tbl tbody th{ font:800 20px var(--f-display); color:var(--chalk); width:56px; background:var(--surface-2); border-radius:6px; }
+.cr-tbl td.on{ background:color-mix(in srgb, var(--brass) 10%, transparent); }
+.cr-tbl tr.dead th, .cr-tbl tr.dead td{ opacity:.42; }
+.cr-tbl .mk{ width:22px; height:22px; fill:none; stroke:var(--chalk); stroke-width:2.4; stroke-linecap:round; vertical-align:middle; }
+.cr-tbl td.m3 .mk{ stroke:var(--hit); }
+.cr-tbl.many th, .cr-tbl.many td{ padding:0 2px; }
+/* Decks */
+.p-row2{ display:grid; grid-template-columns:1fr 1fr; gap:var(--s2); margin-top:var(--s2); }
+.p-row2 .key{ height:48px; font-family:var(--f-ui); font-size:15px; font-weight:600; }
+.p-row2 .key:disabled{ opacity:.45; }
+.p-deck .big-keys{ margin-bottom:0; }
+.p-deck .big-keys .key{ height:80px; font-size:28px; }
+.cr-keys .key.wide{ grid-column:span 3; font-size:15px; }
+.kl-keys .key{ height:60px !important; font-size:24px !important; border:1.5px solid color-mix(in srgb, var(--pc, var(--line)) 60%, transparent); }
+.kl-keys .key small{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-transform:none; letter-spacing:0; }
+.kl-keys .key.out{ opacity:.4; }
+.p-entry{ display:flex; flex-direction:column; align-items:center; gap:2px; margin-bottom:var(--s2); }
+.p-entry .eyebrow{ font-size:11px; color:var(--mc, var(--brass)); }
+.p-entry .num{ font:800 44px/0.95 var(--f-display); }
+.p-entry .num.ph{ color:var(--chalk-3); opacity:.45; }
+.p-entry.shake{ animation:shake 240ms; }
+.p-tbl td{ white-space:nowrap; }
+.pr-note{ font-size:12px; text-align:center; margin:0 0 4px; }
+/* Statistik */
+.heat-seg{ margin:0; width:auto; min-width:170px; }
+.heat-seg button{ min-height:44px; padding:0 10px; }
+.heat-train{ font-size:13px; margin-top:8px; }
+.var-chips{ margin-bottom:var(--s3); }
+.rate-list{ list-style:none; margin:10px 0 0; padding:0; display:flex; flex-direction:column; gap:4px; }
+.rate-list li{ display:grid; grid-template-columns:52px 1fr 48px 34px; align-items:center; gap:8px; font:600 14px var(--f-ui); min-height:24px; }
+.rate-list .rate-bar{ height:8px; border-radius:4px; background:var(--surface-3); overflow:hidden; }
+.rate-list .rate-bar i{ display:block; height:100%; background:var(--mc, var(--hit)); }
+.rate-list b{ text-align:right; font:700 15px var(--f-display); }
+.rate-list small{ color:var(--chalk-3); font-size:12px; text-align:right; }
+.p-heat{ max-width:280px; margin:6px auto 0; display:block; }
+:root[data-cb="1"] .cr-tbl td.m3 .mk{ stroke:var(--chalk); stroke-width:3; }
+:root[data-cb="1"] .rt-chips span.ok::after{ content:"✓"; }
+/* niedrige Höhen */
+@media (max-height: 700px){
+  .p-target b{ font-size:56px; }
+  .p-target.ko b{ font-size:56px; }
+  .cr-tbl th, .cr-tbl td{ height:22px; }
+  .cr-tbl tbody th{ font-size:17px; }
+  .cr-tbl .mk{ width:18px; height:18px; }
+  .p-deck .big-keys .key{ height:64px; }
+  .p-row2 .key{ height:44px; }
+  .rt-chips span{ font-size:24px; padding:2px 10px; }
+  .pzone{ gap:4px; }
+  .pzone .botzone .mini-board{ width:110px; height:110px; }
+}
+@media (orientation: landscape) and (max-height: 500px){
+  #view.play > .deck .p-deck .big-keys .key, #view.play > .p-deck .big-keys .key{ height:56px; }
+  .p-target b{ font-size:44px; }
+  .cr-tbl th, .cr-tbl td{ height:19px; }
+  .p-row2{ margin-top:4px; gap:4px; }
+}
+/* Phase D: Killer-Tasten mit langen Namen dürfen das Raster nicht sprengen */
+.big-keys.kl-keys{ grid-template-columns:repeat(var(--cols,2),minmax(0,1fr)); }
+.big-keys.kl-keys .key{ min-width:0; padding-left:6px; padding-right:6px; }
+.big-keys.kl-keys .key small{ display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* Phase D: Ergebnis-Tabelle – lange Namen kürzen statt überlappen */
+.p-tbl{ table-layout:fixed; width:100%; }
+.p-tbl thead th:first-child{ width:auto; }
+.p-tbl thead th:nth-child(2){ width:46%; }
+.p-tbl thead th:nth-child(3){ width:4.2em; }
+.p-tbl tbody th{ max-width:0; overflow:hidden; }
+.p-tbl .mt-nm{ display:flex; min-width:0; overflow:hidden; }
+.p-tbl .nm-t{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.p-tbl .mt-nm svg, .p-tbl .mt-nm i{ flex:none; }
+.p-tbl td:nth-child(2){ overflow:hidden; text-overflow:ellipsis; }
+
 </style>
 </head>
 <body>
@@ -1610,6 +1764,14 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
   <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1.2 2.5 2 2.5-1-3 0-6 1-8z"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></symbol>
   <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-half" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 7h6M12 12h9M12 17h6"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+  <symbol id="i-cross" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.5"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.2"/><circle cx="12" cy="6" r="2.2"/><circle cx="19" cy="15" r="2.2"/><path d="M6.4 16.3l4.4-8.4M13.5 7.6l4.2 5.6"/></symbol>
+  <symbol id="i-ladder" viewBox="0 0 24 24"><path d="M7 3v18M17 3v18M7 7h10M7 12h10M7 17h10"/></symbol>
   <symbol id="i-ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="6.5"/><path d="M12 3v3.5M21 12h-3.5"/></symbol>
   <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></symbol>
@@ -1657,7 +1819,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 <script>
 {
 'use strict';
-const APP_BUILD = '1fe78e8a1c';
+const APP_BUILD = '272e4878c3';
 /* ===== Daten: 300 Level (aus levels.json) ===== */
 const LEVELS = [
 {"n":1,"type":"score_total","title":"26 Punkte mit 3 Darts","desc":"Eine Aufnahme (3 Darts) auf die 20: mind. 26 Punkte.","params":{"visits":1,"input":"visit"},"pass":{"metric":"sum","op":">=","stars":[26,31,36]}},
@@ -2681,7 +2843,7 @@ const STORE_KEY = 'oche.v1';
 const GAME_KEY = 'oche.v1.game';
 /* Phase C: Schlüssel des aktiven Profils (C3). Hauptprofil = STORE_KEY, weitere Profile = STORE_KEY + '.p.' + id */
 let PKEY = STORE_KEY;
-const NEWS_VER = 3;                // „Was ist neu“: Version der zuletzt gezeigten Neuigkeiten (3 = Phase C)
+const NEWS_VER = 4;                // „Was ist neu“: Version der zuletzt gezeigten Neuigkeiten (3 = Phase C, 4 = Phase D)
 const BOGEYS = [159, 162, 163, 165, 166, 168, 169];
 const IMPOSSIBLE_VISITS = [163, 166, 169, 172, 173, 175, 176, 178, 179];
 const SUM_CHIPS = [26, 40, 41, 45, 60, 81, 85, 100, 140, 180];   // 2 Reihen à 5
@@ -2833,7 +2995,8 @@ function freshState() {
       placement: null, lastBackupAt: 0, backupN: 0, backupSnooze: 0, hintInstall: 0, hintAutoDart: 0,
       // Phase C: Onboarding (ob 0 = noch offen), Neuigkeiten, Ziel aus dem Onboarding, Spielstärke, Bot-Vorgabe, Coach-Hinweise im ersten Spiel,
       // Tagesplan (F05), eigenes Ziel (F14), zuletzt gezeigter Wochenreport (F06), letztes Match („Wie letztes Mal“, UX-11)
-      ob: 0, news: NEWS_VER, goal: '', lvl: '', botAvg: 0, coachTips: 0, plan: null, target: null, wk: '', lastMatch: null },
+      ob: 0, news: NEWS_VER, goal: '', lvl: '', botAvg: 0, coachTips: 0, plan: null, target: null, wk: '', lastMatch: null,
+      lad: 0 },   // Phase D: Bot-Leiter
     tipRef: {},    // F13: Bezugswert je Coach-Tipp {id: [ts, wert, erledigt]}
     levels: {}, sessions: [], agg: {}, records: {}, tipsShown: {}, lastTrain: {},
     days: {},      // schlanke Tageskarte {Tag: [Darts, Level]} für Tage, deren Aggregate auf Monate verdichtet sind (Streak, Kalender)
@@ -2880,7 +3043,22 @@ function cleanSm(x) {
     const a = x.dbl[t];
     if (DBL_RE.test(t) && Array.isArray(a)) o.dbl[t] = [Math.max(0, num(a[0])), Math.max(0, num(a[1]))];
   }
+  const q = cleanQ(x.q);
+  if (q) o.q = q;
   return o;
+}
+/* Phase D: modusspezifische Zähler (additiv, z. B. Cricket-Marks, ATC-Treffer je Zahl) – nur Kleinbuchstaben-Schlüssel, Zahlen ≥ 0 */
+const Q_RE = /^[a-z0-9_]{1,24}$/, Q_MAX = 400;
+function cleanQ(x) {
+  if (!isObj(x)) return null;
+  const o = {};
+  let n = 0;
+  for (const k in x) {
+    if (n >= Q_MAX) break;
+    const v = x[k];
+    if (Q_RE.test(k) && typeof v === 'number' && isFinite(v) && v > 0) { o[k] = Math.min(v, 1e9); n++; }
+  }
+  return n ? o : null;
 }
 function cleanSession(s) {
   if (!isObj(s) || !isFinite(s.ts) || typeof s.ts !== 'number') return null;
@@ -2901,7 +3079,24 @@ function cleanSession(s) {
   if (mp) o.mp = mp;
   if (numN(s.bk) != null) o.bk = clamp(Math.round(s.bk), BOT_MIN_AVG, BOT_MAX_AVG);
   if (s.mf != null) o.mf = str(s.mf, 40);
+  const pg = cleanPg(s.pg);
+  if (pg) o.pg = pg;
   return o;
+}
+/* Phase D: Ergebnis eines Party-/Trainingsspiels (Variante, Platzierung aller Spieler) */
+function cleanPg(x) {
+  if (!isObj(x) || !Array.isArray(x.pl)) return null;
+  const pl = [];
+  for (const p of x.pl.slice(0, 8)) {
+    if (!isObj(p)) continue;
+    const o = { nm: cleanName(p.nm) || 'Spieler', k: ['me', 'guest', 'bot', 'prof'].includes(p.k) ? p.k : 'guest', w: p.w ? 1 : 0 };
+    if (numN(p.v) != null) o.v = Math.round(p.v * 100) / 100;
+    if (typeof p.l === 'string') o.l = str(p.l, 40);
+    if (numN(p.d) != null) o.d = cnt(p.d);
+    pl.push(o);
+  }
+  if (!pl.length) return null;
+  return { v: str(x.v, 40), pl, dr: x.dr ? 1 : 0 };
 }
 /* Phase C: Tagesplan (F05), eigenes Ziel (F14), letztes Match (UX-11) streng prüfen */
 const PLAN_MODES = ['warmup', 'drill', 'score100', 'random', 'x01', 'level', 'atc', 'bobs', 'ladder'];
@@ -2976,6 +3171,8 @@ function migrate(d) {
   out.profile.target = cleanTarget(p.target);
   if (typeof p.wk === 'string' && DAY_RE.test(p.wk)) out.profile.wk = p.wk;
   out.profile.lastMatch = cleanLastMatch(p.lastMatch);
+  // Phase D: Bot-Leiter (Anzahl geschlagener Gegner 0–6)
+  out.profile.lad = clamp(Math.round(num(p.lad)), 0, 6);
   if (isObj(d.tipRef)) for (const k in d.tipRef) {
     const a = d.tipRef[k];
     if (/^[a-z0-9_]{1,30}$/.test(k) && Array.isArray(a) && numN(a[0]) != null && numN(a[1]) != null) out.tipRef[k] = [a[0], a[1], a[2] ? 1 : 0];
@@ -3173,7 +3370,7 @@ function retryCloud() { if (cloud.retry && !cloud.ready && !cloud.busy) initClou
    STÄNDE ZUSAMMENFÜHREN (Cloud-Sync T10, andere Tabs T19)
    Ergebnis = Vereinigung beider Stände; bei Konflikten gewinnt der bessere bzw. vollständigere Eintrag.
    ========================================================= */
-const MIN_RECORDS = ['fewest501', 'atcDarts'];
+const MIN_RECORDS = ['fewest501', 'atcDarts', 'clk_a', 'clk_s', 'clk_d', 'clk_t'];
 function mergeStates(A, B) {
   const [nw, od] = (B.updatedAt || 0) > (A.updatedAt || 0) ? [B, A] : [A, B];
   const o = migrate(JSON.parse(JSON.stringify(nw)));   // tiefe, validierte Kopie des neueren Stands
@@ -3181,6 +3378,7 @@ function mergeStates(A, B) {
   if ((nw.resetAt || 0) > (od.updatedAt || 0)) { compact(o); return o; }
   o.updatedAt = Math.max(A.updatedAt || 0, B.updatedAt || 0);
   o.profile.xp = Math.max(A.profile.xp || 0, B.profile.xp || 0);
+  o.profile.lad = Math.max(A.profile.lad || 0, B.profile.lad || 0);   // Phase D: Bot-Leiter
   o.profile.lastBackupAt = Math.max(A.profile.lastBackupAt || 0, B.profile.lastBackupAt || 0);
   if (!o.profile.placement && od.profile.placement) o.profile.placement = { ...od.profile.placement };
   // Phase C: Onboarding/Neuigkeiten gelten als erledigt, sobald eine Seite sie erledigt hat
@@ -3291,6 +3489,7 @@ function mergeSm(a, b) {
   a.hf = Math.max(a.hf || 0, b.hf || 0);
   for (let i = 0; i < 8; i++) a.b[i] = (a.b[i] || 0) + ((b.b && b.b[i]) || 0);
   for (const t in (b.dbl || {})) { const x = a.dbl[t] || (a.dbl[t] = [0, 0]); x[0] += b.dbl[t][0]; x[1] += b.dbl[t][1]; }
+  if (b.q) { const q = a.q || (a.q = {}); for (const k in b.q) q[k] = (q[k] || 0) + b.q[k]; }
   return a;
 }
 /* Aggregat-Schlüssel: Tag „YYYY-MM-DD|modus“ (alt ohne Modus) oder Monat „YYYY-MM|modus“ (älter als ROLL_DAYS, verdichtet) */
@@ -3367,6 +3566,7 @@ function sparseSm(a) {
     const v = a[k];
     if (k === 'b') { if (Array.isArray(v) && v.some(x => x)) o.b = v.slice(); }
     else if (k === 'dbl') { if (isObj(v) && Object.keys(v).length) o.dbl = JSON.parse(JSON.stringify(v)); }
+    else if (k === 'q') { if (isObj(v) && Object.keys(v).length) o.q = { ...v }; }
     else if (k === 'x') { if (v) o.x = { ...v }; }
     else if (typeof v === 'number' && v !== 0) o[k] = v;
   }
@@ -4137,6 +4337,474 @@ function calibrateBot(avg, dq) {
 }
 
 /* =========================================================
+   PHASE D – SPIELMODI (Engine)
+   Ein gemeinsamer Spieltyp TYPES.party für alle rundenbasierten Modi mit 1–8 Spielern
+   (Du, Gäste, Profile, Bots). Regeln je Modus in PR[mode]. Wie alle Typen ein Reducer über Events:
+   {k:'dart', seg, bot?, x?, y?} und (nur Konter-Check, Scoring-Aufnahme) {k:'visit', s}.
+   Wichtig: Diese Modi schreiben NIE in log.sv / log.dbl / log.co* – 3-Dart-Ø, Doppel- und Checkout-Quote
+   der X01-Statistik bleiben unverfälscht. Gezählt werden nur die Darts (Tagesziel, XP);
+   modusspezifische Kennzahlen landen als additive Zähler in sm.q (siehe partyQ).
+   ========================================================= */
+const PARTY_MODES = ['cricket', 'clock', 'halveit', 'shanghai', 'killer', 'konter', 'droute'];
+const PM_MIN = { cricket: 2, clock: 1, halveit: 1, shanghai: 1, killer: 2, konter: 2, droute: 1 };
+const PM_MAX = { konter: 4 };
+const pmMax = m => PM_MAX[m] || 8;
+const CR_T = [20, 19, 18, 17, 16, 15, 25];
+const HALVE_T = ['15', '16', 'D', '17', '18', 'T', '19', '20', 'B'];
+const KONTER_B = [[2, 40], [41, 80], [81, 120], [121, 170]];
+/* Doppel-Route: Vorlagen (Standard: Runde A D20→D10→D5, Runde B D16→D8→D4, abwechselnd) */
+const ROUTE_TPL = { std: [['D20', 'D10', 'D5'], ['D16', 'D8', 'D4']], d18: [['D18', 'D9']], d12: [['D12', 'D6', 'D3']], d20: [['D20', 'D10', 'D5']], d16: [['D16', 'D8', 'D4']] };
+const ROUTE_MAX = 6;
+
+/* Segment → { n: 1–20 | 25, m: 1–3 }, MISS → null */
+function segNM(seg) {
+  if (seg === 'BULL') return { n: 25, m: 2 };
+  if (seg === '25') return { n: 25, m: 1 };
+  const m = /^([SDT])(\d{1,2})$/.exec(seg || '');
+  if (!m) return null;
+  return { n: +m[2], m: { S: 1, D: 2, T: 3 }[m[1]] };
+}
+const nmVal = p => p ? p.n * p.m : 0;
+const qk = s => String(s).toLowerCase().replace(/[^a-z0-9_]/g, '');
+const pAlive = (st, i) => !st.out[i];
+/* Konter-Check: Score auf den nächsten checkbaren Wert ≤ 170 kappen (unter 2 → 2) */
+function konterCap(s) {
+  let v = clamp(Math.round(s) || 0, 2, 170);
+  while (v > 2 && !CHECKOUTS[v]) v--;
+  return v;
+}
+const konterBucket = v => KONTER_B.findIndex(([a, b]) => v >= a && v <= b);
+
+/* ---------- Gemeinsamer Ablauf ---------- */
+TYPES.party = {
+  init(c, st) {
+    const n = c.players.length, R = PR[c.mode];
+    const first = clamp(c.params.first | 0, 0, n - 1);
+    const o = { n, first, cur: first, logs: c.players.map(p => p.k === 'me' ? st.log : newLog()), vis: [], rnd: 1, done: false, win: null,
+      hist: [], lastV: null, out: Array(n).fill(false), pd: Array(n).fill(0), nv: Array(n).fill(0) };
+    Object.assign(o, R.init(c, o));
+    return o;
+  },
+  apply(st, ev, c) {
+    if (st.done || !partyAccepts(st, ev, c)) return;
+    const R = PR[c.mode], pi = st.cur;
+    if (st.vis.length === 0) st.nv[pi]++;
+    if (ev.k === 'visit') {
+      const s = ev.s;
+      st.logs[pi].darts += 3; st.pd[pi] += 3;
+      R.visit(st, c, pi, s);
+      endTurn(st, c, pi, { s });
+      return;
+    }
+    st.vis.push(ev.seg); st.logs[pi].darts++; st.pd[pi]++;
+    const end = R.dart(st, c, pi, ev.seg, st.vis.length - 1);
+    if (st.done || end || st.vis.length >= R.dpv(st, c, pi)) endTurn(st, c, pi, {});
+  },
+  done: st => st.done,
+  metric(st, c) {
+    const i = c.players.findIndex(p => p.k === 'me');
+    return i < 0 ? null : PR[c.mode].value(st, c, i);
+  }
+};
+/* Darf dieses Event jetzt eingetragen werden? (UI und Replay nutzen dieselbe Regel) */
+function partyAccepts(st, ev, c) {
+  if (st.done) return false;
+  if (ev.k === 'dart') return typeof ev.seg === 'string' && validToken(ev.seg);
+  if (ev.k === 'visit') return Number.isInteger(ev.s) && ev.s >= 0 && ev.s <= 180 && !IMPOSSIBLE_VISITS.includes(ev.s)
+    && !!PR[c.mode].visitOk && st.vis.length === 0 && PR[c.mode].visitOk(st, c, st.cur);
+  return false;
+}
+function endTurn(st, c, pi, extra) {
+  const R = PR[c.mode];
+  const h = Object.assign({ pi, g: st.vis.slice(), rnd: st.rnd }, extra, R.endVisit ? R.endVisit(st, c, pi) || {} : {});
+  st.hist.push(h); st.lastV = h; st.vis = [];
+  if (st.done) return;
+  if (R.next) { R.next(st, c, pi); return; }
+  // Nächster aktiver Spieler; Rundenwechsel, wenn die Reihenfolge (ab Anwerfer) wieder vorne beginnt
+  const rel = i => (i - st.first + st.n) % st.n;
+  let nx = pi;
+  for (let k = 1; k <= st.n; k++) { const j = (pi + k) % st.n; if (pAlive(st, j)) { nx = j; break; } }
+  if (rel(nx) <= rel(pi)) {
+    if (R.endRound) R.endRound(st, c);
+    if (st.done) return;
+    st.rnd++;
+  }
+  st.cur = nx;
+}
+/* Sieger mit dem höchsten (bzw. niedrigsten) Wert; Gleichstand → mehrere (Unentschieden) */
+function bestOf(st, vals, low) {
+  const idx = vals.map((v, i) => i).filter(i => pAlive(st, i));
+  const best = low ? Math.min(...idx.map(i => vals[i])) : Math.max(...idx.map(i => vals[i]));
+  return idx.filter(i => vals[i] === best);
+}
+const finishWith = (st, win) => { st.done = true; st.win = win; };
+
+/* ---------- Regeln je Modus ---------- */
+const PR = {};
+
+/* Cricket: 15–20 + Bull, 3 Marks schließen. Standard: Überschuss-Marks punkten für einen selbst
+   (solange ein Gegner offen hat), Cut-Throat: für jeden Gegner, der noch offen hat. */
+PR.cricket = {
+  init: c => {
+    const n = c.players.length, z = () => { const o = {}; CR_T.forEach(t => { o[t] = 0; }); return o; };
+    return { mk: Array.from({ length: n }, z), pts: Array(n).fill(0), eff: Array(n).fill(0), raw: Array(n).fill(0) };
+  },
+  dpv: () => 3,
+  dart(st, c, pi, seg) {
+    const p = segNM(seg);
+    if (!p || !CR_T.includes(p.n)) return false;
+    const have = st.mk[pi][p.n], used = Math.min(p.m, Math.max(0, 3 - have)), extra = p.m - used;
+    st.raw[pi] += p.m;
+    st.mk[pi][p.n] = Math.min(3, have + p.m);
+    st.eff[pi] += used;
+    if (extra > 0) {
+      const open = [];
+      for (let j = 0; j < st.n; j++) if (j !== pi && st.mk[j][p.n] < 3) open.push(j);
+      if (open.length) {
+        st.eff[pi] += extra;
+        if (c.params.v === 'ct') open.forEach(j => { st.pts[j] += extra * p.n; });
+        else st.pts[pi] += extra * p.n;
+      }
+    }
+    return PR.cricket.check(st, c, pi);
+  },
+  check(st, c, pi) {
+    if (!CR_T.every(t => st.mk[pi][t] >= 3)) return false;
+    const others = st.pts.filter((v, j) => j !== pi);
+    const ok = c.params.v === 'ct' ? others.every(v => st.pts[pi] <= v) : others.every(v => st.pts[pi] >= v);
+    if (ok) { finishWith(st, [pi]); return true; }
+    return false;
+  },
+  endRound(st, c) {
+    if (!(c.params.rounds > 0) || st.rnd < c.params.rounds) return;
+    // Rundenlimit: Punkte entscheiden (Cut-Throat: wenigste), dann mehr Marks; sonst Unentschieden
+    let w = bestOf(st, st.pts, c.params.v === 'ct');
+    if (w.length > 1) { const mk = st.mk.map(o => sum(CR_T.map(t => o[t]))); const top = Math.max(...w.map(i => mk[i])); w = w.filter(i => mk[i] === top); }
+    finishWith(st, w);
+  },
+  value: (st, c, i) => st.nv[i] ? Math.round(st.eff[i] / st.nv[i] * 100) / 100 : null,
+  q(st, c, i) { const v = c.params.v === 'ct' ? 'ct' : 'std'; return { ['mk_' + v]: st.eff[i], ['rd_' + v]: st.nv[i] }; },
+  aim(st, c, pi) {
+    const me = st.mk[pi], ct = c.params.v === 'ct';
+    const opp = []; for (let j = 0; j < st.n; j++) if (j !== pi) opp.push(j);
+    const openFor = t => opp.some(j => st.mk[j][t] < 3);
+    const tok = t => t === 25 ? 'BULL' : 'T' + t;
+    const others = opp.map(j => st.pts[j]);
+    const leading = ct ? others.every(v => st.pts[pi] <= v) : others.every(v => st.pts[pi] >= v);
+    const scoreT = CR_T.find(t => me[t] >= 3 && openFor(t));
+    if (!leading && scoreT) return tok(scoreT);
+    const close = CR_T.find(t => me[t] < 3 && openFor(t)) || CR_T.find(t => me[t] < 3);
+    if (close) return tok(close);
+    return scoreT ? tok(scoreT) : 'T20';
+  }
+};
+
+/* Around the Clock: Varianten Einzel (S/D/T), nur Single, Doppel, Triple; Reihenfolge in params.seq (Bull = 25 am Ende);
+   „Treffer überspringen“ (nur Einzel): D/T zählt 2/3 Felder weiter, nie über das Bull hinaus. Wer zuerst durch ist, gewinnt. */
+const CLOCK_V = { any: 'a', single: 's', double: 'd', triple: 't' };
+function clockHit(v, tgt, seg) {
+  const p = segNM(seg);
+  if (!p || p.n !== tgt) return false;
+  if (tgt === 25) return v === 'double' || v === 'triple' ? p.m === 2 : true;
+  return v === 'any' ? true : v === 'single' ? p.m === 1 : v === 'double' ? p.m === 2 : p.m === 3;
+}
+const clockTok = (v, t) => t === 25 ? (v === 'double' || v === 'triple' ? 'BULL' : 'Bull') : ({ any: '', single: 'S', double: 'D', triple: 'T' }[v] + t);
+PR.clock = {
+  init: c => { const n = c.players.length; return { prog: Array(n).fill(0), fin: Array(n).fill(null), ta: Array.from({ length: n }, () => ({})) }; },
+  dpv: () => 3,
+  dart(st, c, pi, seg) {
+    const P = c.params, seq = P.seq, tgt = seq[st.prog[pi]];
+    const a = st.ta[pi][tgt] || (st.ta[pi][tgt] = [0, 0]);
+    a[0]++;
+    if (!clockHit(P.v, tgt, seg)) return false;
+    a[1]++;
+    let step = 1;
+    if (P.skip && P.v === 'any' && tgt !== 25) step = segNM(seg).m;
+    let np = st.prog[pi] + step;
+    if (step > 1 && P.bull && np > seq.length - 1) np = seq.length - 1;   // nie übers Bull springen
+    st.prog[pi] = Math.min(np, seq.length);
+    if (st.prog[pi] >= seq.length) {
+      st.fin[pi] = st.pd[pi];
+      finishWith(st, [pi]);
+      return true;
+    }
+    return false;
+  },
+  value: (st, c, i) => st.fin[i],
+  q(st, c, i) {
+    const v = CLOCK_V[c.params.v] || 'a', o = { ['n_' + v]: 1 };
+    if (st.fin[i] != null) { o['f_' + v] = 1; o['fd_' + v] = st.fin[i]; }
+    for (const t in st.ta[i]) { o[`x_${v}_${t}_a`] = st.ta[i][t][0]; o[`x_${v}_${t}_h`] = st.ta[i][t][1]; }
+    return o;
+  },
+  aim(st, c, pi) {
+    const v = c.params.v, t = c.params.seq[st.prog[pi]];
+    if (t === 25) return 'BULL';
+    return (v === 'double' ? 'D' : v === 'triple' ? 'T' : 'S') + t;
+  }
+};
+
+/* Halve-It: Ziele 15, 16, beliebiges Doppel, 17, 18, beliebiges Triple, 19, 20, Bull.
+   Treffer zählen mit Wert (D/T mehrfach), kein Treffer in der Aufnahme halbiert den Stand (aufgerundet). */
+function halveVal(tg, seg) {
+  const p = segNM(seg);
+  if (!p) return 0;
+  if (tg === 'D') return p.m === 2 ? nmVal(p) : 0;
+  if (tg === 'T') return p.m === 3 ? nmVal(p) : 0;
+  if (tg === 'B') return p.n === 25 ? nmVal(p) : 0;
+  return p.n === +tg ? nmVal(p) : 0;
+}
+PR.halveit = {
+  init: c => { const n = c.players.length; return { sc: Array(n).fill(0), vs: 0, hr: Array.from({ length: n }, () => ({})) }; },
+  dpv: () => 3,
+  tgt: (st, c) => HALVE_T[Math.min(st.rnd, HALVE_T.length) - 1],
+  dart(st, c, pi, seg) {
+    if (st.vis.length === 1) st.vs = 0;
+    const v = halveVal(PR.halveit.tgt(st, c), seg);
+    st.vs += v; st.sc[pi] += v;
+    return false;
+  },
+  endVisit(st, c, pi) {
+    const tg = PR.halveit.tgt(st, c), hit = st.vs > 0, before = st.sc[pi];
+    const r = st.hr[pi][tg] || (st.hr[pi][tg] = [0, 0]);
+    r[0]++; if (hit) r[1]++;
+    if (!hit) st.sc[pi] = Math.ceil(st.sc[pi] / 2);
+    const o = { tg, pts: st.vs, half: !hit && before > 0, sc: st.sc[pi] };
+    st.vs = 0;
+    return o;
+  },
+  endRound(st) { if (st.rnd >= HALVE_T.length) finishWith(st, bestOf(st, st.sc)); },
+  value: (st, c, i) => st.sc[i],
+  q(st, c, i) { const o = { sc: st.sc[i] }; for (const t in st.hr[i]) { o[`r_${qk(t)}_a`] = st.hr[i][t][0]; o[`r_${qk(t)}_h`] = st.hr[i][t][1]; } return o; },
+  aim(st, c, pi, bot) {
+    const tg = PR.halveit.tgt(st, c), strong = bot && bot.avg >= 55;
+    if (tg === 'D') return 'D20';
+    if (tg === 'T') return 'T20';
+    if (tg === 'B') return 'BULL';
+    return (strong ? 'T' : 'S') + tg;
+  }
+};
+
+/* Shanghai: Runde n zielt auf die Zahl n (S/D/T zählen Wert × Faktor). Single + Double + Triple der Zahl
+   in einer Aufnahme = Shanghai = Sofortsieg. Nach der letzten Runde gewinnt der höchste Stand. */
+PR.shanghai = {
+  init: c => { const n = c.players.length; return { sc: Array(n).fill(0), sh: Array(n).fill(0), ht: Array(n).fill(0) }; },
+  dpv: () => 3,
+  dart(st, c, pi, seg) {
+    const p = segNM(seg);
+    if (p && p.n === st.rnd) { st.sc[pi] += nmVal(p); st.ht[pi]++; }
+    if (st.vis.length === 3) {
+      const ms = new Set(st.vis.map(segNM).filter(x => x && x.n === st.rnd).map(x => x.m));
+      if (ms.size === 3) { st.sh[pi]++; finishWith(st, [pi]); return true; }
+    }
+    return false;
+  },
+  endRound(st, c) { if (st.rnd >= c.params.rounds) finishWith(st, bestOf(st, st.sc)); },
+  value: (st, c, i) => st.sc[i],
+  q(st, c, i) { const r = c.params.rounds; return { ['g_' + r]: 1, ['sc_' + r]: st.sc[i], ['ht_' + r]: st.ht[i], ['da_' + r]: st.pd[i], sh: st.sh[i] }; },
+  aim: (st, c, pi, bot) => (bot && bot.avg >= 50 ? 'T' : 'S') + Math.min(st.rnd, 20)
+};
+
+/* Killer: Jeder hat eine Zahl (params.nums) und N Leben. Eigenes Doppel → Killer.
+   Killer treffen Doppel der Gegner: −1 Leben. Eigenes Doppel als Killer: −1 Leben. 0 Leben = raus. Letzter gewinnt. */
+PR.killer = {
+  init: c => { const n = c.players.length; return { lv: Array(n).fill(c.params.lives), kil: Array(n).fill(false), kd: Array(n).fill(null), kills: Array(n).fill(0), self: Array(n).fill(0) }; },
+  dpv: () => 3,
+  dart(st, c, pi, seg) {
+    const p = segNM(seg);
+    if (!p || p.m !== 2 || p.n === 25) return false;
+    const owner = c.params.nums.indexOf(p.n);
+    if (owner < 0 || st.out[owner]) return false;
+    if (owner === pi) {
+      if (!st.kil[pi]) { st.kil[pi] = true; st.kd[pi] = st.pd[pi]; return false; }
+      st.lv[pi]--; st.self[pi]++;
+      if (st.lv[pi] <= 0) st.out[pi] = true;
+    } else if (st.kil[pi]) {
+      st.lv[owner]--; st.kills[pi]++;
+      if (st.lv[owner] <= 0) st.out[owner] = true;
+    } else return false;
+    const alive = st.out.map((o, i) => o ? -1 : i).filter(i => i >= 0);
+    if (alive.length <= 1) { finishWith(st, alive); return true; }
+    return st.out[pi];
+  },
+  value: (st, c, i) => st.lv[i],
+  q(st, c, i) { const o = { kl: st.kills[i], sf: st.self[i] }; if (st.kd[i] != null) { o.kn = 1; o.kd = st.kd[i]; } return o; },
+  aim(st, c, pi) {
+    const nums = c.params.nums;
+    if (!st.kil[pi]) return 'D' + nums[pi];
+    let best = -1;
+    for (let j = 0; j < st.n; j++) {
+      if (j === pi || st.out[j]) continue;
+      if (best < 0 || (st.kil[j] && !st.kil[best]) || (st.kil[j] === st.kil[best] && st.lv[j] < st.lv[best])) best = j;
+    }
+    return 'D' + nums[best < 0 ? pi : best];
+  }
+};
+
+/* Konter-Check: Runde = jeder 1 Scoring-Aufnahme, danach checkt jeder den (gekappten) Score seines Nachfolgers
+   (Spieler 1 den von Spieler 2 …, der Letzte den von Spieler 1) mit Double-Out, Aufnahme um Aufnahme.
+   Nach jedem vollen Durchgang: Wer gecheckt hat, mit den wenigsten Darts, bekommt 1 Punkt (Gleichstand: alle).
+   Bust: Rest wie vor der Aufnahme. Höchstens params.maxD Darts je Checkout. */
+PR.konter = {
+  init(c, o) {
+    const n = c.players.length;
+    return { ph: 'score', pts: Array(n).fill(0), ss: Array(n).fill(0), tg: Array(n).fill(0), rem: Array(n).fill(0), vst: Array(n).fill(0),
+      cd: Array(n).fill(0), ok: Array(n).fill(null), rs: o.first, qu: Array.from({ length: n - 1 }, (_, k) => (o.first + 1 + k) % n),
+      s1: Array(n).fill(0), ca: Array.from({ length: n }, () => [0, 0, 0, 0]), ch: Array.from({ length: n }, () => [0, 0, 0, 0]), cdS: Array(n).fill(0), rres: [] };
+  },
+  dpv: (st, c, pi) => st.ph === 'check' ? Math.min(3, c.params.maxD - st.cd[pi] + st.vis.length) : 3,
+  visitOk: st => st.ph === 'score',
+  visit(st, c, pi, s) { st.ss[pi] = s; st.s1[pi] += s; },
+  dart(st, c, pi, seg) {
+    if (st.ph === 'score') {
+      if (st.vis.length === 3) { const s = sum(st.vis.map(segVal)); st.ss[pi] = s; st.s1[pi] += s; }
+      return false;
+    }
+    if (st.vis.length === 1) st.vst[pi] = st.rem[pi];
+    st.cd[pi]++;
+    const nr = st.rem[pi] - segVal(seg);
+    if (nr === 0 && isDbl(seg)) { st.rem[pi] = 0; st.ok[pi] = st.cd[pi]; return true; }
+    if (nr < 2) { st.rem[pi] = st.vst[pi]; return true; }   // Bust (unter 0, 1, oder 0 ohne Doppel)
+    st.rem[pi] = nr;
+    return st.cd[pi] >= c.params.maxD;
+  },
+  endVisit(st, c, pi) {
+    if (st.ph === 'score') return { ph: 'score', s: st.ss[pi] };
+    return { ph: 'check', tg: st.tg[pi], rem: st.rem[pi], ok: st.ok[pi] != null };
+  },
+  next(st, c) {
+    const n = st.n;
+    if (st.qu.length) { st.cur = st.qu.shift(); return; }
+    if (st.ph === 'score') {
+      // Ziele: Spieler i checkt den Score von Spieler i+1 (bei 2 Spielern über Kreuz)
+      for (let i = 0; i < n; i++) { st.tg[i] = konterCap(st.ss[(i + 1) % n]); st.rem[i] = st.tg[i]; st.vst[i] = st.tg[i]; st.cd[i] = 0; st.ok[i] = null; }
+      st.ph = 'check';
+      PR.konter.cycle(st, c);
+      return;
+    }
+    const anyOk = st.ok.some(v => v != null), left = st.ok.some((v, i) => v == null && st.cd[i] < c.params.maxD);
+    if (!anyOk && left) { PR.konter.cycle(st, c); return; }
+    // Durchgang aus: Punkt(e) vergeben, Statistik, nächste Runde
+    const done = st.ok.map((v, i) => v == null ? -1 : i).filter(i => i >= 0);
+    const m = done.length ? Math.min(...done.map(i => st.ok[i])) : 0;
+    const winners = done.filter(i => st.ok[i] === m);
+    winners.forEach(i => { st.pts[i]++; });
+    for (let i = 0; i < n; i++) {
+      const b = konterBucket(st.tg[i]);
+      if (b >= 0) { st.ca[i][b]++; if (st.ok[i] != null) { st.ch[i][b]++; st.cdS[i] += st.ok[i]; } }
+    }
+    st.rres.push({ rnd: st.rnd, tg: st.tg.slice(), ok: st.ok.slice(), w: winners });
+    const P = c.params;
+    if (P.fmt === 'ft' ? st.pts.some(v => v >= P.n) : st.rnd >= P.n) { finishWith(st, bestOf(st, st.pts)); return; }
+    st.rnd++;
+    st.rs = (st.rs + 1) % n;
+    st.ph = 'score';
+    st.cur = st.rs;
+    st.qu = Array.from({ length: n - 1 }, (_, k) => (st.rs + 1 + k) % n);
+  },
+  cycle(st, c) {
+    const order = Array.from({ length: st.n }, (_, k) => (st.rs + k) % st.n).filter(i => st.ok[i] == null && st.cd[i] < c.params.maxD);
+    st.cur = order.shift(); st.qu = order;
+  },
+  value: (st, c, i) => st.pts[i],
+  q(st, c, i) {
+    const o = { pt: st.pts[i], s1s: st.s1[i], s1n: st.hist.filter(h => h.pi === i && h.ph === 'score').length, cds: st.cdS[i] };
+    for (let b = 0; b < 4; b++) { o['a' + b] = st.ca[i][b]; o['h' + b] = st.ch[i][b]; }
+    return o;
+  },
+  aim(st, c, pi) {
+    if (st.ph === 'score') return 'T20';
+    return botAim(st.rem[pi], Math.min(3 - st.vis.length, c.params.maxD - st.cd[pi]), { dOut: true, opened: true });
+  }
+};
+
+/* Doppel-Route: je Aufnahme ein Dart pro Doppel der Route (params.routes, Runde für Runde abwechselnd), Treffer = 1 Punkt. */
+PR.droute = {
+  init: c => { const n = c.players.length; return { sc: Array(n).fill(0), ta: Array.from({ length: n }, () => ({})) }; },
+  route: (st, c) => c.params.routes[(st.rnd - 1) % c.params.routes.length],
+  dpv: (st, c) => PR.droute.route(st, c).length,
+  dart(st, c, pi, seg, j) {
+    const tg = PR.droute.route(st, c)[j], p = segNM(seg), tp = segNM(tg);
+    const a = st.ta[pi][tg] || (st.ta[pi][tg] = [0, 0, 0]);
+    a[0]++;
+    if (seg === tg) { a[1]++; st.sc[pi]++; }
+    else if (p && tp && p.n === tp.n && p.m === 1) a[2]++;   // Single der Zahl („knapp“)
+    return false;
+  },
+  endRound(st, c) { if (st.rnd >= c.params.rounds) finishWith(st, bestOf(st, st.sc)); },
+  value: (st, c, i) => st.sc[i],
+  q(st, c, i) {
+    const o = { sc: st.sc[i] };
+    for (const t in st.ta[i]) { const k = qk(t); o[k + '_a'] = st.ta[i][t][0]; o[k + '_h'] = st.ta[i][t][1]; o[k + '_s'] = st.ta[i][t][2]; }
+    return o;
+  },
+  aim: (st, c, pi) => PR.droute.route(st, c)[st.vis.length]
+};
+
+/* Kennzahlen eines Spielers (additiv, landen in sm.q): Spiele, Siege, Unentschieden, Darts + modusspezifisch */
+function partyQ(st, c, i, aborted) {
+  const o = { n: 1, d: st.pd[i] };
+  if (!aborted && st.win) { if (st.win.length === 1 && st.win[0] === i) o.w = 1; else if (st.win.includes(i)) o.dr = 1; }
+  if (aborted) o.ab = 1;
+  const extra = PR[c.mode].q(st, c, i);
+  for (const k in extra) { const v = extra[k]; if (typeof v === 'number' && isFinite(v) && v) o[qk(k)] = v; }
+  return o;
+}
+
+/* ---------- Konfigurationen ---------- */
+const PARTY_META = {
+  cricket: { icon: 'grid', mc: 'cricket' }, clock: { icon: 'clock', mc: 'atc' }, halveit: { icon: 'half', mc: 'party' }, shanghai: { icon: 'layers', mc: 'party' },
+  killer: { icon: 'cross', mc: 'party' }, konter: { icon: 'swap', mc: 'konter' }, droute: { icon: 'route', mc: 'route' }
+};
+function shuffleArr(a, rnd = Math.random) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+function clockSeq(order, bull) {
+  let s = Array.from({ length: 20 }, (_, i) => i + 1);
+  if (order === 'down') s.reverse(); else if (order === 'rnd') s = shuffleArr(s);
+  return bull ? s.concat([25]) : s;
+}
+/* Parameter normalisieren – gilt für Setup und Wiederherstellung (strikt, nie ungeprüft übernehmen) */
+function partyParams(mode, P, n) {
+  P = isObj(P) ? P : {};
+  const o = { first: clamp(Math.round(num(P.first)), 0, n - 1), input: 'party' };
+  const pick = (v, arr, d) => arr.includes(v) ? v : d;
+  switch (mode) {
+    case 'cricket': o.v = pick(P.v, ['std', 'ct'], 'std'); o.rounds = pick(P.rounds, [0, 15, 20, 25], 20); break;
+    case 'clock': {
+      o.v = pick(P.v, ['any', 'single', 'double', 'triple'], 'any'); o.order = pick(P.order, ['up', 'down', 'rnd'], 'up');
+      o.bull = P.bull !== false; o.skip = o.v === 'any' && !!P.skip;
+      const seq = Array.isArray(P.seq) ? P.seq : null;
+      const nums = seq && seq.filter(x => x !== 25);
+      const okSeq = seq && nums.length === 20 && new Set(nums).size === 20 && nums.every(x => Number.isInteger(x) && x >= 1 && x <= 20) && seq.length === (o.bull ? 21 : 20) && (!o.bull || seq[20] === 25);
+      o.seq = okSeq ? seq.slice() : clockSeq(o.order, o.bull);
+      break;
+    }
+    case 'halveit': break;
+    case 'shanghai': o.rounds = pick(P.rounds, [7, 10, 20], 7); break;
+    case 'killer': {
+      o.lives = pick(P.lives, [3, 5], 3);
+      const nums = Array.isArray(P.nums) ? P.nums : null;
+      o.nums = nums && nums.length === n && new Set(nums).size === n && nums.every(x => Number.isInteger(x) && x >= 1 && x <= 20) ? nums.slice() : shuffleArr(Array.from({ length: 20 }, (_, i) => i + 1)).slice(0, n);
+      break;
+    }
+    case 'konter': o.fmt = pick(P.fmt, ['rounds', 'ft'], 'rounds'); o.n = o.fmt === 'ft' ? pick(P.n, [3, 5, 7], 5) : pick(P.n, [5, 10, 15], 10); o.maxD = pick(P.maxD, [6, 9, 12], 9); break;
+    case 'droute': {
+      o.rounds = pick(P.rounds, [5, 10, 20], 10);
+      o.tpl = pick(P.tpl, Object.keys(ROUTE_TPL).concat(['own']), 'std');
+      const okR = r => Array.isArray(r) && r.length >= 1 && r.length <= ROUTE_MAX && r.every(x => ALL_DOUBLES.includes(x));
+      // Eigene Route nur, wenn vollständig gültig – sonst Standard (nichts erfinden oder halb übernehmen)
+      if (o.tpl === 'own' && !(Array.isArray(P.routes) && P.routes.length >= 1 && P.routes.length <= 2 && P.routes.every(okR))) o.tpl = 'std';
+      o.routes = o.tpl === 'own' ? P.routes.map(r => r.slice()) : ROUTE_TPL[o.tpl].map(r => r.slice());
+      break;
+    }
+  }
+  return o;
+}
+function partyCfg(mode, players, P) {
+  const params = partyParams(mode, P, players.length);
+  return { src: 'free', mode, type: 'party', free: true, title: partyTitle(mode, params), players, params };
+}
+
+/* =========================================================
    LOKALE PROFILE (Phase C, C3 / F03)
    Jedes Profil hat seinen eigenen Stand unter eigenem Schlüssel:
    Hauptprofil = 'oche.v1' (bleibt unverändert), weitere = 'oche.v1.p.<id>'.
@@ -4589,6 +5257,10 @@ function viewHome() {
       ${modeTile('doubles', 'atc', 'ring', t('mode.doubles'), S.lastTrain.atc || S.lastTrain.drill, t('mode.doubles.sub'))}
       ${modeTile('checkout', 'atc', 'bolt', t('mode.checkout'), S.lastTrain.ladder || S.lastTrain.random, t('mode.checkout.sub'))}
       ${modeTile('score100', 'train', 'chart', t('mode.score'), S.lastTrain.score100, t('mode.score.sub'))}
+      ${modeTile('cricket', 'cricket', 'grid', t('pm.cricket'), S.lastTrain.cricket, t('pm.cricket.sub'))}
+      ${modeTile('clock', 'atc', 'clock', t('pm.clock'), S.lastTrain.clock, t('pm.clock.sub'))}
+      ${modeTile('party', 'party', 'layers', t('pm.party'), S.lastTrain.halveit || S.lastTrain.shanghai || S.lastTrain.killer, t('pm.party.sub'))}
+      ${modeTile('botlad', 'x01', 'ladder', t('pm.botlad'), (S.profile.lad || 0) ? t('lad.progress', { n: S.profile.lad }) : '', t('pm.botlad.sub'))}
     </div>
     ${!play ? quickPlayCard(true) : ''}
     <section class="card trend-card">
@@ -4809,6 +5481,7 @@ function viewTrain() {
     <div class="train-list">${ids.map(id => item(TRAIN.find(x => x.id === id))).join('')}</div>`).join('')}
     <div class="section-h"><h2>${esc(t('train.g.match'))}</h2></div>
     <div class="train-list">${item(TRAIN.find(x => x.id === 'x01'))}</div>
+    ${partyTrainHtml()}
   </div>`;
 }
 let SETUP = null;
@@ -4819,7 +5492,8 @@ function weakestDouble() {
   return worst ? worst.t : 'D16';
 }
 function openSetup(id) {
-  if (id === 'mp' || id === 'bot') { openMatchSetup(id); return; }
+  if (id === 'mp' || id === 'bot') { openMatchSetup(id); if (MPS) MPS.gm = 'x01'; return; }
+  if (PARTY_MODES.includes(id) || id === 'party' || id === 'botlad') { openPartySetup(id); return; }
   if (!TRAIN.some(x => x.id === id)) return;
   const defaults = {
     x01: { start: 501, input: S.profile.settings.defaultInput },
@@ -4965,7 +5639,7 @@ function viewSettings() {
     <div class="set-group-h"><h2>${esc(t('set.g.help'))}</h2></div>
     <section class="card help-card">
       <div class="help-list">
-        ${[['x01', 'target'], ['dq', 'ring'], ['match', 'users'], ['ranks', 'trophy'], ['gloss', 'info']].map(([k, ic]) => `<button class="help-row" data-act="help" data-arg="${k}">${icon(ic)}<span>${esc(t(k === 'gloss' ? 'help.gloss' : 'help.' + k))}</span>${icon('chev')}</button>`).join('')}
+        ${[['x01', 'target'], ['dq', 'ring'], ['match', 'users'], ['cricket', 'grid'], ['clock', 'clock'], ['halveit', 'half'], ['shanghai', 'layers'], ['killer', 'cross'], ['konter', 'swap'], ['droute', 'route'], ['botlad', 'ladder'], ['ranks', 'trophy'], ['gloss', 'info']].map(([k, ic]) => `<button class="help-row" data-act="help" data-arg="${k}">${icon(ic)}<span>${esc(t(k === 'gloss' ? 'help.gloss' : 'help.' + k))}</span>${icon('chev')}</button>`).join('')}
       </div>
       <div class="stack" style="margin-top:10px">
         <button class="btn ghost small" data-act="about">${icon('info')}${esc(t('about.title'))}</button>
@@ -5031,6 +5705,7 @@ function startGame(cfg) {
 function cleanGameCfg(c) {
   if (!isObj(c)) return null;
   if (c.type === 'match') return cleanMatchCfg(c);
+  if (c.type === 'party') return cleanPartyCfg(c);
   if (c.src === 'level') {
     const n = c.n;
     return Number.isInteger(n) && n >= 1 && n <= LEVELS.length ? levelCfg(n) : null;
@@ -5117,6 +5792,7 @@ function autoDartHint(ac, as) {
 }
 function viewGame() {
   if (G.cfg.type === 'match') return viewMatch();
+  if (G.cfg.type === 'party') return viewParty();
   const c = G.cfg, a = active(G.st, c), ac = a.c, as = a.st;
   const kind = inputOf(ac, as);
   G.ui.mode = kind === 'dart' ? 'dart' : kind === 'visit' ? 'visit' : G.ui.mode;
@@ -5146,6 +5822,7 @@ function viewGame() {
 }
 AFTER.game = () => {
   coachTour();
+  if (isParty()) { pAfter(); return; }
   if (isMatch()) { mpAfter(); const t = $('.flashable'); if (t) { t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop'); } return; }
   const mb = $('#mini-board');
   if (mb && G) {
@@ -5614,6 +6291,7 @@ function deckHtml(kind, ac, as) {
    ========================================================= */
 function dispatch(ev) {
   if (!G || G.finishing) return;
+  if (G.cfg.type === 'party') { pDispatch(ev); return; }
   if (G.ui.ask && !ev.bot) return;          // offene Doppel-Abfrage: erst beantworten
   const mt = G.cfg.type === 'match';
   if (mt && !ev.bot && (G.ui.hold || G.cfg.players[G.st.cur].k === 'bot')) return;
@@ -5659,6 +6337,7 @@ function onVisitDone(v, pi, ev) {
 function undo() {
   if (!G) return;
   if (G.ui.ask) { cancelAsk(); return; }
+  if (G.cfg.type === 'party') { pUndo(); return; }
   if (G.cfg.type === 'match') { if (G.finishing) { clearTimeout(G.finishing); G.finishing = null; } matchUndo(); return; }
   if (G.finishing) { clearTimeout(G.finishing); G.finishing = null; }
   if (G.cfg.type === 'quiz' && !G.ui.fb && G.ui.qpath.length) { G.ui.qpath.pop(); render(); return; }
@@ -5681,7 +6360,7 @@ function redo() {
   const r = G && G.redo;
   if (!r || r.g !== G || G.events.length !== r.n || G.ui.ask || G.finishing) return;
   G.redo = null;
-  if (isMatch()) { clearBotTimers(); G.ui.hold = null; G.ui.aim = null; G.ui.fast = false; }
+  if (isMatch() || isParty()) { clearBotTimers(); G.ui.hold = null; G.ui.aim = null; G.ui.fast = false; }
   G.events.push(...r.evs);
   replay(); saveGame(); vib(10);
   toast(esc(t('undo.restored')));
@@ -5867,7 +6546,7 @@ function quizNext() {
 }
 async function askAbort() {
   if (!G) return;
-  const lvlGame = G.cfg.src === 'level', mt = G.cfg.type === 'match';
+  const lvlGame = G.cfg.src === 'level', mt = G.cfg.type === 'match' || (G.cfg.type === 'party' && G.cfg.players.length > 1);
   const has = G.events.length > 0;
   const r = await ask(mt ? {
     title: 'Match abbrechen?',
@@ -5897,7 +6576,14 @@ const RECORDS = {
   score100_20: { label: 'Scoring-Drill 20 (Ø)', f: v => fmt(v) },
   score100_19: { label: 'Scoring-Drill 19 (Ø)', f: v => fmt(v) },
   quiz: { label: 'Checkout-Quiz', f: v => v + '/10' },
-  longestStreak: { label: 'Längster Streak', f: v => v + ' Tage' }
+  longestStreak: { label: 'Längster Streak', f: v => v + ' Tage' },
+  // Phase D
+  clk_a: { label: 'Around the Clock Einzel (wenigste Darts)', f: v => v + ' Darts', min: true },
+  clk_s: { label: 'Around the Clock nur Single (wenigste Darts)', f: v => v + ' Darts', min: true },
+  clk_d: { label: 'Around the Clock Doppel (wenigste Darts)', f: v => v + ' Darts', min: true },
+  clk_t: { label: 'Around the Clock Triple (wenigste Darts)', f: v => v + ' Darts', min: true },
+  crMpr: { label: 'Cricket: beste MPR', f: v => fmt(v, 2) },
+  halveit: { label: 'Halve-It Highscore', f: v => fmtI(v) }
 };
 function setRecord(R, key, v) {
   if (v == null || !isFinite(v) || v <= 0) return;
@@ -5910,9 +6596,9 @@ function setRecord(R, key, v) {
 function finishGame(aborted) {
   if (!G) return;
   clearTimeout(G.finishing); G.finishing = null;
-  if (G.cfg.type === 'match') clearBotTimers();
+  if (G.cfg.type === 'match' || G.cfg.type === 'party') clearBotTimers();
   const c = G.cfg, st = G.st, log = st.log;
-  if (aborted && (G.events.length === 0 || (c.type === 'match' && log.darts === 0 && !st.hist.length))) { clearGame(); G = null; go(c.src === 'level' ? 'path' : 'train'); return; }
+  if (aborted && (G.events.length === 0 || ((c.type === 'match' || c.type === 'party') && log.darts === 0 && !st.hist.length))) { clearGame(); G = null; go(c.src === 'level' ? 'path' : 'train'); return; }
   const snapshot = JSON.stringify(S);
   const value = aborted ? null : metricOf(st, c);
   const now = Date.now();
@@ -5920,10 +6606,12 @@ function finishGame(aborted) {
   let stars = null, passed = null;
   if (c.src === 'level') { stars = aborted ? 0 : starsFor(c.pass, value); passed = stars > 0; }
   if (c.type === 'match') { finishMatch(R, aborted); passed = R.passedMatch; }
-  R.stars = stars; R.passed = c.type === 'match' ? null : passed;
+  if (c.type === 'party') { finishParty(R, aborted); passed = R.passedMatch; }
+  R.stars = stars; R.passed = c.type === 'match' || c.type === 'party' ? null : passed;
   const sm = summarize(log, { lv: passed && c.src === 'level' ? 1 : 0 });
+  if (c.type === 'party' && R.partyQ && Object.keys(R.partyQ).length) sm.q = R.partyQ;   // Phase D: nur Modus-Zähler, nie X01-Kennzahlen
   R.sm = sm;
-  let xp = log.darts + (c.type === 'match' && passed ? 25 : 0);
+  let xp = log.darts + ((c.type === 'match' || c.type === 'party') && passed ? 25 : 0);
   if (c.src === 'level') {
     const p = S.levels[c.n] || (S.levels[c.n] = { stars: 0, best: null, attempts: 0, fs: 0 });
     R.prevBest = p.best; R.prevStars = p.stars || 0; R.wasPassed = !!p.passed && !p.skipped;
@@ -5965,6 +6653,7 @@ function finishGame(aborted) {
     res: { value, stars, passed, label, ab: aborted ? 1 : 0 } };
   if (c.mode === 'score100') sess.tg = c.params.target;
   if (c.src === 'level') sess.lt = c.ltype;
+  if (c.type === 'party') { const meI = c.players.findIndex(p => p.k === 'me'); sess.res.passed = passed; sess.pg = partyPg(c, st, meI, aborted); }
   if (c.type === 'match') {
     const me = R.match.find(m => m.k === 'me');
     sess.res.value = aborted || !me ? null : me.avg;
@@ -6004,6 +6693,7 @@ function finishGame(aborted) {
 function resultLabel(c, st, v, aborted) {
   if (c.src === 'level') return aborted ? 'abgebrochen' : metricLabel(c.pass, v);
   if (c.type === 'match') return matchLabel(c, st, aborted);
+  if (c.type === 'party') return partyLabelFor(c, st, c.players.findIndex(p => p.k === 'me'), aborted);
   const log = st.log;
   switch (c.mode) {
     case 'x01': { const s = summarize(log); return avgOf(s) != null ? fmt(avgOf(s)) + ' Ø' : '–'; }
@@ -6076,6 +6766,7 @@ function finishCard(v, who) {
 }
 function viewResult() {
   if (RES.cfg.type === 'match') return viewMatchResult();
+  if (RES.cfg.type === 'party') return viewPartyResult();
   const R = RES, c = R.cfg, level = c.src === 'level';
   let ic = 'check', cls = '', h = 'Fertig!', sub = esc(c.title);
   if (level) {
@@ -6124,6 +6815,7 @@ function resultFix() {
   commit();
   for (const [k, raw] of (R.profUndo || [])) { try { if (raw == null) localStorage.removeItem(k); else localStorage.setItem(k, raw); } catch (e) { /* bleibt */ } }
   restoreGame(R.game);
+  if (G.cfg.type === 'party') while (G.events.length > 1 && G.events[G.events.length - 1].bot) G.events.pop();   // Bot-Darts mit zurücknehmen
   G.events.pop();
   replay(); saveGame();
   RES = null;
@@ -6238,7 +6930,8 @@ function botLabel(p) { return p.my ? 'Dein Level' : (botPresetName(p.avg) || 'Ø
 /* Standard (F15): First to 3 Legs, Double-Out, Anwurf zufällig und wechselnd */
 function openMatchSetup(vs, keep) {
   const lm = S.profile.lastMatch;
-  MPS = { vs: vs === 'bot' ? 'bot' : 'mp', players: [{ nm: meName(), k: 'me' }], start: 501, dOut: 'on', dIn: 'off', fmt: 'ft', legs: 3, sets: 0, startMode: 'rnd', more: false };
+  const keepGm = MPS && MPS.gm && MPS.gm !== 'botlad' ? MPS.gm : 'x01', keepPo = MPS && MPS.po;
+  MPS = { vs: vs === 'bot' ? 'bot' : 'mp', players: [{ nm: meName(), k: 'me' }], start: 501, dOut: 'on', dIn: 'off', fmt: 'ft', legs: 3, sets: 0, startMode: 'rnd', more: false, gm: keepGm, po: keepPo || poDefaults() };
   // Regeln vom letzten Mal übernehmen, Spieler nicht (dafür gibt es „Wie letztes Mal“)
   if (lm) for (const k of ['start', 'dOut', 'dIn', 'fmt', 'legs', 'sets', 'startMode']) MPS[k] = lm[k];
   if (MPS.vs === 'bot') MPS.players.push(mkBotPlayer(lastBotAvg(), null, false));
@@ -6322,6 +7015,7 @@ function mpSeg(key, options) {
 }
 function viewMpSetup() {
   if (!MPS) openMatchSetup('mp', true);
+  poGuard();
   const s = MPS, bot = s.vs === 'bot', n = s.players.length, pcs = playerColors(s.players);
   const rows = s.players.map((p, i) => `<li class="prow ${p.k} pc${pcs[i]}">
       <span class="pdot" aria-hidden="true">${p.k === 'bot' ? icon('cpu') : esc((p.nm.trim()[0] || '?').toUpperCase())}</span>
@@ -6342,7 +7036,7 @@ function viewMpSetup() {
     ${bot ? '' : `<div class="add-row"><input id="mpName" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="Name eingeben" aria-label="Name des Gasts"><button class="btn secondary small" data-act="mp.add">${icon('plus')}Dazu</button></div>`}
     ${bot ? '' : recent}
     ${bot ? '' : `<button class="btn ghost" data-act="mp.botSheet" data-arg="-1" ${n >= 8 ? 'disabled' : ''}>${icon('cpu')}Bot hinzufügen</button>`}`;
-  const h2h = bot ? botRecordLine() : guestH2HLine();
+  const h2h = s.gm && s.gm !== 'x01' ? '' : bot ? botRecordLine() : guestH2HLine();
   const lm = S.profile.lastMatch;
   const reason = n < 2 ? t('mp.need2') : '';
   const starter = s.startMode === 'bull' ? t('mp.st.bull') : s.startMode === 'fix' ? t('mp.st.fixed', { name: s.players[0].nm }) : t('mp.st.rnd');
@@ -6356,14 +7050,16 @@ function viewMpSetup() {
       <button aria-pressed="${!bot}" data-act="mp.vs" data-arg="mp">${icon('users')}${esc(t('play.friends'))}</button>
       <button aria-pressed="${bot}" data-act="mp.vs" data-arg="bot">${icon('cpu')}${esc(t('play.bot'))}</button>
     </div>
-    ${lm ? `<button class="last-btn" data-act="play.last">${icon('refresh')}<span><b>${esc(t('play.last'))}</b><small>${esc(lm.players.map(p => p.k === 'me' ? meName() : p.k === 'prof' ? ((profById(p.pid) && profName(profById(p.pid))) || p.nm) : p.nm).join(' · '))} · ${lm.start} · ${esc(formatText(lm))}</small></span>${icon('chev')}</button>` : ''}
-    <section class="card">
-      <div class="card-h"><span class="eyebrow">Spieler · ${n}/8</span>${bot ? `<button class="link-btn" data-act="mp.botSheet" data-arg="${s.players.findIndex(p => p.k === 'bot')}">${icon('cpu')}Stärke ändern</button>` : ''}</div>
+    ${gmRow()}
+    ${s.gm === 'botlad' ? ladderCard() : ''}
+    ${s.gm !== 'x01' || !lm ? '' : `<button class="last-btn" data-act="play.last">${icon('refresh')}<span><b>${esc(t('play.last'))}</b><small>${esc(lm.players.map(p => p.k === 'me' ? meName() : p.k === 'prof' ? ((profById(p.pid) && profName(profById(p.pid))) || p.nm) : p.nm).join(' · '))} · ${lm.start} · ${esc(formatText(lm))}</small></span>${icon('chev')}</button>`}
+    ${s.gm === 'botlad' ? '' : `    <section class="card">
+      <div class="card-h"><span class="eyebrow">Spieler · ${n}/${s.gm === 'x01' ? 8 : pmMax(s.gm)}</span>${bot ? `<button class="link-btn" data-act="mp.botSheet" data-arg="${s.players.findIndex(p => p.k === 'bot')}">${icon('cpu')}Stärke ändern</button>` : ''}</div>
       <ol class="plist">${rows}</ol>
       ${add}
       ${h2h}
-    </section>
-    <section class="card">
+    </section>`}
+    ${s.gm === 'x01' ? `    <section class="card">
       <div class="field"><span class="eyebrow">Startwert</span>${mpSeg('start', [[301, '301'], [501, '501'], [701, '701']])}</div>
       <div class="field"><span class="eyebrow">Format</span>${mpSeg('fmt', [['ft', 'First to'], ['bo', 'Best of']])}${mpSeg('legs', s.fmt === 'bo' ? [[1, '1 Leg'], [3, '3'], [5, '5'], [7, '7']] : [[1, '1 Leg'], [2, '2'], [3, '3'], [5, '5']])}</div>
       <div class="field"><span class="eyebrow">${esc(t('mp.starter'))}</span>${mpSeg('startMode', [['rnd', t('mp.st.rndShort')], ['fix', t('mp.st.fixShort')], ['bull', t('mp.st.bullShort')]])}</div>
@@ -6371,13 +7067,13 @@ function viewMpSetup() {
         <div class="field two"><div><span class="eyebrow">Double-Out</span>${mpSeg('dOut', [['on', 'An'], ['off', 'Aus']])}</div><div><span class="eyebrow">Double-In</span>${mpSeg('dIn', [['off', 'Aus'], ['on', 'An']])}</div></div>
         <div class="field"><span class="eyebrow">Sets</span>${mpSeg('sets', [[0, 'Ohne'], [3, 'Best of 3'], [5, 'Best of 5']])}</div>
       </details>
-    </section>
+    </section>` : s.gm === 'botlad' ? '' : partyOptsCard()}
   </div>
-  <div class="play-foot">
+  ${s.gm === 'x01' ? `  <div class="play-foot">
     <p class="pf-sum">${s.start} · ${esc(formatText({ fmt: s.fmt, legs: +s.legs, sets: +s.sets }))} · ${s.dOut === 'on' ? 'Double-Out' : 'Single-Out'}${s.dIn === 'on' ? ' · Double-In' : ''}<br><span class="faint">${esc(starter)}</span></p>
     <button class="btn primary" data-act="mp.start" ${n < 2 ? 'disabled aria-describedby="pfWhy"' : ''}>${icon('play')}Match starten</button>
     ${reason ? `<p class="pf-why" id="pfWhy">${esc(reason)}</p>` : ''}
-  </div>`;
+  </div>` : s.gm === 'botlad' ? '' : partyFoot()}`;
 }
 function formatText(p) {
   const l = p.fmt === 'ft' ? `First to ${p.legs} ${p.legs === 1 ? 'Leg' : 'Legs'}` : `Best of ${p.legs} ${p.legs === 1 ? 'Leg' : 'Legs'}`;
@@ -6439,6 +7135,7 @@ document.addEventListener('input', e => {
 });
 function startMatchFromSetup(first) {
   const s = MPS;
+  if (s.gm && s.gm !== 'x01') { if (s.gm === 'botlad') return; startPartyFromSetup(first); return; }
   if (s.players.length < 2) { toast('Mindestens 2 Spieler'); return; }
   if (s.startMode === 'bull' && first == null) { openBullSheet(); return; }
   const now = Date.now();
@@ -6488,7 +7185,9 @@ function cleanMatchCfg(c) {
   });
   if (players.some(p => !p)) return null;
   const P = c.params;
-  return { src: 'free', mode: c.mode === 'bot' ? 'bot' : 'mp', type: 'match', free: true, title: str(c.title, 40) || 'Match', players,
+  // Phase D: Bot-Leiter-Stufe (0–5) bleibt erhalten, nur bei 1 Bot gegen dich
+  const lad = Number.isInteger(c.lad) && c.lad >= 0 && c.lad < BOT_LADDER.length && players.length === 2 && players.some(p => p.k === 'bot') ? { lad: c.lad } : {};
+  return { ...lad, src: 'free', mode: c.mode === 'bot' ? 'bot' : 'mp', type: 'match', free: true, title: str(c.title, 40) || 'Match', players,
     params: { start: [301, 501, 701].includes(P.start) ? P.start : 501, dOut: P.dOut !== false, dIn: !!P.dIn, fmt: P.fmt === 'ft' ? 'ft' : 'bo',
       legs: clamp(Math.round(num(P.legs, 3)), 1, 7), sets: [0, 3, 5].includes(P.sets) ? P.sets : 0, first: clamp(Math.round(num(P.first)), 0, players.length - 1), input: 'visit' } };
 }
@@ -6647,6 +7346,7 @@ function clearBotTimers() {
   clearTimeout(G.botT); clearTimeout(G.holdT); G.botT = null; G.holdT = null;
 }
 function scheduleBot() {
+  if (isParty()) { pScheduleBot(); return; }
   if (!isMatch() || G.finishing || G.st.done || G.ui.hold || G.botT) return;
   if (G.cfg.players[G.st.cur].k !== 'bot') return;
   const d = G.ui.fast ? 60 : (G.st.pl[G.st.cur].vd === 0 ? BOT_DELAY() * 1.3 : BOT_DELAY());
@@ -6702,6 +7402,8 @@ function finishMatch(R, aborted) {
   const won = !aborted && st.winner === meI;
   R.passedMatch = aborted ? null : won;
   if (aborted) return;
+  // Phase D: Bot-Leiter – Sieg schaltet den nächsten Gegner frei
+  if (c.lad != null && won && c.lad >= (S.profile.lad || 0)) { S.profile.lad = Math.min(BOT_LADDER.length, c.lad + 1); R.ladUp = true; }
   const now = Date.now();
   c.players.forEach((p, i) => {
     if (p.k === 'guest') {
@@ -6754,6 +7456,7 @@ function viewMatchResult() {
       ${sc}
       <button class="pill brass" data-act="info" data-arg="xp">+${fmtI(R.xp)} XP · ${esc(rankInfo(S.profile.xp).name)}</button>
     </div>
+    ${ladResultHtml(R)}
     ${!R.aborted && st.lastV && st.lastV.co && wp ? finishCard(st.lastV, wp.nm) : ''}
     ${matchVisitsHtml(R)}
     <section class="card mtable-card"><span class="eyebrow">Match-Statistik</span>
@@ -6815,8 +7518,8 @@ const MP_ACT = {
     closeLayer(); render();
   },
   'mp.start': () => startMatchFromSetup(),
-  'mp.fast': () => { if (!isMatch()) return; if (G.ui.hold) { endHold(); return; } G.ui.fast = true; clearTimeout(G.botT); G.botT = null; scheduleBot(); render(); },
-  'mp.new': () => { const c = RES && RES.cfg; openMatchSetup(c && c.mode === 'bot' ? 'bot' : 'mp'); if (c) { MPS.players = c.players.map(p => p.k === 'me' ? { nm: meName(), k: 'me' } : { ...p }); Object.assign(MPS, { start: c.params.start, dOut: c.params.dOut ? 'on' : 'off', dIn: c.params.dIn ? 'on' : 'off', fmt: c.params.fmt, legs: c.params.legs, sets: c.params.sets }); render(); } },
+  'mp.fast': () => { if (!isMatch() && !isParty()) return; if (G.ui.hold) { endHold(); return; } G.ui.fast = true; clearTimeout(G.botT); G.botT = null; scheduleBot(); render(); },
+  'mp.new': () => { const c = RES && RES.cfg; if (c && c.lad != null) { openPartySetup('botlad'); return; } openMatchSetup(c && c.mode === 'bot' ? 'bot' : 'mp'); if (c) { MPS.players = c.players.map(p => p.k === 'me' ? { nm: meName(), k: 'me' } : { ...p }); Object.assign(MPS, { start: c.params.start, dOut: c.params.dOut ? 'on' : 'off', dIn: c.params.dIn ? 'on' : 'off', fmt: c.params.fmt, legs: c.params.legs, sets: c.params.sets }); render(); } },
   'mp.rematch': () => { const c = RES.cfg; startGame({ ...c, params: { ...c.params, first: (c.params.first + 1) % c.players.length } }); }
 };
 
@@ -6826,7 +7529,8 @@ const MP_ACT = {
 let statsTab = 'over';
 let statsMode = null;
 const MODE_NAMES = { x01: '501 / 301', level: 'Level', atc: 'Doppel-Runde', drill: 'Doppel-Drill', bobs: "Bob's 27", ladder: '121-Leiter', random: 'Checkout-Trainer',
-  score100: 'Scoring-Drill', quiz: 'Checkout-Quiz', warmup: 'Aufwärmen', placement: 'Einstufung', mp: 'Multiplayer', bot: 'Gegen Bot' };
+  score100: 'Scoring-Drill', quiz: 'Checkout-Quiz', warmup: 'Aufwärmen', placement: 'Einstufung', mp: 'Multiplayer', bot: 'Gegen Bot',
+  cricket: 'Cricket', clock: 'Around the Clock', halveit: 'Halve-It', shanghai: 'Shanghai', killer: 'Killer', konter: 'Konter-Check', droute: 'Doppel-Route' };
 const pctS = (v, d = 0) => v == null ? '–' : fmt(v, d) + '<small>%</small>';
 function statsTabs() {
   return `<div class="seg three tabs" role="tablist" aria-label="Statistik-Bereich">${[['over', 'Überblick'], ['modes', 'Pro Modus'], ['games', 'Spiele']].map(([k, l]) => `<button role="tab" aria-selected="${statsTab === k}" aria-pressed="${statsTab === k}" data-act="statsTab" data-arg="${k}">${l}</button>`).join('')}</div>`;
@@ -6900,7 +7604,7 @@ function matchTiles(d) {
     ['First 9', fmt(f9Of(s))], ['Doppelquote', pctS(dp && dp.p)], ['Legs gewonnen', `${s.legs}<small>/${s.legs + s.ll}</small>`], ['100+ / 140+ / 180', `${s.h100}/${s.h140}/${s.h180}`]];
 }
 function viewStatsModes() {
-  const data = MODE_GROUPS.map(g => ({ g, d: modeData(g.modes) }));
+  const data = MODE_GROUPS.concat(pGroups()).map(g => ({ g, d: modeData(g.modes) }));
   const has = data.filter(x => x.d.x.n > 0 || x.d.sm.d > 0);
   if (!has.length) return `<div class="page">${emptyState('Noch keine Spiele. Sobald du trainierst, ein Level oder ein Match spielst, erscheint hier jeder Modus mit eigenen Zahlen.', t('empty.stats.btn'), 'setup', 'x01')}</div>`;
   if (!statsMode || !has.some(x => x.g.id === statsMode)) statsMode = has[0].g.id;
@@ -6916,6 +7620,8 @@ function viewStatsModes() {
     const g = guestList();
     extra = g.length ? `<section class="card"><span class="eyebrow">Gäste · Du gegen …</span><table class="tbl"><thead><tr><th>Gast</th><th>Ø</th><th>Siege</th><th>Du</th></tr></thead><tbody>${g.map(nm => { const x = S.vs.guests[nm]; return `<tr><td>${esc(nm)}</td><td>${x.d ? fmt(x.p / x.d * 3) : '–'}</td><td>${x.w}/${x.n}</td><td>${x.hw}:${x.hl}</td></tr>`; }).join('')}</tbody></table></section>` : '';
   }
+  if (cur.g.extra) extra = cur.g.extra(cur.d) + extra;
+  if (cur.g.id === 'bot') extra += `<section class="card"><span class="eyebrow">${icon('ladder')}${esc(t('lad.title'))}</span><p class="muted" style="font-size:15px">${esc(t('lad.progress', { n: S.profile.lad || 0 }))}</p><button class="link-btn" data-act="lad.open">${icon('chev')}${esc(t('lad.toLadder'))}</button></section>`;
   const recent = cur.d.sess.slice(-8).reverse();
   return `<div class="page">${chips}
     <div class="tiles">${tiles}</div>
@@ -6941,6 +7647,7 @@ function visitChips(v) {
   return `<div class="vchips">${v.map(x => { const s = typeof x === 'number' ? x : (x.b ? -1 : x.s); return `<span class="${s < 0 ? 'b' : s >= 100 ? 'hi' : ''}">${s < 0 ? 'B' : s}</span>`; }).join('')}</div>`;
 }
 function gameDetailHtml(s) {
+  if (s.pg) return partyDetailHtml(s);
   const sm = s.sm, dp = dblPct(sm);
   const tiles = [['Ergebnis', esc(s.res.label || '–')], ['Darts', fmtI(sm.d)], ['3-Dart-Ø', fmt(avgOf(sm))], ['Doppelquote', dp ? `${fmt(dp.p, 0)}<small>% (${dp.h}/${dp.a})</small>` : '–']];
   if (sm.hf) tiles.push(['Finish', sm.hf]);
@@ -7626,7 +8333,8 @@ const noIntro = () => !!window.__ocheNoIntro;
 
 /* ---------- Modusfarben (C9) ---------- */
 const MODE_COLOR = { x01: 'x01', mp: 'x01', bot: 'x01', match: 'x01', level: 'train', score100: 'train', warmup: 'train', placement: 'train', quiz: 'train',
-  checkout: 'atc', ladder: 'atc', random: 'atc', doubles: 'atc', atc: 'atc', drill: 'atc', bobs: 'atc', cricket: 'cricket' };
+  checkout: 'atc', ladder: 'atc', random: 'atc', doubles: 'atc', atc: 'atc', drill: 'atc', bobs: 'atc', cricket: 'cricket',
+  clock: 'atc', halveit: 'party', shanghai: 'party', killer: 'party', party: 'party', konter: 'konter', droute: 'route', botlad: 'x01' };
 const modeCls = m => 'm-' + (MODE_COLOR[m] || 'train');
 function cfgMode(c) { return c.type === 'match' ? 'x01' : c.src === 'level' ? 'level' : c.mode; }
 
@@ -7756,10 +8464,13 @@ function coachTour() {
   $('#layer').appendChild(el);
 }
 /* „Was ist neu“ (einmal für bestehende Nutzer) */
-function newsHtml() {
+function newsHtml(prev) {
   const it = (ic, k) => `<li>${icon(ic)}<span><b>${esc(t('news.' + k))}</b>${esc(t('news.' + k + '.sub'))}</span></li>`;
+  // Phase D immer; die Phase-C-Punkte nur für alle, die sie noch nicht gesehen haben (news < 3)
+  const d = it('grid', 'modes') + it('swap', 'train') + it('ladder', 'lad');
+  const c = (prev || 0) < 3 ? it('home', 'nav') + it('calendar', 'plan') + it('users', 'prof') + it('chart', 'stats') + it('flag', 'goal') + it('sun', 'look') : '';
   return `<span class="eyebrow">${esc(t('news.eyebrow'))}</span><h2>${esc(t('news.title'))}</h2>
-    <ul class="news-list">${it('home', 'nav')}${it('calendar', 'plan')}${it('users', 'prof')}${it('chart', 'stats')}${it('flag', 'goal')}${it('sun', 'look')}</ul>
+    <ul class="news-list">${d}${c}</ul>
     <div class="stack"><button class="btn primary" data-act="closeSheet">${esc(t('news.ok'))}</button></div>`;
 }
 /* Nach dem Zeichnen des Start-Screens: höchstens ein Sheet (Neuigkeiten vor Wochenreport) */
@@ -7767,7 +8478,7 @@ function homeIntro() {
   if (noIntro() || route !== 'home' || G || $('#layer .sheet, #layer .dlg')) return;
   const P = S.profile;
   if (!P.ob) return;
-  if ((P.news || 0) < NEWS_VER) { P.news = NEWS_VER; commit(); openSheet(newsHtml(), t('news.title')); return; }
+  if ((P.news || 0) < NEWS_VER) { const prev = P.news || 0; P.news = NEWS_VER; commit(); openSheet(newsHtml(prev), t('news.title')); return; }
   const wk = weekStart(dayKey());
   if (P.wk !== wk) {
     P.wk = wk; commit();
@@ -8328,6 +9039,857 @@ const C_ACT = {
 };
 
 /* =========================================================
+   PHASE D – SPIELMODI (Oberfläche)
+   Cricket, Around the Clock (Varianten), Halve-It, Shanghai, Killer, Konter-Check, Doppel-Route, Bot-Leiter.
+   Setup im Screen „Spielen“ (Modus-Leiste), Solo-Varianten auch unter „Training“.
+   Spiel-Screen, Bots, Ergebnis, Statistik je Modus/Variante, Hilfe & Regeln.
+   ========================================================= */
+Object.assign(I18N.de, {
+  'pm.cricket': 'Cricket', 'pm.clock': 'Around the Clock', 'pm.halveit': 'Halve-It', 'pm.shanghai': 'Shanghai', 'pm.killer': 'Killer',
+  'pm.konter': 'Konter-Check', 'pm.droute': 'Doppel-Route', 'pm.x01': 'X01', 'pm.botlad': 'Bot-Leiter', 'pm.party': 'Party & Spiele',
+  'pm.cricket.sub': '15–20 + Bull schließen', 'pm.clock.sub': '1 bis 20 der Reihe nach', 'pm.party.sub': 'Halve-It, Shanghai, Killer …',
+  'pm.halveit.sub': 'Ohne Treffer wird halbiert', 'pm.shanghai.sub': 'S + D + T = Sofortsieg', 'pm.konter.sub': 'Scoren, dann kontern',
+  'pm.droute.sub': 'Doppel-Ketten, 1 Dart je Doppel', 'pm.killer.sub': 'Leben nehmen über Doppel', 'pm.botlad.sub': '6 Gegner, Best of 5',
+  'pm.mode': 'Spielmodus', 'pm.opts': 'Regeln', 'pm.need': '{name}: {min}–{max} Spieler', 'pm.needMin': '{name}: mindestens {min} Spieler',
+  'pm.start': 'Spiel starten', 'pm.solo': 'Allein spielen',
+  'cr.v': 'Variante', 'cr.std': 'Standard', 'cr.ct': 'Cut-Throat', 'cr.rounds': 'Rundenlimit', 'cr.noLimit': 'Ohne',
+  'ck.v': 'Felder', 'ck.any': 'Einzel', 'ck.single': 'Nur Single', 'ck.double': 'Doppel', 'ck.triple': 'Triple',
+  'ck.order': 'Reihenfolge', 'ck.up': '1 → 20', 'ck.down': '20 → 1', 'ck.rnd': 'Zufällig', 'ck.bull': 'Bull am Ende', 'ck.skip': 'Treffer überspringen',
+  'ck.skip.hint': 'D zählt 2, T zählt 3 Felder weiter (nur bei „Einzel“).',
+  'sh.rounds': 'Runden', 'kl.lives': 'Leben', 'kl.nums': 'Die Zahlen werden beim Start zufällig verteilt.',
+  'ko.fmt': 'Spiel über', 'ko.rounds': 'Runden', 'ko.ft': 'First to', 'ko.n': 'Anzahl', 'ko.maxD': 'Darts pro Checkout (max.)',
+  'rt.tpl': 'Route', 'rt.std': 'A/B wechselnd', 'rt.own': 'Eigene', 'rt.rounds': 'Runden', 'rt.ownHint': 'Tippe Doppel in der Reihenfolge der Route (max. 6).',
+  'rt.clear': 'Leeren', 'rt.ownEmpty': 'Eigene Route: erst Doppel antippen', 'hv.targets': 'Ziele',
+  'on': 'An', 'off': 'Aus', 'st.start': 'Anwurf',
+  'p.round': 'Runde {r}', 'p.roundOf': 'Runde {r}/{n}', 'p.restMiss': 'Rest daneben', 'p.restMiss.aria': 'Übrige Darts dieser Aufnahme als daneben eintragen',
+  'p.miss': 'Daneben', 'p.other': 'Daneben / andere', 'p.target': 'Ziel', 'p.score': 'Punkte', 'p.done': 'durch',
+  'p.botAim': 'zielt auf {t}', 'p.botReady': 'macht sich bereit …', 'p.turn': 'Jetzt wirft', 'p.last': '{name}: {darts}',
+  'p.mpr': 'MPR', 'p.closed': '{n}/7 zu', 'p.lives': '{n} Leben', 'p.lives.one': '1 Leben', 'p.lives.other': '{n} Leben', 'p.killer': 'Killer', 'p.out': 'raus',
+  'p.own': 'Deine Zahl', 'p.becomeKiller': 'Triff D{n}, um Killer zu werden', 'p.hunt': 'Triff die Doppel der Gegner',
+  'p.ko.score': 'Scoring-Aufnahme', 'p.ko.scoreSub': 'So viele Punkte wie möglich – damit muss {name} kontern',
+  'p.ko.check': 'Checke {n}', 'p.ko.from': 'Score von {name}', 'p.ko.dartsLeft': 'noch {n} Darts', 'p.ko.checked': 'gecheckt in {n} Darts',
+  'p.ko.capped': '{s} gekappt auf {n}', 'p.sum': 'Summe', 'p.dart': 'Dart für Dart',
+  'p.sh.hint': 'Single + Double + Triple = Shanghai', 'p.hv.half': 'halbiert', 'p.dbl': 'Doppel', 'p.single': 'Single',
+  'p.route': 'Route {r}', 'p.mark1': '1 Mark', 'p.mark2': '2 Marks', 'p.mark3': 'geschlossen',
+  'news.modes': 'Neue Spielmodi', 'news.modes.sub': ' – Cricket, Around the Clock, Halve-It, Shanghai und Killer, mit Gästen, Profilen und Bots.',
+  'news.train': 'Konter-Check & Doppel-Route', 'news.train.sub': ' – Checkouts unter Druck und Doppel-Routen; Trainingswerte bleiben getrennt von deiner Match-Statistik.',
+  'news.lad': 'Bot-Leiter', 'news.lad.sub': ' – sechs Bots, Stufe für Stufe stärker.',
+  'pr.won': 'Gewonnen!', 'pr.wins': '{name} gewinnt', 'pr.draw': 'Unentschieden', 'pr.share': '{name} gewinnen gemeinsam', 'pr.done': 'Fertig!', 'pr.ab': 'Beendet',
+  'pr.table': 'Endstand', 'pr.again': 'Nochmal', 'pr.rematch': 'Revanche', 'pr.new': 'Neues Spiel', 'pr.home': 'Zur Startseite',
+  'pr.note': 'Diese Werte zählen nur für diesen Modus – 3-Dart-Ø und Doppelquote aus X01 bleiben unberührt.',
+  'pl.win': 'Sieg', 'pl.lose': 'Niederlage · {name} gewinnt', 'pl.draw': 'Unentschieden', 'pl.loseN': 'Niederlage · {name} gewinnen', 'pl.ab': 'abgebrochen',
+  'lad.title': 'Bot-Leiter', 'lad.intro': 'Sechs Gegner, jeder ein Stück stärker. Schlag sie nacheinander – jeweils Best of 5 Legs, 501 Double-Out.',
+  'lad.go': 'Herausfordern', 'lad.again': 'Nochmal', 'lad.beaten': 'geschlagen', 'lad.next': 'nächster Gegner', 'lad.locked': 'gesperrt',
+  'lad.done': 'Alle sechs geschlagen – du bist oben angekommen.', 'lad.up': 'Stufe {n} geschafft!', 'lad.upNext': 'Nächster Gegner: {name}',
+  'lad.toLadder': 'Zur Bot-Leiter', 'lad.stage': 'Bot-Leiter · Stufe {n}', 'lad.progress': '{n}/6 geschlagen',
+  'lad.s1': 'Wirft locker, Doppel wackeln', 'lad.s2': 'Solide 20er, nervös auf Doppel', 'lad.s3': 'Konstanter Scorer',
+  'lad.s4': 'Stark auf den Doppeln', 'lad.s5': 'Viele 100er, kühl im Finish', 'lad.s6': 'Fast fehlerfrei',
+  'train.g.modes': 'Spielmodi solo',
+  'st.heat.match': 'Spiel', 'st.heat.train': 'Training', 'st.heat.trainNote': 'Doppel-Route (Trainingswert, getrennt von der Match-Doppelquote): {v}',
+  'st.var': 'Variante', 'st.games': 'Spiele', 'st.wins': 'Siege', 'st.winRate': 'Siegquote', 'st.perNum': 'Trefferquote pro Zahl',
+  'st.perDbl': 'Trefferquote pro Doppel', 'st.coRange': 'Checkout-Quote nach Bereich', 'st.hvTargets': 'Treffer-Runden je Ziel',
+  'help.cricket': 'Regeln Cricket', 'help.clock': 'Regeln Around the Clock', 'help.halveit': 'Regeln Halve-It', 'help.shanghai': 'Regeln Shanghai',
+  'help.killer': 'Regeln Killer', 'help.konter': 'Regeln Konter-Check', 'help.droute': 'Regeln Doppel-Route', 'help.botlad': 'Bot-Leiter',
+  'help.cricket.p': 'Gespielt wird auf 15, 16, 17, 18, 19, 20 und Bull. Single = 1 Mark, Double = 2, Triple = 3; Single-Bull 1, Bull 2.\nMit 3 Marks ist eine Zahl geschlossen. Weitere Treffer darauf bringen Punkte (Wert der Zahl, Bull 25), solange mindestens ein Gegner sie noch offen hat.\nStandard: Die Punkte bekommst du selbst. Es gewinnt, wer alle Zahlen geschlossen hat und mindestens so viele Punkte hat wie jeder Gegner.\nCut-Throat: Die Punkte bekommen die Gegner, die die Zahl noch offen haben. Es gewinnt, wer alles geschlossen hat und höchstens so viele Punkte hat wie jeder Gegner.\nRundenlimit: Danach entscheiden die Punkte (Cut-Throat: die wenigsten), bei Gleichstand die Marks, sonst unentschieden.\nMPR = Marks pro Runde (3 Darts). Gezählt werden Marks, die schließen oder punkten.',
+  'help.clock.p': 'Die Zahlen 1 bis 20 der Reihe nach treffen (oder 20 → 1 oder zufällig), optional am Ende das Bull. Pro Aufnahme 3 Darts.\nEinzel: Jedes Feld der Zahl zählt (Single, Double, Triple). Nur Single: nur die Single-Felder. Doppel: nur das Doppel der Zahl, am Ende das Bull (50). Triple: nur das Triple, am Ende das Bull (50).\nTreffer überspringen (nur Einzel): Double bringt 2, Triple 3 Felder weiter – über das Bull hinaus springt man nie.\nMit mehreren Spielern gewinnt, wer zuerst durch ist. Allein zählt die Anzahl Darts.',
+  'help.halveit.p': 'Neun Runden mit festen Zielen: 15, 16, beliebiges Doppel, 17, 18, beliebiges Triple, 19, 20, Bull.\nJeder Treffer aufs Ziel zählt seinen Wert (Double doppelt, Triple dreifach; Single-Bull 25, Bull 50). Alle starten bei 0.\nTriffst du in einer Aufnahme das Ziel kein einziges Mal, wird dein Stand halbiert (ungerade Zahlen aufgerundet).\nNach der Bull-Runde gewinnt der höchste Stand; Gleichstand = unentschieden.',
+  'help.shanghai.p': 'In Runde 1 zählt nur die 1, in Runde 2 nur die 2 und so weiter (7, 10 oder 20 Runden).\nSingle zählt den Wert, Double doppelt, Triple dreifach.\nShanghai: Single, Double und Triple der Rundenzahl in einer Aufnahme – das gewinnt sofort.\nSonst gewinnt nach der letzten Runde der höchste Stand; Gleichstand = unentschieden.',
+  'help.killer.p': 'Jeder bekommt zufällig eine eigene Zahl (1–20) und 3 oder 5 Leben. Es zählen nur Doppel.\nTriffst du das Doppel deiner Zahl, wirst du Killer.\nAls Killer nimmt jedes Doppel einer gegnerischen Zahl diesem Spieler ein Leben. Triffst du als Killer dein eigenes Doppel, verlierst du selbst ein Leben.\nWer keine Leben mehr hat, ist raus. Wer als Letzter übrig ist, gewinnt.\nKiller wird mit vielen Hausregeln gespielt; Oche nutzt diese gängige Grundform.',
+  'help.konter.p': 'Jede Runde hat zwei Teile. Zuerst wirft jeder eine Aufnahme auf Punkte – so hoch wie möglich.\nDann checkt jeder den Score seines Nachfolgers mit Double-Out: Spieler 1 den von Spieler 2, Spieler 2 den von Spieler 3 … der Letzte den von Spieler 1 (zu zweit über Kreuz).\nIst der Score über 170 oder nicht checkbar (z. B. 169, 168, 166, 165, 163, 162, 159), gilt der nächste checkbare Wert darunter. Unter 2 gilt 2.\nGeworfen wird Aufnahme um Aufnahme, Dart für Dart. Bust: Der Rest bleibt wie vor der Aufnahme. Nach jedem Durchgang bekommt, wer gecheckt hat, 1 Punkt – bei mehreren der mit den wenigsten Darts, bei Gleichstand alle. Nach der Höchstzahl Darts ohne Check gibt es keinen Punkt.\nGespielt wird über N Runden (meiste Punkte gewinnt) oder First to N Punkte. Die Checkout-Hilfe zeigt den Profi-Weg und eine Alternative.',
+  'help.droute.p': 'Pro Aufnahme ein Dart auf jedes Doppel der Route – zum Beispiel D20, D10, D5. Standard: Runde A D20 → D10 → D5, Runde B D16 → D8 → D4, abwechselnd.\nJeder Treffer bringt 1 Punkt. Eingabe je Dart: Doppel, Single oder daneben (Single zählt nur für die Statistik).\nNach den Runden gewinnt, wer die meisten Punkte hat. Eigene Routen: beliebige Doppel inkl. Bull, 1 bis 6 Darts.\nDie Trefferquote pro Doppel erscheint als Trainingswert in der Doppel-Heatmap (Umschalter „Training“) – getrennt von deiner Match-Doppelquote.',
+  'help.botlad.p': 'Sechs erfundene Gegner mit steigender Stärke. Jedes Duell ist ein Match über Best of 5 Legs, 501 Double-Out.\nGewinnst du, ist der nächste Gegner frei. Geschlagene Gegner kannst du jederzeit erneut fordern.\nDie Bots werfen jeden Dart auf echter Board-Geometrie, kalibriert auf Schnitt und Doppelquote.'
+});
+
+const isParty = () => !!G && G.cfg.type === 'party';
+const pmName = m => t('pm.' + m);
+/* Titel einer Party-Konfiguration (Modus + Variante) */
+function partyTitle(mode, P) {
+  const n = pmName(mode);
+  switch (mode) {
+    case 'cricket': return `${n} · ${t(P.v === 'ct' ? 'cr.ct' : 'cr.std')}`;
+    case 'clock': return `${n} · ${t('ck.' + P.v)}`;
+    case 'shanghai': return `${n} · ${P.rounds} ${t('sh.rounds')}`;
+    case 'konter': return `${n} · ${P.fmt === 'ft' ? t('ko.ft') + ' ' + P.n : P.n + ' ' + t('ko.rounds')}`;
+    case 'droute': return `${n} · ${P.routes.map(r => r.map(tokLabel).join('→')).join(' / ')}`.slice(0, 80);
+  }
+  return n;
+}
+function partyVariant(c) {
+  const P = c.params;
+  switch (c.mode) {
+    case 'cricket': return t(P.v === 'ct' ? 'cr.ct' : 'cr.std') + (P.rounds ? ` · ${P.rounds} ${t('sh.rounds')}` : '');
+    case 'clock': return [t('ck.' + P.v), t('ck.' + P.order), P.bull ? 'Bull' : '', P.skip ? t('ck.skip') : ''].filter(Boolean).join(' · ');
+    case 'shanghai': return `${P.rounds} ${t('sh.rounds')}`;
+    case 'killer': return t('p.lives', { n: P.lives });
+    case 'konter': return `${P.fmt === 'ft' ? t('ko.ft') + ' ' + P.n : P.n + ' ' + t('ko.rounds')} · max. ${P.maxD} Darts`;
+    case 'droute': return P.routes.map(r => r.map(tokLabel).join('→')).join(' / ');
+  }
+  return '';
+}
+const pmCls = m => modeCls(m);
+
+/* ---------- Setup („Spielen“) ---------- */
+const GM_LIST = ['x01', 'cricket', 'clock', 'halveit', 'shanghai', 'killer', 'konter', 'droute', 'botlad'];
+function poDefaults() {
+  return { cricket: { v: 'std', rounds: 20 }, clock: { v: 'any', order: 'up', bull: 'on', skip: 'off' }, halveit: {}, shanghai: { rounds: 7 }, killer: { lives: 3 },
+    konter: { fmt: 'rounds', n: 10, maxD: 9 }, droute: { tpl: 'std', rounds: 10, own: [] } };
+}
+function gmRow() {
+  const gm = MPS.gm || 'x01';
+  const ic = { x01: 'target', botlad: 'ladder' };
+  return `<div class="gm-row" role="group" aria-label="${esc(t('pm.mode'))}">${GM_LIST.map(m => `<button class="gm-chip ${pmCls(m === 'x01' ? 'x01' : m)}" aria-pressed="${gm === m}" data-act="mp.gm" data-arg="${m}">${icon(ic[m] || PARTY_META[m].icon)}<span>${esc(pmName(m))}</span></button>`).join('')}</div>`;
+}
+function poSeg(key, options) {
+  const cur = MPS.po[MPS.gm][key];
+  return `<div class="seg ${options.length === 3 ? 'three' : options.length === 4 ? 'four' : ''} big" role="group">${options.map(([v, l]) => `<button aria-pressed="${String(cur) === String(v)}" data-act="pm.opt" data-arg="${key}=${v}">${esc(l)}</button>`).join('')}</div>`;
+}
+function partyOptsCard() {
+  const gm = MPS.gm, o = MPS.po[gm];
+  let f = '';
+  switch (gm) {
+    case 'cricket':
+      f = `<div class="field"><span class="eyebrow">${esc(t('cr.v'))}</span>${poSeg('v', [['std', t('cr.std')], ['ct', t('cr.ct')]])}</div>
+        <div class="field"><span class="eyebrow">${esc(t('cr.rounds'))}</span>${poSeg('rounds', [[15, '15'], [20, '20'], [25, '25'], [0, t('cr.noLimit')]])}</div>`;
+      break;
+    case 'clock':
+      f = `<div class="field"><span class="eyebrow">${esc(t('ck.v'))}</span>${poSeg('v', [['any', t('ck.any')], ['single', t('ck.single')], ['double', t('ck.double')], ['triple', t('ck.triple')]])}</div>
+        <div class="field"><span class="eyebrow">${esc(t('ck.order'))}</span>${poSeg('order', [['up', t('ck.up')], ['down', t('ck.down')], ['rnd', t('ck.rnd')]])}</div>
+        <div class="field two"><div><span class="eyebrow">${esc(t('ck.bull'))}</span>${poSeg('bull', [['on', t('on')], ['off', t('off')]])}</div>
+        <div><span class="eyebrow">${esc(t('ck.skip'))}</span>${o.v === 'any' ? poSeg('skip', [['off', t('off')], ['on', t('on')]]) : `<p class="faint po-note">${esc(t('ck.skip.hint'))}</p>`}</div></div>`;
+      break;
+    case 'halveit':
+      f = `<div class="field"><span class="eyebrow">${esc(t('hv.targets'))}</span><div class="tg-chips">${HALVE_T.map(x => `<span>${esc(halveLabel(x))}</span>`).join('')}</div></div>`;
+      break;
+    case 'shanghai':
+      f = `<div class="field"><span class="eyebrow">${esc(t('sh.rounds'))}</span>${poSeg('rounds', [[7, '1–7'], [10, '1–10'], [20, '1–20']])}</div>`;
+      break;
+    case 'killer':
+      f = `<div class="field"><span class="eyebrow">${esc(t('kl.lives'))}</span>${poSeg('lives', [[3, '3'], [5, '5']])}</div><p class="faint po-note">${esc(t('kl.nums'))}</p>`;
+      break;
+    case 'konter':
+      f = `<div class="field"><span class="eyebrow">${esc(t('ko.fmt'))}</span>${poSeg('fmt', [['rounds', t('ko.rounds')], ['ft', t('ko.ft')]])}${poSeg('n', o.fmt === 'ft' ? [[3, '3'], [5, '5'], [7, '7']] : [[5, '5'], [10, '10'], [15, '15']])}</div>
+        <div class="field"><span class="eyebrow">${esc(t('ko.maxD'))}</span>${poSeg('maxD', [[6, '6'], [9, '9'], [12, '12']])}</div>`;
+      break;
+    case 'droute': {
+      const own = o.own || [];
+      f = `<div class="field"><span class="eyebrow">${esc(t('rt.tpl'))}</span>${poSeg('tpl', [['std', t('rt.std')], ['d18', 'D18→D9'], ['d12', 'D12→D6→D3'], ['own', t('rt.own')]])}</div>
+        ${o.tpl === 'own' ? `<div class="field"><p class="faint po-note">${esc(t('rt.ownHint'))}</p>
+          <div class="rt-own" aria-live="polite">${own.length ? own.map(tokLabel).map(esc).join(' → ') : '–'}${own.length ? ` <button class="link-btn" data-act="pm.rtClear">${icon('close')}${esc(t('rt.clear'))}</button>` : ''}</div>
+          <div class="dbl-grid">${ALL_DOUBLES.map(d => `<button data-act="pm.rtAdd" data-arg="${d}" ${own.length >= ROUTE_MAX ? 'disabled' : ''}>${d === 'BULL' ? 'Bull' : d.slice(1)}</button>`).join('')}</div></div>` : ''}
+        <div class="field"><span class="eyebrow">${esc(t('rt.rounds'))}</span>${poSeg('rounds', [[5, '5'], [10, '10'], [20, '20']])}</div>`;
+      break;
+    }
+  }
+  const n = MPS.players.length;
+  const st = n > 1 ? `<div class="field"><span class="eyebrow">${esc(t('st.start'))}</span>${mpSeg('startMode', [['rnd', t('mp.st.rndShort')], ['fix', t('mp.st.fixShort')], ['bull', t('mp.st.bullShort')]])}</div>` : '';
+  return `<section class="card ${pmCls(gm)} po-card"><div class="card-h"><span class="eyebrow">${icon(PARTY_META[gm].icon)}${esc(t('pm.opts'))}</span><button class="link-btn" data-act="help" data-arg="${gm}">${icon('info')}${esc(t('help.eyebrow'))}</button></div>${f}${st}</section>`;
+}
+const halveLabel = x => x === 'D' ? 'Doppel' : x === 'T' ? 'Triple' : x === 'B' ? 'Bull' : x;
+function partyWhy() {
+  const gm = MPS.gm, n = MPS.players.length, mn = PM_MIN[gm], mx = pmMax(gm);
+  if (n < mn || n > mx) return mx >= 8 ? t('pm.needMin', { name: pmName(gm), min: mn }) : t('pm.need', { name: pmName(gm), min: mn, max: mx });
+  if (gm === 'droute' && MPS.po.droute.tpl === 'own' && !(MPS.po.droute.own || []).length) return t('rt.ownEmpty');
+  return '';
+}
+function partyFoot() {
+  const why = partyWhy(), n = MPS.players.length;
+  return `<div class="play-foot">
+    <p class="pf-sum">${esc(pmName(MPS.gm))} · ${esc(partyVariant({ mode: MPS.gm, params: partyParams(MPS.gm, poToParams(), Math.max(1, n)) }))}<br><span class="faint">${n === 1 ? esc(t('pm.solo')) : esc(n + ' Spieler')}</span></p>
+    <button class="btn primary ${pmCls(MPS.gm)}" data-act="mp.start" ${why ? 'disabled aria-describedby="pfWhy"' : ''}>${icon('play')}${esc(n === 1 ? t('pm.solo') : t('pm.start'))}</button>
+    ${why ? `<p class="pf-why" id="pfWhy">${esc(why)}</p>` : ''}
+  </div>`;
+}
+/* Entwurf → Parameter (partyParams prüft alles) */
+function poToParams() {
+  const gm = MPS.gm, o = MPS.po[gm] || {};
+  switch (gm) {
+    case 'clock': return { v: o.v, order: o.order, bull: o.bull !== 'off', skip: o.skip === 'on' };
+    case 'droute': return { tpl: o.tpl, rounds: o.rounds, routes: o.tpl === 'own' ? [o.own || []] : null };
+    default: return { ...o };
+  }
+}
+function startPartyFromSetup(first) {
+  const s = MPS, gm = s.gm, n = s.players.length;
+  const why = partyWhy();
+  if (why) { toast(esc(why)); return; }
+  if (s.startMode === 'bull' && first == null && n > 1) { openBullSheet(); return; }
+  const players = s.players.map(p => {
+    if (p.k === 'bot') { const cb = calibrateBot(p.avg, p.dq); return { nm: p.nm, k: 'bot', avg: p.avg, dq: p.dq, my: p.my, sig: cb.sig, sigD: cb.sigD }; }
+    return p.k === 'prof' ? { nm: p.nm, k: 'prof', pid: p.pid } : { nm: p.nm, k: p.k };
+  });
+  const now = Date.now();
+  for (const p of s.players) if (p.k === 'guest' && S.vs.guests[p.nm]) S.vs.guests[p.nm].ts = now;
+  const P = poToParams();
+  P.first = first != null ? clamp(+first, 0, n - 1) : s.startMode === 'rnd' ? Math.floor(Math.random() * n) : 0;
+  startGame(partyCfg(gm, players, P));
+}
+/* Aus Start-Kacheln/Training: Spielen-Screen mit Modus öffnen (solo = nur du) */
+function openPartySetup(gm, solo) {
+  if (!MPS) openMatchSetup('mp', true);
+  if (gm === 'party') gm = 'halveit';
+  if (!GM_LIST.includes(gm)) gm = 'x01';
+  MPS.gm = gm;
+  if (!MPS.po) MPS.po = poDefaults();
+  if (gm === 'botlad' && MPS.vs !== 'bot') { MPS.vs = 'bot'; MPS.players = [{ nm: meName(), k: 'me' }, mkBotPlayer(lastBotAvg(), null, false)]; }
+  if (solo) { MPS.vs = 'mp'; MPS.players = [{ nm: meName(), k: 'me' }]; }
+  closeLayer(); go('play');
+}
+function poGuard() {
+  if (!MPS.po) MPS.po = poDefaults();
+  if (!MPS.gm) MPS.gm = 'x01';
+}
+
+/* ---------- Bot-Leiter (D3) ---------- */
+const BOT_LADDER = [
+  { nm: 'Kalle Kreide', avg: 32, dq: 12 }, { nm: 'Mira Messing', avg: 42, dq: 17 }, { nm: 'Udo Umlauf', avg: 52, dq: 22 },
+  { nm: 'Fenja Flight', avg: 62, dq: 30 }, { nm: 'Bruno Bogey', avg: 75, dq: 35 }, { nm: 'Lotte Lichtwurf', avg: 90, dq: 42 }
+];
+function ladderCard() {
+  const lad = S.profile.lad || 0;
+  const rows = BOT_LADDER.map((b, i) => {
+    const beaten = i < lad, next = i === lad, locked = i > lad;
+    return `<li class="lad-row ${beaten ? 'beaten' : next ? 'next' : 'locked'}">
+      <span class="lad-n num">${i + 1}</span>
+      <span class="lad-b"><b>${esc(b.nm)}</b><small>Ø ${b.avg} · Doppel ${b.dq} % · ${esc(t('lad.s' + (i + 1)))}</small></span>
+      ${locked ? `<span class="lad-st">${icon('lock')}<span class="sr">${esc(t('lad.locked'))}</span></span>`
+        : `<button class="btn ${next ? 'primary' : 'secondary'} small" data-act="lad.go" data-arg="${i}" aria-label="${esc((next ? t('lad.go') : t('lad.again')) + ': ' + b.nm)}">${beaten ? icon('check') : icon('play')}${esc(next ? t('lad.go') : t('lad.again'))}</button>`}
+    </li>`;
+  }).join('');
+  return `<section class="card m-x01 lad-card"><div class="card-h"><span class="eyebrow">${icon('ladder')}${esc(t('lad.title'))}</span><span class="pill brass">${esc(t('lad.progress', { n: lad }))}</span></div>
+    <p class="muted lad-intro">${esc(lad >= 6 ? t('lad.done') : t('lad.intro'))}</p><ol class="lad-list">${rows}</ol>
+    <button class="link-btn" data-act="help" data-arg="botlad">${icon('info')}${esc(t('help.botlad'))}</button></section>`;
+}
+function startLadder(i) {
+  const b = BOT_LADDER[i];
+  if (!b || i > (S.profile.lad || 0)) return;
+  const cb = calibrateBot(b.avg, b.dq);
+  const players = [{ nm: meName(), k: 'me' }, { nm: b.nm, k: 'bot', avg: b.avg, dq: b.dq, my: false, sig: cb.sig, sigD: cb.sigD }];
+  startGame({ src: 'free', mode: 'bot', type: 'match', free: true, lad: i, title: t('lad.stage', { n: i + 1 }), players,
+    params: { start: 501, dOut: true, dIn: false, fmt: 'bo', legs: 5, sets: 0, first: Math.floor(Math.random() * 2), input: 'visit' } });
+}
+function ladResultHtml(R) {
+  const c = R.cfg;
+  if (c.lad == null || R.aborted) return '';
+  const lad = S.profile.lad || 0, nx = BOT_LADDER[lad];
+  return `<section class="card m-x01 lad-res">${icon('ladder')}<div><b>${esc(R.ladUp ? t('lad.up', { n: c.lad + 1 }) : t('lad.progress', { n: lad }))}</b>
+    <p class="muted">${esc(lad >= 6 ? t('lad.done') : t('lad.upNext', { name: nx.nm }))}</p>
+    <button class="link-btn" data-act="lad.open">${icon('chev')}${esc(t('lad.toLadder'))}</button></div></section>`;
+}
+
+/* Gespeicherte Party-Konfiguration prüfen (Spieler wie im Match, Parameter über partyParams) */
+function cleanPartyCfg(c) {
+  if (!isObj(c) || !PARTY_MODES.includes(c.mode) || !Array.isArray(c.players) || !isObj(c.params)) return null;
+  const n = c.players.length;
+  if (n < PM_MIN[c.mode] || n > pmMax(c.mode)) return null;
+  const players = c.players.map(p => {
+    if (!isObj(p)) return null;
+    let k = ['me', 'guest', 'bot', 'prof'].includes(p.k) ? p.k : 'guest';
+    if (k === 'prof' && (typeof p.pid !== 'string' || !PROF_ID_RE.test(p.pid))) k = 'guest';
+    const o = { nm: cleanName(p.nm) || 'Spieler', k };
+    if (k === 'prof') o.pid = p.pid;
+    if (k === 'bot') {
+      o.avg = clamp(num(p.avg, 60), BOT_MIN_AVG, BOT_MAX_AVG); o.dq = clamp(num(p.dq, botDqFor(o.avg)), 3, 60); o.my = !!p.my;
+      o.sig = clamp(num(p.sig, 20), 1, 400); o.sigD = clamp(num(p.sigD, 15), 1, 200);
+    }
+    return o;
+  });
+  if (players.some(p => !p) || players.filter(p => p.k === 'me').length !== 1) return null;
+  return partyCfg(c.mode, players, c.params);
+}
+
+/* ---------- Spiel-Screen ---------- */
+function pEyebrow(c, st) {
+  const P = c.params;
+  switch (c.mode) {
+    case 'cricket': return P.rounds ? t('p.roundOf', { r: Math.min(st.rnd, P.rounds), n: P.rounds }) : t('p.round', { r: st.rnd });
+    case 'halveit': return t('p.roundOf', { r: Math.min(st.rnd, 9), n: 9 });
+    case 'shanghai': return t('p.roundOf', { r: Math.min(st.rnd, P.rounds), n: P.rounds });
+    case 'konter': return P.fmt === 'ft' ? `${t('p.round', { r: st.rnd })} · ${t('ko.ft')} ${P.n}` : t('p.roundOf', { r: Math.min(st.rnd, P.n), n: P.n });
+    case 'droute': return t('p.roundOf', { r: Math.min(st.rnd, P.rounds), n: P.rounds });
+  }
+  return partyVariant(c);
+}
+const ckLabel = (v, n) => n === 25 ? 'Bull' : ({ any: '', single: 'S', double: 'D', triple: 'T' }[v] || '') + n;
+function pCard(c, st, i) {
+  const P = c.params;
+  switch (c.mode) {
+    case 'cricket': return { main: st.pts[i], sub: `${t('p.closed', { n: CR_T.filter(x => st.mk[i][x] >= 3).length })} · ${t('p.mpr')} ${fmt(PR.cricket.value(st, c, i), 2)}` };
+    case 'clock': { const t0 = P.seq[Math.min(st.prog[i], P.seq.length - 1)]; return { main: st.prog[i] >= P.seq.length ? icon('check') : esc(ckLabel(P.v, t0)), sub: `${st.prog[i]}/${P.seq.length} · ${st.pd[i]} Darts` }; }
+    case 'halveit': case 'shanghai': case 'droute': return { main: st.sc[i], sub: `${st.pd[i]} Darts` };
+    case 'killer': return { main: P.nums[i], sub: st.out[i] ? t('p.out') : `${st.kil[i] ? t('p.killer') + ' · ' : ''}${t('p.lives', { n: st.lv[i] })}` };
+    case 'konter': {
+      const sub = st.ph === 'check' ? (st.ok[i] != null ? t('p.ko.checked', { n: st.ok[i] }) : `${t('p.ko.check', { n: st.rem[i] })}`) : (st.hist.some(h => h.pi === i && h.rnd === st.rnd && h.ph === 'score') ? `${st.ss[i]}` : '–');
+      return { main: st.pts[i], sub };
+    }
+  }
+  return { main: '', sub: '' };
+}
+function pSlots(n, vis, marks) {
+  let h = `<div class="darts p-slots" style="--n:${n}" aria-label="Darts dieser Aufnahme">`;
+  for (let i = 0; i < n; i++) {
+    const tk = vis[i];
+    if (tk) h += segHtml(tk, 'dart-slot' + (marks && marks[i] ? ' ' + marks[i] : ''));
+    else h += `<div class="dart-slot empty ${i === vis.length ? 'active' : ''}">${marks && marks.lbl ? esc(marks.lbl[i] || '–') : '–'}</div>`;
+  }
+  return h + '</div>';
+}
+function crMarkSvg(m) {
+  if (!m) return '';
+  const p = m >= 1 ? '<path d="M5 15L15 5"/>' : '';
+  const x = m >= 2 ? '<path d="M5 5L15 15"/>' : '';
+  const o = m >= 3 ? '<circle cx="10" cy="10" r="8.2"/>' : '';
+  return `<svg class="mk" viewBox="0 0 20 20" aria-hidden="true">${p}${x}${o}</svg>`;
+}
+function pPanel(c, st, cur) {
+  const P = c.params, pcs = playerColors(c.players);
+  switch (c.mode) {
+    case 'cricket': {
+      const head = c.players.map((p, i) => `<th scope="col" class="pc${pcs[i]} ${i === cur ? 'on' : ''}"><i class="pdot-s" aria-hidden="true"></i><span>${esc(p.nm)}</span></th>`).join('');
+      const rows = CR_T.map(tg => {
+        const dead = c.players.every((p, i) => st.mk[i][tg] >= 3);
+        return `<tr class="${dead ? 'dead' : ''}"><th scope="row" class="num">${tg === 25 ? 'Bull' : tg}</th>${c.players.map((p, i) => { const m = st.mk[i][tg]; return `<td class="m${m} ${i === cur ? 'on' : ''}" aria-label="${esc(p.nm)} ${tg === 25 ? 'Bull' : tg}: ${esc(m ? t('p.mark' + m) : '0')}">${crMarkSvg(m)}</td>`; }).join('')}</tr>`;
+      }).join('');
+      return `<div class="cr-wrap"><table class="cr-tbl ${c.players.length > 3 ? 'many' : ''}"><thead><tr><th></th>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+    }
+    case 'clock': {
+      const i0 = Math.min(st.prog[cur], P.seq.length - 1), tg = P.seq[i0];
+      const track = P.seq.map((x, k) => `<i class="${k < st.prog[cur] ? 'ok' : k === st.prog[cur] ? 'now' : ''}">${x === 25 ? 'B' : x}</i>`).join('');
+      return `<div class="p-target"><span class="eyebrow">${esc(t('p.target'))}</span><b class="num">${esc(ckLabel(P.v, tg))}</b><small>${esc(t('ck.' + P.v))}</small></div><div class="ck-track" aria-hidden="true">${track}</div>`;
+    }
+    case 'halveit': {
+      const tg = PR.halveit.tgt(st, c);
+      return `<div class="p-target"><span class="eyebrow">${esc(t('p.target'))}</span><b class="num">${esc(halveLabel(tg))}</b><small>${esc(t('help.halveit').replace('Regeln ', ''))}</small></div>
+        <div class="tg-chips">${HALVE_T.map((x, k) => `<span class="${k + 1 < st.rnd ? 'done' : k + 1 === st.rnd ? 'now' : ''}">${esc(halveLabel(x))}</span>`).join('')}</div>`;
+    }
+    case 'shanghai': return `<div class="p-target"><span class="eyebrow">${esc(t('p.target'))}</span><b class="num">${Math.min(st.rnd, P.rounds)}</b><small>${esc(t('p.sh.hint'))}</small></div>`;
+    case 'killer': {
+      const own = P.nums[cur];
+      return `<div class="p-target"><span class="eyebrow">${esc(t('p.own'))}</span><b class="num">${own}</b><small>${esc(st.kil[cur] ? t('p.hunt') : t('p.becomeKiller', { n: own }))}</small></div>`;
+    }
+    case 'konter': {
+      if (st.ph === 'score') {
+        const prev = c.players[(cur - 1 + c.players.length) % c.players.length];
+        return `<div class="p-target ko"><span class="eyebrow">${esc(t('p.ko.score'))}</span><small>${esc(t('p.ko.scoreSub', { name: prev.nm }))}</small></div>`;
+      }
+      const from = c.players[(cur + 1) % c.players.length], rem = st.rem[cur];
+      const left = Math.min(3 - st.vis.length, P.maxD - st.cd[cur]);
+      const sug = S.profile.settings.checkoutHint ? suggestion(rem, Math.max(1, left)) : null;
+      const capped = st.ss[(cur + 1) % c.players.length] !== st.tg[cur] ? ` · ${t('p.ko.capped', { s: st.ss[(cur + 1) % c.players.length], n: st.tg[cur] })}` : '';
+      return `<div class="p-target ko"><span class="eyebrow">${esc(t('p.ko.check', { n: st.tg[cur] }))} · ${esc(t('p.ko.from', { name: from.nm }))}${esc(capped)}</span><b class="num rest-n">${rem}</b><small>${esc(t('p.ko.dartsLeft', { n: P.maxD - st.cd[cur] }))}</small></div>${coHtml(sug)}`;
+    }
+    case 'droute': {
+      const r = PR.droute.route(st, c), ri = (st.rnd - 1) % P.routes.length;
+      const chips = r.map((d, k) => { const g = st.vis[k]; const cls = g ? (g === d ? 'ok' : 'bad') : k === st.vis.length ? 'now' : ''; return `<span class="${cls}">${esc(tokLabel(d))}${g ? (g === d ? icon('check') : icon('close')) : ''}</span>`; }).join(`<i aria-hidden="true">→</i>`);
+      return `<div class="p-target"><span class="eyebrow">${esc(P.routes.length > 1 ? t('p.route', { r: 'AB'[ri] }) : t('rt.tpl'))}</span><div class="rt-chips">${chips}</div></div>`;
+    }
+  }
+  return '';
+}
+/* Eingabe-Deck je Modus */
+function pDeckKind(c, st, cur) {
+  switch (c.mode) {
+    case 'cricket': return 'cricket';
+    case 'clock': return 'sdt';
+    case 'shanghai': return 'sdt';
+    case 'halveit': { const tg = PR.halveit.tgt(st, c); return tg === 'D' || tg === 'T' ? 'full' : 'sdt'; }
+    case 'killer': return 'killer';
+    case 'konter': return st.ph === 'score' && st.vis.length === 0 && G.ui.pv === 'visit' ? 'visit' : 'full';
+    case 'droute': return 'route';
+  }
+  return 'full';
+}
+function pTargetNum(c, st, cur) {
+  switch (c.mode) {
+    case 'clock': return c.params.seq[Math.min(st.prog[cur], c.params.seq.length - 1)];
+    case 'shanghai': return Math.min(st.rnd, 20);
+    case 'halveit': { const tg = PR.halveit.tgt(st, c); return tg === 'B' ? 25 : +tg; }
+    case 'droute': { const d = PR.droute.route(st, c)[st.vis.length] || 'D20'; return d === 'BULL' ? 25 : +d.slice(1); }
+  }
+  return 20;
+}
+function pDeck(c, st, cur) {
+  const kind = pDeckKind(c, st, cur), dpv = PR[c.mode].dpv(st, c, cur), left = dpv - st.vis.length;
+  const undo = `<button class="key ghost" data-act="g.undo" aria-label="Rückgängig" aria-keyshortcuts="Backspace">${icon('undo')} Undo</button>`;
+  const restMiss = `<button class="key ghost" data-act="p.miss" aria-label="${esc(t('p.restMiss.aria'))}" ${left > 0 && left < dpv ? '' : 'disabled'}>${esc(t('p.restMiss'))}</button>`;
+  const row2 = `<div class="p-row2">${undo}${restMiss}</div>`;
+  const big = (cols, btns) => `<div class="deck p-deck"><div class="big-keys" style="--cols:${cols}">${btns}</div>${row2}</div>`;
+  const sk = (tok, cls, main, sub) => `<button class="key ${cls}" data-act="p.seg" data-arg="${tok}">${main}<small>${esc(sub)}</small></button>`;
+  const inpSeg = c.mode === 'konter' && st.ph === 'score' && st.vis.length === 0
+    ? `<div class="seg" role="group" aria-label="Eingabemodus"><button aria-pressed="${G.ui.pv === 'visit'}" data-act="p.inp" data-arg="visit">${esc(t('p.sum'))}</button><button aria-pressed="${G.ui.pv !== 'visit'}" data-act="p.inp" data-arg="dart">${esc(t('p.dart'))}</button></div>` : '';
+  if (kind === 'sdt' || kind === 'route') {
+    const n = pTargetNum(c, st, cur);
+    if (n === 25) return big(3, sk('MISS', 'k-miss', '0', t('p.miss')) + sk('25', '', '25', 'Single-Bull') + sk('BULL', 'k-hit', 'Bull', '50'));
+    if (kind === 'route') return big(3, sk('MISS', 'k-miss', icon('close'), t('p.miss')) + sk('S' + n, '', n, t('p.single')) + sk('D' + n, 'k-hit', 'D' + n, t('p.dbl')));
+    return big(4, sk('MISS', 'k-miss', '0', t('p.miss')) + sk('S' + n, '', 'S' + n, 'Single') + sk('D' + n, 'k-d', 'D' + n, 'Double') + sk('T' + n, 'k-t', 'T' + n, 'Triple'));
+  }
+  if (kind === 'killer') {
+    const P = c.params, pcs = playerColors(c.players);
+    const keys = c.players.map((p, i) => `<button class="key kl-key pc${pcs[i]} ${st.out[i] ? 'out' : ''}" data-act="p.seg" data-arg="D${P.nums[i]}" ${st.out[i] ? 'disabled' : ''} aria-label="D${P.nums[i]} – ${esc(p.nm)}">D${P.nums[i]}<small>${esc(p.nm)}</small></button>`).join('');
+    return `<div class="deck p-deck"><div class="big-keys kl-keys" style="--cols:${c.players.length > 4 ? 3 : 2}">${keys}<button class="key k-miss" data-act="p.seg" data-arg="MISS">0<small>${esc(t('p.other'))}</small></button></div>${row2}</div>`;
+  }
+  if (kind === 'cricket') {
+    const m = G.ui.mult, lt = G.ui.lpT && G.ui.lpT.until > performance.now() ? G.ui.lpT.n : 0;
+    const nums = [20, 19, 18, 17, 16, 15].map(n => `<button class="key n${n === lt ? ' lp-t" data-lp="T' + n : ''}" data-act="g.num" data-arg="${n}">${n}</button>`).join('');
+    return `<div class="deck p-deck"><div class="mult-row" role="group" aria-label="Multiplikator">
+        <button class="s" aria-pressed="${m === 'S'}" data-act="g.mult" data-arg="S" aria-keyshortcuts="S">Single</button>
+        <button class="d" aria-pressed="${m === 'D'}" data-act="g.mult" data-arg="D" aria-keyshortcuts="D">Double</button>
+        <button class="t" aria-pressed="${m === 'T'}" data-act="g.mult" data-arg="T" aria-keyshortcuts="T">Triple</button></div>
+      <div class="keys cr-keys" data-mult="${m}">${nums}<button class="key" data-act="g.tok" data-arg="25">25</button><button class="key" data-act="g.tok" data-arg="BULL">Bull</button><button class="key ghost miss wide" data-act="g.tok" data-arg="MISS">${esc(t('p.other'))}</button></div>${row2}</div>`;
+  }
+  if (kind === 'visit') {
+    const e = G.ui.entry;
+    const del = e ? `<button class="key ghost del" data-act="g.del" aria-label="Ziffer löschen" aria-keyshortcuts="Backspace">${icon('backspace')}</button>` : `<button class="key ghost del" data-act="g.undo" aria-label="Rückgängig" aria-keyshortcuts="Backspace">${icon('undo')}</button>`;
+    return `<div class="deck p-deck">${inpSeg}<div class="p-entry ${G.ui.err ? 'shake' : ''}" aria-live="polite"><span class="eyebrow">${esc(t('p.ko.score'))}</span><span class="num ${e ? '' : 'ph'}">${e || '0'}</span>${G.ui.err ? `<span class="hint bad">${esc(G.ui.err)}</span>` : ''}</div>
+      <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button class="key n" data-act="g.digit" data-arg="${d}" aria-keyshortcuts="${d}">${d}</button>`).join('')}${del}
+      <button class="key n" data-act="g.digit" data-arg="0" aria-keyshortcuts="0">0</button><button class="key ok" data-act="g.ok" aria-label="Aufnahme bestätigen" aria-keyshortcuts="Enter">${icon('check')}</button></div></div>`;
+  }
+  // Volle Tastatur (S/D/T + 1–20 + 25/Bull/Miss), lang drücken = Triple
+  const m = G.ui.mult, lt = G.ui.lpT && G.ui.lpT.until > performance.now() ? G.ui.lpT.n : 0;
+  const fav = c.mode === 'konter' && st.ph === 'check' ? (() => { const s = suggestion(st.rem[cur], Math.max(1, Math.min(3 - st.vis.length, c.params.maxD - st.cd[cur]))); return s.route ? s.route.slice(0, s.now).map(segNum).filter(Boolean) : []; })() : [];
+  const keys = Array.from({ length: 20 }, (_, i) => i + 1).map(n => `<button class="key n ${fav.includes(n) ? 'fav' : ''}${n === lt ? ' lp-t" data-lp="T' + n : ''}" data-act="g.num" data-arg="${n}">${n}</button>`).join('');
+  return `<div class="deck p-deck">${inpSeg}<div class="mult-row" role="group" aria-label="Multiplikator">
+      <button class="s" aria-pressed="${m === 'S'}" data-act="g.mult" data-arg="S" aria-keyshortcuts="S">Single</button>
+      <button class="d" aria-pressed="${m === 'D'}" data-act="g.mult" data-arg="D" aria-keyshortcuts="D">Double</button>
+      <button class="t" aria-pressed="${m === 'T'}" data-act="g.mult" data-arg="T" aria-keyshortcuts="T">Triple</button></div>
+    <div class="keys" data-mult="${m}">${keys}<button class="key" data-act="g.tok" data-arg="25">25</button><button class="key" data-act="g.tok" data-arg="BULL">Bull</button><button class="key ghost miss" data-act="g.tok" data-arg="MISS">Miss</button>${undo.replace('class="key ghost"', 'class="key ghost wide"')}</div></div>`;
+}
+function pLastLine(c, st) {
+  const h = st.lastV;
+  if (!h) return '<div class="last-visit"></div>';
+  const p = c.players[h.pi];
+  let extra = '';
+  if (c.mode === 'halveit') extra = h.half ? ` · ${t('p.hv.half')} → ${h.sc}` : h.pts ? ` · +${h.pts}` : '';
+  if (c.mode === 'konter' && h.ph === 'score' && h.g.length) extra = ` · ${h.s}`;
+  if (c.mode === 'konter' && h.ph === 'check') extra = h.ok ? ` · ${t('tf.check')}` : ` · ${h.rem}`;
+  const darts = h.g.length ? h.g.map(tokLabel).join(' ') : String(h.s);
+  return `<div class="last-visit">${esc(p.nm)}: <b>${esc(darts)}</b>${esc(extra)}</div>`;
+}
+function viewParty() {
+  const c = G.cfg, st = G.st, hold = G.ui.hold;
+  if (!G.ui.pv) G.ui.pv = S.profile.settings.defaultInput === 'dart' ? 'dart' : 'visit';
+  const cur = hold ? hold.pi : st.cur, pl = c.players[cur];
+  const botTurn = !st.done && (!!hold || pl.k === 'bot');
+  const pcs = playerColors(c.players), n = c.players.length;
+  const cards = c.players.map((p, i) => {
+    const k = pCard(c, st, i), on = i === cur && !st.done;
+    return `<div class="pcard pc${pcs[i]} ${on ? 'on' : ''} ${p.k} ${st.out[i] ? 'out' : ''} ${st.win && st.win.includes(i) ? 'win' : ''}" ${on ? 'aria-current="true"' : ''}>
+      <span class="pn">${p.k === 'bot' ? icon('cpu') : ''}<span class="pn-t">${esc(p.nm)}</span></span>
+      <span class="pr num">${k.main}</span><span class="pm">${esc(k.sub)}</span></div>`;
+  }).join('');
+  const turnKey = cur + '|' + st.rnd + '|' + (hold ? 'h' : '');
+  const turnIn = G.ui.turnKey !== turnKey && !hold;
+  G.ui.turnKey = turnKey;
+  const dpv = PR[c.mode].dpv(st, c, cur);
+  let zone;
+  if (botTurn) {
+    const g = hold ? hold.g : st.vis;
+    const marks = matchMarks(hold ? hold.g.length : st.vis.length);
+    const status = hold ? (hold.g.length ? hold.g.map(tokLabel).join(' · ') : String(hold.s)) : (G.ui.aim ? t('p.botAim', { t: tokLabel(G.ui.aim) }) : t('p.botReady'));
+    zone = `<div class="pzone bot ${turnIn ? 'turn-in' : ''}">
+      <div class="now-throw pc${pcs[cur]}"><span class="eyebrow">${esc(t('p.turn'))}</span><b>${esc(pl.nm)}</b></div>
+      <div class="botzone"><svg class="mini-board" id="mini-board" data-marks='${JSON.stringify(marks)}' aria-label="Treffer des Bots"></svg>
+        <div class="bz-info">${pSlots(Math.max(dpv, g.length), g)}<span class="hint" aria-live="polite">${esc(status)}</span></div></div>
+      ${pLastLine(c, st)}</div>`;
+  } else {
+    zone = `<div class="pzone ${turnIn ? 'turn-in' : ''} pz-${c.mode}">
+      ${n > 1 ? `<div class="now-throw pc${pcs[cur]}"><span class="eyebrow">${esc(t('p.turn'))}</span><b>${esc(pl.nm)}</b></div>` : ''}
+      ${pPanel(c, st, cur)}
+      ${pDeckKind(c, st, cur) === 'visit' ? '' : pSlots(dpv, st.vis)}
+      ${pLastLine(c, st)}</div>`;
+  }
+  const deck = botTurn
+    ? `<div class="deck"><div class="bot-deck"><button class="key ghost" data-act="g.undo" aria-label="Rückgängig">${icon('undo')} Undo</button><button class="key ok" data-act="mp.fast">${icon('fast')}${hold ? 'Weiter' : 'Schnell'}</button></div></div>`
+    : (st.done ? '<div class="deck"></div>' : pDeck(c, st, cur));
+  G.ui.flash = null;
+  return `
+  <header class="topbar ${pmCls(c.mode)}">
+    <button class="icon-btn" data-act="g.close" aria-label="Spiel abbrechen">${icon('close')}</button>
+    <div class="title"><span class="eyebrow">${esc(pEyebrow(c, st))}</span><h1>${esc(pmName(c.mode))}</h1></div>
+    <button class="icon-btn" data-act="help" data-arg="${c.mode}" aria-label="${esc(t('help.' + c.mode))}">${icon('info')}</button>
+  </header>
+  <div class="pstrip ${n > 2 ? 'many' : n === 1 ? 'solo' : 'duo'} p-strip" aria-label="Spielstand">${cards}</div>
+  ${zone}
+  ${deck}`;
+}
+function pAfter() {
+  const mb = $('#mini-board');
+  if (mb) {
+    drawBoard(mb, { numbers: false, highlight: G.ui.aim && !G.ui.hold ? [G.ui.aim === '25' ? 'OB' : G.ui.aim] : [] });
+    let marks = [];
+    try { marks = JSON.parse(mb.dataset.marks || '[]'); } catch (e) { marks = []; }
+    marks.forEach(([x, y], i) => {
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 13);
+      c.setAttribute('class', 'mark' + (i === marks.length - 1 ? ' new' : ''));
+      mb.appendChild(c);
+    });
+  }
+  const on = $('.pstrip.many .pcard.on');
+  if (on) { const s = on.parentElement; s.scrollLeft = on.offsetLeft - (s.clientWidth - on.offsetWidth) / 2; }
+  if ($('.pzone.turn-in')) vib(15);
+  pScheduleBot();
+}
+/* Eingabe */
+function pDispatch(ev) {
+  if (!G || G.finishing) return;
+  const st = G.st, c = G.cfg;
+  if (!ev.bot && (G.ui.hold || c.players[st.cur].k === 'bot')) return;
+  if (!partyAccepts(st, ev, c)) return;
+  const nh = st.hist.length;
+  G.events.push(ev);
+  applyEv(st, ev, c);
+  G.ui.err = ''; G.redo = null; G.ui.entry = '';
+  vib(st.hist.length > nh ? [12] : 10);
+  if (st.hist.length > nh) srAnnounceParty();
+  saveGame();
+  if (isDone(st, c)) { clearBotTimers(); G.ui.hold = null; render(); G.finishing = setTimeout(() => finishGame(false), 900); return; }
+  render();
+}
+function srAnnounceParty() {
+  const el = $('#sr-live'); if (!el || !G) return;
+  const c = G.cfg, st = G.st, h = st.lastV;
+  if (!h) return;
+  el.textContent = `${c.players[h.pi].nm}: ${h.g.length ? h.g.map(tokLabel).join(' ') : h.s}. ${st.done ? '' : t('sr.turn', { name: c.players[st.cur].nm })}`;
+}
+function pUndo() {
+  clearBotTimers();
+  G.ui.hold = null; G.ui.fast = false; G.ui.aim = null;
+  if (G.finishing) { clearTimeout(G.finishing); G.finishing = null; }
+  if (G.ui.entry) { G.ui.entry = G.ui.entry.slice(0, -1); render(); return; }
+  const popped = [];
+  while (G.events.length && G.events[G.events.length - 1].bot) popped.unshift(G.events.pop());
+  if (G.events.length) popped.unshift(G.events.pop());
+  else if (!popped.length) { toast('Nichts zum Rückgängigmachen'); return; }
+  replay(); saveGame(); vib(10);
+  render();
+  redoToast(popped);
+}
+/* Rest der Aufnahme als daneben (MISS) */
+function pRestMiss() {
+  if (!isParty() || G.finishing) return;
+  const st = G.st, pi = st.cur, nh = st.hist.length;
+  if (!st.vis.length) return;
+  for (let k = 0; k < 6 && G && G.st === st && st.cur === pi && st.hist.length === nh && !st.done; k++) pDispatch({ k: 'dart', seg: 'MISS' });
+}
+/* Bots */
+function pScheduleBot() {
+  if (!isParty() || G.finishing || G.st.done || G.ui.hold || G.botT) return;
+  if (G.cfg.players[G.st.cur].k !== 'bot') return;
+  const d = G.ui.fast ? 60 : (G.st.vis.length === 0 ? BOT_DELAY() * 1.3 : BOT_DELAY());
+  G.botT = setTimeout(pBotTick, d);
+}
+function pBotTick() {
+  if (!G) return;
+  G.botT = null;
+  if (!isParty() || G.finishing || G.st.done || G.ui.hold || route !== 'game') return;
+  if ($('#layer .dlg')) { G.botT = setTimeout(pBotTick, 250); return; }
+  const st = G.st, c = G.cfg, pi = st.cur, p = c.players[pi];
+  if (p.k !== 'bot') return;
+  const aim = PR[c.mode].aim(st, c, pi, p) || 'T20';
+  const tr = botThrow(aim, p, Math.random);
+  G.ui.aim = aim;
+  const nh = st.hist.length;
+  pDispatch({ k: 'dart', seg: tr.seg, bot: 1, x: tr.x, y: tr.y });
+  if (!G || G.st !== st || G.finishing) return;
+  if (G.st.hist.length === nh) { render(); return; }
+  const h = G.st.lastV;
+  G.ui.hold = { pi, g: h.g, s: h.s };
+  const fast = G.ui.fast;
+  G.ui.fast = false;
+  G.holdT = setTimeout(endHold, fast ? 250 : Math.max(300, BOT_DELAY() * 2.4));
+  render();
+}
+/* Tastatur (Desktop) */
+function pKey(e) {
+  const c = G.cfg, st = G.st;
+  if (G.ui.hold || c.players[st.cur].k === 'bot' || st.done) { if (e.key === 'Backspace') { undo(); e.preventDefault(); } return; }
+  const kind = pDeckKind(c, st, st.cur);
+  if (kind === 'visit') {
+    if (/^\d$/.test(e.key)) { ACT['g.digit'](e.key); e.preventDefault(); }
+    else if (e.key === 'Enter') { ACT['g.ok'](); e.preventDefault(); }
+    else if (e.key === 'Backspace') { undo(); e.preventDefault(); }
+    return;
+  }
+  if ((kind === 'full' || kind === 'cricket') && /^[sdt]$/i.test(e.key)) { ACT['g.mult'](e.key.toUpperCase()); e.preventDefault(); return; }
+  if (e.key === 'Backspace') { undo(); e.preventDefault(); return; }
+  if ((kind === 'sdt' || kind === 'route') && /^[0-3]$/.test(e.key)) {
+    const n = pTargetNum(c, st, st.cur), k = +e.key;
+    const tok = n === 25 ? ['MISS', '25', 'BULL', 'BULL'][k] : kind === 'route' ? ['MISS', 'S' + n, 'D' + n, 'D' + n][k] : ['MISS', 'S' + n, 'D' + n, 'T' + n][k];
+    dartToken(tok); e.preventDefault();
+  }
+}
+
+/* ---------- Ende, Ergebnis, Profile ---------- */
+function partyLabelFor(c, st, i, aborted) {
+  if (aborted) return t('pl.ab');
+  const n = c.players.length, R = PR[c.mode], v = R.value(st, c, i);
+  if (n === 1) {
+    if (c.mode === 'clock') return v != null ? v + ' Darts' : '–';
+    if (c.mode === 'cricket') return 'MPR ' + fmt(v, 2);
+    return fmtI(v || 0) + ' Pkt';
+  }
+  if (!st.win || !st.win.length) return t('pl.draw');
+  if (st.win.length > 1) return st.win.includes(i) ? t('pl.draw') : t('pl.loseN', { name: st.win.map(j => c.players[j].nm).join(' & ') });
+  return st.win[0] === i ? `${t('pl.win')} (${n} Spieler)` : t('pl.lose', { name: c.players[st.win[0]].nm });
+}
+const P_PREFIX = { cricket: 'cr', clock: 'ck', halveit: 'hv', shanghai: 'sh', killer: 'kl', konter: 'ko', droute: 'rt' };
+function partyQP(st, c, i, aborted) {
+  const q = partyQ(st, c, i, aborted), o = {}, pf = P_PREFIX[c.mode] + '_';
+  // Abgebrochene Spiele: Darts und Wurf-Kennzahlen zählen, aber nicht als Spiel/Ergebnis (Anzahl, Score, Punkte, Bestzeiten)
+  const skip = k => k === 'n' || k === 'sc' || k === 'pt' || /^(n|f|fd|g|sc)_/.test(k);
+  for (const k in q) { if (aborted && skip(k)) continue; o[(pf + k).slice(0, 24)] = q[k]; }
+  return o;
+}
+function partyPg(c, st, i, aborted) {
+  return { v: partyVariant(c).slice(0, 40), dr: !aborted && st.win && st.win.length > 1 ? 1 : 0,
+    pl: c.players.map((p, j) => ({ nm: p.nm, k: j === i ? 'me' : p.k === 'me' ? 'prof' : p.k, w: !aborted && st.win && st.win.length === 1 && st.win[0] === j ? 1 : 0, v: PR[c.mode].value(st, c, j), d: st.pd[j], l: pMainLabel(c, st, j) })) };
+}
+function pMainLabel(c, st, i) {
+  const v = PR[c.mode].value(st, c, i);
+  switch (c.mode) {
+    case 'cricket': return `${st.pts[i]} Pkt · MPR ${fmt(v, 2)}`;
+    case 'clock': return v != null ? `${v} Darts` : `${st.prog[i]}/${c.params.seq.length}`;
+    case 'killer': return st.out[i] ? t('p.out') : t('p.lives', { n: st.lv[i] });
+    case 'konter': return `${st.pts[i]} Pkt`;
+    case 'droute': return `${st.sc[i]}/${st.hist.filter(h => h.pi === i).reduce((a, h) => a + h.g.length, 0)}`;
+  }
+  return `${fmtI(v || 0)} Pkt`;
+}
+/* Aufruf aus finishGame: Sieger, Profile, Rekorde */
+function finishParty(R, aborted) {
+  const c = R.cfg, st = R.st, meI = c.players.findIndex(p => p.k === 'me');
+  const solo = c.players.length === 1;
+  R.passedMatch = aborted || solo || !st.win || !st.win.length ? null : st.win.length === 1 ? st.win[0] === meI : (st.win.includes(meI) ? null : false);
+  R.partyQ = meI >= 0 ? partyQP(st, c, meI, aborted) : {};
+  if (aborted) return;
+  c.players.forEach((p, i) => { if (p.k === 'prof') recordProfileParty(R, i); });
+  if (meI < 0) return;
+  const v = PR[c.mode].value(st, c, meI);
+  if (c.mode === 'clock' && v != null && !c.params.skip) setRecord(R, 'clk_' + CLOCK_V[c.params.v], v);
+  if (c.mode === 'cricket' && st.nv[meI] >= 5) setRecord(R, 'crMpr', v);
+  if (c.mode === 'halveit') setRecord(R, 'halveit', v);
+}
+function recordProfileParty(R, i) {
+  const c = R.cfg, st = R.st, p = c.players[i];
+  if (!p || p.k !== 'prof' || !profById(p.pid) || p.pid === PROF.cur) return false;
+  const key = profKey(p.pid);
+  let T2 = null, raw = null;
+  try { raw = localStorage.getItem(key); T2 = raw ? migrate(JSON.parse(raw)) : null; }
+  catch (e) { T2 = null; if (raw) { try { localStorage.setItem(key + '.corrupt', raw); } catch (e2) { /* egal */ } } }
+  (R.profUndo || (R.profUndo = [])).push([key, raw]);
+  if (!T2) { T2 = freshState(); T2.profile.name = cleanName(p.nm); T2.profile.ob = 0; }
+  const log = st.logs[i], now = Date.now(), won = st.win && st.win.length === 1 && st.win[0] === i;
+  const sm = summarize(log);
+  sm.q = partyQP(st, c, i, false);
+  const label = partyLabelFor(c, st, i, false);
+  T2.sessions.push({ id: uid(), ts: now, mode: c.mode, n: null, t: c.title.slice(0, 80), sm, v: [],
+    res: { value: PR[c.mode].value(st, c, i), stars: null, passed: c.players.length > 1 && st.win && st.win.length === 1 ? won : null, label, ab: 0 }, pg: partyPg(c, st, i, false) });
+  T2.profile.xp = (T2.profile.xp || 0) + log.darts + (won && c.players.length > 1 ? 25 : 0);
+  T2.lastTrain[c.mode] = label;
+  T2.updatedAt = now;
+  compact(T2);
+  try { localStorage.setItem(key, JSON.stringify(T2)); return true; }
+  catch (e) {
+    try { compact(T2, { keep: 15 }); localStorage.setItem(key, JSON.stringify(T2)); return true; }
+    catch (e2) { toast(esc(t('prof.recordFail', { name: p.nm }))); return false; }
+  }
+}
+function pResTiles(R) {
+  const c = R.cfg, st = R.st, i = c.players.findIndex(p => p.k === 'me');
+  if (i < 0) return '';
+  const P = c.params, pct0 = (h, a) => a ? fmt(h / a * 100, 0) + '<small>%</small>' : '–';
+  switch (c.mode) {
+    case 'cricket': return tile('MPR', fmt(PR.cricket.value(st, c, i), 2)) + tile('Marks', st.eff[i]) + tile('Runden', st.nv[i]) + tile(t('p.score'), st.pts[i]);
+    case 'clock': {
+      let a = 0, h = 0; for (const k in st.ta[i]) { a += st.ta[i][k][0]; h += st.ta[i][k][1]; }
+      return tile('Darts', st.pd[i]) + tile('Fortschritt', `${st.prog[i]}<small>/${P.seq.length}</small>`) + tile('Trefferquote', pct0(h, a)) + tile('Bestwert', esc(S.records['clk_' + CLOCK_V[P.v]] ? S.records['clk_' + CLOCK_V[P.v]].v + ' Darts' : '–'));
+    }
+    case 'halveit': { const hr = st.hr[i]; let a = 0, h = 0; for (const k in hr) { a += hr[k][0]; h += hr[k][1]; } return tile(t('p.score'), st.sc[i]) + tile('Treffer-Runden', `${h}<small>/${a}</small>`) + tile('Darts', st.pd[i]) + tile('Bestwert', esc(S.records.halveit ? fmtI(S.records.halveit.v) : '–')); }
+    case 'shanghai': return tile(t('p.score'), st.sc[i]) + tile('Treffer', `${st.ht[i]}<small>/${st.pd[i]}</small>`) + tile('Quote', pct0(st.ht[i], st.pd[i])) + tile('Shanghai', st.sh[i]);
+    case 'killer': return tile('Leben', st.lv[i]) + tile('Leben genommen', st.kills[i]) + tile('Killer nach', st.kd[i] != null ? st.kd[i] + '<small> Darts</small>' : '–') + tile('Eigentreffer', st.self[i]);
+    case 'konter': {
+      const sv = st.hist.filter(h => h.pi === i && h.ph === 'score'), cc = sum(st.ch[i]), ca = sum(st.ca[i]);
+      return tile(t('p.score'), st.pts[i]) + tile('Ø 1. Aufnahme', sv.length ? fmt(sum(sv.map(h => h.s)) / sv.length) : '–') + tile('Checkouts', `${cc}<small>/${ca}</small>`) + tile('Darts/Checkout', cc ? fmt(st.cdS[i] / cc) : '–');
+    }
+    case 'droute': { let a = 0, h = 0; for (const k in st.ta[i]) { a += st.ta[i][k][0]; h += st.ta[i][k][1]; } return tile('Treffer', `${h}<small>/${a}</small>`) + tile('Quote', pct0(h, a)) + tile('Runden', Math.min(st.rnd, P.rounds)) + tile('Route', esc(P.routes.length > 1 ? 'A/B' : P.routes[0].map(tokLabel).join('→'))); }
+  }
+  return '';
+}
+function viewPartyResult() {
+  const R = RES, c = R.cfg, st = R.st, n = c.players.length, pcs = playerColors(c.players);
+  const meI = c.players.findIndex(p => p.k === 'me');
+  const win = st.win || [];
+  let h, ic = 'crown', cls = '';
+  if (R.aborted) { h = t('pr.ab'); ic = 'close'; cls = 'neutral'; }
+  else if (n === 1) { h = t('pr.done'); ic = 'trophy'; cls = 'neutral'; }
+  else if (win.length > 1) { h = win.includes(meI) || meI < 0 ? t('pr.draw') : t('pr.share', { name: win.map(j => c.players[j].nm).join(' & ') }); cls = 'neutral'; }
+  else if (win[0] === meI) h = t('pr.won');
+  else { h = t('pr.wins', { name: c.players[win[0]].nm }); cls = 'neutral'; }
+  const val = i => PR[c.mode].value(st, c, i);
+  const order = c.players.map((p, i) => i).sort((a, b) => ((win.includes(b) ? 1 : 0) - (win.includes(a) ? 1 : 0)) || (c.mode === 'killer' ? (st.lv[b] - st.lv[a]) : c.mode === 'clock' ? (st.prog[b] - st.prog[a]) || ((val(a) ?? 1e9) - (val(b) ?? 1e9)) : c.mode === 'cricket' ? (c.params.v === 'ct' ? st.pts[a] - st.pts[b] : st.pts[b] - st.pts[a]) : ((val(b) || 0) - (val(a) || 0))));
+  const rows = order.map((i, r) => `<tr class="${win.includes(i) && !R.aborted ? 'win' : ''} ${c.players[i].k} pc${pcs[i]}"><th scope="row"><span class="mt-nm"><i class="pdot-s" aria-hidden="true"></i>${win.includes(i) && !R.aborted && n > 1 ? icon('crown') : ''}<span class="nm-t">${esc(c.players[i].nm)}</span></span></th><td>${esc(pMainLabel(c, st, i))}</td><td>${st.pd[i]}</td></tr>`).join('');
+  const recs = R.newRecords.map(r => `<div>${icon('trophy')}<span>${RECORDS[r.key].label}</span><div style="border:0;padding:0;display:block;text-align:right"><b>${esc(RECORDS[r.key].f(r.v))}</b><small>vorher ${esc(RECORDS[r.key].f(r.prev))}</small></div></div>`).join('');
+  return `<div class="result ${pmCls(c.mode)}">
+    <div class="res-head">
+      <div class="res-icon ${cls}">${icon(ic)}</div>
+      <h1>${esc(h)}</h1><p>${esc(pmName(c.mode))} · ${esc(partyVariant(c))}</p>
+      <button class="pill brass" data-act="info" data-arg="xp">+${fmtI(R.xp)} XP · ${esc(rankInfo(S.profile.xp).name)}</button>
+    </div>
+    <div class="tiles">${pResTiles(R)}</div>
+    ${n > 1 ? `<section class="card mtable-card"><span class="eyebrow">${esc(t('pr.table'))}</span><div class="mtable-wrap"><table class="tbl mtable p-tbl"><thead><tr><th>Spieler</th><th>Ergebnis</th><th>Darts</th></tr></thead><tbody>${rows}</tbody></table></div></section>` : ''}
+    ${recs ? `<section class="card"><span class="eyebrow">Neuer Rekord</span><div class="rec-list">${recs}</div></section>` : ''}
+    <p class="faint pr-note">${esc(t('pr.note'))}</p>
+    <div class="res-actions"><div class="btn-row"><button class="btn secondary" data-act="p.new">${icon('users')}${esc(t('pr.new'))}</button><button class="btn primary" data-act="p.again">${icon('refresh')}${esc(n > 1 ? t('pr.rematch') : t('pr.again'))}</button></div>
+    ${R.aborted ? '' : (typeof shareBtn === 'function' ? shareBtn('res') : '')}
+    ${!R.aborted && R.game && R.game.events.length ? `<button class="btn ghost" data-act="res.fix">${icon('undo')}Letzte Eingabe korrigieren</button>` : ''}
+    <button class="btn ghost" data-act="nav" data-arg="home">${esc(t('pr.home'))}</button></div>
+  </div>`;
+}
+
+/* ---------- Statistik je Modus/Variante ---------- */
+let statsVar = { clock: 'a', shanghai: '7' };
+const qv = (q, k) => (q && q[k]) || 0;
+const pq = (h, a) => a ? fmt(h / a * 100, 0) + '<small>%</small>' : '–';
+function pGroups() {
+  return [
+    { id: 'cricket', name: pmName('cricket'), modes: ['cricket'], tiles: d => { const q = d.sm.q || {};
+      return [['Spiele', fmtI(qv(q, 'cr_n'))], ['Siege', fmtI(qv(q, 'cr_w'))], ['Siegquote', pq(qv(q, 'cr_w'), qv(q, 'cr_n'))],
+        ['MPR Standard', qv(q, 'cr_rd_std') ? fmt(qv(q, 'cr_mk_std') / qv(q, 'cr_rd_std'), 2) : '–'], ['MPR Cut-Throat', qv(q, 'cr_rd_ct') ? fmt(qv(q, 'cr_mk_ct') / qv(q, 'cr_rd_ct'), 2) : '–'],
+        ['Beste MPR', S.records.crMpr ? fmt(S.records.crMpr.v, 2) : '–']]; } },
+    { id: 'clock', name: pmName('clock'), modes: ['clock'], tiles: d => { const q = d.sm.q || {}, v = statsVar.clock, f = qv(q, 'ck_f_' + v);
+      return [['Spiele', fmtI(qv(q, 'ck_n_' + v))], ['Durchgespielt', fmtI(f)], ['Ø Darts bis Ende', f ? fmt(qv(q, 'ck_fd_' + v) / f, 0) : '–'], ['Bestwert', S.records['clk_' + v] ? S.records['clk_' + v].v + '<small>Darts</small>' : '–'],
+        ['Siege', fmtI(qv(q, 'ck_w'))], ['Darts gesamt', fmtI(qv(q, 'ck_d'))]]; }, extra: d => clockExtra(d) },
+    { id: 'halveit', name: pmName('halveit'), modes: ['halveit'], tiles: d => { const q = d.sm.q || {};
+      return [['Spiele', fmtI(qv(q, 'hv_n'))], ['Siege', fmtI(qv(q, 'hv_w'))], ['Ø Score', qv(q, 'hv_n') ? fmt(qv(q, 'hv_sc') / qv(q, 'hv_n'), 0) : '–'], ['Bestwert', S.records.halveit ? fmtI(S.records.halveit.v) : '–']]; }, extra: d => halveExtra(d) },
+    { id: 'shanghai', name: pmName('shanghai'), modes: ['shanghai'], tiles: d => { const q = d.sm.q || {}, r = statsVar.shanghai;
+      return [['Spiele', fmtI(qv(q, 'sh_n'))], ['Siege', fmtI(qv(q, 'sh_w'))], [`Ø Score (1–${r})`, '–'], ['Trefferquote', pq(qv(q, 'sh_ht_' + r), qv(q, 'sh_da_' + r))], ['Shanghais', fmtI(qv(q, 'sh_sh'))]]
+        .map(x => x[0].startsWith('Ø Score') ? [x[0], shAvg(d, r)] : x); }, extra: () => varChips('shanghai', [['7', '1–7'], ['10', '1–10'], ['20', '1–20']]) },
+    { id: 'killer', name: pmName('killer'), modes: ['killer'], tiles: d => { const q = d.sm.q || {};
+      return [['Spiele', fmtI(qv(q, 'kl_n'))], ['Siege', fmtI(qv(q, 'kl_w'))], ['Siegquote', pq(qv(q, 'kl_w'), qv(q, 'kl_n'))], ['Leben genommen', fmtI(qv(q, 'kl_kl'))],
+        ['Ø Darts bis Killer', qv(q, 'kl_kn') ? fmt(qv(q, 'kl_kd') / qv(q, 'kl_kn'), 1) : '–'], ['Eigentreffer', fmtI(qv(q, 'kl_sf'))]]; } },
+    { id: 'konter', name: pmName('konter'), modes: ['konter'], tiles: d => { const q = d.sm.q || {}, h = [0, 1, 2, 3].reduce((a, b) => a + qv(q, 'ko_h' + b), 0), a = [0, 1, 2, 3].reduce((x, b) => x + qv(q, 'ko_a' + b), 0);
+      return [['Spiele', fmtI(qv(q, 'ko_n'))], ['Siege', fmtI(qv(q, 'ko_w'))], ['Ø 1. Aufnahme', qv(q, 'ko_s1n') ? fmt(qv(q, 'ko_s1s') / qv(q, 'ko_s1n')) : '–'], ['Darts pro Checkout', h ? fmt(qv(q, 'ko_cds') / h) : '–'],
+        ['Checkout-Quote', pq(h, a)], ['Punkte gesamt', fmtI(qv(q, 'ko_pt'))]]; }, extra: d => konterExtra(d) },
+    { id: 'droute', name: pmName('droute'), modes: ['droute'], tiles: d => { const q = d.sm.q || {}; let a = 0, h = 0, s = 0; for (const k in q) { if (/^rt_.*_a$/.test(k)) a += q[k]; if (/^rt_.*_h$/.test(k)) h += q[k]; if (/^rt_.*_s$/.test(k)) s += q[k]; }
+      return [['Spiele', fmtI(qv(q, 'rt_n'))], ['Trefferquote', pq(h, a)], ['Darts', fmtI(a)], ['Single (knapp)', pq(s, a)]]; }, extra: d => routeExtra(d) }
+  ];
+}
+function shAvg(d, r) {
+  // Ø aus allen (auch verdichteten) beendeten Spielen dieser Rundenzahl
+  const q = d.sm.q || {}, n = qv(q, 'sh_g_' + r);
+  return n ? fmt(qv(q, 'sh_sc_' + r) / n, 0) : '–';
+}
+function varChips(id, opts) {
+  return `<div class="mode-chips var-chips" role="group" aria-label="${esc(t('st.var'))}">${opts.map(([k, l]) => `<button aria-pressed="${statsVar[id] === k}" data-act="st.var" data-arg="${id}=${k}">${esc(l)}</button>`).join('')}</div>`;
+}
+function rateRows(list) {
+  return `<ul class="rate-list">${list.map(x => `<li><span>${esc(x.l)}</span><span class="rate-bar"><i style="width:${x.a ? Math.round(x.h / x.a * 100) : 0}%"></i></span><b class="num">${x.a ? fmt(x.h / x.a * 100, 0) + ' %' : '–'}</b><small>${x.a}</small></li>`).join('')}</ul>`;
+}
+function clockExtra(d) {
+  const q = d.sm.q || {}, v = statsVar.clock;
+  const nums = Array.from({ length: 20 }, (_, i) => i + 1).concat([25]).map(n => ({ l: n === 25 ? 'Bull' : String(n), a: qv(q, `ck_x_${v}_${n}_a`), h: qv(q, `ck_x_${v}_${n}_h`), n })).filter(x => x.a);
+  return varChips('clock', [['a', t('ck.any')], ['s', t('ck.single')], ['d', t('ck.double')], ['t', t('ck.triple')]]) +
+    `<section class="card chart-card"><span class="eyebrow">${esc(t('st.perNum'))}</span>${nums.length ? `<svg class="heat-board p-heat" id="p-heat" data-kind="clock" role="img" aria-label="${esc(t('st.perNum'))}"></svg>${rateRows(nums)}` : `<p class="empty-note">${esc(t('empty.chart'))}</p>`}</section>`;
+}
+function halveExtra(d) {
+  const q = d.sm.q || {};
+  const list = HALVE_T.map(x => ({ l: halveLabel(x), a: qv(q, `hv_r_${qk(x)}_a`), h: qv(q, `hv_r_${qk(x)}_h`) })).filter(x => x.a);
+  return list.length ? `<section class="card"><span class="eyebrow">${esc(t('st.hvTargets'))}</span>${rateRows(list)}</section>` : '';
+}
+function konterExtra(d) {
+  const q = d.sm.q || {};
+  const list = KONTER_B.map(([a, b], i) => ({ l: `${a}–${b}`, a: qv(q, 'ko_a' + i), h: qv(q, 'ko_h' + i) }));
+  return list.some(x => x.a) ? `<section class="card"><span class="eyebrow">${esc(t('st.coRange'))}</span>${rateRows(list)}</section>` : '';
+}
+function routeExtra(d) {
+  const q = d.sm.q || {};
+  const list = ALL_DOUBLES.map(x => ({ l: x === 'BULL' ? 'Bull' : x, a: qv(q, `rt_${qk(x)}_a`), h: qv(q, `rt_${qk(x)}_h`) })).filter(x => x.a);
+  return list.length ? `<section class="card chart-card"><span class="eyebrow">${esc(t('st.perDbl'))}</span><svg class="heat-board p-heat" id="p-heat" data-kind="droute" role="img" aria-label="${esc(t('st.perDbl'))}"></svg>${rateRows(list)}</section>` : '';
+}
+/* Heatmap im Modus-Tab (ATC: Felder der Variante, Doppel-Route: Doppel) */
+function pHeatAfter() {
+  const el = $('#p-heat');
+  if (!el) return;
+  const kind = el.dataset.kind, d = modeData([kind]), q = d.sm.q || {}, heat = {};
+  if (kind === 'clock') {
+    const v = statsVar.clock, pre = { a: ['S', 'D', 'T'], s: ['S'], d: ['D'], t: ['T'] }[v];
+    for (let n = 1; n <= 20; n++) { const a = qv(q, `ck_x_${v}_${n}_a`); if (a) pre.forEach(p => { heat[p + n] = qv(q, `ck_x_${v}_${n}_h`) / a; }); }
+    const a = qv(q, `ck_x_${v}_25_a`); if (a) { heat.BULL = qv(q, `ck_x_${v}_25_h`) / a; if (v === 'a' || v === 's') heat.OB = heat.BULL; }
+  } else {
+    for (const x of ALL_DOUBLES) { const a = qv(q, `rt_${qk(x)}_a`); if (a) heat[x] = qv(q, `rt_${qk(x)}_h`) / a; }
+  }
+  drawHeat(el, heat);
+}
+function drawHeat(el, heat) {
+  const light = isLight();
+  drawBoard(el, { mode: 'heatmap', geometry: 'schematic', heat, heatRamp: light ? (v => HEAT_LIGHT[Math.min(4, Math.floor(v * 5))]) : null,
+    colors: light ? { noData: '#E3DDD0', noDataAlt: '#D8D1C2', rim: '#EFEAE0', numbers: '#1A1F1D', wire: '#B9B1A1', rimLine: '#D3CCBE' } : {} });
+}
+/* Überblick: Doppel-Heatmap Spiel / Training (Doppel-Route) */
+let statsHeat = 'match';
+function routeTrainSm(sm) {
+  const q = sm.q || {}, dbl = {};
+  for (const x of ALL_DOUBLES) { const a = qv(q, `rt_${qk(x)}_a`); if (a) dbl[x] = [a, qv(q, `rt_${qk(x)}_h`)]; }
+  return dbl;
+}
+function heatSeg() {
+  return `<div class="seg heat-seg" role="group" aria-label="Datenquelle"><button aria-pressed="${statsHeat === 'match'}" data-act="st.heat" data-arg="match">${esc(t('st.heat.match'))}</button><button aria-pressed="${statsHeat === 'train'}" data-act="st.heat" data-arg="train">${esc(t('st.heat.train'))}</button></div>`;
+}
+function trainNote(sm) {
+  const d = routeTrainSm(sm);
+  let a = 0, h = 0; for (const k in d) { a += d[k][0]; h += d[k][1]; }
+  return a ? `<p class="faint heat-train">${esc(t('st.heat.trainNote', { v: `${fmt(h / a * 100, 0)} % (${h}/${a})` }))}</p>` : '';
+}
+function partyDetailHtml(s) {
+  const pg = s.pg, q = s.sm.q || {};
+  void q;
+  const rows = pg.pl.map(p => `<tr class="${p.w ? 'win' : ''}"><th scope="row"><span class="mt-nm">${p.w ? icon('crown') : ''}${esc(p.nm)}</span></th><td>${esc(p.l || (p.v != null ? fmt(p.v, 0) : '–'))}</td><td>${p.d != null ? p.d : '–'}</td></tr>`).join('');
+  return `<span class="eyebrow">${esc(MODE_NAMES[s.mode] || 'Spiel')} · ${fmtDate(s.ts)}</span>
+    <h2>${esc(s.t || MODE_NAMES[s.mode] || 'Spiel')}</h2>
+    <div class="tiles">${tile('Ergebnis', esc(s.res.label || '–'))}${tile('Darts', fmtI(s.sm.d))}</div>
+    <p class="faint" style="font-size:13px">${esc(pg.v)}</p>
+    ${pg.pl.length > 1 ? `<div class="mtable-wrap"><table class="tbl mtable p-tbl"><thead><tr><th>Spieler</th><th>Ergebnis</th><th>Darts</th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}
+    <div class="stack" style="margin-top:16px"><button class="btn ghost" data-act="closeSheet">Schließen</button></div>`;
+}
+
+/* ---------- Training: Solo-Modi ---------- */
+const P_TRAIN = [['clock', 'pm.clock.sub'], ['droute', 'pm.droute.sub'], ['shanghai', 'pm.shanghai.sub'], ['halveit', 'pm.halveit.sub']];
+function partyTrainHtml() {
+  return `<div class="section-h"><h2>${esc(t('train.g.modes'))}</h2></div><div class="train-list">${P_TRAIN.map(([m, sub]) => `<button class="train-item ${pmCls(m)}" data-act="p.solo" data-arg="${m}">
+      <span class="ti-icon">${icon(PARTY_META[m].icon)}</span><span class="ti-body"><b>${esc(pmName(m))}</b><small>${esc(t(sub))}</small></span>
+      <span class="ti-best"><span style="display:block">${S.lastTrain[m] ? `<span>${esc(S.lastTrain[m])}</span><em>${esc(t('home.last', { v: '' }).replace(/[:\s]+$/, ''))}</em>` : ''}</span>${icon('chev')}</span></button>`).join('')}</div>`;
+}
+
+const D_ACT = {
+  'mp.gm': m => { if (!MPS || !GM_LIST.includes(m)) return; poGuard(); MPS.gm = m; if (m === 'botlad' && MPS.vs !== 'bot') ACT['mp.vs']('bot'); render(); },
+  'pm.opt': kv => {
+    if (!MPS || !MPS.po || !MPS.po[MPS.gm]) return;
+    const [k, v] = kv.split('='), o = MPS.po[MPS.gm];
+    o[k] = /^\d+$/.test(v) ? +v : v;
+    if (MPS.gm === 'konter' && k === 'fmt') o.n = v === 'ft' ? 5 : 10;
+    if (MPS.gm === 'clock' && k === 'v' && v !== 'any') o.skip = 'off';
+    render();
+  },
+  'pm.rtAdd': d => { if (!MPS || !ALL_DOUBLES.includes(d)) return; const o = MPS.po.droute; o.own = (o.own || []).concat([d]).slice(0, ROUTE_MAX); render(); },
+  'pm.rtClear': () => { if (MPS) { MPS.po.droute.own = []; render(); } },
+  'lad.go': i => { const n = +i; if (Number.isInteger(n)) startLadder(n); },
+  'lad.open': () => openPartySetup('botlad'),
+  'p.seg': tok => { if (validToken(tok)) dartToken(tok); },
+  'p.miss': () => pRestMiss(),
+  'p.inp': m => { if (!isParty() || (m !== 'visit' && m !== 'dart')) return; G.ui.pv = m; G.ui.entry = ''; render(); },
+  'p.again': () => {
+    const c = RES && RES.cfg; if (!c) return;
+    const P = { ...c.params }; delete P.seq; delete P.nums;
+    if (c.players.length > 1) P.first = (c.params.first + 1) % c.players.length;
+    startGame(partyCfg(c.mode, c.players.map(p => ({ ...p })), P));
+  },
+  'p.new': () => { const c = RES && RES.cfg; openMatchSetup(c && c.players.some(p => p.k === 'bot') ? 'bot' : 'mp', true); poGuard(); if (c) { MPS.gm = c.mode; MPS.players = c.players.map(p => p.k === 'me' ? { nm: meName(), k: 'me' } : { ...p }); } go('play'); },
+  'p.solo': m => openPartySetup(m, true),
+  'st.var': kv => { const [k, v] = kv.split('='); if (k in statsVar) { statsVar[k] = v; render(); } },
+  'st.heat': v => { statsHeat = v === 'train' ? 'train' : 'match'; render(); }
+};
+
+/* =========================================================
    STATISTIK
    ========================================================= */
 function chartW() { return Math.max(260, Math.min(480, $('#app').clientWidth || 390) - 32 - 34); }
@@ -8459,11 +10021,12 @@ function viewStats() {
     </div>
     ${chanceNote()}
     <section class="card chart-card">
-      <span class="eyebrow">Doppel-Heatmap</span>
+      <div class="card-h"><span class="eyebrow">Doppel-Heatmap</span>${heatSeg()}</div>
       <svg class="heat-board" id="heat-board" role="img" aria-label="Doppel-Trefferquote auf dem Board"></svg>
       <div class="legend">0 %${['#4A3A22', '#6E5020', '#A0701F', '#D69A2A', '#F5C451'].map((c, i) => `<i style="background:${isLight() ? HEAT_LIGHT[i] : c}"></i>`).join('')}100 %<i class="nod"></i>&lt; 10 Würfe</div>
       <div class="heat-info" id="heat-info" aria-live="polite">Tippe auf ein Doppel</div>
-      ${dblListsHtml(sm)}
+      ${dblListsHtml(statsHeat === 'train' ? { dbl: routeTrainSm(sm) } : sm)}
+      ${trainNote(sm)}
     </section>
     ${calendarCard()}
     <section class="card chart-card"><span class="eyebrow">Checkout-Quote pro Woche (%)</span>${barChart(weeks, { fmtV: v => fmt(v, 0), labelEvery: nW > 8 ? 3 : 2 })}</section>
@@ -8498,6 +10061,7 @@ function recordsCard() {
   return `<section class="card"><span class="eyebrow">Rekorde</span>${keys.length ? `<div class="rec-list">${keys.map(k => `<div>${icon('trophy')}<span>${RECORDS[k].label}</span><div style="border:0;padding:0;display:block;text-align:right"><b>${esc(RECORDS[k].f(S.records[k].v))}</b><small>${fmtDate(S.records[k].ts)}</small></div></div>`).join('')}</div>` : '<p class="empty-note">Noch keine Rekorde – die kommen mit den ersten Legs und Drills.</p>'}</section>`;
 }
 AFTER.stats = () => {
+  pHeatAfter();
   const cal = $('#cal');
   if (cal) cal.addEventListener('click', e => {
     const c = e.target.closest('i[data-k]');
@@ -8509,7 +10073,9 @@ AFTER.stats = () => {
   const hb = $('#heat-board');
   if (hb) {
     const N = statsPeriod === '7' ? 7 : statsPeriod === '30' ? 30 : null;
-    const sm = periodSm(N ? addDays(dayKey(), -(N - 1)) : null);
+    const sm0 = periodSm(N ? addDays(dayKey(), -(N - 1)) : null);
+    // Phase D: „Training“ zeigt die Doppel-Route-Quote je Doppel – getrennt von der Match-Doppelquote
+    const sm = statsHeat === 'train' ? { dbl: routeTrainSm(sm0) } : sm0;
     const light = isLight();
     drawBoard(hb, {
       mode: 'heatmap', geometry: 'schematic', heat: heatData(sm),
@@ -8745,7 +10311,7 @@ const ACT = {
   'res.next': () => { const n = RES.cfg.n + 1; go('path'); setTimeout(() => openLevel(n), 60); },
   'res.fix': () => resultFix()
 };
-Object.assign(ACT, MP_ACT, STATS_ACT, SYS_ACT, AUDIO_ACT, PROF_ACT, C_ACT);   // ui3.js wird zuletzt eingebunden (siehe dev/tools/build.py)
+Object.assign(ACT, MP_ACT, STATS_ACT, SYS_ACT, AUDIO_ACT, PROF_ACT, C_ACT, D_ACT);   // ui3.js wird zuletzt eingebunden (siehe dev/tools/build.py)
 /* Long-Press-Zustand (Triple per Halten) */
 const LP_MS = 350, LP_MOVE = 10;
 let lpS = null, lpSuppress = 0;
@@ -8830,6 +10396,7 @@ document.addEventListener('keydown', e => {
     else if (e.key === 'Backspace') { cancelAsk(); e.preventDefault(); }
     return;
   }
+  if (isParty()) { pKey(e); return; }
   if (isMatch() && (G.ui.hold || G.cfg.players[G.st.cur].k === 'bot')) return;
   const a = active(G.st, G.cfg), kind = inputOf(a.c, a.st);
   if (kind === 'visit') {

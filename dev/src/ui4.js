@@ -14,7 +14,8 @@ function botLabel(p) { return p.my ? 'Dein Level' : (botPresetName(p.avg) || 'Ø
 /* Standard (F15): First to 3 Legs, Double-Out, Anwurf zufällig und wechselnd */
 function openMatchSetup(vs, keep) {
   const lm = S.profile.lastMatch;
-  MPS = { vs: vs === 'bot' ? 'bot' : 'mp', players: [{ nm: meName(), k: 'me' }], start: 501, dOut: 'on', dIn: 'off', fmt: 'ft', legs: 3, sets: 0, startMode: 'rnd', more: false };
+  const keepGm = MPS && MPS.gm && MPS.gm !== 'botlad' ? MPS.gm : 'x01', keepPo = MPS && MPS.po;
+  MPS = { vs: vs === 'bot' ? 'bot' : 'mp', players: [{ nm: meName(), k: 'me' }], start: 501, dOut: 'on', dIn: 'off', fmt: 'ft', legs: 3, sets: 0, startMode: 'rnd', more: false, gm: keepGm, po: keepPo || poDefaults() };
   // Regeln vom letzten Mal übernehmen, Spieler nicht (dafür gibt es „Wie letztes Mal“)
   if (lm) for (const k of ['start', 'dOut', 'dIn', 'fmt', 'legs', 'sets', 'startMode']) MPS[k] = lm[k];
   if (MPS.vs === 'bot') MPS.players.push(mkBotPlayer(lastBotAvg(), null, false));
@@ -98,6 +99,7 @@ function mpSeg(key, options) {
 }
 function viewMpSetup() {
   if (!MPS) openMatchSetup('mp', true);
+  poGuard();
   const s = MPS, bot = s.vs === 'bot', n = s.players.length, pcs = playerColors(s.players);
   const rows = s.players.map((p, i) => `<li class="prow ${p.k} pc${pcs[i]}">
       <span class="pdot" aria-hidden="true">${p.k === 'bot' ? icon('cpu') : esc((p.nm.trim()[0] || '?').toUpperCase())}</span>
@@ -118,7 +120,7 @@ function viewMpSetup() {
     ${bot ? '' : `<div class="add-row"><input id="mpName" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="Name eingeben" aria-label="Name des Gasts"><button class="btn secondary small" data-act="mp.add">${icon('plus')}Dazu</button></div>`}
     ${bot ? '' : recent}
     ${bot ? '' : `<button class="btn ghost" data-act="mp.botSheet" data-arg="-1" ${n >= 8 ? 'disabled' : ''}>${icon('cpu')}Bot hinzufügen</button>`}`;
-  const h2h = bot ? botRecordLine() : guestH2HLine();
+  const h2h = s.gm && s.gm !== 'x01' ? '' : bot ? botRecordLine() : guestH2HLine();
   const lm = S.profile.lastMatch;
   const reason = n < 2 ? t('mp.need2') : '';
   const starter = s.startMode === 'bull' ? t('mp.st.bull') : s.startMode === 'fix' ? t('mp.st.fixed', { name: s.players[0].nm }) : t('mp.st.rnd');
@@ -132,14 +134,16 @@ function viewMpSetup() {
       <button aria-pressed="${!bot}" data-act="mp.vs" data-arg="mp">${icon('users')}${esc(t('play.friends'))}</button>
       <button aria-pressed="${bot}" data-act="mp.vs" data-arg="bot">${icon('cpu')}${esc(t('play.bot'))}</button>
     </div>
-    ${lm ? `<button class="last-btn" data-act="play.last">${icon('refresh')}<span><b>${esc(t('play.last'))}</b><small>${esc(lm.players.map(p => p.k === 'me' ? meName() : p.k === 'prof' ? ((profById(p.pid) && profName(profById(p.pid))) || p.nm) : p.nm).join(' · '))} · ${lm.start} · ${esc(formatText(lm))}</small></span>${icon('chev')}</button>` : ''}
-    <section class="card">
-      <div class="card-h"><span class="eyebrow">Spieler · ${n}/8</span>${bot ? `<button class="link-btn" data-act="mp.botSheet" data-arg="${s.players.findIndex(p => p.k === 'bot')}">${icon('cpu')}Stärke ändern</button>` : ''}</div>
+    ${gmRow()}
+    ${s.gm === 'botlad' ? ladderCard() : ''}
+    ${s.gm !== 'x01' || !lm ? '' : `<button class="last-btn" data-act="play.last">${icon('refresh')}<span><b>${esc(t('play.last'))}</b><small>${esc(lm.players.map(p => p.k === 'me' ? meName() : p.k === 'prof' ? ((profById(p.pid) && profName(profById(p.pid))) || p.nm) : p.nm).join(' · '))} · ${lm.start} · ${esc(formatText(lm))}</small></span>${icon('chev')}</button>`}
+    ${s.gm === 'botlad' ? '' : `    <section class="card">
+      <div class="card-h"><span class="eyebrow">Spieler · ${n}/${s.gm === 'x01' ? 8 : pmMax(s.gm)}</span>${bot ? `<button class="link-btn" data-act="mp.botSheet" data-arg="${s.players.findIndex(p => p.k === 'bot')}">${icon('cpu')}Stärke ändern</button>` : ''}</div>
       <ol class="plist">${rows}</ol>
       ${add}
       ${h2h}
-    </section>
-    <section class="card">
+    </section>`}
+    ${s.gm === 'x01' ? `    <section class="card">
       <div class="field"><span class="eyebrow">Startwert</span>${mpSeg('start', [[301, '301'], [501, '501'], [701, '701']])}</div>
       <div class="field"><span class="eyebrow">Format</span>${mpSeg('fmt', [['ft', 'First to'], ['bo', 'Best of']])}${mpSeg('legs', s.fmt === 'bo' ? [[1, '1 Leg'], [3, '3'], [5, '5'], [7, '7']] : [[1, '1 Leg'], [2, '2'], [3, '3'], [5, '5']])}</div>
       <div class="field"><span class="eyebrow">${esc(t('mp.starter'))}</span>${mpSeg('startMode', [['rnd', t('mp.st.rndShort')], ['fix', t('mp.st.fixShort')], ['bull', t('mp.st.bullShort')]])}</div>
@@ -147,13 +151,13 @@ function viewMpSetup() {
         <div class="field two"><div><span class="eyebrow">Double-Out</span>${mpSeg('dOut', [['on', 'An'], ['off', 'Aus']])}</div><div><span class="eyebrow">Double-In</span>${mpSeg('dIn', [['off', 'Aus'], ['on', 'An']])}</div></div>
         <div class="field"><span class="eyebrow">Sets</span>${mpSeg('sets', [[0, 'Ohne'], [3, 'Best of 3'], [5, 'Best of 5']])}</div>
       </details>
-    </section>
+    </section>` : s.gm === 'botlad' ? '' : partyOptsCard()}
   </div>
-  <div class="play-foot">
+  ${s.gm === 'x01' ? `  <div class="play-foot">
     <p class="pf-sum">${s.start} · ${esc(formatText({ fmt: s.fmt, legs: +s.legs, sets: +s.sets }))} · ${s.dOut === 'on' ? 'Double-Out' : 'Single-Out'}${s.dIn === 'on' ? ' · Double-In' : ''}<br><span class="faint">${esc(starter)}</span></p>
     <button class="btn primary" data-act="mp.start" ${n < 2 ? 'disabled aria-describedby="pfWhy"' : ''}>${icon('play')}Match starten</button>
     ${reason ? `<p class="pf-why" id="pfWhy">${esc(reason)}</p>` : ''}
-  </div>`;
+  </div>` : s.gm === 'botlad' ? '' : partyFoot()}`;
 }
 function formatText(p) {
   const l = p.fmt === 'ft' ? `First to ${p.legs} ${p.legs === 1 ? 'Leg' : 'Legs'}` : `Best of ${p.legs} ${p.legs === 1 ? 'Leg' : 'Legs'}`;
@@ -215,6 +219,7 @@ document.addEventListener('input', e => {
 });
 function startMatchFromSetup(first) {
   const s = MPS;
+  if (s.gm && s.gm !== 'x01') { if (s.gm === 'botlad') return; startPartyFromSetup(first); return; }
   if (s.players.length < 2) { toast('Mindestens 2 Spieler'); return; }
   if (s.startMode === 'bull' && first == null) { openBullSheet(); return; }
   const now = Date.now();
@@ -264,7 +269,9 @@ function cleanMatchCfg(c) {
   });
   if (players.some(p => !p)) return null;
   const P = c.params;
-  return { src: 'free', mode: c.mode === 'bot' ? 'bot' : 'mp', type: 'match', free: true, title: str(c.title, 40) || 'Match', players,
+  // Phase D: Bot-Leiter-Stufe (0–5) bleibt erhalten, nur bei 1 Bot gegen dich
+  const lad = Number.isInteger(c.lad) && c.lad >= 0 && c.lad < BOT_LADDER.length && players.length === 2 && players.some(p => p.k === 'bot') ? { lad: c.lad } : {};
+  return { ...lad, src: 'free', mode: c.mode === 'bot' ? 'bot' : 'mp', type: 'match', free: true, title: str(c.title, 40) || 'Match', players,
     params: { start: [301, 501, 701].includes(P.start) ? P.start : 501, dOut: P.dOut !== false, dIn: !!P.dIn, fmt: P.fmt === 'ft' ? 'ft' : 'bo',
       legs: clamp(Math.round(num(P.legs, 3)), 1, 7), sets: [0, 3, 5].includes(P.sets) ? P.sets : 0, first: clamp(Math.round(num(P.first)), 0, players.length - 1), input: 'visit' } };
 }
@@ -423,6 +430,7 @@ function clearBotTimers() {
   clearTimeout(G.botT); clearTimeout(G.holdT); G.botT = null; G.holdT = null;
 }
 function scheduleBot() {
+  if (isParty()) { pScheduleBot(); return; }
   if (!isMatch() || G.finishing || G.st.done || G.ui.hold || G.botT) return;
   if (G.cfg.players[G.st.cur].k !== 'bot') return;
   const d = G.ui.fast ? 60 : (G.st.pl[G.st.cur].vd === 0 ? BOT_DELAY() * 1.3 : BOT_DELAY());
@@ -478,6 +486,8 @@ function finishMatch(R, aborted) {
   const won = !aborted && st.winner === meI;
   R.passedMatch = aborted ? null : won;
   if (aborted) return;
+  // Phase D: Bot-Leiter – Sieg schaltet den nächsten Gegner frei
+  if (c.lad != null && won && c.lad >= (S.profile.lad || 0)) { S.profile.lad = Math.min(BOT_LADDER.length, c.lad + 1); R.ladUp = true; }
   const now = Date.now();
   c.players.forEach((p, i) => {
     if (p.k === 'guest') {
@@ -530,6 +540,7 @@ function viewMatchResult() {
       ${sc}
       <button class="pill brass" data-act="info" data-arg="xp">+${fmtI(R.xp)} XP · ${esc(rankInfo(S.profile.xp).name)}</button>
     </div>
+    ${ladResultHtml(R)}
     ${!R.aborted && st.lastV && st.lastV.co && wp ? finishCard(st.lastV, wp.nm) : ''}
     ${matchVisitsHtml(R)}
     <section class="card mtable-card"><span class="eyebrow">Match-Statistik</span>
@@ -591,7 +602,7 @@ const MP_ACT = {
     closeLayer(); render();
   },
   'mp.start': () => startMatchFromSetup(),
-  'mp.fast': () => { if (!isMatch()) return; if (G.ui.hold) { endHold(); return; } G.ui.fast = true; clearTimeout(G.botT); G.botT = null; scheduleBot(); render(); },
-  'mp.new': () => { const c = RES && RES.cfg; openMatchSetup(c && c.mode === 'bot' ? 'bot' : 'mp'); if (c) { MPS.players = c.players.map(p => p.k === 'me' ? { nm: meName(), k: 'me' } : { ...p }); Object.assign(MPS, { start: c.params.start, dOut: c.params.dOut ? 'on' : 'off', dIn: c.params.dIn ? 'on' : 'off', fmt: c.params.fmt, legs: c.params.legs, sets: c.params.sets }); render(); } },
+  'mp.fast': () => { if (!isMatch() && !isParty()) return; if (G.ui.hold) { endHold(); return; } G.ui.fast = true; clearTimeout(G.botT); G.botT = null; scheduleBot(); render(); },
+  'mp.new': () => { const c = RES && RES.cfg; if (c && c.lad != null) { openPartySetup('botlad'); return; } openMatchSetup(c && c.mode === 'bot' ? 'bot' : 'mp'); if (c) { MPS.players = c.players.map(p => p.k === 'me' ? { nm: meName(), k: 'me' } : { ...p }); Object.assign(MPS, { start: c.params.start, dOut: c.params.dOut ? 'on' : 'off', dIn: c.params.dIn ? 'on' : 'off', fmt: c.params.fmt, legs: c.params.legs, sets: c.params.sets }); render(); } },
   'mp.rematch': () => { const c = RES.cfg; startGame({ ...c, params: { ...c.params, first: (c.params.first + 1) % c.players.length } }); }
 };

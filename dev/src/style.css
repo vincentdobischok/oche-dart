@@ -39,6 +39,10 @@
   --m-train:light-dark(#1F7A4D, #5CC98F);  --m-train-soft:light-dark(#DFF2E7, #13281D);
   --m-cricket:light-dark(#2361A8, #6FA8E8); --m-cricket-soft:light-dark(#E0ECF9, #14213A);
   --m-atc:  light-dark(#0E7477, #4CC3C0);  --m-atc-soft:  light-dark(#DBF1F0, #102A2A);
+  /* Phase D: weitere Modusfarben aus derselben Familie (gedeckt) */
+  --m-party:light-dark(#A63D2F, #F08A6E);  --m-party-soft:light-dark(#FBE6E0, #2E1A15);   /* Halve-It, Shanghai, Killer */
+  --m-konter:light-dark(#6B4FB0, #B79BE8); --m-konter-soft:light-dark(#EEE8FA, #221B33);  /* Konter-Check */
+  --m-route:light-dark(#5E6414, #C9C46A);  --m-route-soft:light-dark(#EFF0D6, #23240F);   /* Doppel-Route */
   /* Spieler-Farben (C9): Gold, Blau, Grün, Koralle, Türkis, Violett, Oliv, Rosé */
   --pc-1: light-dark(#9A6700, #E9B44C); --pc-2: light-dark(#2F6DB5, #6FA8E8); --pc-3: light-dark(#23845A, #5CC98F); --pc-4: light-dark(#C2522F, #F08A6E);
   --pc-5: light-dark(#127D7A, #4CC3C0); --pc-6: light-dark(#7754B8, #B79BE8); --pc-7: light-dark(#7D6A3A, #CDB88A); --pc-8: light-dark(#B4457A, #E88FB4);
@@ -1140,6 +1144,9 @@ button.rest{ min-height:44px; min-width:44px; }   /* kleine Höhen (360×640, 3+
 .m-train{ --mc:var(--m-train); --mc-soft:var(--m-train-soft); }
 .m-cricket{ --mc:var(--m-cricket); --mc-soft:var(--m-cricket-soft); }
 .m-atc{ --mc:var(--m-atc); --mc-soft:var(--m-atc-soft); }
+.m-party{ --mc:var(--m-party); --mc-soft:var(--m-party-soft); }
+.m-konter{ --mc:var(--m-konter); --mc-soft:var(--m-konter-soft); }
+.m-route{ --mc:var(--m-route); --mc-soft:var(--m-route-soft); }
 .pc1{ --pc:var(--pc-1); } .pc2{ --pc:var(--pc-2); } .pc3{ --pc:var(--pc-3); } .pc4{ --pc:var(--pc-4); }
 .pc5{ --pc:var(--pc-5); } .pc6{ --pc:var(--pc-6); } .pc7{ --pc:var(--pc-7); } .pc8{ --pc:var(--pc-8); }
 
@@ -1524,3 +1531,150 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
   .od-keys{ grid-template-columns:repeat(3, 46px); }
   .ob-demo.dart .od-keys{ grid-template-columns:repeat(6, 36px); }
 }
+
+/* =========================================================
+   PHASE D – Spielmodi
+   ========================================================= */
+/* Setup: Modus-Leiste */
+.gm-row{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:0 calc(-1 * var(--s4)); padding:2px var(--s4) 4px; scroll-snap-type:x proximity; }
+.gm-row::-webkit-scrollbar{ display:none; }
+.gm-chip{ flex:none; min-height:44px; padding:0 14px 0 10px; border-radius:var(--r-pill); background:var(--surface-1); border:1.5px solid var(--line); display:inline-flex; align-items:center; gap:6px;
+  font:600 14px var(--f-ui); color:var(--chalk-2); scroll-snap-align:start; box-shadow:var(--sh-card); }
+.gm-chip .icon{ width:18px; height:18px; color:var(--mc); }
+.gm-chip[aria-pressed="true"]{ background:var(--mc-soft); border-color:var(--mc); color:var(--chalk); }
+.po-card .card-h .eyebrow{ color:var(--mc); display:inline-flex; align-items:center; gap:6px; }
+.po-card .card-h .eyebrow .icon{ width:16px; height:16px; }
+.po-card{ box-shadow:4px 0 0 var(--mc) inset, var(--sh-card); }
+.po-note{ font-size:13px; margin:4px 0 0; }
+.tg-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+.tg-chips span{ min-height:32px; padding:4px 10px; border-radius:var(--r-sm); background:var(--surface-2); font:700 15px var(--f-display); text-transform:uppercase; color:var(--chalk-2); display:inline-flex; align-items:center; }
+.tg-chips span.now{ background:var(--mc-soft); color:var(--chalk); box-shadow:0 0 0 2px var(--mc) inset; }
+.tg-chips span.done{ opacity:.55; }
+.rt-own{ font:700 20px var(--f-display); margin:6px 0 8px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.btn.primary.m-party, .btn.primary.m-konter, .btn.primary.m-route, .btn.primary.m-cricket, .btn.primary.m-atc{ }
+/* Bot-Leiter */
+.lad-intro{ font-size:15px; margin:4px 0 10px; }
+.lad-list{ list-style:none; margin:0 0 8px; padding:0; display:flex; flex-direction:column; gap:6px; }
+.lad-row{ display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:var(--r-md); background:var(--surface-2); min-height:56px; }
+.lad-row.next{ background:var(--m-x01-soft); box-shadow:0 0 0 1.5px var(--m-x01) inset; }
+.lad-row.locked{ opacity:.62; }
+.lad-n{ font:800 22px var(--f-display); width:24px; text-align:center; color:var(--m-x01); flex:none; }
+.lad-b{ flex:1; min-width:0; display:flex; flex-direction:column; }
+.lad-b b{ font:700 16px var(--f-ui); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.lad-b small{ font:500 12px var(--f-ui); color:var(--chalk-3); }
+.lad-row .btn.small{ width:auto; flex:none; min-height:44px; padding:0 12px; }
+.lad-st{ flex:none; width:44px; display:flex; justify-content:center; color:var(--chalk-3); }
+.lad-row.beaten .lad-n{ color:var(--hit); }
+.sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+.lad-res{ display:flex; gap:12px; align-items:flex-start; }
+.lad-res > .icon{ color:var(--m-x01); flex:none; margin-top:2px; }
+.lad-res p{ margin:2px 0 4px; font-size:14px; }
+/* Spiel-Screen */
+.p-strip .pcard{ border-color:color-mix(in srgb, var(--pc) 35%, var(--line)); }
+.p-strip .pcard.on{ border-color:var(--pc); background:color-mix(in srgb, var(--pc) 14%, var(--surface-1)); box-shadow:0 0 0 3px color-mix(in srgb, var(--pc) 22%, transparent); }
+.p-strip .pcard.on .pn{ color:var(--chalk); }
+.p-strip .pcard .pr{ display:flex; align-items:center; min-height:30px; }
+.p-strip .pcard .pr .icon{ width:26px; height:26px; color:var(--hit); }
+.p-strip .pcard.out{ opacity:.5; }
+.p-strip .pcard.out .pr{ text-decoration:line-through; }
+.pstrip.solo{ grid-template-columns:1fr; }
+.pstrip.solo .pcard{ flex-direction:row; align-items:baseline; justify-content:space-between; gap:12px; }
+.pzone{ flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:var(--s2) var(--s4); position:relative; z-index:1; overflow:hidden; }
+.pzone .now-throw b{ color:var(--chalk); }
+.p-target{ display:flex; flex-direction:column; align-items:center; gap:2px; text-align:center; max-width:100%; }
+.p-target .eyebrow{ color:var(--mc); }
+.p-target b{ font:800 76px/0.9 var(--f-display); font-variant-numeric:tabular-nums; }
+.p-target small{ font:500 13px var(--f-ui); color:var(--chalk-3); }
+.p-target.ko b{ font-size:72px; }
+.p-target.ko .eyebrow{ white-space:normal; }
+.ck-track{ display:flex; flex-wrap:wrap; justify-content:center; gap:3px; max-width:340px; }
+.ck-track i{ font:700 12px/20px var(--f-display); font-style:normal; min-width:20px; height:20px; border-radius:5px; background:var(--surface-2); color:var(--chalk-3); text-align:center; }
+.ck-track i.ok{ background:var(--hit-soft); color:var(--hit); }
+.ck-track i.now{ background:var(--mc); color:light-dark(#fff, #08161A); }
+.rt-chips{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:6px; }
+.rt-chips span{ font:800 30px var(--f-display); padding:4px 12px; border-radius:var(--r-md); background:var(--surface-1); border:1.5px solid var(--line); display:inline-flex; align-items:center; gap:4px; }
+.rt-chips span.now{ border-color:var(--mc); box-shadow:0 0 0 3px color-mix(in srgb, var(--mc) 22%, transparent); }
+.rt-chips span.ok{ border-color:var(--hit); color:var(--hit); }
+.rt-chips span.bad{ border-color:var(--miss); color:var(--miss); opacity:.85; }
+.rt-chips span .icon{ width:18px; height:18px; }
+.rt-chips i{ font-style:normal; color:var(--chalk-3); }
+.p-slots{ flex-wrap:wrap; justify-content:center; }
+.p-slots[style*="--n:4"] .dart-slot, .p-slots[style*="--n:5"] .dart-slot, .p-slots[style*="--n:6"] .dart-slot{ width:60px; height:42px; font-size:20px; }
+/* Cricket-Tafel */
+.cr-wrap{ width:100%; max-width:420px; overflow-x:auto; }
+.cr-tbl{ width:100%; border-collapse:separate; border-spacing:0 2px; font-variant-numeric:tabular-nums; }
+.cr-tbl th, .cr-tbl td{ text-align:center; padding:0 4px; height:26px; }
+.cr-tbl thead th{ font:600 12px var(--f-ui); color:var(--chalk-2); max-width:90px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cr-tbl thead th span{ vertical-align:middle; }
+.cr-tbl thead th.on{ color:var(--chalk); }
+.cr-tbl .pdot-s{ width:9px; height:9px; border-radius:50%; background:var(--pc); display:inline-block; margin-right:4px; vertical-align:middle; }
+.cr-tbl tbody th{ font:800 20px var(--f-display); color:var(--chalk); width:56px; background:var(--surface-2); border-radius:6px; }
+.cr-tbl td.on{ background:color-mix(in srgb, var(--brass) 10%, transparent); }
+.cr-tbl tr.dead th, .cr-tbl tr.dead td{ opacity:.42; }
+.cr-tbl .mk{ width:22px; height:22px; fill:none; stroke:var(--chalk); stroke-width:2.4; stroke-linecap:round; vertical-align:middle; }
+.cr-tbl td.m3 .mk{ stroke:var(--hit); }
+.cr-tbl.many th, .cr-tbl.many td{ padding:0 2px; }
+/* Decks */
+.p-row2{ display:grid; grid-template-columns:1fr 1fr; gap:var(--s2); margin-top:var(--s2); }
+.p-row2 .key{ height:48px; font-family:var(--f-ui); font-size:15px; font-weight:600; }
+.p-row2 .key:disabled{ opacity:.45; }
+.p-deck .big-keys{ margin-bottom:0; }
+.p-deck .big-keys .key{ height:80px; font-size:28px; }
+.cr-keys .key.wide{ grid-column:span 3; font-size:15px; }
+.kl-keys .key{ height:60px !important; font-size:24px !important; border:1.5px solid color-mix(in srgb, var(--pc, var(--line)) 60%, transparent); }
+.kl-keys .key small{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-transform:none; letter-spacing:0; }
+.kl-keys .key.out{ opacity:.4; }
+.p-entry{ display:flex; flex-direction:column; align-items:center; gap:2px; margin-bottom:var(--s2); }
+.p-entry .eyebrow{ font-size:11px; color:var(--mc, var(--brass)); }
+.p-entry .num{ font:800 44px/0.95 var(--f-display); }
+.p-entry .num.ph{ color:var(--chalk-3); opacity:.45; }
+.p-entry.shake{ animation:shake 240ms; }
+.p-tbl td{ white-space:nowrap; }
+.pr-note{ font-size:12px; text-align:center; margin:0 0 4px; }
+/* Statistik */
+.heat-seg{ margin:0; width:auto; min-width:170px; }
+.heat-seg button{ min-height:44px; padding:0 10px; }
+.heat-train{ font-size:13px; margin-top:8px; }
+.var-chips{ margin-bottom:var(--s3); }
+.rate-list{ list-style:none; margin:10px 0 0; padding:0; display:flex; flex-direction:column; gap:4px; }
+.rate-list li{ display:grid; grid-template-columns:52px 1fr 48px 34px; align-items:center; gap:8px; font:600 14px var(--f-ui); min-height:24px; }
+.rate-list .rate-bar{ height:8px; border-radius:4px; background:var(--surface-3); overflow:hidden; }
+.rate-list .rate-bar i{ display:block; height:100%; background:var(--mc, var(--hit)); }
+.rate-list b{ text-align:right; font:700 15px var(--f-display); }
+.rate-list small{ color:var(--chalk-3); font-size:12px; text-align:right; }
+.p-heat{ max-width:280px; margin:6px auto 0; display:block; }
+:root[data-cb="1"] .cr-tbl td.m3 .mk{ stroke:var(--chalk); stroke-width:3; }
+:root[data-cb="1"] .rt-chips span.ok::after{ content:"✓"; }
+/* niedrige Höhen */
+@media (max-height: 700px){
+  .p-target b{ font-size:56px; }
+  .p-target.ko b{ font-size:56px; }
+  .cr-tbl th, .cr-tbl td{ height:22px; }
+  .cr-tbl tbody th{ font-size:17px; }
+  .cr-tbl .mk{ width:18px; height:18px; }
+  .p-deck .big-keys .key{ height:64px; }
+  .p-row2 .key{ height:44px; }
+  .rt-chips span{ font-size:24px; padding:2px 10px; }
+  .pzone{ gap:4px; }
+  .pzone .botzone .mini-board{ width:110px; height:110px; }
+}
+@media (orientation: landscape) and (max-height: 500px){
+  #view.play > .deck .p-deck .big-keys .key, #view.play > .p-deck .big-keys .key{ height:56px; }
+  .p-target b{ font-size:44px; }
+  .cr-tbl th, .cr-tbl td{ height:19px; }
+  .p-row2{ margin-top:4px; gap:4px; }
+}
+/* Phase D: Killer-Tasten mit langen Namen dürfen das Raster nicht sprengen */
+.big-keys.kl-keys{ grid-template-columns:repeat(var(--cols,2),minmax(0,1fr)); }
+.big-keys.kl-keys .key{ min-width:0; padding-left:6px; padding-right:6px; }
+.big-keys.kl-keys .key small{ display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* Phase D: Ergebnis-Tabelle – lange Namen kürzen statt überlappen */
+.p-tbl{ table-layout:fixed; width:100%; }
+.p-tbl thead th:first-child{ width:auto; }
+.p-tbl thead th:nth-child(2){ width:46%; }
+.p-tbl thead th:nth-child(3){ width:4.2em; }
+.p-tbl tbody th{ max-width:0; overflow:hidden; }
+.p-tbl .mt-nm{ display:flex; min-width:0; overflow:hidden; }
+.p-tbl .nm-t{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.p-tbl .mt-nm svg, .p-tbl .mt-nm i{ flex:none; }
+.p-tbl td:nth-child(2){ overflow:hidden; text-overflow:ellipsis; }

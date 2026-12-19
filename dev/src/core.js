@@ -5,7 +5,7 @@ const STORE_KEY = 'oche.v1';
 const GAME_KEY = 'oche.v1.game';
 /* Phase C: Schlüssel des aktiven Profils (C3). Hauptprofil = STORE_KEY, weitere Profile = STORE_KEY + '.p.' + id */
 let PKEY = STORE_KEY;
-const NEWS_VER = 3;                // „Was ist neu“: Version der zuletzt gezeigten Neuigkeiten (3 = Phase C)
+const NEWS_VER = 4;                // „Was ist neu“: Version der zuletzt gezeigten Neuigkeiten (3 = Phase C, 4 = Phase D)
 const BOGEYS = [159, 162, 163, 165, 166, 168, 169];
 const IMPOSSIBLE_VISITS = [163, 166, 169, 172, 173, 175, 176, 178, 179];
 const SUM_CHIPS = [26, 40, 41, 45, 60, 81, 85, 100, 140, 180];   // 2 Reihen à 5
@@ -157,7 +157,8 @@ function freshState() {
       placement: null, lastBackupAt: 0, backupN: 0, backupSnooze: 0, hintInstall: 0, hintAutoDart: 0,
       // Phase C: Onboarding (ob 0 = noch offen), Neuigkeiten, Ziel aus dem Onboarding, Spielstärke, Bot-Vorgabe, Coach-Hinweise im ersten Spiel,
       // Tagesplan (F05), eigenes Ziel (F14), zuletzt gezeigter Wochenreport (F06), letztes Match („Wie letztes Mal“, UX-11)
-      ob: 0, news: NEWS_VER, goal: '', lvl: '', botAvg: 0, coachTips: 0, plan: null, target: null, wk: '', lastMatch: null },
+      ob: 0, news: NEWS_VER, goal: '', lvl: '', botAvg: 0, coachTips: 0, plan: null, target: null, wk: '', lastMatch: null,
+      lad: 0 },   // Phase D: Bot-Leiter
     tipRef: {},    // F13: Bezugswert je Coach-Tipp {id: [ts, wert, erledigt]}
     levels: {}, sessions: [], agg: {}, records: {}, tipsShown: {}, lastTrain: {},
     days: {},      // schlanke Tageskarte {Tag: [Darts, Level]} für Tage, deren Aggregate auf Monate verdichtet sind (Streak, Kalender)
@@ -204,7 +205,22 @@ function cleanSm(x) {
     const a = x.dbl[t];
     if (DBL_RE.test(t) && Array.isArray(a)) o.dbl[t] = [Math.max(0, num(a[0])), Math.max(0, num(a[1]))];
   }
+  const q = cleanQ(x.q);
+  if (q) o.q = q;
   return o;
+}
+/* Phase D: modusspezifische Zähler (additiv, z. B. Cricket-Marks, ATC-Treffer je Zahl) – nur Kleinbuchstaben-Schlüssel, Zahlen ≥ 0 */
+const Q_RE = /^[a-z0-9_]{1,24}$/, Q_MAX = 400;
+function cleanQ(x) {
+  if (!isObj(x)) return null;
+  const o = {};
+  let n = 0;
+  for (const k in x) {
+    if (n >= Q_MAX) break;
+    const v = x[k];
+    if (Q_RE.test(k) && typeof v === 'number' && isFinite(v) && v > 0) { o[k] = Math.min(v, 1e9); n++; }
+  }
+  return n ? o : null;
 }
 function cleanSession(s) {
   if (!isObj(s) || !isFinite(s.ts) || typeof s.ts !== 'number') return null;
@@ -225,7 +241,24 @@ function cleanSession(s) {
   if (mp) o.mp = mp;
   if (numN(s.bk) != null) o.bk = clamp(Math.round(s.bk), BOT_MIN_AVG, BOT_MAX_AVG);
   if (s.mf != null) o.mf = str(s.mf, 40);
+  const pg = cleanPg(s.pg);
+  if (pg) o.pg = pg;
   return o;
+}
+/* Phase D: Ergebnis eines Party-/Trainingsspiels (Variante, Platzierung aller Spieler) */
+function cleanPg(x) {
+  if (!isObj(x) || !Array.isArray(x.pl)) return null;
+  const pl = [];
+  for (const p of x.pl.slice(0, 8)) {
+    if (!isObj(p)) continue;
+    const o = { nm: cleanName(p.nm) || 'Spieler', k: ['me', 'guest', 'bot', 'prof'].includes(p.k) ? p.k : 'guest', w: p.w ? 1 : 0 };
+    if (numN(p.v) != null) o.v = Math.round(p.v * 100) / 100;
+    if (typeof p.l === 'string') o.l = str(p.l, 40);
+    if (numN(p.d) != null) o.d = cnt(p.d);
+    pl.push(o);
+  }
+  if (!pl.length) return null;
+  return { v: str(x.v, 40), pl, dr: x.dr ? 1 : 0 };
 }
 /* Phase C: Tagesplan (F05), eigenes Ziel (F14), letztes Match (UX-11) streng prüfen */
 const PLAN_MODES = ['warmup', 'drill', 'score100', 'random', 'x01', 'level', 'atc', 'bobs', 'ladder'];
@@ -300,6 +333,8 @@ function migrate(d) {
   out.profile.target = cleanTarget(p.target);
   if (typeof p.wk === 'string' && DAY_RE.test(p.wk)) out.profile.wk = p.wk;
   out.profile.lastMatch = cleanLastMatch(p.lastMatch);
+  // Phase D: Bot-Leiter (Anzahl geschlagener Gegner 0–6)
+  out.profile.lad = clamp(Math.round(num(p.lad)), 0, 6);
   if (isObj(d.tipRef)) for (const k in d.tipRef) {
     const a = d.tipRef[k];
     if (/^[a-z0-9_]{1,30}$/.test(k) && Array.isArray(a) && numN(a[0]) != null && numN(a[1]) != null) out.tipRef[k] = [a[0], a[1], a[2] ? 1 : 0];
@@ -497,7 +532,7 @@ function retryCloud() { if (cloud.retry && !cloud.ready && !cloud.busy) initClou
    STÄNDE ZUSAMMENFÜHREN (Cloud-Sync T10, andere Tabs T19)
    Ergebnis = Vereinigung beider Stände; bei Konflikten gewinnt der bessere bzw. vollständigere Eintrag.
    ========================================================= */
-const MIN_RECORDS = ['fewest501', 'atcDarts'];
+const MIN_RECORDS = ['fewest501', 'atcDarts', 'clk_a', 'clk_s', 'clk_d', 'clk_t'];
 function mergeStates(A, B) {
   const [nw, od] = (B.updatedAt || 0) > (A.updatedAt || 0) ? [B, A] : [A, B];
   const o = migrate(JSON.parse(JSON.stringify(nw)));   // tiefe, validierte Kopie des neueren Stands
@@ -505,6 +540,7 @@ function mergeStates(A, B) {
   if ((nw.resetAt || 0) > (od.updatedAt || 0)) { compact(o); return o; }
   o.updatedAt = Math.max(A.updatedAt || 0, B.updatedAt || 0);
   o.profile.xp = Math.max(A.profile.xp || 0, B.profile.xp || 0);
+  o.profile.lad = Math.max(A.profile.lad || 0, B.profile.lad || 0);   // Phase D: Bot-Leiter
   o.profile.lastBackupAt = Math.max(A.profile.lastBackupAt || 0, B.profile.lastBackupAt || 0);
   if (!o.profile.placement && od.profile.placement) o.profile.placement = { ...od.profile.placement };
   // Phase C: Onboarding/Neuigkeiten gelten als erledigt, sobald eine Seite sie erledigt hat
@@ -615,6 +651,7 @@ function mergeSm(a, b) {
   a.hf = Math.max(a.hf || 0, b.hf || 0);
   for (let i = 0; i < 8; i++) a.b[i] = (a.b[i] || 0) + ((b.b && b.b[i]) || 0);
   for (const t in (b.dbl || {})) { const x = a.dbl[t] || (a.dbl[t] = [0, 0]); x[0] += b.dbl[t][0]; x[1] += b.dbl[t][1]; }
+  if (b.q) { const q = a.q || (a.q = {}); for (const k in b.q) q[k] = (q[k] || 0) + b.q[k]; }
   return a;
 }
 /* Aggregat-Schlüssel: Tag „YYYY-MM-DD|modus“ (alt ohne Modus) oder Monat „YYYY-MM|modus“ (älter als ROLL_DAYS, verdichtet) */
@@ -691,6 +728,7 @@ function sparseSm(a) {
     const v = a[k];
     if (k === 'b') { if (Array.isArray(v) && v.some(x => x)) o.b = v.slice(); }
     else if (k === 'dbl') { if (isObj(v) && Object.keys(v).length) o.dbl = JSON.parse(JSON.stringify(v)); }
+    else if (k === 'q') { if (isObj(v) && Object.keys(v).length) o.q = { ...v }; }
     else if (k === 'x') { if (v) o.x = { ...v }; }
     else if (typeof v === 'number' && v !== 0) o[k] = v;
   }
