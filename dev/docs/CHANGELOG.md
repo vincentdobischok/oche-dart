@@ -113,3 +113,60 @@ Geprüft: Doppel-Abfrage in Summe und Dart für Dart (Rest 40 mit bewusstem S20,
 - 360×640: Rest-Knopf (Großanzeige) bei 3+ Spielern und im Finish unter 44 px Tippfläche.
 
 **Tests**: `dev/test/qa_phase_b.js`.
+
+## Phase C – Struktur, Onboarding, Profile, Statistik
+
+**C9 Design-Auffrischung (verbindlich für ganz Phase C)**
+- Neue Tokens (`design.md`): Light Mode sauberes Weiß/Hellgrau statt Creme, kräftigeres Gold (`--gold`, Text-Gold `--brass` #8C5A00), leichte Karten-Schatten (`--sh-card`), dezenter Verlauf nur auf Hauptknöpfen.
+- Modusfarben (`--m-x01` Gold/Orange, `--m-train` Grün, `--m-cricket` Blau, `--m-atc` Türkis, jeweils mit `-soft`-Fläche) auf Kacheln, Kopfzeilen, Ergebnis und Training.
+- Spielerfarben `--pc-1…8` (Gold, Blau, Grün, Koralle, Türkis, Violett, Oliv, Rosé) für Karten, Rahmen, Setup-Liste und Ergebnis; Profile behalten ihre Farbe. Farbenblind-Modus: Okabe-Ito-Töne.
+- Schlichte Linien-Icons (SVG, keine Emoji), kurze Animationen nur ohne `prefers-reduced-motion`.
+- Vorher/Nachher-Screenshots: `dev/qa/out/c_before*`, `dev/qa/out/c_after*` (`dev/tools/shots.js`); Manifest-Screenshots neu erzeugt.
+
+**C1 Onboarding und „Was ist neu“**
+- Neue Nutzer: 3 Schritte – Ziel (Spaß/Training/Bot schlagen/Liga), Spielstärke → empfohlenes Startlevel oder Einstufungstest, Bot-Vorgabe und Doppel-Modus; danach Name und Eingabe-Art. „Überspringen“ lässt alle Standardwerte.
+- Coach-Hinweise im ersten Spiel (3 Schritte, nicht modal, Eingabe bleibt bedienbar).
+- Bestehende Nutzer: kein Onboarding (`ob` fehlt → 1), einmal „Was ist neu“ (`news` < `NEWS_VER`). Daten bleiben unverändert unter `oche.v1`.
+
+**C2 Navigation und Start-Screen (UX-04)**
+- Tab-Leiste Start · Spielen · Training · Statistik. Pfad und Einstellungen sind vom Start-Screen erreichbar (Karte „Nächstes Level“ + „Ganzer Pfad“, Zahnrad).
+- Start: Profil-Avatar, Chips (Serie, Sterne, Tagesziel – antippbar mit Erklärung), Karte „Heute“ (Tagesplan, großer Knopf „Spiel starten“), „Wie letztes Mal“, Level-Karte, Ziel-Karte, farbige Modus-Kacheln, Trend und Tipp.
+- Training in drei Abschnitten: Scoring · Doppel & Finish · Kopf, Level-Pfad oben.
+
+**C3 Lokale Profile (F03)**
+- Register `oche.profiles`; erstes Profil bleibt `oche.v1`, weitere `oche.v1.p.<id>`. Wechsel über den Avatar (nie während eines Spiels), Anlegen mit Name und Farbe, Löschen mit Bestätigung.
+- Im Match als Mitspieler wählbar: Würfe landen im Stand des jeweiligen Profils (eigene Statistik, Gegner aus ihrer Sicht), Gäste bleiben möglich. Cloud-Sync nur für das Hauptprofil.
+- Laufendes Spiel merkt sich das Profil; nach Reload wird es wieder aktiviert.
+
+**C4 Spielen / Match-Setup (UX-11, F15)**
+- Ein Screen „Spielen“: Umschalter Freunde/Bot, „Wie letztes Mal“, letzte Gegner und Profile als Chips, Format First-to 3 Legs als Standard, „Mehr Optionen“ (Double-In/-Out, Sets) eingeklappt, Start-Knopf mit Zusammenfassung unten fixiert.
+- Ausbullen: Jeder tippt, wer näher am Bull war (Bot-Dart simuliert); Anwurf als Pille auf der Karte und in der Kopfzeile.
+
+**C5 Ränge, Statistik, Glossar, Kalender, Wochenreport**
+- 15 benannte Ränge (Kneipe I … Bühne III) mit Fortschrittsbalken; XP-/Rang-Pills erklären sich beim Antippen.
+- Statistik: Verlauf oben, vier große KPI-Kacheln (3-Dart-Ø, Doppelquote, 180er, höchstes Finish) mit Delta zum Vorzeitraum, kleine Kacheln, Heatmap, Trainingskalender (Tage mit Darts/Level), Karriere einklappbar. Werte stammen unverändert aus `avgOf`/`dblPct`.
+- Glossar (i) an Kennzahlen und in „Hilfe & Regeln“. Wochenreport zur Vorwoche einmal pro Woche beim ersten Öffnen (wenn gespielt wurde) und jederzeit aus der Statistik.
+
+**C6 Ergebnis**
+- Aufnahme-Chart (100+/140+/180/Bust farbig) und Coach-Satz (Vergleich mit dem 30-Tage-Schnitt), Rang-Pill.
+- Teilen: in der PWA als Bild (Canvas → `navigator.share` mit Datei, sonst Text); im Artifact Text in die Zwischenablage (kein Share-/Download-Code im Artifact).
+
+**C7 Einstellungen, Leer-Zustände, Pfad**
+- Einstellungen gruppiert: Profil & Daten · Spiel · Ton & Gerät · Darstellung · Hilfe & Regeln (X01, Doppelquote, Match, Ränge, Glossar, Über Oche).
+- Leer-Zustände mit Tafel-Grafik und klarer Aktion (Statistik, Modi, Spiele).
+- Pfad: Kapitel einklappbar (nur das aktuelle offen, „empfohlen ab Ø“), „Zu meinem Level“; gesperrte Level zeigen eine Vorschau statt nur zu wackeln. UX-18: Punkte-Balken mit Stern-Marken in Score-Levels.
+
+**C8 Motivation**
+- Tagesplan (10/20/40 Minuten) aus Aufwärmen, Schwäche-Übung und nächstem Level; „Jetzt üben“ startet die nächste offene Übung.
+- Eigene Ziele (Average, Doppelquote, Checkout-Quote, Level) mit Prognose aus dem Trend.
+- Tipp-Follow-up: Nach einem befolgten Tipp vergleicht der Start-Screen vorher/nachher.
+- „Streak in Gefahr“ ab 18 Uhr, wenn heute noch nicht gespielt wurde. In der PWA zusätzlich Trainings-Erinnerung als Kalender-Datei (.ics mit Wochenregel).
+
+**Abweichungen**
+- Mehrspieler und Bot sind von „Training“ nach „Spielen“ umgezogen (Training enthält nur noch Übungen).
+- Ausbullen: Eingabe „wer war näher“ statt Entfernungsmessung; der Bot-Dart wird mit dem Bot-Modell simuliert.
+- Onboarding-Stufen kalibriert auf Ø 25/30/44/62 (Startlevel über die bestehende Einstufung), damit „Liga“ nicht zu hoch einsteigt.
+- „Letzte Eingabe korrigieren“ gibt es im Match-Ergebnis weiterhin nicht; Profil-Einträge eines Matches werden deshalb nur einmal geschrieben.
+- Test-Hook `window.__ocheNoIntro`: unterdrückt Onboarding, Neuigkeiten, Wochenreport und Coach-Hinweise in den Test-Suiten (wird von `dev/test/env.js` eingesetzt, außer mit `{ intro: true }`).
+
+**Tests**: neue Suite `dev/test/phase_c.js` (729 Prüfungen inkl. UX-Matrix 360×640, 390×844, 768×1024, 844×390 × Dark/Light + Farbenblind, Touch ≥ 44 px, Eingaben 16 px, kein Überlauf), Demo-Stand `dev/qa/demo.js`, `qa/contrast.js` um Onboarding, Profile, Spielen, Ausbullen, Statistik, Wochenreport, Einstellungen, Glossar, Pfad und Training erweitert (Dark/Light × Farbenblind). Angepasst, weil die UI bewusst geändert wurde: Pfad/Einstellungen über den Start-Screen (`smoke`, `full`, `levels`, `qa/ux`, `qa/contrast`), Match-Setup über „Spielen“ (`match`, `round3`, `qa/match_ui`, `qa/ux2`, `qa/ux3`, `qa/ux_b`, `qa/fit3`), gesperrtes Level zeigt Vorschau (`qa/flow`). `qa/harness.js` erzeugt pro Aufruf eine eigene Testdatei.

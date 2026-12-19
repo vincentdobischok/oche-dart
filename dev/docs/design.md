@@ -29,43 +29,66 @@ Root bekommt `data-theme="dark"` (Default) oder `"light"`; ohne Attribut folgt e
 ```css
 :root{
   color-scheme: light dark;
-  --bg:        light-dark(#F3EFE6, #0D1110);
-  --bg-glow:   light-dark(#FFF8E8, #1A1D17);
+  --bg:        light-dark(#F2F4F3, #0D1110);   /* Phase C: hell = sauberes Weiß/Hellgrau statt Creme */
+  --bg-glow:   light-dark(#FFFFFF, #1A1D17);
   --surface-1: light-dark(#FFFFFF, #151A18);   /* Karten, Deck */
-  --surface-2: light-dark(#EAE5DA, #1C2220);   /* Tasten, Segmented-Hintergrund */
-  --surface-3: light-dark(#DDD6C8, #252C29);   /* gedrückt, leere Balken */
-  --line:      light-dark(#D3CCBE, #2B3330);
-  --line-strong: light-dark(#B9B1A1, #3A4440);
-  --chalk:     light-dark(#1A1F1D, #EEE9DD);   /* Haupttext */
-  --chalk-2:   light-dark(#4E5551, #B3B7AE);   /* Sekundärtext */
-  --chalk-3:   light-dark(#5C625D, #8A918A);   /* Labels, Hints */
-  --brass:     light-dark(#8A5A0B, #E9B44C);   /* Akzent */
-  --brass-hi:  light-dark(#7A4E06, #F6CD6E);   /* Text auf brass-soft */
-  --brass-soft:light-dark(#F5E6C4, #2E2716);
-  --on-brass:  light-dark(#FFFFFF, #1B1407);
+  --surface-2: light-dark(#ECEEEC, #1C2220);   /* Tasten, Segmented-Hintergrund */
+  --surface-3: light-dark(#DEE2DF, #252C29);   /* gedrückt, leere Balken */
+  --line:      light-dark(#DADEDB, #2B3330);
+  --line-strong: light-dark(#B4BBB6, #3A4440);
+  --chalk:     light-dark(#151918, #EEE9DD);   /* Haupttext */
+  --chalk-2:   light-dark(#454D49, #B3B7AE);   /* Sekundärtext */
+  --chalk-3:   light-dark(#59615C, #8A918A);   /* Labels, Hints */
+  --brass:     light-dark(#8C5A00, #E9B44C);   /* Akzent als Text/Linie */
+  --brass-hi:  light-dark(#734A00, #F6CD6E);   /* Text auf brass-soft */
+  --brass-soft:light-dark(#FBEFD2, #2E2716);
+  --gold:      light-dark(#E0A11B, #E9B44C);   /* Phase C: Flächen (Primär-Button, Badges, OK-Taste) */
+  --gold-hi:   light-dark(#F0B73A, #F6CD6E);   /* oberes Ende des Button-Verlaufs */
+  --on-brass:  #1B1407;                        /* Text auf --gold (beide Themes) */
   --hit:       light-dark(#15734A, #44C487);   /* bestanden, Double */
   --hit-soft:  light-dark(#DDF0E5, #132A1F);
   --miss:      light-dark(#B3261E, #F06A5D);   /* nicht bestanden, Triple, Boss */
   --miss-soft: light-dark(#F8E0DC, #2E1714);
   --double: var(--hit);  --triple: var(--miss);
+  --sh-card:   leichter Kartenschatten (hell sichtbar, dunkel kaum)
+
+  /* Phase C (C9): Modus-Farben – Text/Icon und Fläche */
+  --m-x01:     light-dark(#A3560A, #F2A541);  --m-x01-soft:     light-dark(#FDEBD5, #2F2213);   /* 501, Match, Bot */
+  --m-train:   light-dark(#1F7A4D, #5CC98F);  --m-train-soft:   light-dark(#DFF2E7, #13281D);   /* Level, Scoring, Training */
+  --m-cricket: light-dark(#2361A8, #6FA8E8);  --m-cricket-soft: light-dark(#E0ECF9, #14213A);   /* Cricket (Phase D) */
+  --m-atc:     light-dark(#0E7477, #4CC3C0);  --m-atc-soft:     light-dark(#DBF1F0, #102A2A);   /* Doppel, Checkout, ATC */
+
+  /* Phase C (C9): Spieler-Farben Gold, Blau, Grün, Koralle, Türkis, Violett, Oliv, Rosé; Text darauf --on-pc */
+  --pc-1…8: light #9A6700 #2F6DB5 #23845A #C2522F #127D7A #7754B8 #7D6A3A #B4457A
+            dark  #E9B44C #6FA8E8 #5CC98F #F08A6E #4CC3C0 #B79BE8 #CDB88A #E88FB4
+  --on-pc:  light-dark(#FFFFFF, #10130F);
 }
 :root[data-theme="dark"]{ color-scheme: dark; }
 :root[data-theme="light"]{ color-scheme: light; }
+/* Farbenblind-Modus: Spielerfarben aus der Okabe-Ito-Palette
+   dark  #E69F00 #56B4E9 #F0E442 #CC79A7 #2BB58A #E86A2B #D0D0D0 #9C9C9C
+   light #9A6700 #0072B2 #4A4F4C #A8457E #007A5A #B3470A #6B5B95 #7D6A3A */
 ```
+
+Verwendung: Klassen `.m-x01 / .m-train / .m-cricket / .m-atc` setzen `--mc`/`--mc-soft` (Kachel-Icon, Akzentstreifen, Kopfzeilen-Linie, Ergebnis-Icon), `.pc1 … .pc8` setzen `--pc` (Avatar, Spielerkarte, Punkt in Tabellen). Messing (`--brass`) bleibt Text- und Linienfarbe, Flächen nutzen `--gold` mit dunklem Text. Brettlogik bleibt: Rot = Triple, Grün = Double/Treffer.
 
 Hinweis: `light-dark()` ist ab Safari 17.5 / Chrome 123 verfügbar. Fallback für ältere Browser optional: dieselben Variablen in `:root[data-theme=light]{…}` doppelt definieren.
 
-### Kontrast (WCAG 2.1, berechnet)
+### Kontrast (WCAG 2.1, berechnet; Phase C neu berechnet)
 | Paar | Dark | Light |
 |---|---|---|
-| chalk auf bg | 15.7 | 14.6 |
-| chalk-2 auf bg | 9.3 | 6.7 |
-| chalk-3 auf bg / surface-1 / surface-2 | 5.9 / 5.5 / 5.0 | ≥ 5.0 |
-| brass auf bg (Text) | 10.1 | 5.2 |
-| on-brass auf brass | 9.7 | 5.9 |
+| chalk auf bg | 15.7 | 16.1 |
+| chalk-2 auf bg | 9.3 | 7.9 |
+| chalk-3 auf bg / surface-1 / surface-2 | 5.9 / 5.5 / 5.0 | 5.8 / 6.4 / 5.5 |
+| brass auf bg (Text) | 10.1 | 5.3 |
+| on-brass auf gold (Button) | 9.7 | 8.1 |
 | hit auf surface-1 | 8.0 | 5.9 |
-| miss auf surface-1 / surface-2 | 5.8 / 5.3 | 6.5 / 5.2 |
-| brass-hi auf brass-soft | 9.8 | 5.8 |
+| miss auf surface-1 / surface-2 | 5.8 / 5.3 | 6.5 / 5.6 |
+| brass-hi auf brass-soft | 9.8 | 6.8 |
+| Modus-Farbe auf ihrer Fläche / auf Karte | ≥ 6.0 / ≥ 6.5 | ≥ 4.9 / ≥ 5.3 |
+| on-pc auf Spielerfarbe (alle 8, auch Farbenblind-Modus) | ≥ 4.5 | ≥ 4.5 |
+
+Geprüft automatisch in `dev/test/phase_c.js` (Tokens) und `dev/qa/contrast.js` (gerenderte Screens).
 
 Regel: `--chalk-3` **nie** auf `--surface-3` (nur 4.3–4.4). Status nie nur über Farbe: immer Icon (Haken/X) oder Text dazu.
 
