@@ -115,7 +115,19 @@ AFTER.game = () => {
   }
   const t = $('.flashable');
   if (t) { t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop'); }
+  fitVlist();
 };
+/* Aufnahmeliste (501): Höhe auf ganze Zeilen kürzen, damit oben keine halb abgeschnittene Zeile steht */
+function fitVlist() {
+  const vl = $('.x01 .vlist');
+  if (!vl || !vl.firstElementChild) return;
+  vl.style.flex = ''; vl.style.height = ''; vl.style.marginTop = '';
+  const gap = parseFloat(getComputedStyle(vl).rowGap) || 0, rh = vl.firstElementChild.offsetHeight, h = vl.clientHeight;
+  if (!rh) return;
+  const n = Math.max(0, Math.floor((h + gap) / (rh + gap)));
+  vl.style.flex = 'none'; vl.style.marginTop = 'auto';
+  vl.style.height = (n ? n * (rh + gap) - gap : 0) + 'px';
+}
 function boardTarget(ac, as) {
   if (ac.type === 'doubles_atc') { const t = ac.params.sequence[Math.min(as.prog, ac.params.sequence.length - 1)]; return t === 'BULL' ? ['OB', 'BULL'] : [t]; }
   if (ac.type === 'double_hits') return ac.params.target === 'BULL' ? ['BULL'] : [ac.params.target];
@@ -384,6 +396,7 @@ function favNums(ac, as) {
   if (ac.type === 'score100') { const i = NUM_ORDER.indexOf(+ac.params.target); return [NUM_ORDER[(i + 19) % 20], +ac.params.target, NUM_ORDER[(i + 1) % 20]]; }
   if (ac.type === 'leg' || ac.type === 'checkout') {
     if (as.rem > 170) return [5, 20, 1];
+    if (ac.params.doubleOut === false) return [20, 19];   // Straight-Out (Match ohne Double-Out): keine Doppel-Wege
     const s = suggestion(as.rem, 3 - as.vd);
     return s.route ? s.route.slice(0, s.now).map(segNum).filter(Boolean) : [20, 19];
   }

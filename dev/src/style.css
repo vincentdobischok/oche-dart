@@ -764,6 +764,11 @@ textarea{ min-height:120px; resize:vertical; font-family:ui-monospace, Menlo, mo
 .pco.alt i{ font:500 11px var(--f-ui); font-style:normal; color:var(--chalk-3); margin-right:2px; }
 .pco.alt span{ height:20px; font-size:12px; background:transparent; border:1px solid var(--line); }
 .pco.note{ font:500 12px/1.2 var(--f-ui); color:var(--chalk-3); white-space:normal; }
+/* kleine Karten (3+ Spieler, 116 px): auch lange 3-Dart-Wege mit Trennstrich passen ohne Abschneiden */
+.pstrip.many .pcard{ padding-left:8px; padding-right:8px; }
+.pcard:not(.big) .pco{ gap:2px; }
+.pcard:not(.big) .pco span{ min-width:0; padding:0 3px; font-size:12px; }
+.pcard:not(.big) .pco i.co-sep{ margin:0 1px; }
 /* Checkout-Weg über die Aufnahme hinaus: werfbare Darts normal („jetzt“), der Rest gedimmt + gestrichelt („nächste Aufnahme“) */
 .co-chips span.nx, .co-alt span.nx, .pco span.nx, .pco.alt span.nx{ background:transparent; color:var(--chalk-3); border:1.5px dashed var(--line-strong); }
 .co-chips em.co-l{ font:700 11px var(--f-ui); font-style:normal; letter-spacing:.08em; text-transform:uppercase; color:var(--brass); margin-right:-2px; }

@@ -835,6 +835,11 @@ textarea{ min-height:120px; resize:vertical; font-family:ui-monospace, Menlo, mo
 .pco.alt i{ font:500 11px var(--f-ui); font-style:normal; color:var(--chalk-3); margin-right:2px; }
 .pco.alt span{ height:20px; font-size:12px; background:transparent; border:1px solid var(--line); }
 .pco.note{ font:500 12px/1.2 var(--f-ui); color:var(--chalk-3); white-space:normal; }
+/* kleine Karten (3+ Spieler, 116 px): auch lange 3-Dart-Wege mit Trennstrich passen ohne Abschneiden */
+.pstrip.many .pcard{ padding-left:8px; padding-right:8px; }
+.pcard:not(.big) .pco{ gap:2px; }
+.pcard:not(.big) .pco span{ min-width:0; padding:0 3px; font-size:12px; }
+.pcard:not(.big) .pco i.co-sep{ margin:0 1px; }
 /* Checkout-Weg über die Aufnahme hinaus: werfbare Darts normal („jetzt“), der Rest gedimmt + gestrichelt („nächste Aufnahme“) */
 .co-chips span.nx, .co-alt span.nx, .pco span.nx, .pco.alt span.nx{ background:transparent; color:var(--chalk-3); border:1.5px dashed var(--line-strong); }
 .co-chips em.co-l{ font:700 11px var(--f-ui); font-style:normal; letter-spacing:.08em; text-transform:uppercase; color:var(--brass); margin-right:-2px; }
@@ -976,7 +981,7 @@ textarea{ min-height:120px; resize:vertical; font-family:ui-monospace, Menlo, mo
 <script>
 {
 'use strict';
-const APP_BUILD = '83bd406fcd';
+const APP_BUILD = 'f40eb8eaed';
 /* ===== Daten: 300 Level (aus levels.json) ===== */
 const LEVELS = [
 {"n":1,"type":"score_total","title":"26 Punkte mit 3 Darts","desc":"Eine Aufnahme (3 Darts) auf die 20: mind. 26 Punkte.","params":{"visits":1,"input":"visit"},"pass":{"metric":"sum","op":">=","stars":[26,31,36]}},
@@ -1772,7 +1777,16 @@ let otherTab = null;       // Stand aus einem anderen Tab, der während eines Sp
 function loadLocal() {
   try {
     const raw = localStorage.getItem(STORE_KEY);
-    if (raw) { S = migrate(JSON.parse(raw)); compact(); hadLocal = true; }
+    if (raw) {
+      let d;
+      try { d = JSON.parse(raw); }
+      catch (e) {
+        // Unlesbarer Stand: Rohdaten aufheben, bevor der Startzustand ihn überschreibt
+        try { localStorage.setItem(STORE_KEY + '.corrupt', raw); } catch (e2) { /* egal */ }
+        throw e;
+      }
+      S = migrate(d); compact(); hadLocal = true;
+    }
   } catch (e) { /* localStorage nicht verfügbar oder defekt → Startzustand */ }
 }
 /* Probe-Write beim Start: ist der Speicher überhaupt beschreibbar? */
@@ -1786,7 +1800,13 @@ function saveLocal() {
   try { writeState(); hadLocal = true; if (storeState === 'broken') setStoreState('ok'); }
   catch (e) {
     // Speicher voll o. ä.: einmal kräftig verdichten und erneut versuchen, sonst sichtbar warnen
-    try { compact(S, { keep: 15 }); writeState(); hadLocal = true; return; } catch (e2) { /* weiter unten */ }
+    // (auf einer Kopie: klappt auch das nicht, bleiben alle Rohsessions im Speicher erhalten)
+    try {
+      const c = migrate(JSON.parse(JSON.stringify(S))); c.updatedAt = S.updatedAt;
+      compact(c, { keep: 15 });
+      localStorage.setItem(STORE_KEY, JSON.stringify(c));
+      S = c; hadLocal = true; if (storeState === 'broken') setStoreState('ok'); return;
+    } catch (e2) { /* weiter unten */ }
     setStoreState('broken');
   }
 }
@@ -3464,7 +3484,19 @@ AFTER.game = () => {
   }
   const t = $('.flashable');
   if (t) { t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop'); }
+  fitVlist();
 };
+/* Aufnahmeliste (501): Höhe auf ganze Zeilen kürzen, damit oben keine halb abgeschnittene Zeile steht */
+function fitVlist() {
+  const vl = $('.x01 .vlist');
+  if (!vl || !vl.firstElementChild) return;
+  vl.style.flex = ''; vl.style.height = ''; vl.style.marginTop = '';
+  const gap = parseFloat(getComputedStyle(vl).rowGap) || 0, rh = vl.firstElementChild.offsetHeight, h = vl.clientHeight;
+  if (!rh) return;
+  const n = Math.max(0, Math.floor((h + gap) / (rh + gap)));
+  vl.style.flex = 'none'; vl.style.marginTop = 'auto';
+  vl.style.height = (n ? n * (rh + gap) - gap : 0) + 'px';
+}
 function boardTarget(ac, as) {
   if (ac.type === 'doubles_atc') { const t = ac.params.sequence[Math.min(as.prog, ac.params.sequence.length - 1)]; return t === 'BULL' ? ['OB', 'BULL'] : [t]; }
   if (ac.type === 'double_hits') return ac.params.target === 'BULL' ? ['BULL'] : [ac.params.target];
@@ -3733,6 +3765,7 @@ function favNums(ac, as) {
   if (ac.type === 'score100') { const i = NUM_ORDER.indexOf(+ac.params.target); return [NUM_ORDER[(i + 19) % 20], +ac.params.target, NUM_ORDER[(i + 1) % 20]]; }
   if (ac.type === 'leg' || ac.type === 'checkout') {
     if (as.rem > 170) return [5, 20, 1];
+    if (ac.params.doubleOut === false) return [20, 19];   // Straight-Out (Match ohne Double-Out): keine Doppel-Wege
     const s = suggestion(as.rem, 3 - as.vd);
     return s.route ? s.route.slice(0, s.now).map(segNum).filter(Boolean) : [20, 19];
   }
@@ -5076,11 +5109,16 @@ async function exportBackup() {
   toast(t('data.copyFail'));
 }
 /* Sicherung vor Import/Reset → Toast „Rückgängig“ */
-function stashBackup() { try { localStorage.setItem(BAK_KEY, JSON.stringify(S)); return true; } catch (e) { return false; } }
+let bakMem = null;   // Sicherung auch im Speicher: klappt das Schreiben nicht, darf „Rückgängig“ keinen älteren Stand holen
+function stashBackup() {
+  bakMem = JSON.stringify(S);
+  try { localStorage.setItem(BAK_KEY, bakMem); return true; }
+  catch (e) { try { localStorage.removeItem(BAK_KEY); } catch (e2) { /* egal */ } return false; }
+}
 function undoToast(msg) {
   toast(esc(msg), { label: t('data.undo'), fn: () => {
     let d = null;
-    try { d = JSON.parse(localStorage.getItem(BAK_KEY) || 'null'); } catch (e) { d = null; }
+    try { d = JSON.parse(bakMem || localStorage.getItem(BAK_KEY) || 'null'); } catch (e) { d = null; }
     if (!d) return;
     S = migrate(d); compact(); S.resetAt = Date.now(); commit(); applyTheme(); render(); toast(t('data.undone'));
   } }, 8000);
@@ -5676,7 +5714,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Backspace') undo();
 });
 let resizeT = null;
-window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (route === 'path' || route === 'stats') { const v = $('#view'), y = v.scrollTop; render(); v.scrollTop = y; } }, 250); });
+window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (route === 'path' || route === 'stats') { const v = $('#view'), y = v.scrollTop; render(); v.scrollTop = y; } else if (route === 'game') fitVlist(); }, 250); });
 if (window.matchMedia) matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => { if (route === 'stats') render(); });
 
 /* =========================================================

@@ -160,11 +160,16 @@ async function exportBackup() {
   toast(t('data.copyFail'));
 }
 /* Sicherung vor Import/Reset → Toast „Rückgängig“ */
-function stashBackup() { try { localStorage.setItem(BAK_KEY, JSON.stringify(S)); return true; } catch (e) { return false; } }
+let bakMem = null;   // Sicherung auch im Speicher: klappt das Schreiben nicht, darf „Rückgängig“ keinen älteren Stand holen
+function stashBackup() {
+  bakMem = JSON.stringify(S);
+  try { localStorage.setItem(BAK_KEY, bakMem); return true; }
+  catch (e) { try { localStorage.removeItem(BAK_KEY); } catch (e2) { /* egal */ } return false; }
+}
 function undoToast(msg) {
   toast(esc(msg), { label: t('data.undo'), fn: () => {
     let d = null;
-    try { d = JSON.parse(localStorage.getItem(BAK_KEY) || 'null'); } catch (e) { d = null; }
+    try { d = JSON.parse(bakMem || localStorage.getItem(BAK_KEY) || 'null'); } catch (e) { d = null; }
     if (!d) return;
     S = migrate(d); compact(); S.resetAt = Date.now(); commit(); applyTheme(); render(); toast(t('data.undone'));
   } }, 8000);

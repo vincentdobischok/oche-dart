@@ -4,7 +4,7 @@
 # Optional: OCHE_HTML=<pfad> testet eine andere gebaute Datei (Standard: dev/dist/artifact.html).
 cd "$(dirname "$0")/.."
 SUITES="test/unit_checkout.js test/smoke.js test/hot.js test/cloud.js test/full.js test/levels.js test/match.js test/botcalib.js test/dblmax.js test/round3.js
-  test/phase_a.js test/migrate_agg.js test/pwa.js
+  test/phase_a.js test/qa_phase_a.js test/migrate_agg.js test/pwa.js
   qa/logic.js qa/flow.js qa/memory.js qa/contrast.js qa/match_logic.js qa/match_ui.js qa/touch3.js qa/fit3.js
   qa/repro_dd.js qa/sanity.js qa/fuzz_engine.js qa/fuzz_reload.js qa/fuzz_ui.js"
 UX="qa/ux3.js qa/ux.js qa/ux2.js"

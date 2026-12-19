@@ -485,7 +485,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Backspace') undo();
 });
 let resizeT = null;
-window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (route === 'path' || route === 'stats') { const v = $('#view'), y = v.scrollTop; render(); v.scrollTop = y; } }, 250); });
+window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (route === 'path' || route === 'stats') { const v = $('#view'), y = v.scrollTop; render(); v.scrollTop = y; } else if (route === 'game') fitVlist(); }, 250); });
 if (window.matchMedia) matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => { if (route === 'stats') render(); });
 
 /* =========================================================

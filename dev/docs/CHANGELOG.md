@@ -48,3 +48,17 @@
 - Icons verkleinert (192: 6 KB, 512: 18 KB), Manifest-Shortcuts (501, Doppel, Level) und Screenshots (`screenshots/`, erzeugt mit `dev/tools/shots.js`).
 - Toter Code entfernt; Grundgerüst für Übersetzungen (`dev/src/i18n.js`, `t()`), neue Texte laufen darüber (Sprache vorerst fest Deutsch).
 - Toast-Knöpfe ≥ 44 px.
+
+## QA Phase A
+
+Geprüft: Checkout-Hilfe für alle Reste 2–170 × 1/2/3 Darts (Bull normal/vermeiden) in 501, Match mit 2/3/4 Spielern, Bot, Drills, Level, bei 360 px; Migration echter Stände aus den Alt-Versionen bcd4ad1, facf2c2 und 2b270bf (je ~115 Sessions über 200 Tage, Level, Rekorde, Gäste/Bots, laufendes Spiel): alle Statistikwerte identisch; Backup Export→Import identisch, fremde Dateien, Artifact ohne Download; Cloud-Merge zweier Geräte mit Offline-Sessions (keine Duplikate); Wake Lock nach Tab-Wechsel.
+
+**Behoben**
+- 3–4 Spieler: lange 3-Dart-Wege mit „nächste“-Trenner wurden in den kleinen Spielerkarten (116 px) rechts abgeschnitten (z. B. 121 → T20 T11 | D14). Chips dort kompakter.
+- 501: Die Aufnahmeliste zeigt nur noch ganze Zeilen (oben keine halb abgeschnittene vorletzte Aufnahme mehr), auch nach Drehen/Größenänderung.
+- Speicher voll: Die Notverdichtung läuft auf einer Kopie und wird nur übernommen, wenn das Speichern danach klappt; sonst bleiben alle Rohsessions erhalten (vorher wurden sie still auf 15 verdichtet).
+- Import/Zurücksetzen bei vollem Speicher: „Rückgängig“ nutzt die Sicherung im Arbeitsspeicher und kann keine ältere Sicherung mehr zurückholen.
+- Unlesbarer Speicherstand wird vor dem Überschreiben unter `oche.v1.corrupt` aufgehoben.
+- Match ohne Double-Out: keine Doppel-Wege mehr als hervorgehobene Tasten.
+- CI: python3 wird bei Bedarf im Playwright-Container nachinstalliert.
+- Neuer Regressionstest `dev/test/qa_phase_a.js`.

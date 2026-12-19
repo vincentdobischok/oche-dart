@@ -296,7 +296,16 @@ let otherTab = null;       // Stand aus einem anderen Tab, der während eines Sp
 function loadLocal() {
   try {
     const raw = localStorage.getItem(STORE_KEY);
-    if (raw) { S = migrate(JSON.parse(raw)); compact(); hadLocal = true; }
+    if (raw) {
+      let d;
+      try { d = JSON.parse(raw); }
+      catch (e) {
+        // Unlesbarer Stand: Rohdaten aufheben, bevor der Startzustand ihn überschreibt
+        try { localStorage.setItem(STORE_KEY + '.corrupt', raw); } catch (e2) { /* egal */ }
+        throw e;
+      }
+      S = migrate(d); compact(); hadLocal = true;
+    }
   } catch (e) { /* localStorage nicht verfügbar oder defekt → Startzustand */ }
 }
 /* Probe-Write beim Start: ist der Speicher überhaupt beschreibbar? */
@@ -310,7 +319,13 @@ function saveLocal() {
   try { writeState(); hadLocal = true; if (storeState === 'broken') setStoreState('ok'); }
   catch (e) {
     // Speicher voll o. ä.: einmal kräftig verdichten und erneut versuchen, sonst sichtbar warnen
-    try { compact(S, { keep: 15 }); writeState(); hadLocal = true; return; } catch (e2) { /* weiter unten */ }
+    // (auf einer Kopie: klappt auch das nicht, bleiben alle Rohsessions im Speicher erhalten)
+    try {
+      const c = migrate(JSON.parse(JSON.stringify(S))); c.updatedAt = S.updatedAt;
+      compact(c, { keep: 15 });
+      localStorage.setItem(STORE_KEY, JSON.stringify(c));
+      S = c; hadLocal = true; if (storeState === 'broken') setStoreState('ok'); return;
+    } catch (e2) { /* weiter unten */ }
     setStoreState('broken');
   }
 }
