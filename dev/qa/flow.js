@@ -40,7 +40,9 @@ const FRESH = {v:1,updatedAt:1,profile:{name:'',xp:0,settings:{dailyGoal:150,def
   await navTo('path'); await wait(200);
   ok('L1 Fail: Level 2 gesperrt', (await nodeState(2)).includes('locked'));
   await p.locator('#node-2 button.hit').click(); await wait(200);
-  ok('Gesperrtes Level öffnet kein Sheet', (await p.locator('.sheet').count()) === 0);
+  // Phase C (UX-19): gesperrte Level zeigen eine Vorschau – ohne Start-Knopf
+  ok('Gesperrtes Level: nur Vorschau, kein Start', (await p.locator('.sheet').count()) === 1 && (await p.locator('.sheet [data-act="startLevel"]').count()) === 0);
+  await p.keyboard.press('Escape'); await wait(250);
   // L1 bestehen mit 31 → 2 Sterne
   await p.locator('#node-1 button.hit').click(); await wait(300); await act('startLevel','1'); await wait(200);
   await act('g.digit','3'); await act('g.digit','1'); await act('g.ok'); await wait(1200);

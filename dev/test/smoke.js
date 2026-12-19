@@ -8,7 +8,8 @@ const { chromium } = require('playwright');
   await p.goto((await require('./env').serve()).url); await p.waitForTimeout(800);
   const S=require('./env').out('smoke');
   await p.screenshot({ path: S+'home.png' });
-  await p.click('#nav [data-arg=path]'); await p.waitForTimeout(400);
+  await p.click('.hero-card [data-act="nav"][data-arg="path"]');   // Phase C: Pfad über „Ganzer Pfad“ auf dem Start-Screen
+  await p.waitForTimeout(400);
   await p.screenshot({ path: S+'path.png' });
   await p.click('#node-1 button.hit'); await p.waitForTimeout(500);
   await p.screenshot({ path: S+'sheet.png' });

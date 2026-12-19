@@ -7,7 +7,7 @@ const res = []; const ok = (n, c, x='') => res.push((c?'PASS ':'FAIL ')+n+(x?' �
   const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type()==='error') errs.push(m.text()); });
   const wait = (ms=120) => p.waitForTimeout(ms);
-  const act = async (a, arg) => { const sel = arg != null ? `[data-act="${a}"][data-arg="${arg}"]` : `[data-act="${a}"]`; await p.locator(sel + ':visible').first().click(); await wait(); };
+  const act = async (a, arg) => { if (a === 'nav' && arg === 'path' && !(await p.locator(`[data-act="nav"][data-arg="path"]:visible`).count())) { await p.locator('#nav [data-arg="home"]').click(); await p.waitForTimeout(150); }   /* Phase C: Pfad ist über den Start-Screen erreichbar */ const sel = arg != null ? `[data-act="${a}"][data-arg="${arg}"]` : `[data-act="${a}"]`; await p.locator(sel + ':visible').first().click(); await wait(); };
   const dart = async (m, n) => { if (m !== 'S') await act('g.mult', m); await act('g.num', String(n)); };
   const dbl = async (dd, cd) => { if (cd != null) { await p.locator(`.dbl-row [data-cd="${cd}"]`).click(); await p.waitForTimeout(120); if (!(await p.locator('.dbl-row [data-dd]').count())) { ok('Doppel-Abfrage Stufe 2 nur übersprungen, wenn eindeutig 1', dd === 1, 'erwartet dd ' + dd); return; } } await p.locator(`.dbl-row [data-dd="${dd}"]`).click(); await p.waitForTimeout(150); };
   const state = () => p.evaluate(() => JSON.parse(localStorage.getItem('oche.v1')));

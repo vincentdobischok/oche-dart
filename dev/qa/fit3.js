@@ -34,7 +34,7 @@ const R = []; const ok = (n, c, x = '') => R.push((c ? 'PASS ' : 'FAIL ') + n + 
     for (const v of ['180', '180']) await a('g.chip', v); await a('g.digit', '1'); await a('g.digit', '0'); await a('g.ok'); await p.waitForTimeout(200);
     await probe('solo-visit'); await a('g.mode', 'dart'); await probe('solo-dart'); await quit();
     // Duo
-    const mp = async (names, bots) => { await a('nav', 'train'); await a('setup', 'mp'); await p.waitForTimeout(250);
+    const mp = async (names, bots) => { if (!(await p.locator('[data-act="nav"][data-arg="home"]:visible').count())) await a('nav', 'train'); await a('nav', 'home'); await a('setup', 'mp');   /* Phase C: Match-Setup über Start */ await p.waitForTimeout(250);
       for (const n of names) { await p.fill('#mpName', n); await a('mp.add'); }
       for (let i = 0; i < bots; i++) { await a('mp.botSheet', '-1'); await p.waitForTimeout(250); await a('mp.preset', '45'); await a('mp.botOk'); }
       await a('mp.opt', 'startMode=fix'); await a('mp.start'); await p.waitForTimeout(400); await vis(); };

@@ -72,7 +72,7 @@ async function run(w, h, theme, tag) {
   // --- Bot auf meinem Level ---
   await act('nav', 'home'); await wait(200);
   await p.locator('.quick [data-arg="bot"]').click(); await wait(300);
-  ok(`[${tag}] Gegen-Bot-Setup offen`, (await p.textContent('.topbar h1')).includes('Gegen Bot'));
+  ok(`[${tag}] Gegen-Bot-Setup offen`, (await p.textContent('.vs-seg [aria-pressed="true"]')).includes('Gegen Bot'));   // Phase C: Titel „Spielen“, Umschalter zeigt den Gegner
   await shot('bot-setup');
   await act('mp.botSheet', '1'); await wait(400);
   await act('mp.myLevel'); await wait(200);
@@ -107,9 +107,9 @@ async function run(w, h, theme, tag) {
 
   // --- Multiplayer mit 3 Spielern ---
   await act('mp.new'); await wait(300);
-  await act('nav', 'train'); await wait(200);
+  if (!(await p.locator('[data-act="nav"][data-arg="home"]:visible').count())) await act('nav', 'train'); await act('nav', 'home'); await wait(200);   // Phase C: Multiplayer über Start/„Spielen“
   await act('setup', 'mp'); await wait(300);
-  ok(`[${tag}] Multiplayer-Setup offen`, (await p.textContent('.topbar h1')).includes('Multiplayer'));
+  ok(`[${tag}] Multiplayer-Setup offen`, (await p.locator('.vs-seg [data-arg="mp"][aria-pressed="true"]').count()) === 1);   // Phase C: Setup „Spielen“ mit Gegner-Umschalter
   await p.fill('#mpName', 'Anna'); await act('mp.add');
   await p.fill('#mpName', '<img src=x>Ben'); await p.keyboard.press('Enter'); await wait(200);
   ok(`[${tag}] Gastname neutralisiert`, await p.locator('.plist img').count() === 0 && (await p.textContent('.plist')).includes('Ben'));

@@ -14,7 +14,7 @@ const DAY = 864e5;
   const state = () => p.evaluate(() => JSON.parse(localStorage.getItem('oche.v1') || 'null'));
   const setState = async (s, delay = 5) => { await p.evaluate(([s, d]) => { localStorage.clear(); if (s) localStorage.setItem('oche.v1', JSON.stringify(s)); sessionStorage.setItem('botDelay', d); }, [s, delay]); await p.reload(); await wait(500); };
   const base = (o = {}) => ({ v: 1, updatedAt: Date.now(), profile: { name: 'Ich', xp: 0, settings: { dailyGoal: 150, defaultInput: 'visit', theme: 'dark', checkoutHint: true } }, levels: {}, sessions: [], agg: {}, records: {}, tipsShown: {}, lastTrain: {}, ...o });
-  const toMp = async vs => { await act('nav', 'train'); await act('setup', vs); await wait(250); };
+  const toMp = async vs => { if (!(await p.locator('[data-act="nav"][data-arg="home"]:visible').count())) await act('nav', 'train'); await act('nav', 'home'); await act('setup', vs);   /* Phase C: Match-Setup über Start */ await wait(250); };
   const addBots = async n => { for (let i = 0; i < n; i++) { await act('mp.botSheet', '-1'); await wait(250); await act('mp.preset', '45'); await act('mp.botOk'); await wait(150); } };
   const botEvents = async () => ((await game()) || { events: [] }).events.filter(e => e.bot).length;
 
@@ -119,7 +119,7 @@ const DAY = 864e5;
     vs: { guests: { [evil]: { n: 1, w: 1, p: 100, d: 9, hw: 0, hl: 1, ts: 5 }, '__proto__': { n: 1 } }, bots: { '<b>': { w: 1 } } } }));
   for (const [a, arg] of [['nav', 'stats'], ['statsTab', 'modes'], ['statsMode', 'mp'], ['statsTab', 'games']]) await act(a, arg);
   await p.locator('[data-act="gameDetail"]').first().click(); await wait(300);
-  await p.keyboard.press('Escape'); await act('nav', 'train'); await act('setup', 'mp'); await wait(200);
+  await p.keyboard.press('Escape'); if (!(await p.locator('[data-act="nav"][data-arg="home"]:visible').count())) await act('nav', 'train'); await act('nav', 'home'); await act('setup', 'mp')   /* Phase C: Match-Setup über Start/„Spielen“ */; await wait(200);
   const inj2 = await p.evaluate(() => !!window.__x || !!document.querySelector('[onerror],[onload]:not(body),#layer img,#view img'));
   ok('Import mit HTML-Namen neutral', !inj2 && errs.length === 0, errs.join('|'));
   ok('keine Konsolenfehler', errs.length === 0, errs.join(' | '));

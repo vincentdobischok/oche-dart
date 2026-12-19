@@ -138,7 +138,7 @@ async function run(w, h, theme, tag) {
   ok(`[${tag}] Checkout 61 in 12 Darts`, last.sm.legD === 12 && last.sm.hf === 61, JSON.stringify({ legD: last.sm.legD, hf: last.sm.hf }));
 
   // ---- 4) 2 Spieler: große Karten ----
-  await tap('nav', 'train'); await wait(200); await tap('setup', 'mp'); await wait(300);
+  if (!(await p.locator('[data-act="nav"][data-arg="home"]:visible').count())) await tap('nav', 'train'); await tap('nav', 'home'); await wait(200); await tap('setup', 'mp');   /* Phase C: Match-Setup über Start */ await wait(300);
   await p.fill('#mpName', 'Bruder'); await tap('mp.add');
   await tap('mp.opt', 'legs=1'); await tap('mp.opt', 'startMode=fix');
   await tap('mp.start'); await wait(400);

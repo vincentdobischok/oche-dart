@@ -15,7 +15,7 @@ const ONLY = process.argv[2];
     const p = await ctx.newPage();
     const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
     const wait = (ms=150) => p.waitForTimeout(ms);
-    const act = async (a, arg) => { const sel = arg != null ? `[data-act="${a}"][data-arg="${arg}"]` : `[data-act="${a}"]`; await p.locator(sel + ':visible').first().click(); await wait(); };
+    const act = async (a, arg) => { if (a === 'nav' && arg === 'path' && !(await p.locator(`[data-act="nav"][data-arg="path"]:visible`).count())) { await p.locator('#nav [data-arg="home"]').click(); await p.waitForTimeout(150); }   /* Phase C: Pfad ist über den Start-Screen erreichbar */ const sel = arg != null ? `[data-act="${a}"][data-arg="${arg}"]` : `[data-act="${a}"]`; await p.locator(sel + ':visible').first().click(); await wait(); };
     await p.goto(srv.url); await wait(300);
     // Demo-Daten
     await p.evaluate(th => {

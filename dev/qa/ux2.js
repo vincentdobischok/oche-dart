@@ -54,13 +54,13 @@ const ONLY = process.argv[2];
       ok(`[${tag}] ${name} nichts abgeschnitten`, r.cut.length === 0 && r.clip <= 0 && r.names === 0, r.cut.join(' | ') + (r.clip > 0 ? ' Spielscreen abgeschnitten ' + r.clip + 'px' : '') + (r.names ? ' Namen zu schmal' : ''));
     };
     const mpWith = async (n, legs = 1) => {
-      await act('nav', 'train'); await act('setup', 'mp'); await wait(200);
+      if (!(await p.locator('[data-act="nav"][data-arg="home"]:visible').count())) { if (await p.locator('[data-act="nav"][data-arg="train"]:visible').count()) await act('nav', 'train'); else await act('mp.new'); } await act('nav', 'home'); await act('setup', 'mp')   /* Phase C: Match-Setup über Start/„Spielen“ */; await wait(200);
       for (let i = 0; i < n - 1; i++) { await p.fill('#mpName', NAMES[i]); await act('mp.add'); }
       await act('mp.opt', 'legs=' + legs); await act('mp.opt', 'startMode=fix');
     };
     const abort = async () => { await act('g.close'); await p.locator('.dlg .btn.danger').click(); await wait(400); await p.reload(); await wait(300); await setTheme(); };
     // Setup mit 8 Spielern
-    await mpWith(8, 3); await act('mp.opt', 'sets=3');
+    await mpWith(8, 3); if (!(await p.locator('[data-act="mp.opt"][data-arg="sets=3"]:visible').count())) await act('mp.more');   /* Phase C: Sets unter „Mehr Optionen“ */ await act('mp.opt', 'sets=3');
     await check('mp-setup-8');
     await p.evaluate(() => document.querySelector('#view').scrollTo(0, 99999)); await check('mp-setup-8-bottom');
     await act('mp.start'); await wait(300); await check('game-8');
@@ -68,25 +68,25 @@ const ONLY = process.argv[2];
     await abort();
     await mpWith(4); await act('mp.start'); await wait(300); await check('game-4');
     await act('g.mode', 'dart'); await check('game-4-dart'); await act('g.mode', 'visit'); await abort();
-    await mpWith(2); await act('mp.opt', 'dIn=on'); await act('mp.start'); await wait(300); await check('game-2');
+    await mpWith(2); if (!(await p.locator('[data-act="mp.opt"][data-arg="dIn=on"]:visible').count())) await act('mp.more'); await act('mp.opt', 'dIn=on'); await act('mp.start'); await wait(300); await check('game-2');
     // 2 Spieler zu Ende spielen (301 nicht nötig: Gast wirft 0)
     await abort();
-    await act('nav', 'train'); await act('setup', 'mp'); await wait(200); await p.fill('#mpName', NAMES[0]); await act('mp.add');
-    await act('mp.opt', 'start=301'); await act('mp.opt', 'legs=1'); await act('mp.opt', 'startMode=fix'); await act('mp.start'); await wait(200);
+    if (!(await p.locator('[data-act="nav"][data-arg="home"]:visible').count())) { if (await p.locator('[data-act="nav"][data-arg="train"]:visible').count()) await act('nav', 'train'); else await act('mp.new'); } await act('nav', 'home'); await act('setup', 'mp')   /* Phase C: Match-Setup über Start/„Spielen“ */; await wait(200); await p.fill('#mpName', NAMES[0]); await act('mp.add');
+    await act('mp.opt', 'start=301'); await act('mp.opt', 'legs=1'); if (!(await p.locator('[data-act="mp.opt"][data-arg="sets=0"]:visible').count())) await act('mp.more'); await act('mp.opt', 'sets=0'); await act('mp.opt', 'dIn=off');   /* Phase C: Setup übernimmt die letzten Regeln */ await act('mp.opt', 'startMode=fix'); await act('mp.start'); await wait(200);
     await act('g.chip', '180'); await act('g.chip', '26');
     await act('g.digit', '1'); await act('g.digit', '2'); await act('g.digit', '1'); await act('g.ok'); await wait(200); await check('checkout-dialog');
     /* Phase B: 121 geht nur mit 3 Darts und genau 1 Dart aufs Doppel → beide Stufen eindeutig, keine Abfrage */ if (await p.locator('.dbl-row').count()) throw new Error('121: eindeutiger Checkout darf nicht fragen'); await wait(1200);
     await check('result-win');
     // Bot-Spiel: Bot-Zug anzeigen (langsam)
     await p.evaluate(() => sessionStorage.setItem('botDelay', '400')); await p.reload(); await wait(300); await setTheme();
-    await act('nav', 'train'); await act('setup', 'bot'); await wait(200); await check('bot-setup');
+    if (!(await p.locator('[data-act="nav"][data-arg="home"]:visible').count())) { if (await p.locator('[data-act="nav"][data-arg="train"]:visible').count()) await act('nav', 'train'); else await act('mp.new'); } await act('nav', 'home'); await act('setup', 'bot')   /* Phase C: Match-Setup über Start/„Spielen“ */; await wait(200); await check('bot-setup');
     await act('mp.botSheet', '1'); await wait(300); await act('mp.myLevel'); await check('bot-sheet'); await act('mp.botOk'); await wait(200);
     await act('mp.move', '1:-1'); await act('mp.opt', 'startMode=fix'); await act('mp.start');
     await p.waitForSelector('.mzone.bot .mini-board .mark', { timeout: 6000 }).catch(() => {}); await check('game-bot');
     await abort();
     // Bot gewinnt (schnell)
     await p.evaluate(() => sessionStorage.setItem('botDelay', '5')); await p.reload(); await wait(300); await setTheme();
-    await act('nav', 'train'); await act('setup', 'bot'); await wait(200); await act('mp.botSheet', '1'); await wait(250); await act('mp.preset', '105'); await act('mp.botOk'); await wait(150);
+    if (!(await p.locator('[data-act="nav"][data-arg="home"]:visible').count())) { if (await p.locator('[data-act="nav"][data-arg="train"]:visible').count()) await act('nav', 'train'); else await act('mp.new'); } await act('nav', 'home'); await act('setup', 'bot')   /* Phase C: Match-Setup über Start/„Spielen“ */; await wait(200); await act('mp.botSheet', '1'); await wait(250); await act('mp.preset', '105'); await act('mp.botOk'); await wait(150);
     await act('mp.opt', 'legs=1'); await act('mp.opt', 'startMode=fix'); await act('mp.start'); await wait(200);
     for (let i = 0; i < 60 && !(await p.locator('.result').count()); i++) { if (await p.locator('[data-act="g.chip"][data-arg="26"]:visible').count()) await act('g.chip', '26'); else await wait(80); }
     await wait(900); await check('result-bot');

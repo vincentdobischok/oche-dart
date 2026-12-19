@@ -55,7 +55,7 @@ async function run(url, w, h, theme, tag) {
   await act('g.close'); await wait(250); await p.locator('.dlg .btn.danger').click(); await wait(400);
   // --- 2 Spieler mit langen Namen ---
   const mp = async (names, bots = 0) => {
-    await act('nav', 'train'); await wait(200); await act('setup', 'mp'); await wait(300);
+    if (!(await p.locator('[data-act="nav"][data-arg="home"]:visible').count())) await act('nav', 'train'); await act('nav', 'home'); await wait(200); await act('setup', 'mp')   /* Phase C: Match-Setup über Start/„Spielen“ */; await wait(300);
     for (const nm of names) { await p.fill('#mpName', nm); await act('mp.add'); }
     for (let i = 0; i < bots; i++) { await act('mp.botSheet', '-1'); await wait(250); await act('mp.preset', '45'); await act('mp.botOk'); await wait(150); }
     await act('mp.opt', 'legs=1'); await act('mp.opt', 'startMode=fix'); await act('mp.start'); await wait(400);
