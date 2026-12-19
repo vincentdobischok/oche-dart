@@ -182,3 +182,36 @@ Geprüft: echter Bestandsstand aus dem Phase-B-Build (`dev/test/fixtures/phaseb_
 - `qa/fuzz_reload.js`: Der gelegentliche Fund „mehr Ereignisse nach Reload“ war kein App-Fehler. Der Bot-Timer wirft zwischen Messung und Reload bzw. direkt nach dem Reload regulär weiter (gespeichert, keine doppelte Aufnahme). Der Fuzz akzeptiert jetzt nur hinten angehängte Bot-Darts. Eine eigene Prüfung bestätigt, dass ein Reload mitten in einer Bot-Aufnahme genau 3 Bot-Darts ergibt.
 
 **Tests**: `dev/test/qa_phase_c.js` (48 Prüfungen).
+
+## Phase D – Spielmodi
+
+Alle neuen Modi laufen über einen gemeinsamen Spieltyp `party` (`dev/src/modes.js`, Reducer über Dart-Events wie alle anderen Typen; Undo = Replay) mit 1–8 Spielern: Du, Gäste, Profile und Bots (bestehende Bot-Engine auf echter Brett-Geometrie, Zielwahl je Modus). UI, Ergebnis, Statistik und Texte in `dev/src/ui8.js`. Start über „Spielen“ (Modus-Chips), Kacheln auf dem Start-Screen (Cricket, Around the Clock, Party-Spiele, Bot-Leiter) und den neuen Abschnitt „Spielmodi“ unter Training (Solo).
+
+**Modi**
+- **Cricket** (2–8): 15–20 und Bull, 3 Marks schließen, Überschuss punktet, solange ein Gegner offen hat. Varianten Standard und Cut-Throat (Punkte gehen an alle, die noch offen haben; wenigste Punkte gewinnt). Sieg: alles zu und nicht hinten (sofort, auch mitten in der Aufnahme). Optionales Rundenlimit 15/20/25 (Standard 20): Punkte, dann Marks, sonst Unentschieden. Kennzahl MPR (Marks pro Runde).
+- **Around the Clock** (1–8): Varianten Einzel (S/D/T), nur Single, nur Doppel, nur Triple; Reihenfolge 1→20, 20→1 oder zufällig; Bull am Ende an/aus (bei Doppel/Triple zählt nur das Bull 50); „Treffer überspringen“ (nur Einzel: Doppel +2, Triple +3, nie übers Bull). Wer zuerst durch ist, gewinnt. Trefferquote je Zahl und Bestwert je Variante.
+- **Halve-It** (1–8): Ziele 15, 16, beliebiges Doppel, 17, 18, beliebiges Triple, 19, 20, Bull; Treffer zählen mit Wert, eine Aufnahme ohne Treffer halbiert den Stand (aufgerundet).
+- **Shanghai** (1–8): Runde n zielt auf n, 7/10/20 Runden; Single + Double + Triple der Zahl in einer Aufnahme = Sofortsieg.
+- **Killer** (2–8): jeder bekommt eine eigene Zahl (zufällig, verschieden), 3 oder 5 Leben; eigenes Doppel → Killer; Killer nehmen mit dem Doppel eines Gegners 1 Leben; eigenes Doppel als Killer kostet 1 Leben; 0 Leben = raus, Letzter gewinnt. Eigene Tastatur mit den Doppeln aller Spieler.
+- **Konter-Check** (D-Extra, 2–4): Runde = jeder eine Scoring-Aufnahme (Summe oder Dart für Dart), danach checkt jeder den Score seines Nachfolgers mit Double-Out (Spieler 1 den von Spieler 2 …, der Letzte den von Spieler 1). Scores über 170 bzw. Bogeys werden auf den nächsten checkbaren Wert gekappt (unter 2 → 2). Bust: Rest wie vor der Aufnahme. Wer mit den wenigsten Darts checkt, bekommt den Punkt (Gleichstand: alle). 5/10/15 Runden oder First to 3/5/7; höchstens 6/9/12 Darts pro Checkout. Während des Checks zeigt die Checkout-Hilfe Profi-Weg und Alternativ-Route, die Tastatur hebt die Zahlen des Wegs hervor.
+- **Doppel-Route** (D-Extra, 1–8): pro Aufnahme ein Dart auf jedes Doppel der Route; Standard abwechselnd Runde A D20→D10→D5 und Runde B D16→D8→D4, dazu D18→D9, D12→D6→D3 oder eine eigene Route (1–6 Doppel inkl. Bull). 1 Punkt je Treffer; „Single der Zahl“ zählt nur als knapp daneben für die Statistik.
+- **Bot-Leiter**: sechs feste Bots (Ø 32 bis 90), 501 Double-Out, Best of 5 Legs; ein Sieg schaltet die nächste Stufe frei (`profile.lad`, 0–6).
+
+**Ergebnis, Profile, Statistik**
+- Ergebnis-Screen in Modusfarbe mit Kennzahlen, Endstand-Tabelle, Revanche/Neues Spiel und „Letzte Eingabe korrigieren“ (nimmt auch die Einträge der Profil-Mitspieler zurück). Profil-Mitspieler bekommen das Spiel genau einmal in ihre eigene Statistik (eigene Sicht, Reload-fest).
+- Modus-Kennzahlen landen als additive Zähler in `sm.q` (Präfix je Modus, z. B. `cr_`, `ck_`, `rt_`; strikt validiert, beim Verdichten summiert); abgebrochene Spiele zählen Darts und Würfe, aber kein Spiel/Ergebnis. Spielverlauf je Sitzung in `pg` (Spieler, Ergebnis, Darts). Neue Modi schreiben nie `log.sv`/`log.dbl`/`log.co*` – 3-Dart-Ø, Doppel- und Checkout-Quote der X01-Statistik bleiben unverfälscht (Engine-Test über alle Modi und Fuzzer).
+- „Statistik → Pro Modus“: eigene Gruppe je Modus (Spiele, Siege, MPR, Bestwerte, Ø Darts, Trefferquote je Zahl/Doppel, Konter-Quote nach Score-Bereich, Varianten-Umschalter). Doppel-Heatmap mit Umschalter Match/Training: die Doppel-Route-Trefferquote erscheint nur unter „Training“, getrennt von der Match-Doppelquote.
+- Rekorde: Around the Clock je Variante (Darts), Cricket-MPR (ab 5 Runden), Halve-It.
+- Hilfe & Regeln: Regeltext für jeden Modus (Einstellungen und ⓘ im Spiel). „Was ist neu“ (Version 4) stellt die Modi vor.
+- Neue Modusfarben `--m-party`, `--m-konter`, `--m-route` (siehe `docs/design.md`), Icons Raster, Uhr, Hälfte, Ebenen, Kreuz, Tausch, Route, Leiter.
+
+**Abweichungen / bewusst weggelassen**
+- **JDC-Challenge weggelassen**: Die Quellen widersprechen sich bei den Regeln (u. a. Darts pro Shanghai-Zahl, Wertung der Doppel-Runde, Maximalpunktzahl). Ohne eindeutig verifizierte Regeln keine Umsetzung.
+- **Killer**: Kernregeln sind in den Quellen einheitlich; uneinheitliche Hausregeln sind festgelegt und in der Hilfe erklärt: Zahlen werden zufällig verteilt (statt mit der schwachen Hand geworfen), Killer-Status mit einem Treffer des eigenen Doppels, eigenes Doppel als Killer kostet ein Leben, Bull spielt keine Rolle.
+- **Halve-It**: Startstand 0; ungerade Stände werden beim Halbieren aufgerundet.
+- **Konter-Check**: Darts-Limit pro Checkout (6/9/12, Standard 9) ergänzt, damit eine Runde immer endet; Scores < 2 werden auf 2 gesetzt.
+- Doppel-Route: eigene Routen als eine Route (keine A/B-Paare). Die bisherige Übung „Doppel-Runde“ bleibt unverändert und separat.
+- Start-Screen: Konter-Check und Doppel-Route nicht als eigene Kacheln (zu viele Kacheln), sondern über „Spielen“ und Training.
+- Der Modus im „Spielen“-Screen wird (wie die übrigen Setup-Optionen) nicht über einen Reload gemerkt; „Wie letztes Mal“ bleibt X01-Matches vorbehalten.
+
+**Tests**: neue Suite `dev/test/phase_d.js` (Engine-Regeln aller Modi inkl. Randfällen, Undo/Replay-Treue über Zufallsspiele, strikte Parameter/Validierung, UI-Flows mit Reload/Undo/Korrektur, Bots in allen Modi, Profile genau einmal, X01-Werte unverändert, Hilfe, Bot-Leiter, Fixture Phase B, UX-Matrix 360×640/390×844/768×1024/844×390 × Dark/Light + Farbenblind, Touch ≥ 44 px, kein Überlauf, Kontrast der neuen Farben). Fuzzer `qa/fuzz_engine.js`, `qa/fuzz_ui.js`, `qa/fuzz_reload.js` spielen die neuen Modi mit (inkl. Bots, ungültiger Summen und Reloads). Angepasst, weil die UI bewusst geändert wurde: `test/phase_c.js` (Start-Screen jetzt 10 Kacheln; „Was ist neu“ zeigt für Bestandsnutzer 3 neue + 6 Punkte aus Phase C).

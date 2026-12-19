@@ -57,6 +57,10 @@ Root bekommt `data-theme="dark"` (Default) oder `"light"`; ohne Attribut folgt e
   --m-train:   light-dark(#1F7A4D, #5CC98F);  --m-train-soft:   light-dark(#DFF2E7, #13281D);   /* Level, Scoring, Training */
   --m-cricket: light-dark(#2361A8, #6FA8E8);  --m-cricket-soft: light-dark(#E0ECF9, #14213A);   /* Cricket (Phase D) */
   --m-atc:     light-dark(#0E7477, #4CC3C0);  --m-atc-soft:     light-dark(#DBF1F0, #102A2A);   /* Doppel, Checkout, ATC */
+  /* Phase D: weitere Modus-Farben (Kontrast ≥ 4,5:1 auf Fläche, Karte und Grund, beide Themes – test/phase_d.js) */
+  --m-party:   light-dark(#A63D2F, #F08A6E);  --m-party-soft:   light-dark(#FBE6E0, #2E1A15);   /* Halve-It, Shanghai, Killer */
+  --m-konter:  light-dark(#6B4FB0, #B79BE8);  --m-konter-soft:  light-dark(#EEE8FA, #221B33);   /* Konter-Check */
+  --m-route:   light-dark(#5E6414, #C9C46A);  --m-route-soft:   light-dark(#EFF0D6, #23240F);   /* Doppel-Route */
 
   /* Phase C (C9): Spieler-Farben Gold, Blau, Grün, Koralle, Türkis, Violett, Oliv, Rosé; Text darauf --on-pc */
   --pc-1…8: light #9A6700 #2F6DB5 #23845A #C2522F #127D7A #7754B8 #7D6A3A #B4457A
@@ -70,7 +74,7 @@ Root bekommt `data-theme="dark"` (Default) oder `"light"`; ohne Attribut folgt e
    light #9A6700 #0072B2 #4A4F4C #A8457E #007A5A #B3470A #6B5B95 #7D6A3A */
 ```
 
-Verwendung: Klassen `.m-x01 / .m-train / .m-cricket / .m-atc` setzen `--mc`/`--mc-soft` (Kachel-Icon, Akzentstreifen, Kopfzeilen-Linie, Ergebnis-Icon), `.pc1 … .pc8` setzen `--pc` (Avatar, Spielerkarte, Punkt in Tabellen). Messing (`--brass`) bleibt Text- und Linienfarbe, Flächen nutzen `--gold` mit dunklem Text. Brettlogik bleibt: Rot = Triple, Grün = Double/Treffer.
+Verwendung: Klassen `.m-x01 / .m-train / .m-cricket / .m-atc / .m-party / .m-konter / .m-route` setzen `--mc`/`--mc-soft` (Kachel-Icon, Akzentstreifen, Kopfzeilen-Linie, Ergebnis-Icon), `.pc1 … .pc8` setzen `--pc` (Avatar, Spielerkarte, Punkt in Tabellen). Messing (`--brass`) bleibt Text- und Linienfarbe, Flächen nutzen `--gold` mit dunklem Text. Brettlogik bleibt: Rot = Triple, Grün = Double/Treffer.
 
 Hinweis: `light-dark()` ist ab Safari 17.5 / Chrome 123 verfügbar. Fallback für ältere Browser optional: dieselben Variablen in `:root[data-theme=light]{…}` doppelt definieren.
 
