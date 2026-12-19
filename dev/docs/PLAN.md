@@ -113,7 +113,7 @@ Quellen: docs/review/ux.md (UX-xx), features.md (Fxx), tech.md (Txx). Der Nutzer
   - F18: „Streak in Gefahr“.
 
 ## Phase D – Spielmodi
-- **D1 F02 Cricket:** Standard und Cut-Throat, Marks-Tafel, MPR-Statistik, Bot-Zielwahl. Dazu Around the Clock als Solo- und Multi-Modus.
+- **D1 F02 Cricket:** Standard und Cut-Throat, Marks-Tafel, MPR-Statistik, Bot-Zielwahl. Dazu Around the Clock als Solo- und Multi-Modus mit **Varianten (Nutzerwunsch)**: Feld-Modus **Einzel** (jedes Segment der Zahl zählt: S/D/T), **nur Single**, **Doppel** (bisheriges Doppel-Training D1–D20 + Bull), **Triple** (T1–T20); Optionen Reihenfolge 1→20 / 20→1 / zufällig, Bull am Ende an/aus, „Treffer überspringen“ (D/T zählt als 2/3 Felder weiter) an/aus. Statistik je Variante (Darts bis Ende, Trefferquote pro Zahl, Heatmap).
 - **D2 F08 Party- und Trainingsspiele:** Halve-It, Shanghai, Killer. Die JDC-Challenge nur, wenn die Regeln sicher belegt sind; sonst weglassen.
 - **D3 F19 Bot-Leiter:** 6 fiktive Gegner (keine echten Namen), Best of 5.
 - Alle Modi im Multiplayer, mit Profilen, Bots, Statistik pro Modus und Reload-Festigkeit.
