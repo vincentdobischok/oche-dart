@@ -1657,7 +1657,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 <script>
 {
 'use strict';
-const APP_BUILD = '35ac153f73';
+const APP_BUILD = '1fe78e8a1c';
 /* ===== Daten: 300 Level (aus levels.json) ===== */
 const LEVELS = [
 {"n":1,"type":"score_total","title":"26 Punkte mit 3 Darts","desc":"Eine Aufnahme (3 Darts) auf die 20: mind. 26 Punkte.","params":{"visits":1,"input":"visit"},"pass":{"metric":"sum","op":">=","stars":[26,31,36]}},
@@ -3115,7 +3115,7 @@ async function initCloud() {
   if (!cloudProfile()) { cloud.retry = true; setSync('local'); saveLocal(); return; }   // anderes Profil: erst beim Wechsel aufs Hauptprofil
   if (cloud.busy || cloud.ready) return;
   cloud.busy = true;
-  const c = window.claude;
+  const c = window.claude, pk0 = PKEY;
   try {
     const r = await withTimeout((async () => {
       const user = await c.use('user');
@@ -3129,6 +3129,8 @@ async function initCloud() {
     })(), 10000);
     // Zeitüberschreitung: lokal weiter, bei Rückkehr in die App bzw. wieder online erneut versuchen
     if (!r || r === '__timeout__') { cloud.retry = r === '__timeout__'; setSync('local'); saveLocal(); return; }
+    // Während des Verbindens das Profil gewechselt: Cloud-Stand nie in ein anderes Profil mischen; beim Wechsel zurück erneut verbinden
+    if (PKEY !== pk0 || !cloudProfile()) { cloud.retry = true; setSync('local'); return; }
     cloud.doc = r.doc; cloud.ready = true; cloud.retry = false;
     let remote = null;
     if (r.snap && r.snap.exists) {
@@ -4274,7 +4276,12 @@ function recordProfileMatch(R, i) {
   if (!p || p.k !== 'prof' || !profById(p.pid) || p.pid === PROF.cur) return false;
   const key = profKey(p.pid);
   let T2 = null, raw = null;
-  try { raw = localStorage.getItem(key); T2 = raw ? migrate(JSON.parse(raw)) : null; } catch (e) { T2 = null; }
+  try { raw = localStorage.getItem(key); T2 = raw ? migrate(JSON.parse(raw)) : null; }
+  catch (e) {
+    // Unlesbarer Profil-Stand: Rohdaten aufheben (wie loadLocal), bevor der neue Stand ihn ersetzt
+    T2 = null;
+    if (raw) { try { localStorage.setItem(key + '.corrupt', raw); } catch (e2) { /* egal */ } }
+  }
   // Für „Letzte Eingabe korrigieren“: alten Stand merken, damit nichts doppelt gezählt wird
   (R.profUndo || (R.profUndo = [])).push([key, raw]);
   if (!T2) { T2 = freshState(); T2.profile.name = cleanName(p.nm); T2.profile.ob = 0; }
@@ -4308,7 +4315,11 @@ function recordProfileMatch(R, i) {
   T2.updatedAt = now;
   compact(T2);
   try { localStorage.setItem(key, JSON.stringify(T2)); return true; }
-  catch (e) { toast(esc(t('prof.recordFail', { name: p.nm }))); return false; }
+  catch (e) {
+    // Speicher voll: wie saveLocal stärker verdichten (Kennzahlen bleiben in den Aggregaten) und erneut versuchen
+    try { compact(T2, { keep: 15 }); localStorage.setItem(key, JSON.stringify(T2)); return true; }
+    catch (e2) { toast(esc(t('prof.recordFail', { name: p.nm }))); return false; }
+  }
 }
 
 const PROF_ACT = {
@@ -8848,13 +8859,19 @@ function start(hotData) {
   const snap = (hotData && hotData.game) || (() => { try { return JSON.parse(localStorage.getItem(GAME_KEY) || 'null'); } catch (e) { return null; } })();
   loadProfiles();
   // Laufendes Spiel gehört zu einem Profil: dieses Profil zuerst aktivieren
-  if (isObj(snap) && typeof snap.pid === 'string' && snap.pid !== PROF.cur && profById(snap.pid)) { PROF.cur = snap.pid; PKEY = profKey(snap.pid); saveProfiles(); }
+  // (ohne pid = Hauptprofil, auch wenn ein anderer Tab inzwischen ein anderes Profil gewählt hat; gelöschtes Profil → Spiel nicht in fremdes Profil übernehmen)
+  let snapOk = true;
+  if (isObj(snap) && isObj(snap.cfg)) {
+    const gp = typeof snap.pid === 'string' ? snap.pid : 'main';
+    if (!profById(gp)) { snapOk = false; restoreFailed = true; }
+    else if (gp !== PROF.cur) { PROF.cur = gp; PKEY = profKey(gp); saveProfiles(); }
+  }
   loadLocal();
   if (!S.profile.ob && noIntro()) S.profile.ob = 1;
   applyTheme();
   let restored = false;
   if (!S.profile.ob) route = 'welcome';
-  if (snap && restoreGame(snap)) {
+  if (snap && snapOk && restoreGame(snap)) {
     restored = true;
     route = 'game';
   }

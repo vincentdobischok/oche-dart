@@ -170,3 +170,15 @@ Geprüft: Doppel-Abfrage in Summe und Dart für Dart (Rest 40 mit bewusstem S20,
 - Test-Hook `window.__ocheNoIntro`: unterdrückt Onboarding, Neuigkeiten, Wochenreport und Coach-Hinweise in den Test-Suiten (wird von `dev/test/env.js` eingesetzt, außer mit `{ intro: true }`).
 
 **Tests**: neue Suite `dev/test/phase_c.js` (729 Prüfungen inkl. UX-Matrix 360×640, 390×844, 768×1024, 844×390 × Dark/Light + Farbenblind, Touch ≥ 44 px, Eingaben 16 px, kein Überlauf), Demo-Stand `dev/qa/demo.js`, `qa/contrast.js` um Onboarding, Profile, Spielen, Ausbullen, Statistik, Wochenreport, Einstellungen, Glossar, Pfad und Training erweitert (Dark/Light × Farbenblind). Angepasst, weil die UI bewusst geändert wurde: Pfad/Einstellungen über den Start-Screen (`smoke`, `full`, `levels`, `qa/ux`, `qa/contrast`), Match-Setup über „Spielen“ (`match`, `round3`, `qa/match_ui`, `qa/ux2`, `qa/ux3`, `qa/ux_b`, `qa/fit3`), gesperrtes Level zeigt Vorschau (`qa/flow`). `qa/harness.js` erzeugt pro Aufruf eine eigene Testdatei.
+
+## QA Phase C
+
+Geprüft: echter Bestandsstand aus dem Phase-B-Build (`dev/test/fixtures/phaseb_state.json`, erzeugt mit `qa/gen_phaseb_fixture.js` über startGame → dispatch → finishGame des alten Builds, mit Tages-/Monatsaggregaten und laufendem Bot-Match) ohne Test-Hook; Profile anlegen/wechseln/löschen mit Reloads; Match mit Profil-Mitspieler (Reload in der Abschluss-Pause, Undo/Wiederherstellen, Abbruch); Cloud-Sync; Kennzahlen gegen unabhängig aus den Rohdaten nachgerechnete Werte (Ø, Doppelquote inkl. bewusstem S20 bei Rest 40, 180er, höchstes Finish, Wochenreport, Ziel-Prognose, Ränge); Artifact-Build auf verbotene APIs und Capabilities; Screenshots 360×640, 390×844, 768×1024, quer 844×390, Dark/Light, Farbenblind.
+
+**Behoben**
+- Cloud: Wurde das Profil gewechselt, während die Cloud-Verbindung des Hauptprofils noch lief (bis 10 s), landete der Cloud-Stand des Hauptprofils im anderen Profil (bei leerem Profil komplett übernommen, sonst hineingemischt), und das Hauptprofil wurde danach nie mehr mit der Cloud abgeglichen. Jetzt wird die Verbindung in dem Fall verworfen und beim Wechsel zurück aufs Hauptprofil neu aufgebaut.
+- Profil-Mitspieler: Ein unlesbarer Profil-Stand wurde beim Eintragen eines Matches kommentarlos überschrieben; die Rohdaten werden jetzt wie beim Laden unter `<Schlüssel>.corrupt` aufgehoben. Bei vollem Speicher wird der Profil-Stand wie der eigene stärker verdichtet und erneut gespeichert.
+- Laufendes Spiel ohne Profil-Kennung gehört immer dem Hauptprofil (vorher: dem zuletzt in irgendeinem Tab gewählten Profil). Der Spielstand eines inzwischen gelöschten Profils wird nicht mehr in einem anderen Profil fortgesetzt.
+- `qa/fuzz_reload.js`: Der gelegentliche Fund „mehr Ereignisse nach Reload“ war kein App-Fehler. Der Bot-Timer wirft zwischen Messung und Reload bzw. direkt nach dem Reload regulär weiter (gespeichert, keine doppelte Aufnahme). Der Fuzz akzeptiert jetzt nur hinten angehängte Bot-Darts. Eine eigene Prüfung bestätigt, dass ein Reload mitten in einer Bot-Aufnahme genau 3 Bot-Darts ergibt.
+
+**Tests**: `dev/test/qa_phase_c.js` (48 Prüfungen).

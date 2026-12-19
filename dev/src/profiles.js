@@ -138,7 +138,12 @@ function recordProfileMatch(R, i) {
   if (!p || p.k !== 'prof' || !profById(p.pid) || p.pid === PROF.cur) return false;
   const key = profKey(p.pid);
   let T2 = null, raw = null;
-  try { raw = localStorage.getItem(key); T2 = raw ? migrate(JSON.parse(raw)) : null; } catch (e) { T2 = null; }
+  try { raw = localStorage.getItem(key); T2 = raw ? migrate(JSON.parse(raw)) : null; }
+  catch (e) {
+    // Unlesbarer Profil-Stand: Rohdaten aufheben (wie loadLocal), bevor der neue Stand ihn ersetzt
+    T2 = null;
+    if (raw) { try { localStorage.setItem(key + '.corrupt', raw); } catch (e2) { /* egal */ } }
+  }
   // Für „Letzte Eingabe korrigieren“: alten Stand merken, damit nichts doppelt gezählt wird
   (R.profUndo || (R.profUndo = [])).push([key, raw]);
   if (!T2) { T2 = freshState(); T2.profile.name = cleanName(p.nm); T2.profile.ob = 0; }
@@ -172,7 +177,11 @@ function recordProfileMatch(R, i) {
   T2.updatedAt = now;
   compact(T2);
   try { localStorage.setItem(key, JSON.stringify(T2)); return true; }
-  catch (e) { toast(esc(t('prof.recordFail', { name: p.nm }))); return false; }
+  catch (e) {
+    // Speicher voll: wie saveLocal stärker verdichten (Kennzahlen bleiben in den Aggregaten) und erneut versuchen
+    try { compact(T2, { keep: 15 }); localStorage.setItem(key, JSON.stringify(T2)); return true; }
+    catch (e2) { toast(esc(t('prof.recordFail', { name: p.nm }))); return false; }
+  }
 }
 
 const PROF_ACT = {

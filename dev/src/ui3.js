@@ -530,13 +530,19 @@ function start(hotData) {
   const snap = (hotData && hotData.game) || (() => { try { return JSON.parse(localStorage.getItem(GAME_KEY) || 'null'); } catch (e) { return null; } })();
   loadProfiles();
   // Laufendes Spiel gehört zu einem Profil: dieses Profil zuerst aktivieren
-  if (isObj(snap) && typeof snap.pid === 'string' && snap.pid !== PROF.cur && profById(snap.pid)) { PROF.cur = snap.pid; PKEY = profKey(snap.pid); saveProfiles(); }
+  // (ohne pid = Hauptprofil, auch wenn ein anderer Tab inzwischen ein anderes Profil gewählt hat; gelöschtes Profil → Spiel nicht in fremdes Profil übernehmen)
+  let snapOk = true;
+  if (isObj(snap) && isObj(snap.cfg)) {
+    const gp = typeof snap.pid === 'string' ? snap.pid : 'main';
+    if (!profById(gp)) { snapOk = false; restoreFailed = true; }
+    else if (gp !== PROF.cur) { PROF.cur = gp; PKEY = profKey(gp); saveProfiles(); }
+  }
   loadLocal();
   if (!S.profile.ob && noIntro()) S.profile.ob = 1;
   applyTheme();
   let restored = false;
   if (!S.profile.ob) route = 'welcome';
-  if (snap && restoreGame(snap)) {
+  if (snap && snapOk && restoreGame(snap)) {
     restored = true;
     route = 'game';
   }

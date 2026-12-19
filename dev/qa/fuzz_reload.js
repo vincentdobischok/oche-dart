@@ -6,7 +6,7 @@ const { chromium } = require('playwright'); const { testHtml } = require('./harn
   await p.addInitScript(() => { let x = 123456789; Math.random = () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296; }; });   // deterministischer Zufall
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(URL); await p.waitForTimeout(400);
-  const finds = []; let seed = 1, asks = 0;
+  const finds = []; let seed = 1, asks = 0, botExtra = 0;
   for (let round = 0; round < 40; round++) {
     const before = await p.evaluate(async (seed) => {
       const T = window.T, R = T.mulberry32(seed), ri = n => Math.floor(R() * n);
@@ -35,7 +35,15 @@ const { chromium } = require('playwright'); const { testHtml } = require('./harn
     await p.reload(); await p.waitForTimeout(500);
     const after = await p.evaluate(() => { const T = window.T, G = T.getG(); if (!G) return { route: T.getRoute() }; const a = T.active(G.st, G.cfg), row = document.querySelector('.deck .dbl-row'); return { nev: G.events.length, rem: a.st.rem, cur: G.st.cur, ev: JSON.stringify(G.events), route: T.getRoute(), ask: row ? row.innerText : '' }; });
     if (before && before.ask) asks++;
-    if (before && (after.ev !== before.ev || after.route !== 'game' || after.ask !== before.ask)) {
+    // Bot-Timer kann zwischen Messung und Reload (bzw. direkt nach dem Reload) regulär weiterwerfen: dann sind nur
+    // zusätzliche Bot-Darts hinten angehängt (keine Änderung/Verdopplung der vorhandenen Ereignisse). Das ist korrekt.
+    let botOnly = false;
+    if (before && after.ev && after.ev !== before.ev && before.type === 'match' && after.ev.startsWith(before.ev.slice(0, -1))) {
+      const A = JSON.parse(before.ev), B = JSON.parse(after.ev);
+      botOnly = B.length > A.length && A.every((e, j) => JSON.stringify(e) === JSON.stringify(B[j])) && B.slice(A.length).every(e => e.bot);
+      if (botOnly) botExtra++;
+    }
+    if (before && ((after.ev !== before.ev && !botOnly) || after.route !== 'game' || (after.ask !== before.ask && !botOnly))) {
       let diff = after.ask !== before.ask ? 'Doppel-Abfrage: ' + JSON.stringify(before.ask) + ' → ' + JSON.stringify(after.ask) : "kein Spiel nach Reload"; if (after.ev) { const A = JSON.parse(before.ev), B = JSON.parse(after.ev); const i = A.findIndex((e, j) => JSON.stringify(e) !== JSON.stringify(B[j])); diff = i < 0 ? diff : JSON.stringify(A[i]) + " → " + JSON.stringify(B[i]); }
       finds.push({ round, type: before.type, hold: before.hold, diff, remBefore: before.rem, remAfter: after.rem, route: after.route });
     }
@@ -44,7 +52,7 @@ const { chromium } = require('playwright'); const { testHtml } = require('./harn
   console.log('Funde:', finds.length); finds.slice(0, 10).forEach(x => console.log(JSON.stringify(x)));
   console.log('pageerrors', errs.length, [...new Set(errs)].slice(0, 5));
   await b.close();
-  console.log('offene Doppel-Abfragen beim Reload:', asks);
+  console.log('offene Doppel-Abfragen beim Reload:', asks, '· Bot warf über den Reload weiter:', botExtra);
   if (!asks) finds.push({ diff: 'nie mit offener Doppel-Abfrage neu geladen' });
   const bad = finds.length + errs.length;
   console.log(bad ? 'FAIL Reload-Fuzz' : 'PASS Reload-Fuzz (40 Runden, ' + asks + '× offene Doppel-Abfrage)');

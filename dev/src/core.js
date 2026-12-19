@@ -439,7 +439,7 @@ async function initCloud() {
   if (!cloudProfile()) { cloud.retry = true; setSync('local'); saveLocal(); return; }   // anderes Profil: erst beim Wechsel aufs Hauptprofil
   if (cloud.busy || cloud.ready) return;
   cloud.busy = true;
-  const c = window.claude;
+  const c = window.claude, pk0 = PKEY;
   try {
     const r = await withTimeout((async () => {
       const user = await c.use('user');
@@ -453,6 +453,8 @@ async function initCloud() {
     })(), 10000);
     // Zeitüberschreitung: lokal weiter, bei Rückkehr in die App bzw. wieder online erneut versuchen
     if (!r || r === '__timeout__') { cloud.retry = r === '__timeout__'; setSync('local'); saveLocal(); return; }
+    // Während des Verbindens das Profil gewechselt: Cloud-Stand nie in ein anderes Profil mischen; beim Wechsel zurück erneut verbinden
+    if (PKEY !== pk0 || !cloudProfile()) { cloud.retry = true; setSync('local'); return; }
     cloud.doc = r.doc; cloud.ready = true; cloud.retry = false;
     let remote = null;
     if (r.snap && r.snap.exists) {
