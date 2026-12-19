@@ -111,12 +111,27 @@ Quellen: docs/review/ux.md (UX-xx), features.md (Fxx), tech.md (Txx). Der Nutzer
   - F14: eigene Ziele mit Prognose.
   - F13: Tipp-Follow-up.
   - F18: „Streak in Gefahr“.
+- **C9 Design-Auffrischung (vom Nutzer so freigegeben, verbindlich für ganz Phase C):** Ziel ist eine klassische, starke Dart-App, nutzerfreundlich und nicht mehr „krass monoton“, aber auch nicht crazy.
+  - Grundstil bleibt dunkel, ruhig, große Tafel-Zahlen (Barlow Condensed). Kein Neon, keine wilden Verläufe.
+  - Modusfarben (gedeckt, in Dark und Light kontrastgeprüft) ziehen sich durch Kachel, Kopfzeile und Ergebnis: X01 Gold/Orange, Training/Level Grün, Cricket Blau, Around the Clock Türkis (weitere Modi aus Phase D bekommen eigene Töne aus derselben Familie).
+  - Spielerfarben im Multiplayer (z. B. Gold, Blau, Grün, Koralle) für Karte, Rahmen und Statistik; aktiver Spieler sofort erkennbar. Farbenblind-Modus bleibt korrekt (Spielerfarben dort unterscheidbar halten).
+  - Board-Logik konsequent: Rot = Triple, Grün = Doppel/getroffen.
+  - Startseite: Karte „Heute“ (Tagesplan, Serie, großer Knopf „Spiel starten“), darunter Modi als farbige Kacheln mit schlichten Linien-Icons (SVG, keine Emoji), unten Tab-Leiste Start · Spielen · Training · Statistik.
+  - Statistik: KPI-Kacheln (Average, Doppelquote, 180er, höchstes Finish) mit Delta, farbige Verlaufskurven.
+  - Light Mode: sauberes Weiß/Hellgrau statt Creme-Braun, Gold kräftiger (UX-17).
+  - Feinschliff: leichte Schatten auf Karten, dezente Verläufe nur auf Hauptknöpfen, kurze Animationen bei 180/Checkout (prefers-reduced-motion beachten).
+  - Spiel-Screen bleibt aufgeräumt wie in Phase B, bekommt nur Modus-/Spielerfarbe.
+  - design.md mit den neuen Tokens aktualisieren; Kontraste WCAG AA in beiden Themes prüfen; Screenshots (dev/tools/shots.js) vorher/nachher.
 
 ## Phase D – Spielmodi
 - **D1 F02 Cricket:** Standard und Cut-Throat, Marks-Tafel, MPR-Statistik, Bot-Zielwahl. Dazu Around the Clock als Solo- und Multi-Modus mit **Varianten (Nutzerwunsch)**: Feld-Modus **Einzel** (jedes Segment der Zahl zählt: S/D/T), **nur Single**, **Doppel** (bisheriges Doppel-Training D1–D20 + Bull), **Triple** (T1–T20); Optionen Reihenfolge 1→20 / 20→1 / zufällig, Bull am Ende an/aus, „Treffer überspringen“ (D/T zählt als 2/3 Felder weiter) an/aus. Statistik je Variante (Darts bis Ende, Trefferquote pro Zahl, Heatmap).
 - **D2 F08 Party- und Trainingsspiele:** Halve-It, Shanghai, Killer. Die JDC-Challenge nur, wenn die Regeln sicher belegt sind; sonst weglassen.
 - **D3 F19 Bot-Leiter:** 6 fiktive Gegner (keine echten Namen), Best of 5.
 - Alle Modi im Multiplayer, mit Profilen, Bots, Statistik pro Modus und Reload-Festigkeit.
+
+- **D-Extra (Nutzerwunsch, aus 2 Trainingsvideos; eigene Namen, Regeln wie unten):**
+  - **„Konter-Check“** (2–4 Spieler oder gegen Bot): Runde = jeder wirft 1 Aufnahme auf Score (so hoch wie möglich). Danach muss jeder den Score seines Vorgängers (Spieler 1 den von Spieler 2 usw., bei 2 Spielern über Kreuz) mit Double-Out auschecken, in möglichst wenigen Darts (Bust = Rest bleibt). Wer zuerst checkt (wenigste Darts; Gleichstand → beide 1 Punkt), bekommt 1 Punkt. Score > 170 oder nicht checkbar (z. B. 169, 168, 166, 165, 163, 162, 159) → Score wird auf den nächsten checkbaren Wert ≤ 170 gekappt, Regel in der Hilfe erklärt. Spiel auf N Runden (Standard 10) oder First-to. Checkout-Route (Profi + Alternative) wird angezeigt. Statistik: Scoring-Schnitt der 1. Aufnahme, Darts pro Checkout, Checkout-Quote nach Bereich. Bot-Variante nutzt bestehende Bot-Engine.
+  - **„Doppel-Route“** (Solo, 2+ Spieler oder Bot): pro Aufnahme 3 Darts auf eine feste Doppel-Kette, ein Dart je Doppel (Standard: Runde A D20 → D10 → D5, Runde B D16 → D8 → D4, abwechselnd). Jeder Treffer = 1 Punkt, Eingabe Treffer/Fehler je Dart (oder Single/Doppel/daneben für Statistik). N Runden (Standard 10), meiste Punkte gewinnt. Eigene Routen frei festlegbar (Liste von Doppeln inkl. Bull, beliebige Länge, Vorlagen z. B. D18→D9, D12→D6→D3). Statistik: Trefferquote pro Doppel fließt in die Doppel-Heatmap und Doppelquote-Übersicht (als Trainingswert getrennt von Match-Doppelquote).
 
 ## Phase E – Trainingsqualität
 - **E1 F04a:** Alle 300 Level mit dem Bot-Modell auf Ø A(n) simulieren (2 000×) und die Schwellen auf P(1 Stern) 50–65 % setzen, Boss 35–50 %. QA-Report dazu. Bestehende Sterne der Nutzer bleiben gültig.

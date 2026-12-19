@@ -51,6 +51,8 @@ let URL;
   const after = +(await p.textContent('.x01 .rest'));
   ok('Dart-Diktat „triple zwanzig doppel sechzehn daneben“', after === r || after === r - 60 - 32 || r - 92 <= 1, `vorher ${r}, nachher ${after}`);
   const slots = await p.locator('.dart-slot:not(.empty)').count();
+  // Checkout-Training fragt am Aufnahme-Ende nach Doppel-Darts, wenn ein Fehlwurf bei checkbarem Rest dabei war (QA Phase B)
+  if (await p.locator('.dbl-row .dq:visible').count()) { await p.locator('.dbl-row .dq:visible').first().click(); await p.waitForTimeout(200); }
   ok('3 Darts erkannt (Visit abgeschlossen)', (await p.evaluate(() => JSON.parse(localStorage.getItem('oche.v1.game')).events.length)) === 3);
   ok('keine Fehler 2', errs.length === 0, errs.join('|'));
   console.log(res.join('\n')); await b.close();

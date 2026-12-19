@@ -106,25 +106,38 @@ TYPES.checkout = {
   apply(st, ev, c) {
     if (ev.k !== 'dart' || st.i >= st.starts.length) return;
     const seg = ev.seg, pre = st.rem;
-    if (st.vd === 0) { st.vStart = pre; st.cur = []; if (CHECKOUTS[pre]) st.log.coC++; }
+    if (st.vd === 0) { st.vStart = pre; st.cur = []; st.curChk = []; if (CHECKOUTS[pre]) st.log.coC++; }
+    if (!st.curChk) st.curChk = [];
     st.cur.push(seg); st.vd++; st.used++; st.log.darts++;
-    const tgt = dblTarget(pre);
-    if (tgt) { st.log.coD++; st.log.dbl.push([tgt, seg === tgt]); }
+    // Doppel-Versuche wie im x01-Leg: Treffer sofort, Fehlwürfe mit checkbarem Rest erst am Ende der Aufnahme
+    // nach der Antwort ev.dd (fehlt sie: alter Spielstand → alle wie bisher); ev.nd → nicht erfasst.
+    const tgt = dblTarget(pre), hit = !!tgt && seg === tgt, nd = !!ev.nd;
+    st.curChk.push(tgt && !hit ? tgt : null);
+    if (hit && !nd) { st.log.coD++; st.log.dbl.push([tgt, true]); }
+    const take = () => {
+      const cand = st.curChk.filter(Boolean);
+      const n = nd ? 0 : ev.dd == null ? cand.length : clamp(ev.dd | 0, 0, cand.length);
+      for (const t of cand.slice(cand.length - n)) { st.log.coD++; st.log.dbl.push([t, false]); }
+      st.curChk = [];
+    };
     const nr = pre - segVal(seg);
     if (nr === 0 && isDbl(seg)) {
-      st.log.coL++; st.log.fin.push(st.vStart);
+      take();
+      if (nd) st.log.coU++; else st.log.coL++;
+      st.log.fin.push(st.vStart);
       st.last = { g: st.cur, co: true }; st.vd = 0;
       coFinishTarget(st, true, c);
       return;
     }
     if (nr < 0 || nr <= 1) {                       // Bust: Rest zurück, Rest-Darts der Aufnahme verfallen
+      take();
       st.rem = st.vStart; st.used += 3 - st.vd;
       st.last = { g: st.cur, b: true }; st.vd = 0;
     } else {
       st.rem = nr;
-      if (st.vd === 3) { st.last = { g: st.cur }; st.vd = 0; }
+      if (st.vd === 3) { take(); st.last = { g: st.cur }; st.vd = 0; }
     }
-    if (st.used >= c.params.dartsEach) { st.vd = 0; coFinishTarget(st, false, c); }
+    if (st.used >= c.params.dartsEach) { if (st.curChk.length) take(); st.vd = 0; coFinishTarget(st, false, c); }
   },
   done: st => st.i >= st.starts.length,
   metric: (st, c) => c.params.ladder ? st.res.filter(r => r.ok).reduce((m, r) => Math.max(m, r.start), 0) : st.res.filter(r => r.ok).length
@@ -232,13 +245,13 @@ const coDartOptions = (pre, o = {}) => [1, 2, 3].filter(cd => dblMaxFor({ ...o, 
 /* Dart-für-Dart: Vorschau, was der nächste Dart auslöst (für die Doppel-Frage VOR dem Eintragen) */
 function x01DartPreview(st, seg, c) {
   const dOut = c.params.doubleOut !== false, pre = st.rem;
-  const tgt = dOut && st.opened ? dblTarget(pre) : null;
-  let val = segVal(seg), op = st.opened;
+  const tgt = dOut && st.opened !== false ? dblTarget(pre) : null;   // Checkout-Training: kein opened → offen
+  let val = segVal(seg), op = st.opened !== false;
   if (!op) { if (isDbl(seg)) op = true; else val = 0; }
   const nr = pre - val;
   const co = nr === 0 && (isDbl(seg) || !dOut);
   const bust = !co && (nr < 0 || (dOut && nr <= 1));
-  const ends = co || bust || st.vd + 1 >= 3;
+  const ends = co || bust || st.vd + 1 >= 3 || (c.type === 'checkout' && st.used + 1 >= c.params.dartsEach);
   const hit = !!tgt && co && seg === tgt;
   const darts = (st.vd ? st.cur.map((g, i) => ({ g, t: st.curChk[i] })) : []).concat([{ g: seg, t: tgt && !hit ? tgt : null }]);
   const cand = darts.filter(d => d.t);

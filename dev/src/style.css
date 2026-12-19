@@ -826,6 +826,7 @@ textarea{ min-height:120px; resize:vertical; font-family:ui-monospace, Menlo, mo
   .mentry .eyebrow{ display:none; }
   .mzone .rest, .mzone.dart .rest{ font-size:44px; }
   .dart-slot{ height:38px; }
+  .mzone.dart .dart-slot{ height:32px; }            /* Platz für die 44-px-Tippfläche des Rest-Knopfs */
   .mzone .co-chips{ min-height:28px; }
   .mzone .co-chips span{ height:28px; }
 }
@@ -856,6 +857,7 @@ textarea{ min-height:120px; resize:vertical; font-family:ui-monospace, Menlo, mo
 button.rest, button.pr{ color:inherit; background:none; border:0; padding:0 6px; border-radius:var(--r-md); cursor:pointer; font-family:var(--f-display); }
 button.rest:focus-visible, button.pr:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
 .pcard .pr{ text-align:left; padding:0; align-self:flex-start; min-height:44px; min-width:44px; }
+button.rest{ min-height:44px; min-width:44px; }   /* kleine Höhen (360×640, 3+ Spieler): Tippfläche bleibt ≥ 44 px */
 .pcard:not(.big) .pr{ margin:-9px 0; }   /* Tippfläche 44 px, ohne die kompakte Karte höher zu machen */
 .rest-wrap{ position:relative; display:flex; justify-content:center; }
 

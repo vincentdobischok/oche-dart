@@ -416,8 +416,8 @@ const MOCKS = () => {
 
   /* ---------- F01 Stufe 2: eigene Aufnahmen (Mock MediaRecorder) ---------- */
   {
-    const { ctx, p } = await newPage();
-    ok('Aufnahmen: ohne Artifact verfügbar', await p.evaluate(() => T.REC.on) === true);
+    const { ctx, p } = await newPage({}, null, PWA);   // Aufnahme-Code steckt nur in der PWA-Variante
+    ok('Aufnahmen: in der PWA verfügbar', await p.evaluate(() => T.REC.on) === true);
     await setSet(p, { caller: 'score' });
     await act(p, 'nav', 'settings'); await wait(p, 300);
     await act(p, 'rec.open'); await wait(p, 300);

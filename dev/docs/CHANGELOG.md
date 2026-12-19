@@ -102,3 +102,14 @@ Geprüft: Checkout-Hilfe für alle Reste 2–170 × 1/2/3 Darts (Bull normal/ver
 **Kleine Höhen**: Bei 2 Spielern steht „Jetzt wirft“ nur noch als Badge auf der Karte; unter 760 px Höhe entfallen die „Letzte“-Chips im Duo und bei Dart für Dart; Wert-Einblendung unter 700 px kleiner; Rest-Knopf der kompakten Karten hat 44 px Tippfläche ohne die Karte zu vergrößern. Aufnahmeliste schneidet keine Zeile mehr an (unterschiedlich hohe Zeilen werden aufsummiert).
 
 **Bekannte Grenzen**: Bei „Nur Checkout“ werden Doppel-Darts nur in Checkout-Aufnahmen erfasst – die Doppelquote dieser Zeit ist daher zu hoch und die Statistik zeigt bewusst die Chancen-Quote. Bei „Aus“ wird die Dartzahl eines Checkouts weiter gefragt, wenn sie mehrdeutig ist (sonst stimmt der Schnitt nicht).
+
+## QA Phase B
+
+Geprüft: Doppel-Abfrage in Summe und Dart für Dart (Rest 40 mit bewusstem S20, Reload während der Abfrage, Undo danach), Modi Genau/Nur Checkout/Aus, Checkout-Training, Layout 360×640, 390×844, 768×1024, quer 844×390 in beiden Themes, Artifact-Build auf Mikrofon-/Download-Code.
+
+**Behoben**
+- Checkout-Training: Jeder Dart bei checkbarem Rest zählte automatisch als Doppelversuch (Rest 40, bewusst S20 → Fehlversuch auf D20) und die Einstellung „Doppelquote erfassen“ wurde ignoriert. Jetzt dieselbe Inline-Abfrage wie im Leg (nur wenn mehrdeutig, Treffer zählt sofort), inkl. Reload/Undo und „Nur Checkout“/„Aus“. Alte Spielstände ohne Antwort zählen wie bisher.
+- Artifact: Code für eigene Ansagen (Mikrofon, MediaRecorder) wird nur noch in die PWA gebaut (`/*<pwa>*/`-Marker), vorher nur zur Laufzeit abgeschaltet.
+- 360×640: Rest-Knopf (Großanzeige) bei 3+ Spielern und im Finish unter 44 px Tippfläche.
+
+**Tests**: `dev/test/qa_phase_b.js`.

@@ -161,7 +161,10 @@ async function sayParts(parts) {
 
 /* ---------- Eigene Aufnahmen (nur PWA): IndexedDB „oche-calls“, Store „calls“, Key = Ansage ---------- */
 const REC = { keys: new Set(), on: false, db: null, cur: '180', busy: false, mr: null, stream: null, timer: null, audio: null, src: null };
-const recSupported = () => !IS_ARTIFACT && !!(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') && typeof window.MediaRecorder === 'function' && !!window.indexedDB;
+let recSupported = () => false;   // Artifact: kein Mikrofon (Code dafür nur in der PWA-Variante)
+/*<pwa>*/
+recSupported = () => !IS_ARTIFACT && !!(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') && typeof window.MediaRecorder === 'function' && !!window.indexedDB;
+/*</pwa>*/
 /* Reihenfolge des Assistenten: häufige Scores zuerst, dann Sondertexte, dann alle übrigen Zahlen */
 const CALL_IDS = (() => {
   const first = [180, 140, 100, 60, 45, 41, 26, 85, 81, 121, 0].map(String).concat(['gameshot', 'bust', 'need']);
@@ -227,6 +230,7 @@ async function playClip(id) {
     });
   } catch (e) { return false; }
 }
+/*<pwa>*/
 function recMime() {
   const MR = window.MediaRecorder;
   for (const m of ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus']) {
@@ -259,6 +263,7 @@ async function recToggle() {
   } catch (e) { toast(esc(t('rec.denied'))); }
   finally { REC.busy = false; recRender(); }
 }
+/*</pwa>*/
 function recStop() { clearTimeout(REC.timer); if (REC.mr && REC.mr.state !== 'inactive') { try { REC.mr.stop(); } catch (e) { /* egal */ } } }
 function recNextMissing(from) {
   const i = CALL_IDS.indexOf(from);
@@ -325,7 +330,7 @@ function recImport() {
 }
 const AUDIO_ACT = {
   'rec.open': () => openRecSheet(),
-  'rec.toggle': () => recToggle(),
+  'rec.toggle': () => { if (REC.on && typeof recToggle === 'function') recToggle(); },
   'rec.play': () => { if (REC.keys.has(REC.cur)) { audioUnlock(); playClip(REC.cur); } },
   'rec.del': async () => { const id = REC.cur; try { await recDel(id); toast(esc(t('rec.deleted', { what: callLabel(id) }))); } catch (e) { toast(esc(t('rec.fail'))); } recRender(); },
   'rec.next': () => { REC.cur = recNextMissing(REC.cur) || CALL_IDS[(CALL_IDS.indexOf(REC.cur) + 1) % CALL_IDS.length]; recRender(); },

@@ -794,7 +794,7 @@ function restoreAsk(o) {
   const ev = evs[0];
   delete ev.dd; delete ev.nd; delete ev.cd;
   const a = active(G.st, G.cfg);
-  if (a.c.type !== 'leg' || a.st.checked || isDone(G.st, G.cfg)) return;
+  if ((a.c.type !== 'leg' && a.c.type !== 'checkout') || a.st.checked || isDone(G.st, G.cfg)) return;
   if (isMatch() && G.cfg.players[G.st.cur].k === 'bot') return;
   if (ev.k === 'visit' && a.st.vd > 0) return;
   const { ev: e2, q } = planDbl(ev);
@@ -830,6 +830,8 @@ function dartToken(tok, prevMult) {
     if (isMatch() && (G.ui.hold || G.cfg.players[G.st.cur].k === 'bot')) return Promise.resolve(false);
     return runPlan({ k: 'dart', seg: tok }, { prevMult });
   }
+  // Checkout-Training: Doppel-Abfrage wie im Leg (Rest 40, bewusst S20 → kein Doppelversuch)
+  if (a.c.type === 'checkout' && !isDone(G.st, G.cfg)) return runPlan({ k: 'dart', seg: tok }, { prevMult });
   dispatch({ k: 'dart', seg: tok });
   return Promise.resolve(true);
 }

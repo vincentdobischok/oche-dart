@@ -15,7 +15,8 @@ const FRESH = {v:1,updatedAt:1,profile:{name:'',xp:0,settings:{dailyGoal:150,def
     if (a === 'g.chip' && !(await p.locator(sel + ':visible').count())) { for (const d of String(arg)) await act('g.digit', d); await act('g.ok'); return; }
     await p.locator(sel + ':visible').first().click(); await wait();
   };
-  const dart = async (m, n) => { if (m !== 'S') await act('g.mult', m); await act('g.num', String(n)); };
+  // Checkout-Stufen fragen am Aufnahme-Ende nach Doppel-Darts (QA Phase B): mit dem kleinsten Wert beantworten
+  const dart = async (m, n) => { if (m !== 'S') await act('g.mult', m); await act('g.num', String(n)); if (await p.locator('.dbl-row .dq:visible').count()) { await p.locator('.dbl-row .dq:visible').first().click(); await wait(); } };
   const state = () => p.evaluate(() => JSON.parse(localStorage.getItem('oche.v1')));
   const setState = async (s, game = null) => { await p.evaluate(([s, g]) => { localStorage.setItem('oche.v1', s); if (g == null) localStorage.removeItem('oche.v1.game'); else localStorage.setItem('oche.v1.game', g); }, [typeof s === 'string' ? s : JSON.stringify(s), game]); await p.reload(); await wait(500); };
   const withPassed = n => { const s = JSON.parse(JSON.stringify(FRESH)); s.updatedAt = Date.now(); for (let i=1;i<n;i++) s.levels[i]={passed:true,stars:1,attempts:1,fs:0}; return s; };

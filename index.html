@@ -897,6 +897,7 @@ textarea{ min-height:120px; resize:vertical; font-family:ui-monospace, Menlo, mo
   .mentry .eyebrow{ display:none; }
   .mzone .rest, .mzone.dart .rest{ font-size:44px; }
   .dart-slot{ height:38px; }
+  .mzone.dart .dart-slot{ height:32px; }            /* Platz für die 44-px-Tippfläche des Rest-Knopfs */
   .mzone .co-chips{ min-height:28px; }
   .mzone .co-chips span{ height:28px; }
 }
@@ -927,6 +928,7 @@ textarea{ min-height:120px; resize:vertical; font-family:ui-monospace, Menlo, mo
 button.rest, button.pr{ color:inherit; background:none; border:0; padding:0 6px; border-radius:var(--r-md); cursor:pointer; font-family:var(--f-display); }
 button.rest:focus-visible, button.pr:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
 .pcard .pr{ text-align:left; padding:0; align-self:flex-start; min-height:44px; min-width:44px; }
+button.rest{ min-height:44px; min-width:44px; }   /* kleine Höhen (360×640, 3+ Spieler): Tippfläche bleibt ≥ 44 px */
 .pcard:not(.big) .pr{ margin:-9px 0; }   /* Tippfläche 44 px, ohne die kompakte Karte höher zu machen */
 .rest-wrap{ position:relative; display:flex; justify-content:center; }
 
@@ -1245,7 +1247,7 @@ button.rest:focus-visible, button.pr:focus-visible{ outline:2px solid var(--bras
 <script>
 {
 'use strict';
-const APP_BUILD = 'a55bad1a1e';
+const APP_BUILD = 'a6dfab339a';
 /* ===== Daten: 300 Level (aus levels.json) ===== */
 const LEVELS = [
 {"n":1,"type":"score_total","title":"26 Punkte mit 3 Darts","desc":"Eine Aufnahme (3 Darts) auf die 20: mind. 26 Punkte.","params":{"visits":1,"input":"visit"},"pass":{"metric":"sum","op":">=","stars":[26,31,36]}},
@@ -2707,25 +2709,38 @@ TYPES.checkout = {
   apply(st, ev, c) {
     if (ev.k !== 'dart' || st.i >= st.starts.length) return;
     const seg = ev.seg, pre = st.rem;
-    if (st.vd === 0) { st.vStart = pre; st.cur = []; if (CHECKOUTS[pre]) st.log.coC++; }
+    if (st.vd === 0) { st.vStart = pre; st.cur = []; st.curChk = []; if (CHECKOUTS[pre]) st.log.coC++; }
+    if (!st.curChk) st.curChk = [];
     st.cur.push(seg); st.vd++; st.used++; st.log.darts++;
-    const tgt = dblTarget(pre);
-    if (tgt) { st.log.coD++; st.log.dbl.push([tgt, seg === tgt]); }
+    // Doppel-Versuche wie im x01-Leg: Treffer sofort, Fehlwürfe mit checkbarem Rest erst am Ende der Aufnahme
+    // nach der Antwort ev.dd (fehlt sie: alter Spielstand → alle wie bisher); ev.nd → nicht erfasst.
+    const tgt = dblTarget(pre), hit = !!tgt && seg === tgt, nd = !!ev.nd;
+    st.curChk.push(tgt && !hit ? tgt : null);
+    if (hit && !nd) { st.log.coD++; st.log.dbl.push([tgt, true]); }
+    const take = () => {
+      const cand = st.curChk.filter(Boolean);
+      const n = nd ? 0 : ev.dd == null ? cand.length : clamp(ev.dd | 0, 0, cand.length);
+      for (const t of cand.slice(cand.length - n)) { st.log.coD++; st.log.dbl.push([t, false]); }
+      st.curChk = [];
+    };
     const nr = pre - segVal(seg);
     if (nr === 0 && isDbl(seg)) {
-      st.log.coL++; st.log.fin.push(st.vStart);
+      take();
+      if (nd) st.log.coU++; else st.log.coL++;
+      st.log.fin.push(st.vStart);
       st.last = { g: st.cur, co: true }; st.vd = 0;
       coFinishTarget(st, true, c);
       return;
     }
     if (nr < 0 || nr <= 1) {                       // Bust: Rest zurück, Rest-Darts der Aufnahme verfallen
+      take();
       st.rem = st.vStart; st.used += 3 - st.vd;
       st.last = { g: st.cur, b: true }; st.vd = 0;
     } else {
       st.rem = nr;
-      if (st.vd === 3) { st.last = { g: st.cur }; st.vd = 0; }
+      if (st.vd === 3) { take(); st.last = { g: st.cur }; st.vd = 0; }
     }
-    if (st.used >= c.params.dartsEach) { st.vd = 0; coFinishTarget(st, false, c); }
+    if (st.used >= c.params.dartsEach) { if (st.curChk.length) take(); st.vd = 0; coFinishTarget(st, false, c); }
   },
   done: st => st.i >= st.starts.length,
   metric: (st, c) => c.params.ladder ? st.res.filter(r => r.ok).reduce((m, r) => Math.max(m, r.start), 0) : st.res.filter(r => r.ok).length
@@ -2833,13 +2848,13 @@ const coDartOptions = (pre, o = {}) => [1, 2, 3].filter(cd => dblMaxFor({ ...o, 
 /* Dart-für-Dart: Vorschau, was der nächste Dart auslöst (für die Doppel-Frage VOR dem Eintragen) */
 function x01DartPreview(st, seg, c) {
   const dOut = c.params.doubleOut !== false, pre = st.rem;
-  const tgt = dOut && st.opened ? dblTarget(pre) : null;
-  let val = segVal(seg), op = st.opened;
+  const tgt = dOut && st.opened !== false ? dblTarget(pre) : null;   // Checkout-Training: kein opened → offen
+  let val = segVal(seg), op = st.opened !== false;
   if (!op) { if (isDbl(seg)) op = true; else val = 0; }
   const nr = pre - val;
   const co = nr === 0 && (isDbl(seg) || !dOut);
   const bust = !co && (nr < 0 || (dOut && nr <= 1));
-  const ends = co || bust || st.vd + 1 >= 3;
+  const ends = co || bust || st.vd + 1 >= 3 || (c.type === 'checkout' && st.used + 1 >= c.params.dartsEach);
   const hit = !!tgt && co && seg === tgt;
   const darts = (st.vd ? st.cur.map((g, i) => ({ g, t: st.curChk[i] })) : []).concat([{ g: seg, t: tgt && !hit ? tgt : null }]);
   const cand = darts.filter(d => d.t);
@@ -4634,7 +4649,7 @@ function restoreAsk(o) {
   const ev = evs[0];
   delete ev.dd; delete ev.nd; delete ev.cd;
   const a = active(G.st, G.cfg);
-  if (a.c.type !== 'leg' || a.st.checked || isDone(G.st, G.cfg)) return;
+  if ((a.c.type !== 'leg' && a.c.type !== 'checkout') || a.st.checked || isDone(G.st, G.cfg)) return;
   if (isMatch() && G.cfg.players[G.st.cur].k === 'bot') return;
   if (ev.k === 'visit' && a.st.vd > 0) return;
   const { ev: e2, q } = planDbl(ev);
@@ -4670,6 +4685,8 @@ function dartToken(tok, prevMult) {
     if (isMatch() && (G.ui.hold || G.cfg.players[G.st.cur].k === 'bot')) return Promise.resolve(false);
     return runPlan({ k: 'dart', seg: tok }, { prevMult });
   }
+  // Checkout-Training: Doppel-Abfrage wie im Leg (Rest 40, bewusst S20 → kein Doppelversuch)
+  if (a.c.type === 'checkout' && !isDone(G.st, G.cfg)) return runPlan({ k: 'dart', seg: tok }, { prevMult });
   dispatch({ k: 'dart', seg: tok });
   return Promise.resolve(true);
 }
@@ -6136,7 +6153,10 @@ async function sayParts(parts) {
 
 /* ---------- Eigene Aufnahmen (nur PWA): IndexedDB „oche-calls“, Store „calls“, Key = Ansage ---------- */
 const REC = { keys: new Set(), on: false, db: null, cur: '180', busy: false, mr: null, stream: null, timer: null, audio: null, src: null };
-const recSupported = () => !IS_ARTIFACT && !!(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') && typeof window.MediaRecorder === 'function' && !!window.indexedDB;
+let recSupported = () => false;   // Artifact: kein Mikrofon (Code dafür nur in der PWA-Variante)
+
+recSupported = () => !IS_ARTIFACT && !!(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') && typeof window.MediaRecorder === 'function' && !!window.indexedDB;
+
 /* Reihenfolge des Assistenten: häufige Scores zuerst, dann Sondertexte, dann alle übrigen Zahlen */
 const CALL_IDS = (() => {
   const first = [180, 140, 100, 60, 45, 41, 26, 85, 81, 121, 0].map(String).concat(['gameshot', 'bust', 'need']);
@@ -6202,6 +6222,7 @@ async function playClip(id) {
     });
   } catch (e) { return false; }
 }
+
 function recMime() {
   const MR = window.MediaRecorder;
   for (const m of ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus']) {
@@ -6234,6 +6255,7 @@ async function recToggle() {
   } catch (e) { toast(esc(t('rec.denied'))); }
   finally { REC.busy = false; recRender(); }
 }
+
 function recStop() { clearTimeout(REC.timer); if (REC.mr && REC.mr.state !== 'inactive') { try { REC.mr.stop(); } catch (e) { /* egal */ } } }
 function recNextMissing(from) {
   const i = CALL_IDS.indexOf(from);
@@ -6300,7 +6322,7 @@ function recImport() {
 }
 const AUDIO_ACT = {
   'rec.open': () => openRecSheet(),
-  'rec.toggle': () => recToggle(),
+  'rec.toggle': () => { if (REC.on && typeof recToggle === 'function') recToggle(); },
   'rec.play': () => { if (REC.keys.has(REC.cur)) { audioUnlock(); playClip(REC.cur); } },
   'rec.del': async () => { const id = REC.cur; try { await recDel(id); toast(esc(t('rec.deleted', { what: callLabel(id) }))); } catch (e) { toast(esc(t('rec.fail'))); } recRender(); },
   'rec.next': () => { REC.cur = recNextMissing(REC.cur) || CALL_IDS[(CALL_IDS.indexOf(REC.cur) + 1) % CALL_IDS.length]; recRender(); },
