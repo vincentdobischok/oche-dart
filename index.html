@@ -1650,7 +1650,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 .p-strip .pcard.out .pr{ text-decoration:line-through; }
 .pstrip.solo{ grid-template-columns:1fr; }
 .pstrip.solo .pcard{ flex-direction:row; align-items:baseline; justify-content:space-between; gap:12px; }
-.pzone{ flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:var(--s2) var(--s4); position:relative; z-index:1; overflow:hidden; }
+.pzone{ flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:safe center; gap:8px; padding:var(--s2) var(--s4); position:relative; z-index:1; overflow:hidden; }
 .pzone .now-throw b{ color:var(--chalk); }
 .p-target{ display:flex; flex-direction:column; align-items:center; gap:2px; text-align:center; max-width:100%; }
 .p-target .eyebrow{ color:var(--mc); }
@@ -1727,6 +1727,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
   .p-row2 .key{ height:44px; }
   .rt-chips span{ font-size:24px; padding:2px 10px; }
   .pzone{ gap:4px; }
+  .pzone:not(.bot) .now-throw{ display:none; }          /* aktive Karte ist hervorgehoben */
   .pzone .botzone .mini-board{ width:110px; height:110px; }
 }
 @media (orientation: landscape) and (max-height: 500px){
@@ -1749,6 +1750,8 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 .p-tbl .nm-t{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .p-tbl .mt-nm svg, .p-tbl .mt-nm i{ flex:none; }
 .p-tbl td:nth-child(2){ overflow:hidden; text-overflow:ellipsis; }
+/* Phase D: Modus-Chips auf breiten Screens umbrechen statt scrollen */
+@media (min-width: 700px){ .gm-row{ flex-wrap:wrap; overflow-x:visible; margin:0; padding:2px 0 4px; } }
 
 </style>
 </head>
@@ -1819,7 +1822,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 <script>
 {
 'use strict';
-const APP_BUILD = '272e4878c3';
+const APP_BUILD = 'd17e0ca6a0';
 /* ===== Daten: 300 Level (aus levels.json) ===== */
 const LEVELS = [
 {"n":1,"type":"score_total","title":"26 Punkte mit 3 Darts","desc":"Eine Aufnahme (3 Darts) auf die 20: mind. 26 Punkte.","params":{"visits":1,"input":"visit"},"pass":{"metric":"sum","op":">=","stars":[26,31,36]}},
