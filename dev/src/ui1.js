@@ -662,8 +662,8 @@ AFTER.settings = () => {
 };
 function skipTo(start) {
   start = +start;
-  const now = Date.now();
+  const now = Date.now(), a = Math.min(currentLevel(), start - 1);
   for (let n = 1; n < start; n++) if (!isPassed(n)) S.levels[n] = { ...(S.levels[n] || { stars: 0, best: null, attempts: 0, fs: 0 }), passed: true, skipped: true, passedAt: now };
   commit();
-  toast(`Level 1–${start - 1} übersprungen. Sterne kannst du jederzeit nachholen.`);
+  toast(esc(t(a === start - 1 ? 'skip.done1' : 'skip.done', { a, b: start - 1 })));
 }

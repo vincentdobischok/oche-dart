@@ -254,3 +254,16 @@ Alle neuen Modi laufen über einen gemeinsamen Spieltyp `party` (`dev/src/modes.
 - Optik: Text im Wochenreport-Knopf links, mehr Luft in den Knöpfen der Level-Karte.
 
 **Tests:** neue Suite `dev/test/phase_e.js`. Angepasst wegen gewollter Änderungen: `levels.js`, `full.js`, `qa/flow.js` (neue Schwellen, neuer Einstufungstest), `phase_c.js` (News-Anzahl, Meister-Abschnitt im Pfad, Demo-Daten), `phase_d.js` (Rekord je Regel), `qa_phase_d.js` (Bust = 3 Darts).
+
+## QA Phase E
+
+Geprüft: Update echter Stände (Phase B und Build der Phase D, dort je ein Level, Boss und Einstufungstest angefangen): Sterne, XP, Rekorde, Verlauf und laufendes Spiel identisch. 42 Level (inkl. Bosse, 241, 300 → 310, ab 581) mit eigener Board-Simulation nur aus den Leveltexten nachgerechnet; Texte aller 3 000 Level passen zu Schwellen und Dart-Limits.
+
+**Behoben**
+- Laufendes Level nach dem Update: Es wird mit den Schwellen, Zahlen und Dart-Limits beendet, mit denen es begonnen wurde. Vorher wurden die Eingaben auf die neuen Checkout-Zahlen bzw. das neue Dart-Limit nachgespielt (falscher Rest, sofortiges Ende, doppelt gezählte Legs).
+- „Letzte Eingabe korrigieren“: Partie, Sterne, XP und Rekorde kommen über den Cloud-Abgleich nicht mehr zurück (vorher nach Neuladen innerhalb von 2 Sekunden oder ohne Netz). Hat ein anderes Gerät inzwischen weitergespielt, wird nur die Partie aus dem Verlauf entfernt.
+- „Letzte Eingabe korrigieren“ verwirft keine Partien mehr, die während des Spiels aus einem anderen Tab oder bei offenem Ergebnis aus der Cloud dazukamen.
+- Einstufungstest beim Zusammenführen: Der neuere Test gilt, nicht der des zuletzt gespeicherten Geräts.
+- Angebot „Zu leicht?“ sagt, dass der Boss mit übersprungen wird. Der Hinweis danach nennt nur die wirklich übersprungenen Level.
+- 360×640: Summen-Zahl lag auf der Aufgaben-Karte; Zahl und Aufnahmen stehen dort nebeneinander. Mehr Rand im Knopf der Brücken-Karte.
+- Neuer Regressionstest `dev/test/qa_phase_e.js`.

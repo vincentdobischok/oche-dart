@@ -28,18 +28,40 @@ function startGame(cfg) {
   go('game');
 }
 /* Konfiguration eines gespeicherten Spiels aus vertrauenswürdigen Quellen neu aufbauen (Level-Tabelle, freeCfg) */
-function cleanGameCfg(c) {
-  const r = cleanGameCfg0(c);
+function cleanGameCfg(c, begun = false) {
+  const r = cleanGameCfg0(c, begun);
   if (r && r.src === 'free' && isObj(c.br)) r.br = cleanBridge(c.br, r);
   return r;
 }
-function cleanGameCfg0(c) {
+/* Angefangenes Level aus einer Version mit anderen Schwellen: wie begonnen zu Ende spielen. Sonst würden die Eingaben auf andere
+   Checkout-Zahlen, Doppel oder Dart-Limits nachgespielt. Nur geprüfte Zahlen übernehmen; passt etwas nicht, gilt die Tabelle (null). */
+const LV_NUM = { visits: [1, 20], darts: [1, 200], min: [0, 180], run: [1, 20], maxVisits: [1, 40], dartsEach: [3, 30], start: [2, 1001], maxDarts: [3, 200] };
+function begunLevel(c, cur) {
+  const part = (x, y, type) => {
+    if (!isObj(x) || !isObj(x.params) || !isObj(x.pass) || x.type !== type) return null;
+    const p = { ...y.params }, X = x.params;
+    if (y.params.stages) {
+      if (!Array.isArray(X.stages) || X.stages.length !== y.params.stages.length) return null;
+      p.stages = X.stages.map((s, i) => part(s, y.params.stages[i], y.params.stages[i].type));
+      if (p.stages.some(s => !s)) return null;
+    }
+    for (const k in LV_NUM) if (k in p) { if (!Number.isInteger(X[k]) || X[k] < LV_NUM[k][0] || X[k] > LV_NUM[k][1]) return null; p[k] = X[k]; }
+    const list = (k, ok) => { if (!(k in p)) return true; if (!Array.isArray(X[k]) || !X[k].length || X[k].length > 21 || !X[k].every(ok)) return false; p[k] = X[k].slice(); return true; };
+    if (!list('starts', v => Number.isInteger(v) && !!CHECKOUTS[v]) || !list('doubles', v => ALL_DOUBLES.includes(v))) return null;
+    const s = x.pass.stars, min = y.pass.op === '<=';
+    if (x.pass.op !== y.pass.op || x.pass.metric !== y.pass.metric || !Array.isArray(s) || s.length !== 3 || !s.every(v => Number.isInteger(v) && v > 0) || (min ? s[0] < s[1] || s[1] < s[2] : s[0] > s[1] || s[1] > s[2])) return null;
+    const txt = (v, d) => str(v, 200).replace(/[<>&]/g, '') || d;
+    return { ...y, title: txt(x.title, y.title), ...(y.desc != null ? { desc: txt(x.desc, y.desc) } : {}), params: p, pass: { ...y.pass, stars: s.slice() } };
+  };
+  return part(c, cur, cur.type);
+}
+function cleanGameCfg0(c, begun) {
   if (!isObj(c)) return null;
   if (c.type === 'match') return cleanMatchCfg(c);
   if (c.type === 'party') return cleanPartyCfg(c);
   if (c.src === 'level') {
     const n = c.n;
-    return Number.isInteger(n) && n >= 1 && n <= LEVEL_MAX ? levelCfg(n) : null;
+    return Number.isInteger(n) && n >= 1 && n <= LEVEL_MAX ? (begun && begunLevel(c, levelCfg(n))) || levelCfg(n) : null;
   }
   if (c.src !== 'free' || typeof c.mode !== 'string' || !Object.prototype.hasOwnProperty.call(FREE_META, c.mode)) return null;
   const P = isObj(c.params) ? c.params : {};
@@ -64,7 +86,7 @@ let restoreFailed = false;
 function restoreGame(snap) {
   if (!isObj(snap) || !Array.isArray(snap.events)) { restoreFailed = snap != null; return false; }
   if (snap.ver != null && snap.ver !== GAME_VER) { restoreFailed = true; return false; }
-  const cfg = cleanGameCfg(snap.cfg);
+  const cfg = cleanGameCfg(snap.cfg, snap.events.length > 0);
   if (!cfg || !TYPES[cfg.type]) { restoreFailed = true; return false; }
   try {
     G = { cfg, events: cleanEvents(snap.events), ui: newUi(snap.mode === 'dart' || snap.mode === 'visit' ? snap.mode : null), t0: num(snap.t0, Date.now()), finishing: null };
@@ -367,7 +389,7 @@ function zoneVisit(as, ac, kind) {
       const cls = thr == null ? 'neutral' : s >= thr ? 'ok' : 'bad';
       return `<li class="${cls}"><span class="num">${s}</span>${icon(cls === 'bad' ? 'close' : 'check')}</li>`;
     }).join('') + `<li class="now"><span class="num">${G.ui.entry || '–'}</span><span class="lbl">jetzt</span></li>`;
-    return `<div class="visit">${entryHtml()}<ol class="tally" aria-label="Bisherige Aufnahmen">${tally}</ol>
+    return `<div class="visit sumv ${G.ui.err ? 'err' : ''}">${entryHtml()}<ol class="tally" aria-label="Bisherige Aufnahmen">${tally}</ol>
       ${G.ui.err ? `<div class="hint bad">${esc(G.ui.err)}</div>` : `<div class="hint">${icon('info')}Summe der Aufnahme eintippen oder Schnelltaste</div>`}</div>`;
   }
   const pend = as.pend;
@@ -932,6 +954,8 @@ function finishGame(aborted) {
   if (G.cfg.type === 'match' || G.cfg.type === 'party') clearBotTimers();
   const c = G.cfg, st = G.st, log = st.log;
   if (aborted && (G.events.length === 0 || ((c.type === 'match' || c.type === 'party') && log.darts === 0 && !st.hist.length))) { clearGame(); G = null; go(c.src === 'level' ? 'path' : 'train'); return; }
+  // Stand aus einem anderen Tab vor der Sicherung einmischen, sonst ginge er bei „Letzte Eingabe korrigieren“ verloren
+  if (otherTab) { S = mergeStates(S, otherTab); otherTab = null; }
   const snapshot = JSON.stringify(S);
   const value = aborted ? null : metricOf(st, c);
   const now = Date.now();
@@ -1013,6 +1037,7 @@ function finishGame(aborted) {
   }
   R.tips = pickTips(c, R, sess);
   commit();
+  R.undo = [sess.id, S.updatedAt];
   const si = streakInfo();
   const tmp = { newRecords: [] };
   setRecord(tmp, 'longestStreak', si.best);
@@ -1147,7 +1172,10 @@ function resultFix() {
   const R = RES;
   if (!R || !R.game) return;
   const ladGain = R.ladUp ? [S.profile.lad, S.profile.ladTs] : null;
+  const at = S.updatedAt;
   S = migrate(JSON.parse(R.snapshot));
+  // Zurückgenommene Partie merken: Cloud-Stand und andere Tabs dürfen sie beim Zusammenführen nicht zurückholen
+  if (R.undo) S.undone = S.undone.concat([R.undo], at !== R.undo[1] ? [[R.undo[0], at]] : []).slice(-UNDONE_KEEP);
   if (ladGain) S.profile.ladU = ladGain;   // zurückgenommene Stufe: der Cloud-Stand darf genau diesen Gewinn nicht zurückbringen
   commit();
   for (const [k, raw] of (R.profUndo || [])) { try { if (raw == null) localStorage.removeItem(k); else localStorage.setItem(k, raw); } catch (e) { /* bleibt */ } }

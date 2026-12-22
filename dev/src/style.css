@@ -1715,3 +1715,15 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 .rerate .btn{ padding:0 10px; }
 .st-note{ font-size:13px; margin:8px 0 0; }
 .hero-card .hero-acts .btn{ padding:0 6px; gap:8px; font-size:17px; }
+.bridge-card .btn.small{ padding:0 14px; }
+/* Summen-Eingabe auf sehr niedrigen Screens (z. B. 360×640): Zahl und Aufnahmen nebeneinander, sonst liegt die Zahl auf der Aufgaben-Karte */
+@media (max-height: 700px) and (orientation: portrait){
+  .visit.sumv{ flex-direction:row; padding-top:var(--s1, 4px); padding-bottom:4px; }
+  .visit.sumv .entry .num{ font-size:56px; }
+  .visit.sumv .tally{ gap:6px; }
+  .visit.sumv .tally li{ width:48px; }
+  .visit.sumv .entry .caret{ height:40px; }
+  .visit.sumv .hint{ display:none; }
+  .visit.sumv.err{ align-items:flex-start; }
+  .visit.sumv.err .hint{ display:flex; position:absolute; bottom:0; left:0; right:0; justify-content:center; }
+}

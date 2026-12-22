@@ -163,6 +163,7 @@ function freshState() {
       reAt: 0 },   // Phase E: Angebot zum Überspringen zuletzt weggetippt
     tipRef: {},    // F13: Bezugswert je Coach-Tipp {id: [ts, wert, erledigt]}
     levels: {}, sessions: [], agg: {}, records: {}, tipsShown: {}, lastTrain: {},
+    undone: [],    // zurückgenommene Partien [[Session-ID, Stempel des Stands mit dieser Partie]] (Zusammenführen, letzte UNDONE_KEEP)
     days: {},      // schlanke Tageskarte {Tag: [Darts, Level]} für Tage, deren Aggregate auf Monate verdichtet sind (Streak, Kalender)
     sq: [],        // IDs der zuletzt verdichteten Sessions (für das Zusammenführen von Ständen, T10/T19)
     vs: { bots: Object.create(null), guests: Object.create(null) }   // ohne Prototyp: Gastname „__proto__“/„toString“ ist nur ein Name
@@ -369,6 +370,7 @@ function migrate(d) {
     if (DAY_RE.test(k) && Array.isArray(v)) out.days[k] = [cnt(v[0]), cnt(v[1])];
   }
   if (Array.isArray(d.sq)) out.sq = d.sq.filter(x => typeof x === 'string' && x.length <= 40).slice(-SQ_KEEP);
+  if (Array.isArray(d.undone)) out.undone = d.undone.filter(u => Array.isArray(u) && typeof u[0] === 'string' && u[0].length <= 40 && numN(u[1]) > 0).map(u => [u[0], u[1]]).slice(-UNDONE_KEEP);
   const vs = isObj(d.vs) ? d.vs : {};
   if (isObj(vs.bots)) for (const k in vs.bots) {
     const b = vs.bots[k];
@@ -519,6 +521,8 @@ async function initCloud() {
       const changedRemote = JSON.stringify({ ...m, updatedAt: rs.updatedAt }) !== before;
       const changedLocal = JSON.stringify(m) !== JSON.stringify(S);
       S = m;
+      // Ergebnis offen: auch dessen Sicherung ergänzen, sonst verwirft „Letzte Eingabe korrigieren“ die Cloud-Daten
+      if (route === 'result' && RES && RES.snapshot) RES.snapshot = JSON.stringify(mergeStates(migrate(JSON.parse(RES.snapshot)), rs));
       if (changedLocal) { try { writeState(); hadLocal = true; } catch (e) { /* egal */ } if (route === 'welcome' && S.profile.ob) route = 'home'; if (route !== 'game') render(); }
       if (changedRemote) { S.updatedAt = Math.max(S.updatedAt, Date.now()); setSync('pending'); await pushCloud(); }
       else setSync('synced');
@@ -542,6 +546,10 @@ const isMinRecord = k => k === 'fewest501' || k === 'atcDarts' || k.startsWith('
 function mergeStates(A, B) {
   const [nw, od] = (B.updatedAt || 0) > (A.updatedAt || 0) ? [B, A] : [A, B];
   const o = migrate(JSON.parse(JSON.stringify(nw)));   // tiefe, validierte Kopie des neueren Stands
+  // Zurückgenommene Partien („Letzte Eingabe korrigieren“): Ist eine Seite genau der Stand, aus dem die andere eine Partie zurückgenommen
+  // hat, steckt alles Übrige schon in der anderen Seite → sie gilt allein (sonst kämen Partie, Sterne, XP und Rekorde zurück).
+  const uAll = [...(A.undone || []), ...(B.undone || [])], from = (x, y) => (y.undone || []).some(u => u[1] === x.updatedAt) && !(x.undone || []).some(u => u[1] === y.updatedAt);
+  for (const [x, y] of [[A, B], [B, A]]) if (from(x, y)) { const r = migrate(JSON.parse(JSON.stringify(y))); compact(r); return r; }
   // Wurde nach dem letzten Stand der anderen Seite zurückgesetzt/importiert, gilt nur der neuere Stand
   if ((nw.resetAt || 0) > (od.updatedAt || 0)) { compact(o); return o; }
   o.updatedAt = Math.max(A.updatedAt || 0, B.updatedAt || 0);
@@ -554,7 +562,8 @@ function mergeStates(A, B) {
   o.profile.ladU = lu ? lu.slice() : null;
   o.profile.reAt = Math.max(A.profile.reAt || 0, B.profile.reAt || 0);
   o.profile.lastBackupAt = Math.max(A.profile.lastBackupAt || 0, B.profile.lastBackupAt || 0);
-  if (!o.profile.placement && od.profile.placement) o.profile.placement = { ...od.profile.placement };
+  // Einstufung: der neuere Test gilt
+  if (od.profile.placement && (!o.profile.placement || od.profile.placement.ts > o.profile.placement.ts)) o.profile.placement = { ...od.profile.placement };
   // Phase C: Onboarding/Neuigkeiten gelten als erledigt, sobald eine Seite sie erledigt hat
   o.profile.ob = (A.profile.ob || B.profile.ob) ? 1 : 0;
   o.profile.news = Math.max(A.profile.news || 0, B.profile.news || 0);
@@ -587,10 +596,11 @@ function mergeStates(A, B) {
   for (const k in od.vs.guests) { const x = od.vs.guests[k], y = o.vs.guests[k]; if (!y || x.n > y.n) o.vs.guests[k] = { ...x }; }
   // Sessions: Vereinigung nach id; was die andere Seite schon verdichtet hat, nicht noch einmal roh übernehmen
   const sqN = new Set(nw.sq || []), sqO = new Set(od.sq || []);
-  const byId = new Map();
+  const byId = new Map(), gone = new Set(uAll.map(u => u[0]));
+  o.undone = uAll.filter((u, i) => uAll.findIndex(w => w[0] === u[0] && w[1] === u[1]) === i).sort((a, b) => a[1] - b[1]).slice(-UNDONE_KEEP);
   for (const s of o.sessions) if (!sqO.has(s.id)) byId.set(s.id, s);
   for (const s of od.sessions) if (!sqN.has(s.id) && !byId.has(s.id)) byId.set(s.id, JSON.parse(JSON.stringify(s)));
-  o.sessions = Array.from(byId.values()).sort((a, b) => a.ts - b.ts);
+  o.sessions = Array.from(byId.values()).filter(s => !gone.has(s.id)).sort((a, b) => a.ts - b.ts);
   o.sq = Array.from(new Set([...(od.sq || []), ...(nw.sq || [])])).slice(-SQ_KEEP);
   // Aggregate: je Schlüssel der vollständigere Eintrag (mehr Sessions, dann mehr Darts)
   const aggN = e => ((e && e.x && e.x.n) || 0) * 1e7 + ((e && e.d) || 0);
@@ -756,7 +766,7 @@ function mergeAgg(old, add, x) {
    1) Rohsessions über KEEP_SESSIONS → Tagesaggregat „Tag|Modus“ (IDs merken für das Zusammenführen)
    2) Tagesaggregate älter als ROLL_DAYS → Monatsaggregat „YYYY-MM|Modus“; Darts/Level des Tages bleiben in st.days (Streak, Kalender)
    3) Nur im Cloud-Modus: Dokument auf MAX_DOC_BYTES begrenzen (lokal gilt nur die Anzahl der Sessions) */
-const ROLL_DAYS = 90, SQ_KEEP = 300;
+const ROLL_DAYS = 90, SQ_KEEP = 300, UNDONE_KEEP = 20;
 function compact(st = S, o = {}) {
   let keep = o.keep || KEEP_SESSIONS;
   const squash = () => {
