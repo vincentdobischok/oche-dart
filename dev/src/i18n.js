@@ -1240,6 +1240,7 @@ function t(key, vars) {
   if (vars) s = s.replace(/\{(\w+)\}/g, (m, v) => (v in vars ? String(vars[v]) : m));
   // Weitere Zahlen neben n (z. B. „0/21 · 1 darts“, „1 levels“): Einzahl im Englischen
   if (vars && LANG === 'en') s = s.replace(/(^|[ (]|<b>)1(<\/b>)? (dart|visit|level|day|mark|point|double|round)s\b/g, (m, a, z, w) => a + '1' + (z || '') + ' ' + w);
+  if (vars && LANG === 'de') s = s.replace(/(^|[ (])1 Darts\b/g, (m, a) => a + '1 Dart');
   return s;
 }
 const tx = t;   // für Stellen, an denen t eine lokale Variable ist

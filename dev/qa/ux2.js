@@ -88,7 +88,7 @@ const ONLY = process.argv[2];
     await p.evaluate(() => sessionStorage.setItem('botDelay', '5')); await p.reload(); await wait(300); await setTheme();
     if (!(await p.locator('[data-act="nav"][data-arg="home"]:visible').count())) { if (await p.locator('[data-act="nav"][data-arg="train"]:visible').count()) await act('nav', 'train'); else await act('mp.new'); } await act('nav', 'home'); await act('setup', 'bot')   /* Phase C: Match-Setup über Start/„Spielen“ */; await wait(200); await act('mp.botSheet', '1'); await wait(250); await act('mp.preset', '105'); await act('mp.botOk'); await wait(150);
     await act('mp.opt', 'legs=1'); await act('mp.opt', 'startMode=fix'); await act('mp.start'); await wait(200);
-    for (let i = 0; i < 60 && !(await p.locator('.result').count()); i++) { if (await p.locator('[data-act="g.chip"][data-arg="26"]:visible').count()) await act('g.chip', '26'); else await wait(80); }
+    for (let i = 0; i < 400 && !(await p.locator('.result').count()); i++) { if (await p.locator('[data-act="g.chip"][data-arg="26"]:visible').count()) await act('g.chip', '26'); else await wait(80); }
     await wait(900); await check('result-bot');
     // Statistik-Tabs
     await act('nav', 'home'); await act('nav', 'stats'); await check('stats-over');

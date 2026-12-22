@@ -322,3 +322,10 @@ Geprüft: Bestand aus dem Build vor Phase F → Update: Stand auf DE und EN iden
 - Ein Gast namens „Spieler“ hieß auf Englisch „Player“.
 
 **Tests:** neue Suite `dev/test/phase_g.js`. `fuzz_ui`, `fuzz_reload` und der Rundgang `tour.js` spielen die neuen Varianten mit. Angepasst wegen gewollter Änderung: Anzahl der „Was ist neu“-Punkte in `phase_c.js` und `phase_f.js`.
+
+### QA Phase G (unabhängige Prüfung)
+- Einzahl: „1 Dart“ statt „1 Darts“ in Spielerkarten und Fortschritt (Deutsch; Englisch war richtig).
+- „Spielen“ auf kleinen Displays: Die Startleiste deckt den Inhalt darunter ab, vorher liefen Spielname und Überschrift ineinander.
+
+**Tests:** `dev/test/qa_phase_g.js` – 2400 Zufallspartien gegen eine eigene Nachrechnung der Regeln, Profile (Korrektur, Revanche, Reload, korrupter Stand), Partien gegen zwei Bots mit Rückgängig und Reload, Layout mit 2/4/8 Spielern, Weg vom Setup ins Spiel.
+- Testfix: `qa/ux2.js` brach ab, wenn der zufällige Bot für das Leg länger als 60 Schritte brauchte.
