@@ -129,6 +129,7 @@ function viewStats() {
       <button class="tile wk-tile" data-act="wk.open">${icon('calendar')}<span><b>${esc(t('wk.btn'))}</b><small>${esc(t('wk.btn.sub'))}</small></span></button>
     </div>
     ${chanceNote()}
+    ${compCard()}
     <section class="card chart-card">
       <div class="card-h"><span class="eyebrow">Doppel-Heatmap</span>${heatSeg()}</div>
       <svg class="heat-board" id="heat-board" role="img" aria-label="Doppel-Trefferquote auf dem Board"></svg>
@@ -324,9 +325,54 @@ function onSpeech(text) {
     })();
   }
 }
+/*<pwa>*/
+/* PWA (E5): Spracherkennung des Browsers, wenn die Plattform-Diktierfunktion fehlt. Gleiche Schnittstelle wie DICT.
+   iOS/Safari kennt nur webkitSpeechRecognition und braucht dafür Siri/Diktat; meldet der Dienst „nicht erlaubt“, verschwindet die Taste. */
+function webDictation() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (typeof SR !== 'function') return;
+  let rec = null;
+  const set = on => { dictOn = on; const b = $('.mic-btn'); if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); } };
+  DICT = {
+    start() {
+      if (rec) return;
+      try { window.speechSynthesis?.cancel(); } catch (e) { /* Caller stumm, damit er nicht mitgehört wird */ }
+      const r = rec = new SR();
+      r.lang = 'de-DE'; r.continuous = false; r.interimResults = false; r.maxAlternatives = 4;
+      const end = () => { if (rec === r) { rec = null; set(false); } };
+      r.onresult = e => {
+        const x = e.results && e.results[e.results.length - 1], alt = [];
+        for (let i = 0; x && i < x.length; i++) if (x[i] && x[i].transcript) alt.push(x[i].transcript);
+        if (rec === r && alt.length) onSpeech(alt.find(speechOk) || alt[0]);
+      };
+      r.onerror = e => {
+        const k = e && e.error;
+        end();
+        if (k === 'aborted') return;
+        toast(esc(t(k === 'no-speech' ? 'mic.none' : k === 'network' ? 'mic.net' : k === 'not-allowed' ? 'mic.denied' : k === 'service-not-allowed' || k === 'language-not-supported' ? 'mic.service' : 'mic.fail')));
+        if (k === 'service-not-allowed' || k === 'language-not-supported') { DICT = null; if (route === 'game') render(); }
+      };
+      r.onend = end;
+      try { r.start(); } catch (e) { end(); throw e; }
+    },
+    stop() { try { rec && rec.stop(); } catch (e) { /* schon beendet */ } }
+  };
+  if (route === 'game') render();
+}
+/* Passt der erkannte Text zur aktuellen Eingabe? (zum Auswählen unter mehreren Vorschlägen) */
+function speechOk(text) {
+  if (!G) return false;
+  const a = active(G.st, G.cfg), k = inputOf(a.c, a.st);
+  if (k === 'visit') { const n = parseNumDE(text); return n != null && n <= 180; }
+  return k === 'dart' || k === 'quiz' ? parseDartsDE(text).length > 0 : true;
+}
+/*</pwa>*/
 async function initDictation() {
   try {
     const d = await window.claude?.use?.('dictation');
+    /*<pwa>*/
+    if (!d) { webDictation(); return; }
+    /*</pwa>*/
     if (!d) return;
     DICT = d;
     d.onFinal?.((e) => onSpeech(e && (e.text ?? e)));
@@ -416,11 +462,11 @@ const ACT = {
   'g.mic': () => micClick(),
   'g.qcheck': () => quizCheck(),
   'g.qnext': () => quizNext(),
-  'res.again': () => { const c = RES.cfg; startGame(c.src === 'level' ? levelCfg(c.n) : freeCfg(c.mode, c.mode === 'random' ? { range: c.params.range } : c.mode === 'quiz' ? { range: c.params.range } : c.mode === 'drill' ? { target: c.params.target, darts: c.params.darts } : c.mode === 'score100' ? { target: c.params.target, visits: c.params.visits } : c.mode === 'x01' ? { start: c.params.start } : {})); },
+  'res.again': () => { const c = RES.cfg; startGame(c.br ? bridgeCfg(c.br.n) : c.mode === 'placement' ? freeCfg('placement', { target: c.params.target }) : c.src === 'level' ? levelCfg(c.n) : freeCfg(c.mode, c.mode === 'random' ? { range: c.params.range } : c.mode === 'quiz' ? { range: c.params.range } : c.mode === 'drill' ? { target: c.params.target, darts: c.params.darts } : c.mode === 'score100' ? { target: c.params.target, visits: c.params.visits } : c.mode === 'x01' ? { start: c.params.start } : {})); },
   'res.next': () => { const n = RES.cfg.n + 1; go('path'); setTimeout(() => openLevel(n), 60); },
   'res.fix': () => resultFix()
 };
-Object.assign(ACT, MP_ACT, STATS_ACT, SYS_ACT, AUDIO_ACT, PROF_ACT, C_ACT, D_ACT);   // ui3.js wird zuletzt eingebunden (siehe dev/tools/build.py)
+Object.assign(ACT, MP_ACT, STATS_ACT, SYS_ACT, AUDIO_ACT, PROF_ACT, C_ACT, D_ACT, E_ACT);   // ui3.js wird zuletzt eingebunden (siehe dev/tools/build.py)
 /* Long-Press-Zustand (Triple per Halten) */
 const LP_MS = 350, LP_MOVE = 10;
 let lpS = null, lpSuppress = 0;

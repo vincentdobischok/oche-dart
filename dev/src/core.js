@@ -5,7 +5,7 @@ const STORE_KEY = 'oche.v1';
 const GAME_KEY = 'oche.v1.game';
 /* Phase C: Schlüssel des aktiven Profils (C3). Hauptprofil = STORE_KEY, weitere Profile = STORE_KEY + '.p.' + id */
 let PKEY = STORE_KEY;
-const NEWS_VER = 4;                // „Was ist neu“: Version der zuletzt gezeigten Neuigkeiten (3 = Phase C, 4 = Phase D)
+const NEWS_VER = 5;                // „Was ist neu“: Version der zuletzt gezeigten Neuigkeiten (3 = Phase C, 4 = Phase D, 5 = Phase E)
 const BOGEYS = [159, 162, 163, 165, 166, 168, 169];
 const IMPOSSIBLE_VISITS = [163, 166, 169, 172, 173, 175, 176, 178, 179];
 const SUM_CHIPS = [26, 40, 41, 45, 60, 81, 85, 100, 140, 180];   // 2 Reihen à 5
@@ -23,7 +23,8 @@ const CHAPTERS = [
   { name: 'Bühnenreif', sub: 'Legs wie im Ligaspiel' }
 ];
 /* Ziel-3-Dart-Schnitt je Level [≈] */
-const levelAvg = n => 26 + 47 * (n - 1) / 299;
+const LEVEL_MAX = 3000;   // technische Obergrenze des Meister-Modus (ab Level 301)
+const levelAvg = n => n <= 300 ? 26 + 47 * (n - 1) / 299 : Math.min(95, 73 + 0.1 * (n - 300));
 const TYPE_NAMES = {
   score_total: 'Scoring', target_hits: 'Präzision', doubles_atc: 'Doppel-Runde', double_hits: 'Doppel',
   score_streak: 'Serie', konstanz_count: 'Konstanz', checkout: 'Checkout', leg: 'Leg', bobs27: "Bob's 27", boss: 'Boss'
@@ -158,7 +159,8 @@ function freshState() {
       // Phase C: Onboarding (ob 0 = noch offen), Neuigkeiten, Ziel aus dem Onboarding, Spielstärke, Bot-Vorgabe, Coach-Hinweise im ersten Spiel,
       // Tagesplan (F05), eigenes Ziel (F14), zuletzt gezeigter Wochenreport (F06), letztes Match („Wie letztes Mal“, UX-11)
       ob: 0, news: NEWS_VER, goal: '', lvl: '', botAvg: 0, coachTips: 0, plan: null, target: null, wk: '', lastMatch: null,
-      lad: 0 },   // Phase D: Bot-Leiter
+      lad: 0, ladTs: 0, ladU: null,   // Phase D: Bot-Leiter; ladTs = Zeitpunkt des letzten Aufstiegs, ladU = [Stufe, ladTs] eines zurückgenommenen Siegs
+      reAt: 0 },   // Phase E: Angebot zum Überspringen zuletzt weggetippt
     tipRef: {},    // F13: Bezugswert je Coach-Tipp {id: [ts, wert, erledigt]}
     levels: {}, sessions: [], agg: {}, records: {}, tipsShown: {}, lastTrain: {},
     days: {},      // schlanke Tageskarte {Tag: [Darts, Level]} für Tage, deren Aggregate auf Monate verdichtet sind (Streak, Kalender)
@@ -279,7 +281,7 @@ function cleanPlan(x) {
 }
 function cleanTarget(x) {
   if (!isObj(x) || !['avg', 'co', 'dbl', 'lvl'].includes(x.k) || numN(x.v) == null) return null;
-  const lim = { avg: [10, 120], co: [1, 100], dbl: [1, 100], lvl: [2, 300] }[x.k];
+  const lim = { avg: [10, 120], co: [1, 100], dbl: [1, 100], lvl: [2, LEVEL_MAX] }[x.k];
   return { k: x.k, v: clamp(x.k === 'lvl' ? Math.round(x.v) : Math.round(x.v * 10) / 10, lim[0], lim[1]), by: typeof x.by === 'string' && DAY_RE.test(x.by) ? x.by : '',
     ts: num(x.ts), base: numN(x.base) };
 }
@@ -335,17 +337,21 @@ function migrate(d) {
   out.profile.lastMatch = cleanLastMatch(p.lastMatch);
   // Phase D: Bot-Leiter (Anzahl geschlagener Gegner 0–6)
   out.profile.lad = clamp(Math.round(num(p.lad)), 0, 6);
+  out.profile.ladTs = Math.max(0, num(p.ladTs));
+  if (Array.isArray(p.ladU) && numN(p.ladU[0]) != null && numN(p.ladU[1]) > 0) out.profile.ladU = [clamp(Math.round(p.ladU[0]), 1, 6), p.ladU[1]];
+  out.profile.reAt = Math.max(0, num(p.reAt));
   if (isObj(d.tipRef)) for (const k in d.tipRef) {
     const a = d.tipRef[k];
     if (/^[a-z0-9_]{1,30}$/.test(k) && Array.isArray(a) && numN(a[0]) != null && numN(a[1]) != null) out.tipRef[k] = [a[0], a[1], a[2] ? 1 : 0];
   }
   const pl = p.placement;
   if (isObj(pl) && numN(pl.avg) != null) {
-    out.profile.placement = { avg: pl.avg, d16: numN(pl.d16), start: clamp(Math.round(num(pl.start, 1)), 1, LEVELS.length), ts: num(pl.ts, Date.now()) };
+    out.profile.placement = { avg: pl.avg, d16: numN(pl.d16), start: clamp(Math.round(num(pl.start, 1)), 1, LEVEL_MAX), ts: num(pl.ts, Date.now()) };
+    if (ALL_DOUBLES.includes(pl.dbl)) { out.profile.placement.dbl = pl.dbl; out.profile.placement.dq = numN(pl.dq); }   // Phase E4: Lieblingsdoppel
   }
   if (isObj(d.levels)) for (const k in d.levels) {
     const n = +k, L = d.levels[k];
-    if (!Number.isInteger(n) || n < 1 || n > LEVELS.length || !isObj(L)) continue;
+    if (!Number.isInteger(n) || n < 1 || n > LEVEL_MAX || !isObj(L)) continue;
     const o = { stars: clamp(Math.round(num(L.stars)), 0, 3), best: numN(L.best), attempts: Math.max(0, Math.round(num(L.attempts))), fs: Math.max(0, Math.round(num(L.fs))) };
     if (L.passed) o.passed = true;
     if (L.skipped) o.skipped = true;
@@ -532,7 +538,7 @@ function retryCloud() { if (cloud.retry && !cloud.ready && !cloud.busy) initClou
    STÄNDE ZUSAMMENFÜHREN (Cloud-Sync T10, andere Tabs T19)
    Ergebnis = Vereinigung beider Stände; bei Konflikten gewinnt der bessere bzw. vollständigere Eintrag.
    ========================================================= */
-const MIN_RECORDS = ['fewest501', 'atcDarts', 'clk_a', 'clk_s', 'clk_d', 'clk_t'];
+const isMinRecord = k => k === 'fewest501' || k === 'atcDarts' || k.startsWith('clk_');
 function mergeStates(A, B) {
   const [nw, od] = (B.updatedAt || 0) > (A.updatedAt || 0) ? [B, A] : [A, B];
   const o = migrate(JSON.parse(JSON.stringify(nw)));   // tiefe, validierte Kopie des neueren Stands
@@ -540,7 +546,13 @@ function mergeStates(A, B) {
   if ((nw.resetAt || 0) > (od.updatedAt || 0)) { compact(o); return o; }
   o.updatedAt = Math.max(A.updatedAt || 0, B.updatedAt || 0);
   o.profile.xp = Math.max(A.profile.xp || 0, B.profile.xp || 0);
-  o.profile.lad = Math.max(A.profile.lad || 0, B.profile.lad || 0);   // Phase D: Bot-Leiter
+  // Phase D: Bot-Leiter – höhere Stufe gewinnt, außer genau dieser Aufstieg wurde auf der anderen Seite zurückgenommen (gleicher Zeitstempel)
+  const ladOf = (x, u) => { const p = x.profile; return u && p.ladTs && p.lad === u[0] && p.ladTs === u[1] ? { lad: p.lad - 1, ts: 0 } : { lad: p.lad || 0, ts: p.ladTs || 0 }; };
+  const la = ladOf(A, B.profile.ladU), lb = ladOf(B, A.profile.ladU), lx = lb.lad > la.lad || (lb.lad === la.lad && lb.ts > la.ts) ? lb : la;
+  o.profile.lad = lx.lad; o.profile.ladTs = lx.ts;
+  const uA = A.profile.ladU, uB = B.profile.ladU, lu = !uA ? uB : !uB ? uA : uB[1] > uA[1] ? uB : uA;
+  o.profile.ladU = lu ? lu.slice() : null;
+  o.profile.reAt = Math.max(A.profile.reAt || 0, B.profile.reAt || 0);
   o.profile.lastBackupAt = Math.max(A.profile.lastBackupAt || 0, B.profile.lastBackupAt || 0);
   if (!o.profile.placement && od.profile.placement) o.profile.placement = { ...od.profile.placement };
   // Phase C: Onboarding/Neuigkeiten gelten als erledigt, sobald eine Seite sie erledigt hat
@@ -552,7 +564,7 @@ function mergeStates(A, B) {
   for (const k in od.levels) {
     const x = od.levels[k], y = o.levels[k];
     if (!y) { o.levels[k] = { ...x }; continue; }
-    const op = (LEVELS[k - 1] && LEVELS[k - 1].pass.op) || '>=';
+    const op = (+k >= 1 && +k <= LEVEL_MAX && lvl(+k).pass.op) || '>=';
     const r = { stars: Math.max(x.stars || 0, y.stars || 0), attempts: Math.max(x.attempts || 0, y.attempts || 0), fs: y.fs || 0,
       best: x.best == null ? y.best : y.best == null ? x.best : op === '<=' ? Math.min(x.best, y.best) : Math.max(x.best, y.best) };
     if (x.passed || y.passed) {
@@ -567,7 +579,7 @@ function mergeStates(A, B) {
   // Rekorde: je Richtung der bessere Wert
   for (const k in od.records) {
     const x = od.records[k], y = o.records[k];
-    if (!y || (MIN_RECORDS.includes(k) ? x.v < y.v : x.v > y.v)) o.records[k] = { ...x };
+    if (!y || (isMinRecord(k) ? x.v < y.v : x.v > y.v)) o.records[k] = { ...x };
   }
   for (const k in od.tipsShown) o.tipsShown[k] = Math.max(o.tipsShown[k] || 0, od.tipsShown[k]);
   for (const k in od.lastTrain) if (!(k in o.lastTrain)) o.lastTrain[k] = od.lastTrain[k];
@@ -824,16 +836,33 @@ function lastActiveDays() {
 /* =========================================================
    LEVEL-FORTSCHRITT
    ========================================================= */
-const lvl = n => LEVELS[n - 1];
+/* Level 1–300 aus der Tabelle, ab 301 Meister-Modus (Phase E3): aus kalibrierten Werten erzeugt; nach dem letzten kalibrierten
+   Level (Ø 95 erreicht) wiederholen sich die Werte der letzten 60 Level mit weiterlaufender Nummer. */
+const isMaster = n => n > LEVELS.length;
+const masterCache = new Map();
+function masterLevel(n) {
+  if (masterCache.has(n)) return masterCache.get(n);
+  const off = LEVELS.length, end = off + MASTER_K.length;
+  let m = n;
+  if (n > end) {
+    m = end - 59 + (n - end - 1) % 60;
+    if (n % 10 === 0) { const mile = end - end % 50; if (n % 50 === 0) m = mile; else if (m % 50 === 0) m -= 10; }
+  }
+  const L = genLevel(n, MASTER_K[m - off - 1]);
+  masterCache.set(n, L);
+  return L;
+}
+const lvl = n => isMaster(n) ? masterLevel(n) : LEVELS[n - 1];
 const lp = n => S.levels[n] || null;
 const isPassed = n => !!(S.levels[n] && S.levels[n].passed);
 function currentLevel() {
-  for (let n = 1; n <= LEVELS.length; n++) if (!isPassed(n)) return n;
-  return LEVELS.length;
+  for (let n = 1; n <= LEVEL_MAX; n++) if (!isPassed(n)) return n;
+  return LEVEL_MAX;
 }
 const isUnlocked = n => n === 1 || isPassed(n - 1) || isPassed(n);
-function totalStars() { let s = 0; for (const k in S.levels) s += S.levels[k].stars || 0; return s; }
-function passedCount() { let s = 0; for (const k in S.levels) if (S.levels[k].passed) s++; return s; }
+/* Sterne und Fortschritt des Pfads zählen Level 1–300; der Meister-Modus zählt getrennt */
+function totalStars(m = false) { let s = 0; for (const k in S.levels) if (isMaster(+k) === m) s += S.levels[k].stars || 0; return s; }
+function passedCount(m = false) { let s = 0; for (const k in S.levels) if (isMaster(+k) === m && S.levels[k].passed) s++; return s; }
 function starsFor(pass, v) {
   if (v == null) return 0;
   let k = 0;
@@ -841,3 +870,4 @@ function starsFor(pass, v) {
   return k;
 }
 const chapterOf = n => Math.floor((n - 1) / 50);
+const chapterInfo = c => CHAPTERS[c] || { name: t('master.name'), sub: t('master.sub') };

@@ -229,3 +229,28 @@ Alle neuen Modi laufen über einen gemeinsamen Spieltyp `party` (`dev/src/modes.
 - Endstand Doppel-Route zählt auch Darts einer nicht beendeten Aufnahme.
 
 **Tests:** neue Suite `dev/test/qa_phase_d.js` (eigene Regel-Randfälle, Bot-Simulation in allen Modi, Bot-Sieg mit Korrektur und Reload, Abbruch, Verdichtung, Cloud-Merge, X01-Werte unverändert, Karten-Layout). Mit `SHOTS=1` entstehen Screenshots unter `qa/out/qa_d`.
+
+## Phase E – Trainingsqualität
+
+**E1 Level-Kalibrierung (F04a)**
+- Alle 300 Level mit dem Bot-Modell auf Ø A(n) durchgespielt (2 000 Runden je Level, `dev/tools/calib_levels.js`) und Schwellen neu gesetzt. 1 Stern: 269 von 270 Leveln in 50–65 % (vorher 23), Boss: 30 von 30 in 35–50 % (vorher 0). Der größte Sprung zwischen Nachbar-Leveln sinkt von 32 auf 7 Punkte Ø. Report: `dev/docs/level-kalibrierung.md`, Einzelwerte in der `.csv`.
+- Typ, Messwert, Startwert und Ziel je Level bleiben; erspielte Sterne, freigeschaltete Level, XP und Rekorde sind unverändert. Der Generator liegt jetzt in `dev/src/levelgen.js`, `dev/tools/levels.py` entfällt.
+
+**E2 Kompetenzprofil, Chance, Brücke (F04b/c)**
+- Statistik: Profil für Scoring, Doppel, Triple, Bull und Checkout (letzte 30 Tage) mit ungefährem Level je Bereich, „Baustelle“ und passender Übung. Zu wenig Daten werden so benannt.
+- Vor dem Level „Deine Chance ≈ x %“, nur mit genug eigenen Daten, auf 5 % gerundet und als Schätzung gekennzeichnet.
+- Nach 6 Fehlversuchen: Brücken-Übung zum Level-Thema mit eigenem Ziel; die Level-Schwelle bleibt gleich. Nach drei Leveln in Folge mit 3 Sternen im ersten Versuch: Rest des Blocks überspringbar.
+
+**E3 Meister-Modus (F11)**: nach Level 300 geht es ab 301 weiter (A = 73 + 0,1·(n − 300) bis Ø 95; Level bis 3000, ab 581 wiederholen sich die Aufgaben auf Ø 95). Sterne getrennt vom Pfad (/900).
+
+**E4 Einstufung (F12)**: 2 Legs 501 + 15 Darts aufs Lieblingsdoppel, Startlevel nicht mehr bei 300 gekappt. Laufende alte Tests werden wie begonnen beendet. Liegen Scoring und Doppel deutlich über dem aktuellen Level, bietet der Start-Screen das Überspringen an („Nicht jetzt“ = 14 Tage Ruhe).
+
+**E5 Spracheingabe in der PWA (F09)**: Mikrofon-Taste über die Spracherkennung des Browsers, nur in der PWA und nur wenn vorhanden. Bei gesperrtem Dienst verschwindet die Taste mit Hinweis. Das Artifact enthält keinen Mikrofon-Code.
+
+**Korrekturen aus der QA von Phase D**
+- Around the Clock: Bestwert und „Ø Darts bis Ende“ getrennt nach mit/ohne Bull und mit/ohne Überspringen; frühere Werte bleiben als „ohne Regel-Trennung“ sichtbar.
+- Konter-Check: ein Bust zählt als volle 3 Darts.
+- Bot-Leiter: ein zurückgenommener Sieg kommt über den Cloud-Abgleich nicht zurück.
+- Optik: Text im Wochenreport-Knopf links, mehr Luft in den Knöpfen der Level-Karte.
+
+**Tests:** neue Suite `dev/test/phase_e.js`. Angepasst wegen gewollter Änderungen: `levels.js`, `full.js`, `qa/flow.js` (neue Schwellen, neuer Einstufungstest), `phase_c.js` (News-Anzahl, Meister-Abschnitt im Pfad, Demo-Daten), `phase_d.js` (Rekord je Regel), `qa_phase_d.js` (Bust = 3 Darts).

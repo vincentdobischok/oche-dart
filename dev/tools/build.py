@@ -13,7 +13,7 @@ SRC, DATA = DEV / 'src', DEV / 'data'
 
 # Reihenfolge der Quelldateien. Wichtig: ui3.js kommt zuletzt, weil es ACT aus
 # MP_ACT (ui4.js) und STATS_ACT (ui5.js) zusammensetzt und danach start() aufruft.
-JS_ORDER = ['i18n.js', 'core.js', 'engine.js', 'bot.js', 'modes.js', 'profiles.js', 'ui1.js', 'ui2.js', 'ui4.js', 'ui5.js', 'ui6.js', 'audio.js', 'ui7.js', 'ui8.js', 'ui3.js']
+JS_ORDER = ['i18n.js', 'core.js', 'engine.js', 'bot.js', 'levelgen.js', 'modes.js', 'profiles.js', 'ui1.js', 'ui2.js', 'ui4.js', 'ui5.js', 'ui6.js', 'audio.js', 'ui7.js', 'ui8.js', 'ui9.js', 'ui3.js']
 PWA_RE = re.compile(r'/\*<pwa>\*/.*?/\*</pwa>\*/', re.S)
 
 
@@ -22,6 +22,7 @@ def build(pwa=False):
     cos = json.loads((DATA / 'checkouts.json').read_text(encoding='utf-8'))
     alt = json.loads((DATA / 'checkouts_alt.json').read_text(encoding='utf-8'))
     lv = 'const LEVELS = [\n' + ',\n'.join(json.dumps(l, ensure_ascii=False, separators=(',', ':')) for l in levels) + '\n];'
+    lv += '\n/* Meister-Modus: kalibrierte Werte ab Level 301 (aus master.json, siehe levelgen.js) */\nconst MASTER_K = ' + json.dumps(json.loads((DATA / 'master.json').read_text(encoding='utf-8')), separators=(',', ':')) + ';'
     co = 'const CHECKOUTS = ' + json.dumps(cos, separators=(',', ':')) + ';'
     co += ('\n/* Alternative Wege ohne Bull bzw. auf beliebte Doppel (aus checkouts_alt.json, erzeugt von checkouts_alt.py) */\n'
            'const CHECKOUTS_ALT = ' + json.dumps(alt, separators=(',', ':')) + ';')

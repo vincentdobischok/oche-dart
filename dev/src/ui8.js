@@ -5,6 +5,8 @@
    Spiel-Screen, Bots, Ergebnis, Statistik je Modus/Variante, Hilfe & Regeln.
    ========================================================= */
 Object.assign(I18N.de, {
+  'ck.r.a': 'Einzel', 'ck.r.s': 'nur Single', 'ck.r.d': 'Doppel', 'ck.r.t': 'Triple', 'ck.r.b': 'mit Bull', 'ck.r.n': 'ohne Bull', 'ck.r.bs': 'mit Bull + Überspringen', 'ck.r.ns': 'ohne Bull + Überspringen',
+  'rec.clk': 'Around the Clock {v}', 'rec.clk.old': 'Around the Clock {v} (früher, Regeln gemischt)', 'st.ck.old': 'Frühere Spiele ohne Regel-Trennung: Ø {avg}, Bestwert {best}.',
   'pm.cricket': 'Cricket', 'pm.clock': 'Around the Clock', 'pm.halveit': 'Halve-It', 'pm.shanghai': 'Shanghai', 'pm.killer': 'Killer',
   'pm.konter': 'Konter-Check', 'pm.droute': 'Doppel-Route', 'pm.x01': 'X01', 'pm.botlad': 'Bot-Leiter', 'pm.party': 'Party & Spiele',
   'pm.cricket.sub': '15–20 + Bull schließen', 'pm.clock.sub': '1 bis 20 der Reihe nach', 'pm.party.sub': 'Halve-It, Shanghai, Killer …',
@@ -52,11 +54,11 @@ Object.assign(I18N.de, {
   'help.cricket': 'Regeln Cricket', 'help.clock': 'Regeln Around the Clock', 'help.halveit': 'Regeln Halve-It', 'help.shanghai': 'Regeln Shanghai',
   'help.killer': 'Regeln Killer', 'help.konter': 'Regeln Konter-Check', 'help.droute': 'Regeln Doppel-Route', 'help.botlad': 'Bot-Leiter',
   'help.cricket.p': 'Gespielt wird auf 15, 16, 17, 18, 19, 20 und Bull. Single = 1 Mark, Double = 2, Triple = 3; Single-Bull 1, Bull 2.\nMit 3 Marks ist eine Zahl geschlossen. Weitere Treffer darauf bringen Punkte (Wert der Zahl, Bull 25), solange mindestens ein Gegner sie noch offen hat.\nStandard: Die Punkte bekommst du selbst. Es gewinnt, wer alle Zahlen geschlossen hat und mindestens so viele Punkte hat wie jeder Gegner.\nCut-Throat: Die Punkte bekommen die Gegner, die die Zahl noch offen haben. Es gewinnt, wer alles geschlossen hat und höchstens so viele Punkte hat wie jeder Gegner.\nRundenlimit: Danach entscheiden die Punkte (Cut-Throat: die wenigsten), bei Gleichstand die Marks, sonst unentschieden.\nMPR = Marks pro Runde (3 Darts). Gezählt werden Marks, die schließen oder punkten.',
-  'help.clock.p': 'Die Zahlen 1 bis 20 der Reihe nach treffen (oder 20 → 1 oder zufällig), optional am Ende das Bull. Pro Aufnahme 3 Darts.\nEinzel: Jedes Feld der Zahl zählt (Single, Double, Triple). Nur Single: nur die Single-Felder. Doppel: nur das Doppel der Zahl, am Ende das Bull (50). Triple: nur das Triple, am Ende das Bull (50).\nTreffer überspringen (nur Einzel): Double bringt 2, Triple 3 Felder weiter – über das Bull hinaus springt man nie.\nMit mehreren Spielern gewinnt, wer zuerst durch ist. Allein zählt die Anzahl Darts.',
+  'help.clock.p': 'Die Zahlen 1 bis 20 der Reihe nach treffen (oder 20 → 1 oder zufällig), optional am Ende das Bull. Pro Aufnahme 3 Darts.\nEinzel: Jedes Feld der Zahl zählt (Single, Double, Triple). Nur Single: nur die Single-Felder. Doppel: nur das Doppel der Zahl, am Ende das Bull (50). Triple: nur das Triple, am Ende das Bull (50).\nTreffer überspringen (nur Einzel): Double bringt 2, Triple 3 Felder weiter – über das Bull hinaus springt man nie.\nMit mehreren Spielern gewinnt, wer zuerst durch ist. Allein zählt die Anzahl Darts. Bestwerte gibt es getrennt je Regel: mit oder ohne Bull, mit oder ohne Überspringen.',
   'help.halveit.p': 'Neun Runden mit festen Zielen: 15, 16, beliebiges Doppel, 17, 18, beliebiges Triple, 19, 20, Bull.\nJeder Treffer aufs Ziel zählt seinen Wert (Double doppelt, Triple dreifach; Single-Bull 25, Bull 50). Alle starten bei 0.\nTriffst du in einer Aufnahme das Ziel kein einziges Mal, wird dein Stand halbiert (ungerade Zahlen aufgerundet).\nNach der Bull-Runde gewinnt der höchste Stand; Gleichstand = unentschieden.',
   'help.shanghai.p': 'In Runde 1 zählt nur die 1, in Runde 2 nur die 2 und so weiter (7, 10 oder 20 Runden).\nSingle zählt den Wert, Double doppelt, Triple dreifach.\nShanghai: Single, Double und Triple der Rundenzahl in einer Aufnahme – das gewinnt sofort.\nSonst gewinnt nach der letzten Runde der höchste Stand; Gleichstand = unentschieden.',
   'help.killer.p': 'Jeder bekommt zufällig eine eigene Zahl (1–20) und 3 oder 5 Leben. Es zählen nur Doppel.\nTriffst du das Doppel deiner Zahl, wirst du Killer.\nAls Killer nimmt jedes Doppel einer gegnerischen Zahl diesem Spieler ein Leben. Triffst du als Killer dein eigenes Doppel, verlierst du selbst ein Leben.\nWer keine Leben mehr hat, ist raus. Wer als Letzter übrig ist, gewinnt.\nKiller wird mit vielen Hausregeln gespielt; Oche nutzt diese gängige Grundform.',
-  'help.konter.p': 'Jede Runde hat zwei Teile. Zuerst wirft jeder eine Aufnahme auf Punkte – so hoch wie möglich.\nDann checkt jeder den Score seines Nachfolgers mit Double-Out: Spieler 1 den von Spieler 2, Spieler 2 den von Spieler 3 … der Letzte den von Spieler 1 (zu zweit über Kreuz).\nIst der Score über 170 oder nicht checkbar (z. B. 169, 168, 166, 165, 163, 162, 159), gilt der nächste checkbare Wert darunter. Unter 2 gilt 2.\nGeworfen wird Aufnahme um Aufnahme, Dart für Dart. Bust: Der Rest bleibt wie vor der Aufnahme. Nach jedem Durchgang bekommt, wer gecheckt hat, 1 Punkt – bei mehreren der mit den wenigsten Darts, bei Gleichstand alle. Nach der Höchstzahl Darts ohne Check gibt es keinen Punkt.\nGespielt wird über N Runden (meiste Punkte gewinnt) oder First to N Punkte. Die Checkout-Hilfe zeigt den Profi-Weg und eine Alternative.',
+  'help.konter.p': 'Jede Runde hat zwei Teile. Zuerst wirft jeder eine Aufnahme auf Punkte – so hoch wie möglich.\nDann checkt jeder den Score seines Nachfolgers mit Double-Out: Spieler 1 den von Spieler 2, Spieler 2 den von Spieler 3 … der Letzte den von Spieler 1 (zu zweit über Kreuz).\nIst der Score über 170 oder nicht checkbar (z. B. 169, 168, 166, 165, 163, 162, 159), gilt der nächste checkbare Wert darunter. Unter 2 gilt 2.\nGeworfen wird Aufnahme um Aufnahme, Dart für Dart. Bust: Der Rest bleibt wie vor der Aufnahme, und die Aufnahme zählt als volle 3 Darts – auch wenn du schon mit dem ersten Dart überwirfst. Nach jedem Durchgang bekommt, wer gecheckt hat, 1 Punkt – bei mehreren der mit den wenigsten Darts, bei Gleichstand alle. Nach der Höchstzahl Darts ohne Check gibt es keinen Punkt.\nGespielt wird über N Runden (meiste Punkte gewinnt) oder First to N Punkte. Die Checkout-Hilfe zeigt den Profi-Weg und eine Alternative.',
   'help.droute.p': 'Pro Aufnahme ein Dart auf jedes Doppel der Route – zum Beispiel D20, D10, D5. Standard: Runde A D20 → D10 → D5, Runde B D16 → D8 → D4, abwechselnd.\nJeder Treffer bringt 1 Punkt. Eingabe je Dart: Doppel, Single oder daneben (Single zählt nur für die Statistik).\nNach den Runden gewinnt, wer die meisten Punkte hat. Eigene Routen: beliebige Doppel inkl. Bull, 1 bis 6 Darts.\nDie Trefferquote pro Doppel erscheint als Trainingswert in der Doppel-Heatmap (Umschalter „Training“) – getrennt von deiner Match-Doppelquote.',
   'help.botlad.p': 'Sechs erfundene Gegner mit steigender Stärke. Jedes Duell ist ein Match über Best of 5 Legs, 501 Double-Out.\nGewinnst du, ist der nächste Gegner frei. Geschlagene Gegner kannst du jederzeit erneut fordern.\nDie Bots werfen jeden Dart auf echter Board-Geometrie, kalibriert auf Schnitt und Doppelquote.'
 });
@@ -626,7 +628,7 @@ function finishParty(R, aborted) {
   c.players.forEach((p, i) => { if (p.k === 'prof') recordProfileParty(R, i); });
   if (meI < 0) return;
   const v = PR[c.mode].value(st, c, meI);
-  if (c.mode === 'clock' && v != null && !c.params.skip) setRecord(R, 'clk_' + CLOCK_V[c.params.v], v);
+  if (c.mode === 'clock' && v != null) setRecord(R, 'clk_' + clockRule(c.params), v);   // Bestwert je Regel-Satz
   if (c.mode === 'cricket' && st.nv[meI] >= 5) setRecord(R, 'crMpr', v);
   if (c.mode === 'halveit') setRecord(R, 'halveit', v);
 }
@@ -663,7 +665,7 @@ function pResTiles(R) {
     case 'cricket': return tile('MPR', fmt(PR.cricket.value(st, c, i), 2)) + tile('Marks', st.eff[i]) + tile('Runden', st.nv[i]) + tile(t('p.score'), st.pts[i]);
     case 'clock': {
       let a = 0, h = 0; for (const k in st.ta[i]) { a += st.ta[i][k][0]; h += st.ta[i][k][1]; }
-      return tile('Darts', st.pd[i]) + tile('Fortschritt', `${st.prog[i]}<small>/${P.seq.length}</small>`) + tile('Trefferquote', pct0(h, a)) + tile('Bestwert', esc(S.records['clk_' + CLOCK_V[P.v]] ? S.records['clk_' + CLOCK_V[P.v]].v + ' Darts' : '–'));
+      return tile('Darts', st.pd[i]) + tile('Fortschritt', `${st.prog[i]}<small>/${P.seq.length}</small>`) + tile('Trefferquote', pct0(h, a)) + tile('Bestwert', esc(S.records['clk_' + clockRule(P)] ? S.records['clk_' + clockRule(P)].v + ' Darts' : '–'));
     }
     case 'halveit': { const hr = st.hr[i]; let a = 0, h = 0; for (const k in hr) { a += hr[k][0]; h += hr[k][1]; } return tile(t('p.score'), st.sc[i]) + tile('Treffer-Runden', `${h}<small>/${a}</small>`) + tile('Darts', st.pd[i]) + tile('Bestwert', esc(S.records.halveit ? fmtI(S.records.halveit.v) : '–')); }
     case 'shanghai': return tile(t('p.score'), st.sc[i]) + tile('Treffer', `${st.ht[i]}<small>/${st.pd[i]}</small>`) + tile('Quote', pct0(st.ht[i], st.pd[i])) + tile('Shanghai', st.sh[i]);
@@ -708,7 +710,7 @@ function viewPartyResult() {
 }
 
 /* ---------- Statistik je Modus/Variante ---------- */
-let statsVar = { clock: 'a', shanghai: '7' };
+let statsVar = { clock: 'a', clockR: 'b', shanghai: '7' };
 const qv = (q, k) => (q && q[k]) || 0;
 const pq = (h, a) => a ? fmt(h / a * 100, 0) + '<small>%</small>' : '–';
 function pGroups() {
@@ -717,8 +719,8 @@ function pGroups() {
       return [['Spiele', fmtI(qv(q, 'cr_n'))], ['Siege', fmtI(qv(q, 'cr_w'))], ['Siegquote', pq(qv(q, 'cr_w'), qv(q, 'cr_n'))],
         ['MPR Standard', qv(q, 'cr_rd_std') ? fmt(qv(q, 'cr_mk_std') / qv(q, 'cr_rd_std'), 2) : '–'], ['MPR Cut-Throat', qv(q, 'cr_rd_ct') ? fmt(qv(q, 'cr_mk_ct') / qv(q, 'cr_rd_ct'), 2) : '–'],
         ['Beste MPR', S.records.crMpr ? fmt(S.records.crMpr.v, 2) : '–']]; } },
-    { id: 'clock', name: pmName('clock'), modes: ['clock'], tiles: d => { const q = d.sm.q || {}, v = statsVar.clock, f = qv(q, 'ck_f_' + v);
-      return [['Spiele', fmtI(qv(q, 'ck_n_' + v))], ['Durchgespielt', fmtI(f)], ['Ø Darts bis Ende', f ? fmt(qv(q, 'ck_fd_' + v) / f, 0) : '–'], ['Bestwert', S.records['clk_' + v] ? S.records['clk_' + v].v + '<small>Darts</small>' : '–'],
+    { id: 'clock', name: pmName('clock'), modes: ['clock'], tiles: d => { const q = d.sm.q || {}, r = clockStatRule(), f = qv(q, 'ck_f_' + r), rec = S.records['clk_' + r];
+      return [['Spiele', fmtI(qv(q, 'ck_n_' + r))], ['Durchgespielt', fmtI(f)], ['Ø Darts bis Ende', f ? fmt(qv(q, 'ck_fd_' + r) / f, 0) : '–'], ['Bestwert', rec ? rec.v + '<small>Darts</small>' : '–'],
         ['Siege', fmtI(qv(q, 'ck_w'))], ['Darts gesamt', fmtI(qv(q, 'ck_d'))]]; }, extra: d => clockExtra(d) },
     { id: 'halveit', name: pmName('halveit'), modes: ['halveit'], tiles: d => { const q = d.sm.q || {};
       return [['Spiele', fmtI(qv(q, 'hv_n'))], ['Siege', fmtI(qv(q, 'hv_w'))], ['Ø Score', qv(q, 'hv_n') ? fmt(qv(q, 'hv_sc') / qv(q, 'hv_n'), 0) : '–'], ['Bestwert', S.records.halveit ? fmtI(S.records.halveit.v) : '–']]; }, extra: d => halveExtra(d) },
@@ -740,16 +742,26 @@ function shAvg(d, r) {
   const q = d.sm.q || {}, n = qv(q, 'sh_g_' + r);
   return n ? fmt(qv(q, 'sh_sc_' + r) / n, 0) : '–';
 }
-function varChips(id, opts) {
-  return `<div class="mode-chips var-chips" role="group" aria-label="${esc(t('st.var'))}">${opts.map(([k, l]) => `<button aria-pressed="${statsVar[id] === k}" data-act="st.var" data-arg="${id}=${k}">${esc(l)}</button>`).join('')}</div>`;
+function varChips(id, opts, cur = statsVar[id]) {
+  return `<div class="mode-chips var-chips" role="group" aria-label="${esc(t('st.var'))}">${opts.map(([k, l]) => `<button aria-pressed="${cur === k}" data-act="st.var" data-arg="${id}=${k}">${esc(l)}</button>`).join('')}</div>`;
 }
 function rateRows(list) {
   return `<ul class="rate-list">${list.map(x => `<li><span>${esc(x.l)}</span><span class="rate-bar"><i style="width:${x.a ? Math.round(x.h / x.a * 100) : 0}%"></i></span><b class="num">${x.a ? fmt(x.h / x.a * 100, 0) + ' %' : '–'}</b><small>${x.a}</small></li>`).join('')}</ul>`;
+}
+/* Gewählter Regel-Satz (ck_…_a_b usw.); Überspringen gibt es nur bei „Einzel“ */
+const clockStatRule = () => { const v = statsVar.clock, r = statsVar.clockR; return v + '_' + (v === 'a' ? r : r[0]); };
+/* Spiele aus Phase D wurden nur je Feld-Modus gezählt: gemischter Rest = Gesamt − Summe der Regel-Sätze */
+function clockOldNote(q, v) {
+  const rs = CLOCK_RULES.filter(r => r[0] === v), rest = p => qv(q, p + v) - sum(rs.map(r => qv(q, p + r)));
+  const f = rest('ck_f_'), fd = rest('ck_fd_'), rec = S.records['clk_' + v];
+  if (f <= 0 && !rec) return '';
+  return `<p class="faint st-note">${esc(t('st.ck.old', { avg: f > 0 ? fmt(fd / f, 0) + ' Darts (' + f + '×)' : '–', best: rec ? rec.v + ' Darts' : '–' }))}</p>`;
 }
 function clockExtra(d) {
   const q = d.sm.q || {}, v = statsVar.clock;
   const nums = Array.from({ length: 20 }, (_, i) => i + 1).concat([25]).map(n => ({ l: n === 25 ? 'Bull' : String(n), a: qv(q, `ck_x_${v}_${n}_a`), h: qv(q, `ck_x_${v}_${n}_h`), n })).filter(x => x.a);
   return varChips('clock', [['a', t('ck.any')], ['s', t('ck.single')], ['d', t('ck.double')], ['t', t('ck.triple')]]) +
+    varChips('clockR', v === 'a' ? ['b', 'n', 'bs', 'ns'].map(r => [r, t('ck.r.' + r)]) : ['b', 'n'].map(r => [r, t('ck.r.' + r)]), v === 'a' ? statsVar.clockR : statsVar.clockR[0]) + clockOldNote(q, v) +
     `<section class="card chart-card"><span class="eyebrow">${esc(t('st.perNum'))}</span>${nums.length ? `<svg class="heat-board p-heat" id="p-heat" data-kind="clock" role="img" aria-label="${esc(t('st.perNum'))}"></svg>${rateRows(nums)}` : `<p class="empty-note">${esc(t('empty.chart'))}</p>`}</section>`;
 }
 function halveExtra(d) {

@@ -143,11 +143,12 @@ function coachTour() {
 /* „Was ist neu“ (einmal für bestehende Nutzer) */
 function newsHtml(prev) {
   const it = (ic, k) => `<li>${icon(ic)}<span><b>${esc(t('news.' + k))}</b>${esc(t('news.' + k + '.sub'))}</span></li>`;
-  // Phase D immer; die Phase-C-Punkte nur für alle, die sie noch nicht gesehen haben (news < 3)
-  const d = it('grid', 'modes') + it('swap', 'train') + it('ladder', 'lad');
+  // Phase E immer; Phase D und C nur für alle, die sie noch nicht gesehen haben (news < 4 bzw. < 3)
+  const e = it('scale', 'calib') + it('target', 'comp') + it('crown', 'master');
+  const d = (prev || 0) < 4 ? it('grid', 'modes') + it('swap', 'train') + it('ladder', 'lad') : '';
   const c = (prev || 0) < 3 ? it('home', 'nav') + it('calendar', 'plan') + it('users', 'prof') + it('chart', 'stats') + it('flag', 'goal') + it('sun', 'look') : '';
   return `<span class="eyebrow">${esc(t('news.eyebrow'))}</span><h2>${esc(t('news.title'))}</h2>
-    <ul class="news-list">${d}${c}</ul>
+    <ul class="news-list">${e}${d}${c}</ul>
     <div class="stack"><button class="btn primary" data-act="closeSheet">${esc(t('news.ok'))}</button></div>`;
 }
 /* Nach dem Zeichnen des Start-Screens: höchstens ein Sheet (Neuigkeiten vor Wochenreport) */
@@ -216,8 +217,8 @@ function planFocus() {
   return dp && dp.a >= 20 && dp.p >= 30 ? { m: 'score100', tg: '20', why: 'scoring' } : { m: 'drill', t: weakestDouble(), why: 'dbl' };
 }
 function buildPlan(len) {
-  const f = planFocus(), allDone = passedCount() >= LEVELS.length;
-  const lvlB = min => allDone ? { m: 'x01', min } : { m: 'level', min };
+  const f = planFocus();
+  const lvlB = min => ({ m: 'level', min });   // nach Level 300 geht es im Meister-Modus weiter
   const focus = min => { const o = { ...f, min }; if (o.m === 'drill') o.n = PLAN_DARTS(min); if (o.m === 'score100') o.n = min >= 15 ? 33 : 10; return o; };
   if (len === 10) return [focus(5), lvlB(5)];
   if (len === 40) return [{ m: 'warmup', min: 5 }, focus(15), { m: 'x01', min: 10 }, lvlB(10)];
@@ -421,7 +422,7 @@ function goalSheetHtml() {
 }
 function goalDefault(k) {
   const cur = tgtValue(k, tgtSm());
-  if (k === 'lvl') return clamp(Math.ceil(((cur || 1) + 20) / 10) * 10, 2, LEVELS.length);
+  if (k === 'lvl') return clamp(Math.ceil(((cur || 1) + 20) / 10) * 10, 2, LEVEL_MAX);
   if (k === 'avg') return clamp(Math.ceil(((cur || 35) + 5) / 5) * 5, 10, 120);
   return clamp(Math.ceil(((cur || 20) + 5) / 5) * 5, 1, 100);
 }
@@ -673,7 +674,7 @@ const C_ACT = {
     const p = planToday();
     i = +i;
     const b = i >= 0 ? p.b[i] : null;
-    startGame(b ? planCfg(b) : (passedCount() >= LEVELS.length ? freeCfg('x01', { start: 501 }) : levelCfg(currentLevel())));
+    startGame(b ? planCfg(b) : levelCfg(currentLevel()));
   },
   'plan.len': n => {
     n = +n; if (![10, 20, 40].includes(n)) return;
@@ -686,7 +687,7 @@ const C_ACT = {
   'goal.k': k => { if (!GOALD || !TGT_KINDS.includes(k)) return; GOALD.k = k; GOALD.v = goalDefault(k); goalRedraw(); },
   'goal.step': d => {
     if (!GOALD) return;
-    const lim = { avg: [10, 120], co: [1, 100], dbl: [1, 100], lvl: [2, LEVELS.length] }[GOALD.k];
+    const lim = { avg: [10, 120], co: [1, 100], dbl: [1, 100], lvl: [2, LEVEL_MAX] }[GOALD.k];
     GOALD.v = clamp(Math.round((GOALD.v + +d) * 10) / 10, lim[0], lim[1]); goalRedraw();
   },
   'goal.save': () => {

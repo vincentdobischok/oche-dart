@@ -2,7 +2,7 @@
 
 Begleitdateien (alle in diesem Ordner, maschinell erzeugt + geprüft):
 - `checkouts.json` – Checkout-Wege 2–170 (Generator/Prüfer: `checkouts.py`)
-- `levels.json` – alle 300 Level fertig generiert (Generator: `levels.py`, Referenzimplementierung der Formeln unten). **Empfehlung: `levels.json` direkt einbetten (~90 KB) statt Generator nach JS zu portieren.**
+- `levels.json` – alle 300 Level fertig generiert (seit Phase E kalibriert: `dev/src/levelgen.js` + `dev/tools/calib_levels.js`, Ergebnis in `level-kalibrierung.md`; die Formeln unten sind der ursprüngliche Entwurf). **Empfehlung: `levels.json` direkt einbetten (~90 KB) statt Generator nach JS zu portieren.**
 - `levels_first30.json` – Level 1–30 (auch unten in Abschnitt 3.6)
 
 Markierung **[≈]** = Schätzwert aus Trainererfahrung, nicht empirisch belegt → im Code als Konstante zentral halten, damit man nachjustieren kann.
@@ -80,7 +80,7 @@ Rückgängig-Button (letzte Eingabe) in jeder Eingabeart Pflicht.
 
 Dauer: alle Typen ≤ ~3 Min bei normalem Tempo; Boss ~4 Min (bewusst länger, Drucksituation).
 
-### 3.3 Generator (Referenz: `levels.py`)
+### 3.3 Generator (ursprünglicher Entwurf, abgelöst durch die Kalibrierung aus Phase E)
 Hilfsgrößen (alle **[≈]**, zentral als Konstanten):
 ```
 A(n)  = 26 + 47·(n−1)/299          // Ziel-3-Dart-Schnitt bei Level n: 26 … 73
@@ -114,13 +114,13 @@ function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a
 ```
 
 ### 3.4 Einstufung (optional, empfohlen)
-Damit ein Spieler mit Schnitt 45 nicht 100 Level „Pflicht“ spielt: „Einstufungstest“ = 1 Leg 501 frei + 10 Darts auf D16. Startlevel = größtes n mit A(n) ≤ gemessener Average·0.95, abgerundet auf Zehnerblock+1 (z. B. Average 45 → A(n)≤42,75 → n=107 → Start bei Level 101). Level davor gelten als bestanden mit 0 Sternen (später 1–3 Sterne nachholbar).
+Damit ein Spieler mit Schnitt 45 nicht 100 Level „Pflicht“ spielt: „Einstufungstest“ = 2 Legs 501 + 15 Darts aufs Lieblingsdoppel (seit Phase E; ursprünglich 1 Leg + 10 Darts auf D16). Startlevel = größtes n mit A(n) ≤ gemessener Average·0.95, abgerundet auf Zehnerblock+1 (z. B. Average 45 → A(n)≤42,75 → n=107 → Start bei Level 101). Level davor gelten als bestanden mit 0 Sternen (später 1–3 Sterne nachholbar).
 
 ### 3.5 Sterne & Freischaltungen
 - Sterne gesamt (max 900) als Fortschrittsanzeige.
 - Je 10 Level ein „Abschnitt“ mit Name nach Ø-Ziel, z. B. „Ø 26–28“ … sachlich, kein Fantasy-Kitsch.
 
-### 3.6 Level 1–30 (exakt aus `levels.py`, zur Formelprüfung)
+### 3.6 Level 1–30 (ursprünglicher Entwurf vor der Kalibrierung)
 ```json
 [
 {"n":1,"type":"score_total","title":"26 Punkte mit 3 Darts","desc":"Eine Aufnahme (3 Darts) auf die 20: mind. 26 Punkte.","params":{"visits":1,"input":"visit"},"pass":{"metric":"sum","op":">=","stars":[26,31,36]}},

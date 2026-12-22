@@ -169,6 +169,9 @@ PR.cricket = {
 /* Around the Clock: Varianten Einzel (S/D/T), nur Single, Doppel, Triple; Reihenfolge in params.seq (Bull = 25 am Ende);
    „Treffer überspringen“ (nur Einzel): D/T zählt 2/3 Felder weiter, nie über das Bull hinaus. Wer zuerst durch ist, gewinnt. */
 const CLOCK_V = { any: 'a', single: 's', double: 'd', triple: 't' };
+/* Regel-Satz für vergleichbare Bestwerte: Feld-Modus + mit (b) / ohne (n) Bull + s = Treffer überspringen */
+const clockRule = P => (CLOCK_V[P.v] || 'a') + '_' + (P.bull !== false ? 'b' : 'n') + (P.v === 'any' && P.skip ? 's' : '');
+const CLOCK_RULES = ['a_b', 'a_n', 'a_bs', 'a_ns', 's_b', 's_n', 'd_b', 'd_n', 't_b', 't_n'];
 function clockHit(v, tgt, seg) {
   const p = segNM(seg);
   if (!p || p.n !== tgt) return false;
@@ -199,8 +202,9 @@ PR.clock = {
   },
   value: (st, c, i) => st.fin[i],
   q(st, c, i) {
-    const v = CLOCK_V[c.params.v] || 'a', o = { ['n_' + v]: 1 };
-    if (st.fin[i] != null) { o['f_' + v] = 1; o['fd_' + v] = st.fin[i]; }
+    // _a/_s/_d/_t: alle Regeln zusammen (wie bisher), dazu dieselben Zähler je Regel-Satz (z. B. f_a_bs)
+    const v = CLOCK_V[c.params.v] || 'a', r = clockRule(c.params), o = { ['n_' + v]: 1, ['n_' + r]: 1 };
+    if (st.fin[i] != null) { o['f_' + v] = o['f_' + r] = 1; o['fd_' + v] = o['fd_' + r] = st.fin[i]; }
     for (const t in st.ta[i]) { o[`x_${v}_${t}_a`] = st.ta[i][t][0]; o[`x_${v}_${t}_h`] = st.ta[i][t][1]; }
     return o;
   },
@@ -332,7 +336,8 @@ PR.konter = {
     st.cd[pi]++;
     const nr = st.rem[pi] - segVal(seg);
     if (nr === 0 && isDbl(seg)) { st.rem[pi] = 0; st.ok[pi] = st.cd[pi]; return true; }
-    if (nr < 2) { st.rem[pi] = st.vst[pi]; return true; }   // Bust (unter 0, 1, oder 0 ohne Doppel)
+    // Bust (unter 0, 1, oder 0 ohne Doppel): Rest zurück, die Aufnahme zählt als volle 3 Darts (früher Bust ist kein Vorteil)
+    if (nr < 2) { st.rem[pi] = st.vst[pi]; st.cd[pi] += 3 - st.vis.length; return true; }
     st.rem[pi] = nr;
     return st.cd[pi] >= c.params.maxD;
   },

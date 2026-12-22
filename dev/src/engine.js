@@ -459,16 +459,20 @@ function freeCfg(mode, o = {}) {
       { type: 'double_hits', title: '6 Darts auf D20', params: { target: 'D20', darts: 6, input: 'hit_miss' } },
       { type: 'target_hits', title: '3 Darts aufs Bull', params: { target: 'BULL', darts: 3, scoring: 'marks', input: 'hit_bull' } }
     ] } };
-    case 'placement': return { ...base, type: 'multi', title: 'Einstufungstest', params: { stages: [
-      { type: 'leg', title: '501 – ein Leg', params: { start: 501, maxDarts: 0, doubleOut: true, input: 'visit' } },
-      { type: 'double_hits', title: '10 Darts auf D16', params: { target: 'D16', darts: 10, input: 'hit_miss' } }
-    ] } };
+    case 'placement': {
+      const leg = title => ({ type: 'leg', title, params: { start: 501, maxDarts: 0, doubleOut: true, input: 'visit' } });
+      // legacy: laufender Test aus älteren Versionen (1 Leg + 10 Darts auf D16) wird unverändert zu Ende gespielt
+      if (o.legacy) return { ...base, type: 'multi', title: 'Einstufungstest', params: { stages: [leg('501 – ein Leg'), { type: 'double_hits', title: '10 Darts auf D16', params: { target: 'D16', darts: 10, input: 'hit_miss' } }] } };
+      const d = ALL_DOUBLES.includes(o.target) ? o.target : 'D16', dn = d === 'BULL' ? 'Bull' : d;
+      return { ...base, type: 'multi', title: 'Einstufungstest', params: { target: d, stages: [leg(t('pt.leg', { i: 1 })), leg(t('pt.leg', { i: 2 })),
+        { type: 'double_hits', title: t('pt.dbl', { d: dn }), params: { target: d, darts: 15, input: 'hit_miss' } }] } };
+    }
   }
   return null;
 }
-/* Einstufung: größtes n mit A(n) ≤ Avg·0,95, abgerundet auf Zehnerblock+1 */
+/* Einstufung: größtes n mit A(n) ≤ Avg·0,95, abgerundet auf Zehnerblock+1 (auch in den Meister-Modus, dort ist ab Level 520 Ø 95 erreicht) */
+const levelForAvg = avg => { let best = 1; for (let n = 1; n <= 520; n++) if (levelAvg(n) <= avg) best = n; return best; };
 function placementLevel(avg) {
-  let best = 1;
-  for (let n = 1; n <= LEVELS.length; n++) if (levelAvg(n) <= avg * 0.95) best = n;
+  const best = levelForAvg(avg * 0.95);
   return Math.max(1, Math.floor((best - 1) / 10) * 10 + 1);
 }

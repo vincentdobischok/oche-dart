@@ -85,7 +85,7 @@ function myLevelData() {
   }
   if (avg == null && all.pd >= 30) { avg = avgOf(all); src = 'alle Daten'; }
   const pl = S.profile.placement;
-  if (avg == null && pl) { avg = pl.avg; if (pl.d16 != null) dq = pl.d16; src = 'Einstufungstest'; }
+  if (avg == null && pl) { avg = pl.avg; if (plDq(pl) != null) dq = plDq(pl); src = 'Einstufungstest'; }
   if (avg == null) { avg = 40; src = 'Standardwert – noch keine Daten'; }
   const d30 = dblPct(s30), dAll = dblPct(all);
   if (d30 && d30.a >= 20) dq = d30.p;
@@ -487,7 +487,7 @@ function finishMatch(R, aborted) {
   R.passedMatch = aborted ? null : won;
   if (aborted) return;
   // Phase D: Bot-Leiter – Sieg schaltet den nächsten Gegner frei
-  if (c.lad != null && won && c.lad >= (S.profile.lad || 0)) { S.profile.lad = Math.min(BOT_LADDER.length, c.lad + 1); R.ladUp = true; }
+  if (c.lad != null && won && c.lad >= (S.profile.lad || 0)) { S.profile.lad = Math.min(BOT_LADDER.length, c.lad + 1); S.profile.ladTs = Date.now(); R.ladUp = true; }
   const now = Date.now();
   c.players.forEach((p, i) => {
     if (p.k === 'guest') {

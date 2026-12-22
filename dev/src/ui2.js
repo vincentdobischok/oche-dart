@@ -29,12 +29,17 @@ function startGame(cfg) {
 }
 /* Konfiguration eines gespeicherten Spiels aus vertrauenswürdigen Quellen neu aufbauen (Level-Tabelle, freeCfg) */
 function cleanGameCfg(c) {
+  const r = cleanGameCfg0(c);
+  if (r && r.src === 'free' && isObj(c.br)) r.br = cleanBridge(c.br, r);
+  return r;
+}
+function cleanGameCfg0(c) {
   if (!isObj(c)) return null;
   if (c.type === 'match') return cleanMatchCfg(c);
   if (c.type === 'party') return cleanPartyCfg(c);
   if (c.src === 'level') {
     const n = c.n;
-    return Number.isInteger(n) && n >= 1 && n <= LEVELS.length ? levelCfg(n) : null;
+    return Number.isInteger(n) && n >= 1 && n <= LEVEL_MAX ? levelCfg(n) : null;
   }
   if (c.src !== 'free' || typeof c.mode !== 'string' || !Object.prototype.hasOwnProperty.call(FREE_META, c.mode)) return null;
   const P = isObj(c.params) ? c.params : {};
@@ -51,6 +56,7 @@ function cleanGameCfg(c) {
       cfg.params[c.mode === 'random' ? 'starts' : 'nums'] = list;
       return cfg;
     }
+    case 'placement': return freeCfg('placement', Array.isArray(P.stages) && P.stages.length === 2 ? { legacy: true } : { target: P.target });
     default: return freeCfg(c.mode);
   }
 }
@@ -88,7 +94,8 @@ function inputOf(ac, as) {
   return i || 'visit';
 }
 function eyebrowOf(c) {
-  if (c.src === 'level') return c.boss ? `Level ${c.n} · Boss` : `Level ${c.n} · Kapitel ${chapterOf(c.n) + 1}`;
+  if (c.src === 'level') return c.boss ? `Level ${c.n} · Boss` : `Level ${c.n} · ${isMaster(c.n) ? t('master.name') : `Kapitel ${chapterOf(c.n) + 1}`}`;
+  if (c.br) return t('br.eyebrow', { n: c.br.n, goal: bridgeGoal(c) });
   if (c.mode === 'x01') return `${c.params.start} · Leg ${todayLegs() + 1}`;
   return 'Training';
 }
@@ -889,6 +896,7 @@ async function askAbort() {
 /* =========================================================
    SPIEL BEENDEN → ERGEBNIS
    ========================================================= */
+const clockRuleName = r => { const [v, m] = r.split('_'); return `${t('ck.r.' + v)}, ${t('ck.r.' + m)}`; };
 const RECORDS = {
   highVisit: { label: 'Höchste Aufnahme', f: v => fmtI(v) },
   best501Avg: { label: 'Bester Ø (501-Leg)', f: v => fmt(v) },
@@ -904,10 +912,9 @@ const RECORDS = {
   quiz: { label: 'Checkout-Quiz', f: v => v + '/10' },
   longestStreak: { label: 'Längster Streak', f: v => v + ' Tage' },
   // Phase D
-  clk_a: { label: 'Around the Clock Einzel (wenigste Darts)', f: v => v + ' Darts', min: true },
-  clk_s: { label: 'Around the Clock nur Single (wenigste Darts)', f: v => v + ' Darts', min: true },
-  clk_d: { label: 'Around the Clock Doppel (wenigste Darts)', f: v => v + ' Darts', min: true },
-  clk_t: { label: 'Around the Clock Triple (wenigste Darts)', f: v => v + ' Darts', min: true },
+  // clk_a … clk_t: Bestwerte aus Phase D (mit/ohne Bull gemischt) – bleiben stehen; neue Werte je Regel-Satz unter clk_<Regel>
+  ...Object.fromEntries(['a', 's', 'd', 't'].map(v => ['clk_' + v, { get label() { return t('rec.clk.old', { v: t('ck.r.' + v) }); }, f: x => x + ' Darts', min: true }])),
+  ...Object.fromEntries(CLOCK_RULES.map(r => ['clk_' + r, { get label() { return t('rec.clk', { v: clockRuleName(r) }); }, f: x => x + ' Darts', min: true }])),
   crMpr: { label: 'Cricket: beste MPR', f: v => fmt(v, 2) },
   halveit: { label: 'Halve-It Highscore', f: v => fmtI(v) }
 };
@@ -997,10 +1004,11 @@ function finishGame(aborted) {
   S.sessions.push(sess);
   if (c.src === 'free' && !aborted) S.lastTrain[c.mode] = label;
   if (c.mode === 'placement' && !aborted) {
-    const leg = st.subs[0], dh = st.subs[1];
-    const avg = leg.darts ? (501 - leg.rem) / leg.darts * 3 : 0;
-    const d16 = dh && dh.throws.length ? sum(dh.throws) / dh.throws.length * 100 : null;
-    S.profile.placement = { avg, d16, start: placementLevel(avg), ts: now };
+    // Ø über alle Legs des Tests (Punkte ÷ Darts), Doppelquote auf das gewählte Doppel
+    const legs = st.subs.filter(x => x.visits), dh = st.subs.find(x => x.throws), tg = c.params.target || 'D16';
+    const ld = sum(legs.map(x => x.darts)), avg = ld ? sum(legs.map(x => 501 - x.rem)) / ld * 3 : 0;
+    const dq = dh && dh.throws.length ? sum(dh.throws) / dh.throws.length * 100 : null;
+    S.profile.placement = { avg, d16: tg === 'D16' ? dq : null, dbl: tg, dq, start: placementLevel(avg), ts: now };
     R.placement = S.profile.placement;
   }
   R.tips = pickTips(c, R, sess);
@@ -1075,7 +1083,7 @@ function resultTiles(R) {
     }
     case 'placement': {
       const p = R.placement;
-      return p ? tile('3-Dart-Ø', fmt(p.avg)) + tile('D16-Quote', p.d16 != null ? fmt(p.d16, 0) + '<small>%</small>' : '–') + tile('Startlevel', p.start) + tile('Darts', log.darts) : tile('Darts', log.darts);
+      return p ? tile('3-Dart-Ø', fmt(p.avg)) + tile((p.dbl === 'BULL' ? 'Bull' : p.dbl || 'D16') + '-Quote', plDq(p) != null ? fmt(plDq(p), 0) + '<small>%</small>' : '–') + tile('Startlevel', p.start) + tile('Darts', log.darts) : tile('Darts', log.darts);
     }
   }
   return tile('Darts', log.darts);
@@ -1102,7 +1110,7 @@ function viewResult() {
   } else { cls = 'neutral'; ic = R.aborted ? 'close' : 'trophy'; h = R.aborted ? 'Beendet' : 'Fertig!'; }
   const recs = R.newRecords.map(r => `<div>${icon('trophy')}<span>${RECORDS[r.key].label}</span><div style="border:0;padding:0;display:block;text-align:right"><b>${esc(RECORDS[r.key].f(r.v))}</b><small>vorher ${esc(RECORDS[r.key].f(r.prev))}</small></div></div>`).join('');
   const tips = R.tips.map(x => `<section class="card tip-card coach">${icon('info')}<div><span class="t">Coach</span><p>${esc(x.text)}</p>${tipBtn(x.id)}</div></section>`).join('');
-  const next = level && R.passed && c.n < LEVELS.length;
+  const next = level && R.passed && c.n < LEVEL_MAX;
   const pl = R.placement;
   const plCard = pl ? `<section class="card"><span class="eyebrow">Einstufung</span><p style="font-size:15px;margin-bottom:12px">Mit Ø ${fmt(pl.avg)} passt dein Niveau zu <b>Level ${pl.start}</b>. Der Pfad startet trotzdem bei 1 – du kannst die leichteren Level überspringen.</p>
     ${pl.start > 1 ? `<button class="btn secondary small" data-act="skipToRes" data-arg="${pl.start}">${icon('skip')}Level 1–${pl.start - 1} überspringen</button>` : '<p class="muted" style="font-size:14px">Starte am besten bei Level 1.</p>'}</section>` : '';
@@ -1130,6 +1138,7 @@ function viewResult() {
     ${c.mode === 'x01' || c.type === 'leg' ? finishCard(R.st && R.st.checked ? R.st.last : null) : ''}
     ${recs ? `<section class="card"><span class="eyebrow">Neuer Rekord</span><div class="rec-list">${recs}</div></section>` : ''}
     ${plCard}
+    ${phaseEResult(R)}
     ${tips}
     <div class="res-actions">${actions}${share}${fix}</div>
   </div>`;
@@ -1137,7 +1146,9 @@ function viewResult() {
 function resultFix() {
   const R = RES;
   if (!R || !R.game) return;
+  const ladGain = R.ladUp ? [S.profile.lad, S.profile.ladTs] : null;
   S = migrate(JSON.parse(R.snapshot));
+  if (ladGain) S.profile.ladU = ladGain;   // zurückgenommene Stufe: der Cloud-Stand darf genau diesen Gewinn nicht zurückbringen
   commit();
   for (const [k, raw] of (R.profUndo || [])) { try { if (raw == null) localStorage.removeItem(k); else localStorage.setItem(k, raw); } catch (e) { /* bleibt */ } }
   restoreGame(R.game);

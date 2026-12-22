@@ -1436,7 +1436,7 @@ details.more[open] summary{ margin-bottom:8px; }
 .kpis.small .tile{ min-height:76px; padding:10px; }
 .kpis.small .tile .v{ font-size:24px; }
 .kpis.small .tile .eyebrow{ font-size:11px; letter-spacing:.08em; }
-.wk-tile{ grid-column:span 3; flex-direction:row !important; align-items:center; gap:10px; text-align:left; min-height:56px !important; }
+.wk-tile{ grid-column:span 3; flex-direction:row !important; justify-content:flex-start; align-items:center; gap:10px; text-align:left; min-height:56px !important; }
 .wk-tile > .icon{ color:var(--brass); }
 .wk-tile b{ display:block; font:700 17px var(--f-display); text-transform:uppercase; letter-spacing:.02em; }
 .wk-tile small{ display:block; font-size:13px; color:var(--chalk-2); }
@@ -1687,3 +1687,31 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 .p-tbl td:nth-child(2){ overflow:hidden; text-overflow:ellipsis; }
 /* Phase D: Modus-Chips auf breiten Screens umbrechen statt scrollen */
 @media (min-width: 700px){ .gm-row{ flex-wrap:wrap; overflow-x:visible; margin:0; padding:2px 0 4px; } }
+
+/* ===== Phase E: Kompetenzprofil, Chance, Brücken-Übung, Re-Einstufung ===== */
+.cp-sub{ font-size:13px; margin:4px 0 10px; }
+.cp-list{ list-style:none; margin:0 0 12px; padding:0; display:flex; flex-direction:column; gap:12px; }
+.cp-list li{ display:grid; grid-template-columns:1fr auto; gap:4px 10px; align-items:baseline; }
+.cp-list .cp-k{ font:600 15px var(--f-ui); }
+.cp-list .cp-k em{ font:700 12px var(--f-ui); font-style:normal; color:var(--brass-hi); background:var(--brass-soft); border-radius:var(--r-pill); padding:2px 8px; margin-left:8px; }
+.cp-list b{ font:700 18px var(--f-display); }
+.cp-list .cp-v{ font-size:13px; color:var(--chalk-3); }
+.cp-list li:not(.few) .cp-v{ grid-column:1 / -1; }
+.cp-bar{ grid-column:1 / -1; height:8px; border-radius:4px; background:var(--surface-3); overflow:hidden; }
+.cp-bar i{ display:block; height:100%; border-radius:4px; background:var(--m-train); }
+.cp-list .weak .cp-bar i{ background:var(--gold); }
+.chance{ background:var(--surface-2); border-radius:var(--r-md); padding:12px 14px; margin-bottom:12px; }
+.chance .ch-row{ display:flex; align-items:center; gap:12px; margin-bottom:6px; }
+.chance .ch-row b{ font:700 17px var(--f-ui); white-space:nowrap; }
+.chance .cp-bar{ flex:1; min-width:40px; }
+.chance small{ display:block; font-size:13px; line-height:1.35; color:var(--chalk-3); }
+.bridge-card{ display:flex; gap:12px; align-items:flex-start; text-align:left; }
+.sheet .bridge-card{ background:var(--surface-2); margin-bottom:16px; }
+.bridge-card > .icon{ color:var(--m-train); flex:none; margin-top:2px; }
+.bridge-card p{ margin:2px 0 10px; font-size:14px; color:var(--chalk-2); }
+.rerate{ margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
+.rerate p{ font-size:14px; margin-bottom:8px; }
+.rerate .btn-row{ grid-template-columns:auto 1fr; }
+.rerate .btn{ padding:0 10px; }
+.st-note{ font-size:13px; margin:8px 0 0; }
+.hero-card .hero-acts .btn{ padding:0 6px; gap:8px; font-size:17px; }

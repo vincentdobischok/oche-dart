@@ -268,17 +268,17 @@ function modeTile(arg, mc, ic, name, last, sub) {
 }
 /* Nächstes Level (der Pfad ist Teil des Start-Screens, UX-04) */
 function levelCard() {
-  const n = currentLevel(), L = lvl(n), allDone = passedCount() >= LEVELS.length, boss = L.type === 'boss';
+  const n = currentLevel(), L = lvl(n), boss = L.type === 'boss', ms = isMaster(n);
   const p = lp(n) || {}, st = p.stars || 0;
   const showPlacement = !S.profile.placement && passedCount() === 0;
   return `<section class="card hero-card m-train">
     <div class="lvl-badge ${boss ? 'boss' : ''}">${boss ? icon('crown') : n}</div>
-    <span class="eyebrow">${allDone ? esc(t('home.allDone')) : esc(t('home.next', { c: chapterOf(n) + 1, name: CHAPTERS[chapterOf(n)].name }))}</span>
-    <h2>${allDone ? esc(t('home.allDone.h')) : `${n} · ${esc(boss ? L.title : TYPE_NAMES[L.type])}`}</h2>
-    <p>${allDone ? esc(t('home.allDone.p')) : esc(L.desc)}</p>
-    ${!allDone && p.attempts ? `<div class="mini-stars" aria-label="${esc(t('home.starsAria', { n: st }))}">${starSvg(st >= 1)}${starSvg(st >= 2)}${starSvg(st >= 3)}<span class="faint">${esc(t('home.tries', { n: p.attempts }))}</span></div>` : ''}
+    <span class="eyebrow">${esc(ms ? t('home.next.master') : t('home.next', { c: chapterOf(n) + 1, name: chapterInfo(chapterOf(n)).name }))}</span>
+    <h2>${n} · ${esc(boss ? L.title : TYPE_NAMES[L.type])}</h2>
+    <p>${n === LEVELS.length + 1 && !p.attempts ? esc(t('master.start')) + ' ' : ''}${esc(L.desc)}</p>
+    ${p.attempts ? `<div class="mini-stars" aria-label="${esc(t('home.starsAria', { n: st }))}">${starSvg(st >= 1)}${starSvg(st >= 2)}${starSvg(st >= 3)}<span class="faint">${esc(t('home.tries', { n: p.attempts }))}</span></div>` : ''}
     <div class="btn-row hero-acts"><button class="btn primary" data-act="openLevel" data-arg="${n}">${icon('play')}${esc(passedCount() ? t('home.cont') : t('home.go'))}</button><button class="btn secondary" data-act="nav" data-arg="path">${icon('path')}${esc(t('home.path'))}</button></div>
-    ${showPlacement ? `<button class="link-btn" data-act="setup" data-arg="placement">${icon('scale')}${esc(t('home.placement'))}</button>` : ''}
+    ${showPlacement ? `<button class="link-btn" data-act="setup" data-arg="placement">${icon('scale')}${esc(t('home.placement'))}</button>` : ''}${rerateHtml()}
   </section>`;
 }
 /* „Schnell spielen“ (UX-04): letztes Match mit einem Tipp wiederholen */
@@ -320,14 +320,15 @@ function viewPath() {
     <button class="stat-chip stars" data-act="info" data-arg="stars">${icon('star')}<span class="num">${totalStars()} / ${LEVELS.length * 3}</span></button>
     <span class="stat-chip">${icon('target', 'faint')}Ø&nbsp;<span class="num">${a != null ? fmt(a) : '–'}</span></span>
   </div>`;
-  for (let c = 0; c < 6; c++) {
+  const lastCh = Math.max(CHAPTERS.length, curCh);   // danach Meister-Modus: Abschnitte bis zum aktuellen Level
+  for (let c = 0; c <= lastCh; c++) {
     const from = c * 50 + 1, to = from + 49, open = pathOpen.has(c);
     let passed = 0;
     for (let n = from; n <= to; n++) if (isPassed(n)) passed++;
     const head = `<button class="chapter ${open ? 'open' : ''} ${c === curCh ? 'cur' : ''}" style="--p:${(passed / 50 * 100).toFixed(0)}%" data-act="path.chap" data-arg="${c}" aria-expanded="${open}">
         <span class="ch-no num">${String(c + 1).padStart(2, '0')}</span>
-        <span class="ch-tx"><b>${esc(CHAPTERS[c].name)}</b><small>${esc(CHAPTERS[c].sub)}</small><small class="ch-rec">${esc(t('path.rec', { a: Math.round(levelAvg(from)), from, to }))}</small></span>
-        <span class="ch-meta"><b class="num">${passed}/50</b>${icon(open ? 'up' : 'down')}</span>
+        <span class="ch-tx"><b>${esc(chapterInfo(c).name)}</b><small>${esc(chapterInfo(c).sub)}</small><small class="ch-rec">${esc(t('path.rec', { a: Math.round(levelAvg(from)), from, to }))}</small></span>
+        <span class="ch-meta"><b class="num">${passed}/50</b>${c >= CHAPTERS.length && curCh < CHAPTERS.length ? icon('lock') : ''}${icon(open ? 'up' : 'down')}</span>
       </button>`;
     if (!open) { html += `<section class="chap-wrap closed">${head}</section>`; continue; }
     const H = 50 * STEP + 40;
@@ -401,7 +402,7 @@ function levelSheetHtml(n) {
   const stars = p.stars || 0;
   const stagesHtml = boss ? `<ol class="crit" style="margin-bottom:12px">${L.params.stages.map((s, i) => `<li>${icon(s.type === 'leg' ? 'target' : s.type === 'checkout' ? 'bolt' : 'chart')}<span>Stufe ${i + 1}: ${esc(s.title)}</span></li>`).join('')}</ol>` : '';
   return `
-    <span class="eyebrow ${boss ? 'boss' : ''}">${boss ? 'Boss-Level · ' : ''}Level ${n} · Kapitel ${ch + 1}</span>
+    <span class="eyebrow ${boss ? 'boss' : ''}">${boss ? 'Boss-Level · ' : ''}Level ${n} · ${isMaster(n) ? esc(t('master.name')) : `Kapitel ${ch + 1}`}</span>
     <h2>${esc(L.title)}</h2>
     <div class="task-box">${icon('target')}<p>${esc(L.desc)}</p></div>
     ${stagesHtml}
@@ -411,7 +412,9 @@ function levelSheetHtml(n) {
       <div><b class="num">${stars}/3</b><span class="eyebrow">Sterne</span></div>
     </div>
     <ul class="crit">${[0, 1, 2].map(i => `<li class="${stars > i ? 'got' : ''}"><span class="st">${starSvg(true)}${starSvg(i >= 1)}${starSvg(i >= 2)}</span>${esc(critText(L.pass, i))}${i === 0 ? ' · bestanden' : ''}</li>`).join('')}</ul>
+    ${chanceHtml(n)}
     <div class="tip-card" style="margin-bottom:16px">${icon('info')}<p>${esc(levelTip(n))}</p></div>
+    ${isUnlocked(n) && !p.passed && (p.fs || 0) >= BRIDGE_FS ? bridgeCard(n) : ''}
     <div class="stack">
       ${isUnlocked(n) ? `<button class="btn primary" data-act="startLevel" data-arg="${n}">${icon('play')}${p.passed ? 'Nochmal spielen' : 'Starten'}</button>`
         : `<p class="lock-note">${icon('lock')}${esc(t('path.locked', { n: currentLevel() }))}</p>`}
@@ -426,7 +429,7 @@ function openLevel(n) {
 /* Gesperrtes Level: Vorschau statt nur Hinweis (UX-19) */
 function previewLevel(n) {
   n = +n;
-  if (!Number.isInteger(n) || n < 1 || n > LEVELS.length) return;
+  if (!Number.isInteger(n) || n < 1 || n > LEVEL_MAX) return;
   openSheet(levelSheetHtml(n), t('path.preview', { n }));
 }
 
@@ -443,7 +446,7 @@ const TRAIN = [
   { id: 'score100', cat: 'scoring', name: 'Scoring-Drill', desc: 'Aufnahmen auf die 20 oder 19', icon: 'chart', best: () => recVal('score100_20', v => fmt(v), 'Bester Ø') },
   { id: 'quiz', cat: 'finish', name: 'Checkout-Quiz', desc: 'Wege kennen ohne Werfen', icon: 'brain', best: () => recVal('quiz', v => v + '/10', 'Bestwert') },
   { id: 'warmup', cat: 'scoring', name: 'Aufwärmen', desc: '5 Minuten: 20, 19, Doppel, Bull', icon: 'flame', best: () => '' },
-  { id: 'placement', cat: 'scoring', name: 'Einstufungstest', desc: 'Ein Leg 501 + 10 Darts auf D16', icon: 'scale', best: () => S.profile.placement ? `<span>Lvl ${S.profile.placement.start}</span><em>Empfehlung</em>` : '' }
+  { id: 'placement', cat: 'scoring', name: 'Einstufungstest', desc: '2 Legs 501 + 15 Darts auf dein Lieblingsdoppel', icon: 'scale', best: () => S.profile.placement ? `<span>Lvl ${S.profile.placement.start}</span><em>Empfehlung</em>` : '' }
 ];
 function botBest() {
   let w = 0, l = 0;
@@ -491,7 +494,7 @@ function openSetup(id) {
     x01: { start: 501, input: S.profile.settings.defaultInput },
     doubles: { mode: 'atc', target: weakestDouble(), darts: 30 },
     bobs: {}, checkout: { mode: 'ladder', range: '61-100' }, score100: { target: '20', visits: 33 },
-    quiz: { range: '2-170' }, warmup: {}, placement: {}
+    quiz: { range: '2-170' }, warmup: {}, placement: { target: favDouble() }
   };
   SETUP = { id, ...defaults[id] };
   openSheet(setupHtml(), 'Training einrichten');
@@ -535,7 +538,8 @@ function setupHtml() {
       title = 'Aufwärmen'; desc = '9 Darts auf die 20, 9 auf die 19, je 6 auf D16 und D20, 3 aufs Bull. Kein Bestehen – zählt fürs Tagesziel.';
       break;
     case 'placement':
-      title = 'Einstufungstest'; desc = 'Ein Leg 501 ganz normal spielen, danach 10 Darts auf D16. Aus deinem Schnitt ergibt sich ein empfohlenes Startlevel. Der Pfad beginnt trotzdem bei 1 – du kannst danach Level überspringen.';
+      title = 'Einstufungstest'; desc = t('pt.desc');
+      fields = `<div class="field"><span class="eyebrow">${esc(t('pt.fav'))}</span><div class="dbl-grid">${ALL_DOUBLES.map(d => `<button aria-pressed="${s.target === d}" data-act="setOpt" data-arg="target=${d}">${d === 'BULL' ? 'Bull' : d.slice(1)}</button>`).join('')}</div></div>`;
       break;
   }
   return `<span class="eyebrow">Training</span><h2>${title}</h2><p class="muted" style="margin-bottom:16px;font-size:15px">${desc}</p>${fields}
@@ -553,7 +557,7 @@ function setupGo() {
     case 'score100': cfg = freeCfg('score100', { target: s.target, visits: +s.visits }); break;
     case 'quiz': cfg = freeCfg('quiz', { range: rng(s.range) }); break;
     case 'warmup': cfg = freeCfg('warmup'); break;
-    case 'placement': cfg = freeCfg('placement'); break;
+    case 'placement': cfg = freeCfg('placement', { target: s.target }); break;
   }
   if (cfg) startGame(cfg);
 }
@@ -583,7 +587,7 @@ function viewSettings() {
     </section>
     <section class="card">
       <span class="eyebrow">Einstufung</span>
-      ${pl ? `<p class="muted" style="font-size:15px;margin-bottom:12px">Test vom ${fmtDate(pl.ts)}: Ø ${fmt(pl.avg)}, D16 ${pl.d16 != null ? fmt(pl.d16, 0) + ' %' : '–'} → empfohlen ab Level ${pl.start}.</p>` : `<p class="muted" style="font-size:15px;margin-bottom:12px">Noch kein Einstufungstest gemacht.</p>`}
+      ${pl ? `<p class="muted" style="font-size:15px;margin-bottom:12px">Test vom ${fmtDate(pl.ts)}: Ø ${fmt(pl.avg)}, ${pl.dbl === 'BULL' ? 'Bull' : pl.dbl || 'D16'} ${plDq(pl) != null ? fmt(plDq(pl), 0) + ' %' : '–'} → empfohlen ab Level ${pl.start}.</p>` : `<p class="muted" style="font-size:15px;margin-bottom:12px">Noch kein Einstufungstest gemacht.</p>`}
       <div class="stack">
         ${canSkip ? `<button class="btn secondary small" data-act="skipTo" data-arg="${pl.start}">${icon('skip')}Level 1–${pl.start - 1} überspringen</button>` : ''}
         <button class="btn ghost" data-act="setup" data-arg="placement">${pl ? 'Test wiederholen' : 'Einstufungstest starten'}</button>
