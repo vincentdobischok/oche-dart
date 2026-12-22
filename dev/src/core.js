@@ -5,7 +5,7 @@ const STORE_KEY = 'oche.v1';
 const GAME_KEY = 'oche.v1.game';
 /* Phase C: Schlüssel des aktiven Profils (C3). Hauptprofil = STORE_KEY, weitere Profile = STORE_KEY + '.p.' + id */
 let PKEY = STORE_KEY;
-const NEWS_VER = 6;                // „Was ist neu“: Version der zuletzt gezeigten Neuigkeiten (3 = Phase C, 4 = Phase D, 5 = Phase E, 6 = Phase F)
+const NEWS_VER = 7;                // „Was ist neu“: Version der zuletzt gezeigten Neuigkeiten (3 = Phase C, 4 = Phase D, 5 = Phase E, 6 = Phase F, 7 = Phase G)
 const BOGEYS = [159, 162, 163, 165, 166, 168, 169];
 const IMPOSSIBLE_VISITS = [163, 166, 169, 172, 173, 175, 176, 178, 179];
 const SUM_CHIPS = [26, 40, 41, 45, 60, 81, 85, 100, 140, 180];   // 2 Reihen à 5
@@ -160,6 +160,7 @@ function freshState() {
     undone: [],    // zurückgenommene Partien [[Session-ID, Stempel des Stands mit dieser Partie]] (Zusammenführen, letzte UNDONE_KEEP)
     days: {},      // schlanke Tageskarte {Tag: [Darts, Level]} für Tage, deren Aggregate auf Monate verdichtet sind (Streak, Kalender)
     sq: [],        // IDs der zuletzt verdichteten Sessions (für das Zusammenführen von Ständen, T10/T19)
+    vsg: { bots: Object.create(null), guests: Object.create(null) },   // Phase G: Siegerbilanz der Trainingsspiele, { Name bzw. Bot-Ø: { m: { Modus: [Siege, Niederlagen, Unentschieden] }, ts } }
     vs: { bots: Object.create(null), guests: Object.create(null) }   // ohne Prototyp: Gastname „__proto__“/„toString“ ist nur ein Name
   };
 }
@@ -293,6 +294,8 @@ function cleanLastMatch(x) {
   return { vs: x.vs === 'bot' ? 'bot' : 'mp', players, start: [301, 501, 701].includes(x.start) ? x.start : 501, dOut: x.dOut === 'off' ? 'off' : 'on', dIn: x.dIn === 'on' ? 'on' : 'off',
     fmt: x.fmt === 'bo' ? 'bo' : 'ft', legs: clamp(Math.round(num(x.legs, 3)), 1, 7), sets: [0, 3, 5].includes(x.sets) ? x.sets : 0, startMode: ['rnd', 'fix', 'bull'].includes(x.startMode) ? x.startMode : 'rnd', ts: num(x.ts) };
 }
+/* Gäste-Bilanz begrenzen: die 40 zuletzt gespielten */
+function vsgTrim(g) { const k = Object.keys(g); if (k.length > 40) k.sort((a, b) => g[a].ts - g[b].ts).slice(0, k.length - 40).forEach(n => delete g[n]); }
 function migrate(d) {
   const f = freshState();
   if (!isObj(d)) return f;
@@ -381,6 +384,15 @@ function migrate(d) {
       out.vs.guests[nm] = { n: cnt(g.n), w: cnt(g.w), p: cnt(g.p), d: cnt(g.d), hw: cnt(g.hw), hl: cnt(g.hl), ts: num(g.ts) };
     }
   }
+  const vg = isObj(d.vsg) ? d.vsg : {};
+  for (const side of ['guests', 'bots']) if (isObj(vg[side])) for (const k of Object.keys(vg[side])) {
+    const x = vg[side][k], nm = side === 'bots' ? (/^\d{2,3}$/.test(k) ? k : '') : cleanName(k);
+    if (!nm || !isObj(x) || !isObj(x.m)) continue;
+    const m = {};
+    for (const g of VS_MODES) { const a = x.m[g]; if (Array.isArray(a)) { const r = [0, 1, 2].map(i => cnt(a[i])); if (r[0] + r[1] + r[2]) m[g] = r; } }
+    if (Object.keys(m).length) out.vsg[side][nm] = { m, ts: num(x.ts) };
+  }
+  vsgTrim(out.vsg.guests);
   if (isObj(d.records)) for (const k in d.records) {
     const r = d.records[k];
     if (/^\w{1,30}$/.test(k) && k !== '__proto__' && isObj(r) && numN(r.v) != null) out.records[k] = { v: r.v, ts: num(r.ts, Date.now()), prev: numN(r.prev) };
@@ -595,6 +607,13 @@ function mergeStates(A, B) {
   for (const k in od.lastTrain) if (!(k in o.lastTrain)) o.lastTrain[k] = od.lastTrain[k];
   for (const k in od.vs.bots) { const x = od.vs.bots[k], y = o.vs.bots[k]; o.vs.bots[k] = y ? { w: Math.max(x.w, y.w), l: Math.max(x.l, y.l) } : { ...x }; }
   for (const k in od.vs.guests) { const x = od.vs.guests[k], y = o.vs.guests[k]; if (!y || x.n > y.n) o.vs.guests[k] = { ...x }; }
+  for (const side of ['guests', 'bots']) for (const k in od.vsg[side]) {
+    const x = od.vsg[side][k], y = o.vsg[side][k];
+    if (!y) { o.vsg[side][k] = JSON.parse(JSON.stringify(x)); continue; }
+    y.ts = Math.max(y.ts, x.ts);
+    for (const g in x.m) y.m[g] = y.m[g] ? y.m[g].map((v, i) => Math.max(v, x.m[g][i])) : x.m[g].slice();
+  }
+  vsgTrim(o.vsg.guests);
   // Sessions: Vereinigung nach id; was die andere Seite schon verdichtet hat, nicht noch einmal roh übernehmen
   const sqN = new Set(nw.sq || []), sqO = new Set(od.sq || []);
   const byId = new Map(), gone = new Set(uAll.map(u => u[0]));

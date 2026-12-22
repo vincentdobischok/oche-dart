@@ -79,6 +79,7 @@ document.addEventListener('pointerdown', () => { if (moTimer) closeMoment(); }, 
 document.addEventListener('keydown', () => { if (moTimer) closeMoment(); }, true);
 
 /* ---------- Screenreader: Rest nach jeder Aufnahme ansagen (T20) ---------- */
+const srTurn = p => t(isDu(p) ? 'sr.turn.me' : 'sr.turn', { name: pn(p) });
 function srAnnounce() {
   const el = $('#srlive');
   if (!el || !G) return;
@@ -90,7 +91,7 @@ function srAnnounce() {
   if (sug && sug.route) txt += '. ' + t('sr.sug', { route: sug.route.map(tokName).join(' ') });
   if (isMatch()) {
     const lv = G.st.lastV, P = G.cfg.players;
-    if (lv) txt = `${pn(P[lv.pi])}: ${lv.b ? t('tf.bust') : lv.co ? t('tf.check') + ' ' + lv.pre : lv.s}. ` + (G.st.done ? '' : t('sr.turn', { name: pn(P[G.st.cur]) }) + ', ' + txt);
+    if (lv) txt = `${pn(P[lv.pi])}: ${lv.b ? t('tf.bust') : lv.co ? t('tf.check') + ' ' + lv.pre : lv.s}. ` + (G.st.done ? '' : srTurn(P[G.st.cur]) + ', ' + txt);
   }
   el.textContent = txt;
 }

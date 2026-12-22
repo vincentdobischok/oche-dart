@@ -126,7 +126,7 @@ function todayLegs() {
   return S.sessions.filter(s => s.mode === 'x01' && dayKey(s.ts) === t).length;
 }
 /* Eingabe-Art des aktiven Spielers (UX-10): manuell gewählt (pro Spieler) > Finish-Automatik > Standard */
-const modeKey = () => (isMatch() ? String(G.st.cur) : 's');
+const modeKey = () => (isMatch() || isParty() ? String(G.st.cur) : 's');
 function finishAuto(ac, as) {
   return ac.type === 'leg' && ac.params.input === 'visit' && ac.params.doubleOut !== false && as.opened !== false && as.rem <= 40 && !as.checked;
 }
@@ -733,7 +733,7 @@ function canScore(s, k) {
 /* Doppel-Abfrage-Modus des Spielers am Zug (B2): Bots nie fragen; Gäste je nach Einstellung */
 function dblModeFor() {
   const set = S.profile.settings, mode = ['exact', 'co', 'off'].includes(set.dblMode) ? set.dblMode : 'exact';
-  if (isMatch()) { const p = G.cfg.players[G.st.cur]; if (p.k === 'guest' && set.askGuests === false) return 'off'; }
+  if (isMatch() || isParty()) { const p = G.cfg.players[G.st.cur]; if (p.k === 'guest' && set.askGuests === false) return 'off'; }
   return mode;
 }
 /* Was muss zu einem Eingabe-Event gefragt werden? → { ev, q }; q = null: direkt eintragen.
@@ -838,7 +838,7 @@ function restoreAsk(o) {
   delete ev.dd; delete ev.nd; delete ev.cd;
   const a = active(G.st, G.cfg);
   if ((a.c.type !== 'leg' && a.c.type !== 'checkout') || a.st.checked || isDone(G.st, G.cfg)) return;
-  if (isMatch() && G.cfg.players[G.st.cur].k === 'bot') return;
+  if ((isMatch() || isParty()) && G.cfg.players[G.st.cur].k === 'bot') return;
   if (ev.k === 'visit' && a.st.vd > 0) return;
   const { ev: e2, q } = planDbl(ev);
   if (!q) return;
@@ -862,6 +862,7 @@ function submitVisit(s, bustFlag = false) {
 function dartToken(tok, prevMult) {
   // → Promise<true>, wenn der Dart eingetragen wurde (false: ignoriert oder in der Doppel-Abfrage „Zurück“)
   if (!G || G.finishing || $('#layer .dlg') || G.ui.ask) return Promise.resolve(false);
+  if (isParty() && (G.ui.hold || G.cfg.players[G.st.cur].k === 'bot')) return Promise.resolve(false);
   const a = active(G.st, G.cfg);
   if (a.c.type === 'quiz') {
     if (G.ui.fb) return Promise.resolve(false);
@@ -948,6 +949,13 @@ function setRecord(R, key, v) {
     S.records[key] = { v, ts: Date.now(), prev: cur ? cur.v : null };
   }
 }
+const sessV = log => log.sv.map(v => { const o = { s: v.s, d: v.d }; if (v.r != null) o.r = v.r; if (v.b) o.b = 1; if (v.g) o.g = v.g; return o; });
+/* Rekord-Schlüssel eines freien Trainingsspiels – solo und (Phase G) gegeneinander gleich, weil die Regeln gleich sind */
+function freeRecKey(c, value) {
+  if (value == null) return null;
+  if (c.mode === 'score100') return c.params.visits >= 33 ? 'score100_' + c.params.target : null;
+  return { bobs: 'bobs27', atc: 'atcDarts', ladder: 'ladder121', quiz: 'quiz' }[c.mode] || null;
+}
 function finishGame(aborted) {
   if (!G) return;
   clearTimeout(G.finishing); G.finishing = null;
@@ -995,18 +1003,15 @@ function finishGame(aborted) {
     if (L.start === 501 && L.f9n >= 3) setRecord(R, 'bestF9', L.f9 / 3);
   }
   if (!aborted) {
-    if (c.mode === 'bobs') setRecord(R, 'bobs27', value);
-    if (c.mode === 'atc') setRecord(R, 'atcDarts', value);
-    if (c.mode === 'ladder') setRecord(R, 'ladder121', value);
-    if (c.mode === 'score100' && c.params.visits >= 33) setRecord(R, 'score100_' + c.params.target, value);
-    if (c.mode === 'quiz') setRecord(R, 'quiz', value);
+    const rk = freeRecKey(c, value);
+    if (rk) setRecord(R, rk, value);
   }
   xp += 25 * R.newRecords.length;
   S.profile.xp = (S.profile.xp || 0) + xp; R.xp = xp;
   const label = stored(() => resultLabel(c, st, value, aborted));
   R.label = label;
   const sess = { id: uid(), ts: now, mode: c.src === 'level' ? 'level' : c.mode, n: c.n || null, t: c.title, sm,
-    v: log.sv.map(v => { const o = { s: v.s, d: v.d }; if (v.r != null) o.r = v.r; if (v.b) o.b = 1; if (v.g) o.g = v.g; return o; }),
+    v: sessV(log),
     res: { value, stars, passed, label, ab: aborted ? 1 : 0 } };
   if (c.mode === 'score100') sess.tg = c.params.target;
   if (c.src === 'level') sess.lt = c.ltype;

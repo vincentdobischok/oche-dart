@@ -128,6 +128,7 @@ const I18N = {
     'sr.rest': 'Rest {n}',
     'sr.sug': 'Weg {route}',
     'sr.turn': '{name} ist dran',
+    'sr.turn.me': 'Du bist dran',
     'call.noscore': 'Kein Score',
     'call.180': 'Einhundertachtzig!',
     'call.bust': 'Bust',
@@ -663,6 +664,8 @@ const I18N = {
     'set.callerLang.auto': 'Wie App',
     'app.title': 'Oche – Dart-Training',
     'nav.main': 'Hauptnavigation',
+    'news.vs': 'Trainingsspiele gegen Freunde oder Bot',
+    'news.vs.sub': ' – Bob\'s 27, Doppel-Drill, Doppel-Runde, 121-Leiter, Zufalls-Checkouts und Scoring-Drill. Im Setup unter „Gegner“ oder auf „Spielen“.',
     'news.lang': 'Oche auf Englisch',
     'news.lang.sub': ' – Sprache in den Einstellungen wählbar: Automatisch, Deutsch oder English. Ansage und Spracheingabe folgen der App-Sprache.',
     'u.days': '{n} Tage',
@@ -1258,7 +1261,7 @@ const tS = (key, vars) => stored(() => t(key, vars));
 const LOC_KEYS = ['u.sum', 'u.marks', 'u.hits', 'u.progress', 'u.longestRun', 'u.countAtLeast', 'u.checkouts', 'u.darts', 'u.roundsSurvived', 'u.pts', 'u.avg', 'u.upto', 'u.oe', 'u.pct', 'cp.lvl',
   'st.f.ft', 'st.f.bo', 'st.f.sets', 'st.vsbot', 'st.nplayers', 'st.r.winner', 'st.r.win', 'st.r.loss', 'st.r.winN', 'st.r.lostTo', 'st.r.mpr', 'st.x01', 'st.atc', 'st.drill', 'st.bobs', 'st.ladder', 'st.random', 'st.score', 'st.quiz',
   'st.warmup', 'st.place', 'st.atc.t', 'st.drill.t', 'st.random.t', 'st.score.t', 'st.quiz.t', 'st.wu.20', 'st.wu.19', 'st.wu.d16', 'st.wu.d20', 'st.wu.bull', 'st.leg1', 'st.d16', 'st.mylevel', 'pt.leg', 'pt.dbl',
-  'pl.win', 'pl.lose', 'pl.draw', 'pl.loseN', 'pl.ab', 'p.lives', 'p.out', 'ko.ftN', 'u.mpr', 'ko.sum', 'lad.stage', 'cr.std', 'cr.ct', 'ck.any', 'ck.single', 'ck.double', 'ck.triple', 'ck.rnd', 'ck.skip',
+  'pl.win', 'pl.lose', 'pl.draw', 'pl.loseN', 'pl.ab', 'p.lives', 'p.out', 'ko.ftN', 'u.mpr', 'ko.sum', 'lad.stage', 'cr.std', 'cr.ct', 'ck.any', 'ck.single', 'ck.double', 'ck.triple', 'ck.rnd', 'ck.skip', 'vs.coDarts', 'p.round',
   'pm.konter', 'pm.droute', 'bot.kneipe', 'bot.verein', 'bot.liga', 'bot.semi', 'bot.profi', 'bot.welt'];
 const LOC_NAME = { 'st.r.winner': 'name', 'st.r.lostTo': 'name', 'pl.lose': 'name', 'pl.loseN': 'name', 'st.f.sets': 'a', 'ko.sum': 'a' };
 let LOC_P = null;
@@ -1310,7 +1313,6 @@ function locOf(s) {
 }
 function locName(nm) {
   if (nm === STORED_ME) return t('name.me');
-  if (nm === 'Spieler') return t('name.player');
   if (!nm.startsWith('Bot · ')) return nm;
   const x = nm.slice(6), y = locOf(x), m = y === x && /^(.+) (\d+)$/.exec(x);
   return 'Bot · ' + (m ? locOf(m[1]) + ' ' + m[2] : y);
@@ -1318,4 +1320,4 @@ function locName(nm) {
 /* Bin ich das ohne eigenen Namen („Du“)? Dann passt „{name} hat …“ nicht */
 const isDu = p => p.k === 'me' && p.nm === STORED_ME;
 /* Anzeigename eines Mitspielers */
-const pn = p => LANG === 'de' || (p.k === 'guest' && p.nm !== 'Spieler') ? p.nm : locName(p.nm);
+const pn = p => LANG === 'de' || p.k === 'guest' ? p.nm : locName(p.nm);

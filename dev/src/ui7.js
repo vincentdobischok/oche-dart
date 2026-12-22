@@ -144,13 +144,14 @@ function coachTour() {
 /* „Was ist neu“ (einmal für bestehende Nutzer) */
 function newsHtml(prev) {
   const it = (ic, k) => `<li>${icon(ic)}<span><b>${esc(t('news.' + k))}</b>${esc(t('news.' + k + '.sub'))}</span></li>`;
-  // Phase F immer; E, D und C nur für alle, die sie noch nicht gesehen haben (news < 5, < 4 bzw. < 3)
-  const f = it('info', 'lang');
+  // Phase G immer; F, E, D und C nur für alle, die sie noch nicht gesehen haben (news < 6, < 5, < 4 bzw. < 3)
+  const g = it('users', 'vs');
+  const f = (prev || 0) < 6 ? it('info', 'lang') : '';
   const e = (prev || 0) < 5 ? it('scale', 'calib') + it('target', 'comp') + it('crown', 'master') : '';
   const d = (prev || 0) < 4 ? it('grid', 'modes') + it('swap', 'train') + it('ladder', 'lad') : '';
   const c = (prev || 0) < 3 ? it('home', 'nav') + it('calendar', 'plan') + it('users', 'prof') + it('chart', 'stats') + it('flag', 'goal') + it('sun', 'look') : '';
   return `<span class="eyebrow">${esc(t('news.eyebrow'))}</span><h2>${esc(t('news.title'))}</h2>
-    <ul class="news-list">${f}${e}${d}${c}</ul>
+    <ul class="news-list">${g}${f}${e}${d}${c}</ul>
     <div class="stack"><button class="btn primary" data-act="closeSheet">${esc(t('news.ok'))}</button></div>`;
 }
 /* Nach dem Zeichnen des Start-Screens: höchstens ein Sheet (Neuigkeiten vor Wochenreport) */

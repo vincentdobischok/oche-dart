@@ -95,6 +95,7 @@ function viewStatsModes() {
     const g = guestList();
     extra = g.length ? `<section class="card"><span class="eyebrow">${t('car.guests')}</span><table class="tbl"><thead><tr><th>${t('mp.guest')}</th><th>${t('u.o')}</th><th>${t('car.wins')}</th><th>${t('st.me')}</th></tr></thead><tbody>${g.map(nm => { const x = S.vs.guests[nm]; return `<tr><td>${esc(nm)}</td><td>${x.d ? fmt(x.p / x.d * 3) : '–'}</td><td>${x.w}/${x.n}</td><td>${x.hw}:${x.hl}</td></tr>`; }).join('')}</tbody></table></section>` : '';
   }
+  if (cur.g.modes.some(isVs)) extra += vsExtra(cur.g.modes);
   if (cur.g.extra) extra = cur.g.extra(cur.d) + extra;
   if (cur.g.id === 'bot') extra += `<section class="card"><span class="eyebrow">${icon('ladder')}${esc(t('lad.title'))}</span><p class="muted" style="font-size:15px">${esc(t('lad.progress', { n: S.profile.lad || 0 }))}</p><button class="link-btn" data-act="lad.open">${icon('chev')}${esc(t('lad.toLadder'))}</button></section>`;
   const recent = cur.d.sess.slice(-8).reverse();

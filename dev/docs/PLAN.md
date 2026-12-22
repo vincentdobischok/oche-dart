@@ -146,6 +146,19 @@ Quellen: docs/review/ux.md (UX-xx), features.md (Fxx), tech.md (Txx). Der Nutzer
 ## Phase F – Englisch
 - **F1:** Alle Texte über `t()`. Englische Übersetzung, Sprache wählbar (Standard: Gerätesprache). Zahlwort-Parser für EN, Caller-TTS in EN.
 
+## Phase G – Alle Spiele gegen Freunde oder Bot
+- **Ziel (Nutzerwunsch):** Jedes sinnvolle Spiel geht auch gegen Gäste, Profile und Bots (inkl. „Auf meinem Level“), mit denselben Bausteinen wie die Phase-D-Modi (Typ `party`, 2–8 Spieler, Reihenfolge und Anwurf wie dort). Solo bleibt Voreinstellung und unverändert.
+- **Regeln:**
+  - **Bob's 27 (`bobs`):** Alle spielen dieselbe Doppel-Folge D1 bis Bull, rundenweise abwechselnd. Wer auf 0 oder darunter fällt, ist raus. Sieger: höchste Punktzahl am Ende. Ist nur noch einer drin, gewinnt er sofort – die laufende Runde wird zu Ende gespielt, damit alle gleich viele Darts hatten. Fallen alle Verbliebenen in derselben Runde raus: Unentschieden zwischen diesen.
+  - **Doppel-Training (`drill`):** Gleiches Doppel, gleiche Dartzahl, je 3 Darts abwechselnd. Meiste Treffer gewinnen.
+  - **Around the Clock auf Doppel (`atc`):** Wer zuerst fertig ist, gewinnt. Die Runde wird zu Ende gespielt; bei gleicher Runde entscheidet die geringere Dartzahl, sonst Unentschieden.
+  - **Checkout-Leiter (`ladder`):** Gleiche Startzahl und Rundenzahl, jeder klettert auf seiner eigenen Leiter. Sieger: höchster geschaffter Checkout, dann mehr geschaffte Checkouts, sonst Unentschieden.
+  - **Zufalls-Checkouts (`random`):** Alle bekommen dieselben Zahlen in derselben Reihenfolge. Meiste Checkouts, dann weniger Darts in den geschafften, sonst Unentschieden.
+  - **100 Darts Scoring (`score100`):** Gleiches Ziel, gleiche Aufnahmen. Meiste Punkte.
+  - Checkout-Spiele: Eine Runde ist eine Zahl; darin wird Aufnahme um Aufnahme abgewechselt, bis jeder seine Zahl geschafft oder seine Darts verbraucht hat.
+  - Warm-up, Einstufung und Quiz bleiben solo.
+- **Daten:** Nur eigene Würfe zählen in Statistik, Rekorde und Doppelquote. Rekorde gelten für Solo und Mehrspieler gemeinsam, weil die Regeln gleich sind – aber nur, wenn man selbst bis zum Ende gespielt hat. Siegerbilanz gegen Gäste und Bots je Spiel, getrennt von der X01-Bilanz.
+
 ## Abschluss jeder Phase
 1. Tests:
    - `dev/test/run_all.sh` grün.

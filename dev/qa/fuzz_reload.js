@@ -1,7 +1,7 @@
 // Reload-Fuzz: zufällig spielen, dann Seite neu laden → Spiel muss identisch weiterlaufen (Events, Rest, Spieler am Zug).
 const { chromium } = require('playwright'); const { testHtml } = require('./harness');
 (async () => {
-  const URL = await testHtml(['partyCfg', 'PARTY_MODES']);
+  const URL = await testHtml(['partyCfg', 'PARTY_MODES', 'VS_MODES']);
   const b = await chromium.launch(); const ctx = await b.newContext({ locale: 'de-DE', viewport: { width: 390, height: 844 } }); const p = await ctx.newPage();
   await p.addInitScript(() => { let x = 123456789; Math.random = () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296; }; });   // deterministischer Zufall
   const errs = []; p.on('pageerror', e => errs.push(e.message));
@@ -14,7 +14,7 @@ const { chromium } = require('playwright'); const { testHtml } = require('./harn
       if (!T.getG() || T.getRoute() !== 'game' || pty || back) {
         const r0 = R(), r = pty ? .4 : back ? (r0 < .5 ? .1 : .7) : r0; let cfg;   // jede 6. Runde: neues Spiel in einem Spielmodus (Phase D)
         if (r < .3) cfg = T.freeCfg('x01', { start: 501 });
-        else if (r < .5) { const cb = T.calibrateBot(55, null); cfg = T.partyCfg(T.PARTY_MODES[ri(T.PARTY_MODES.length)], [{ nm: 'Du', k: 'me' }, { nm: 'Bot', k: 'bot', avg: 55, sig: cb.sig, sigD: cb.sigD }, { nm: 'Anna', k: 'guest' }], { first: ri(3) }); }   // Phase D
+        else if (r < .5) { const cb = T.calibrateBot(55, null); cfg = T.partyCfg(T.PARTY_MODES.concat(T.VS_MODES)[ri(T.PARTY_MODES.length + T.VS_MODES.length)], [{ nm: 'Du', k: 'me' }, { nm: 'Bot', k: 'bot', avg: 55, sig: cb.sig, sigD: cb.sigD }, { nm: 'Anna', k: 'guest' }], { first: ri(3) }); }   // Phase D
         else if (r < .8) cfg = T.cleanMatchCfg({ mode: 'mp', players: [{ nm: 'Du', k: 'me' }, { nm: 'Bot', k: 'bot', avg: 60 }, { nm: 'Anna', k: 'guest' }], params: { start: 301, dOut: true, fmt: 'bo', legs: 3, sets: 0, first: ri(3) } });
         else cfg = T.levelCfg(1 + ri(300));
         T.startGame(cfg);

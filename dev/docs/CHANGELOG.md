@@ -298,3 +298,27 @@ Geprüft: Bestand aus dem Build vor Phase F → Update: Stand auf DE und EN iden
 - Kleines Handy quer: Name des Werfers war im Match zu zweit bis auf den ersten Buchstaben gekürzt; „Finish“-Einblendung ragte aus der Karte.
 
 **Tests:** `dev/test/qa_phase_f.js`.
+
+## Phase G – Alle Spiele gegen Freunde oder Bot
+
+**G1 Spiele**
+- Bob's 27, Doppel-Drill, Doppel-Runde, 121-Leiter, Zufalls-Checkouts und Scoring-Drill gibt es jetzt auch für 2 bis 8 Spieler: gegen Gäste, Profile und Bots (auch „Auf meinem Level“). Regeln und Sieger: PLAN.md, Phase G.
+- Technik: `type:'party'` wie die Modi aus Phase D (`VS_MODES` in `modes.js`). Pro Spieler läuft der unveränderte Solo-Reducer; Runde, Wechsel und Sieger kommen dazu. Solo-Spiel, Tagesplan, Level und gespeicherte Solo-Partien laufen über denselben Code wie bisher.
+- Bots werfen Dart für Dart mit dem vorhandenen Bot-Modell auf das jeweilige Ziel.
+
+**G2 Oberfläche**
+- Setup-Blatt der Spiele: „Gegner“ mit Allein (Voreinstellung) / Freunde / Bot. Freunde und Bot führen mit den gewählten Optionen zum Spielen-Screen; dort stehen die sechs Spiele auch direkt in der Leiste. Mit nur einem Spieler startet dort das normale Solo-Spiel.
+- Spielansicht, Doppel-Abfrage, Rückgängig über Spieler- und Bot-Züge, „Letzte Eingabe korrigieren“, Revanche, Rangliste und Unentschieden wie in den Modi aus Phase D.
+- Bilanz (Siege, Niederlagen, Remis) gegen Gäste und Bots je Spiel: im Ergebnis, im Spielen-Screen und unter Statistik → Pro Modus.
+- Die Spielauswahl rückt das gewählte Spiel in den sichtbaren Bereich.
+
+**G3 Daten**
+- Nur eigene Würfe zählen in Statistik und Doppelquote. Rekorde gemeinsam mit dem Solo-Spiel, da die Regeln gleich sind, aber nur wenn das eigene Spiel ganz zu Ende gespielt ist (Bob's 27 mit vorzeitigem Sieg oder eine nicht beendete Doppel-Runde zählen nicht).
+- Profile bekommen ihre Partie, Doppelquote und Rekorde.
+- Neues Feld `vsg` (höchstens 40 Gäste, die zuletzt gespielten bleiben), streng geprüft in `migrate()`, Cloud-Merge mit dem größeren Wert je Zähler. Die X01-Bilanz (`vs`) bleibt getrennt.
+
+**Behoben**
+- Ansagen für Screenreader kamen in den Spielmodi aus Phase D nie an (falsches Element). Jetzt: Ergebnis der Aufnahme und wer dran ist; „Du bist dran“ statt „Du ist dran“.
+- Ein Gast namens „Spieler“ hieß auf Englisch „Player“.
+
+**Tests:** neue Suite `dev/test/phase_g.js`. `fuzz_ui`, `fuzz_reload` und der Rundgang `tour.js` spielen die neuen Varianten mit. Angepasst wegen gewollter Änderung: Anzahl der „Was ist neu“-Punkte in `phase_c.js` und `phase_f.js`.

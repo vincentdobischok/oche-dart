@@ -60,13 +60,28 @@ Object.assign(I18N.de, {
   'help.killer.p': 'Jeder bekommt zufällig eine eigene Zahl (1–20) und 3 oder 5 Leben. Es zählen nur Doppel.\nTriffst du das Doppel deiner Zahl, wirst du Killer.\nAls Killer nimmt jedes Doppel einer gegnerischen Zahl diesem Spieler ein Leben. Triffst du als Killer dein eigenes Doppel, verlierst du selbst ein Leben.\nWer keine Leben mehr hat, ist raus. Wer als Letzter übrig ist, gewinnt.\nKiller wird mit vielen Hausregeln gespielt; Oche nutzt diese gängige Grundform.',
   'help.konter.p': 'Jede Runde hat zwei Teile. Zuerst wirft jeder eine Aufnahme auf Punkte – so hoch wie möglich.\nDann checkt jeder den Score seines Nachfolgers mit Double-Out: Spieler 1 den von Spieler 2, Spieler 2 den von Spieler 3 … der Letzte den von Spieler 1 (zu zweit über Kreuz).\nIst der Score über 170 oder nicht checkbar (z. B. 169, 168, 166, 165, 163, 162, 159), gilt der nächste checkbare Wert darunter. Unter 2 gilt 2.\nGeworfen wird Aufnahme um Aufnahme, Dart für Dart. Bust: Der Rest bleibt wie vor der Aufnahme, und die Aufnahme zählt als volle 3 Darts – auch wenn du schon mit dem ersten Dart überwirfst. Nach jedem Durchgang bekommt, wer gecheckt hat, 1 Punkt – bei mehreren der mit den wenigsten Darts, bei Gleichstand alle. Nach der Höchstzahl Darts ohne Check gibt es keinen Punkt.\nGespielt wird über N Runden (meiste Punkte gewinnt) oder First to N Punkte. Die Checkout-Hilfe zeigt den Profi-Weg und eine Alternative.',
   'help.droute.p': 'Pro Aufnahme ein Dart auf jedes Doppel der Route – zum Beispiel D20, D10, D5. Standard: Runde A D20 → D10 → D5, Runde B D16 → D8 → D4, abwechselnd.\nJeder Treffer bringt 1 Punkt. Eingabe je Dart: Doppel, Single oder daneben (Single zählt nur für die Statistik).\nNach den Runden gewinnt, wer die meisten Punkte hat. Eigene Routen: beliebige Doppel inkl. Bull, 1 bis 6 Darts.\nDie Trefferquote pro Doppel erscheint als Trainingswert in der Doppel-Heatmap (Umschalter „Training“) – getrennt von deiner Match-Doppelquote.',
+  // Phase G: Trainingsspiele gegen Freunde oder Bot
+  'setup.vs.solo': 'Allein', 'setup.vs.mp': 'Freunde', 'setup.vs.hint': 'Weiter zur Spielerauswahl',
+  'vs.lad': 'Ziel {a} · {b} ✓', 'vs.coDarts': '{a}/{b} in {n} Darts', 'vs.coDarts.one': '{a}/{b} in 1 Dart', 'vs.coDarts.other': '{a}/{b} in {n} Darts',
+  'vs.bobs.sub': 'Treffer je +{n}, keiner −{n}', 'vs.fail': 'nicht geschafft',
+  'vs.ladInfo': '10 Runden, 9 Darts je Ziel, Start bei 121. Jeder klettert auf seiner eigenen Leiter.', 'vs.rndInfo': '10 Zahlen, 6 Darts je Zahl. Alle bekommen dieselben Zahlen.',
+  'vs.bobsInfo': 'D1 bis Bull, je 3 Darts, Start mit 27 Punkten.', 'vs.atcInfo': 'D1 bis D20 und Bull. Wer zuerst durch ist, gewinnt.',
+  'vs.rec': '{a}:{b}', 'vs.recD': '{a}:{b} ({n} Remis)', 'vs.title': 'Bilanz gegen Gäste und Bots', 'vs.opp': 'Gegner', 'vs.draws': 'Remis',
+  'help.bobs': 'Regeln Bob\'s 27', 'help.drill': 'Regeln Doppel-Drill', 'help.atc': 'Regeln Doppel-Runde', 'help.ladder': 'Regeln 121-Leiter', 'help.random': 'Regeln Zufalls-Checkouts', 'help.score100': 'Regeln Scoring-Drill',
+  'help.bobs.p': 'Start mit 27 Punkten. Pro Runde 3 Darts auf ein Doppel, von D1 bis D20, zum Schluss das Bull.\nJeder Treffer zählt den Wert des Doppels, kein Treffer zieht ihn einmal ab. Bei 0 oder weniger ist Schluss.\nGegeneinander: Alle werfen rundenweise auf dasselbe Doppel. Wer auf 0 fällt, ist raus. Ist nur noch einer drin, gewinnt er am Ende der Runde. Fallen die Letzten in derselben Runde raus, ist es unentschieden. Sonst gewinnt die höchste Punktzahl nach dem Bull.',
+  'help.drill.p': 'Ein Doppel, 15, 30 oder 60 Darts. Gezählt werden die Treffer.\nGegeneinander: Alle werfen auf dasselbe Doppel, immer 3 Darts im Wechsel. Die meisten Treffer gewinnen, bei Gleichstand ist es unentschieden.',
+  'help.atc.p': 'D1 bis D20 der Reihe nach, zum Schluss das Bull. Erst nach einem Treffer geht es zum nächsten Doppel.\nGegeneinander: Wer zuerst durch ist, gewinnt. Die Runde wird zu Ende gespielt; schaffen es mehrere, zählen die wenigsten Darts, sonst ist es unentschieden.',
+  'help.ladder.p': 'Start bei 121, 9 Darts pro Ziel, Double-Out. Gecheckt: Ziel +1. Nicht gecheckt: Ziel −1, aber nie unter 121. 10 Runden.\nBust setzt auf den Stand vor der Aufnahme zurück und kostet die ganze Aufnahme.\nGegeneinander: Jeder klettert auf seiner eigenen Leiter, geworfen wird Aufnahme um Aufnahme. Es gewinnt der höchste geschaffte Checkout, dann die Zahl der Checkouts.',
+  'help.random.p': '10 zufällige Reste aus dem Bereich, je 6 Darts, Double-Out. Bust setzt auf den Stand vor der Aufnahme zurück und kostet die ganze Aufnahme.\nGegeneinander: Alle bekommen dieselben Zahlen in derselben Reihenfolge. Die meisten Checkouts gewinnen, dann die wenigsten Darts in den geschafften.',
+  'help.score100.p': '33 oder 10 Aufnahmen auf die 20 oder die 19. Alles zählt, auch was daneben landet. Ergebnis ist der 3-Dart-Schnitt.\nGegeneinander: Gleiches Ziel und gleich viele Aufnahmen für alle. Die meisten Punkte gewinnen.',
   'help.botlad.p': 'Sechs erfundene Gegner mit steigender Stärke. Jedes Duell ist ein Match über Best of 5 Legs, 501 Double-Out.\nGewinnst du, ist der nächste Gegner frei. Geschlagene Gegner kannst du jederzeit erneut fordern.\nDie Bots werfen jeden Dart auf echter Board-Geometrie, kalibriert auf Schnitt und Doppelquote.'
 });
 
 const isParty = () => !!G && G.cfg.type === 'party';
-const pmName = m => t('pm.' + m);
+const pmName = m => isVs(m) ? FREE_META[m].name : t('pm.' + m);
 /* Titel einer Party-Konfiguration (Modus + Variante) */
 function partyTitle(mode, P) {
+  if (isVs(mode)) return freeCfgOf(mode, P).title;
   const n = pmName(mode);
   switch (mode) {
     case 'cricket': return `${n} · ${t(P.v === 'ct' ? 'cr.ct' : 'cr.std')}`;
@@ -86,16 +101,20 @@ function partyVariant(c) {
     case 'killer': return t('p.lives', { n: P.lives });
     case 'konter': return t('ko.sum', { a: P.fmt === 'ft' ? t('ko.ftN', { n: P.n }) : t('u.roundsSurvived', { n: P.n }), maxD: P.maxD });
     case 'droute': return P.routes.map(r => r.map(tokLabel).join('→')).join(' / ');
+    case 'drill': return `${tokLabel(P.target)} · ${t('u.darts', { n: P.darts })}`;
+    case 'random': return P.range.join('–');
+    case 'score100': return `${P.target} · ${t('u.darts', { n: P.visits * 3 })}`;
   }
   return '';
 }
 const pmCls = m => modeCls(m);
 
 /* ---------- Setup („Spielen“) ---------- */
-const GM_LIST = ['x01', 'cricket', 'clock', 'halveit', 'shanghai', 'killer', 'konter', 'droute', 'botlad'];
+const GM_LIST = ['x01', 'cricket', 'clock', 'halveit', 'shanghai', 'killer', 'konter', 'droute', ...VS_MODES, 'botlad'];
 function poDefaults() {
   return { cricket: { v: 'std', rounds: 20 }, clock: { v: 'any', order: 'up', bull: 'on', skip: 'off' }, halveit: {}, shanghai: { rounds: 7 }, killer: { lives: 3 },
-    konter: { fmt: 'rounds', n: 10, maxD: 9 }, droute: { tpl: 'std', rounds: 10, own: [] } };
+    konter: { fmt: 'rounds', n: 10, maxD: 9 }, droute: { tpl: 'std', rounds: 10, own: [] },
+    bobs: {}, drill: { target: weakestDouble(), darts: 30 }, atc: {}, ladder: {}, random: { range: '61-100' }, score100: { target: 20, visits: 33 } };
 }
 function gmRow() {
   const gm = MPS.gm || 'x01';
@@ -142,6 +161,20 @@ function partyOptsCard() {
         <div class="field"><span class="eyebrow">${esc(t('rt.rounds'))}</span>${poSeg('rounds', [[5, '5'], [10, '10'], [20, '20']])}</div>`;
       break;
     }
+    case 'drill':
+      f = `<div class="field"><span class="eyebrow">${esc(t('w.dbl'))}</span><div class="dbl-grid">${ALL_DOUBLES.map(d => `<button aria-pressed="${o.target === d}" data-act="pm.opt" data-arg="target=${d}">${d === 'BULL' ? 'Bull' : d.slice(1)}</button>`).join('')}</div></div>
+        <div class="field"><span class="eyebrow">${esc(t('w.darts'))}</span>${poSeg('darts', [[15, '15'], [30, '30'], [60, '60']])}</div>`;
+      break;
+    case 'random':
+      f = `<div class="field"><span class="eyebrow">${esc(t('w.range'))}</span>${poSeg('range', CO_RANGES.map(r => [r.join('-'), r.join('–')]))}</div><p class="faint po-note">${esc(t('vs.rndInfo'))}</p>`;
+      break;
+    case 'score100':
+      f = `<div class="field"><span class="eyebrow">${esc(t('w.target'))}</span>${poSeg('target', [[20, t('setup.t20')], [19, t('setup.t19')]])}</div>
+        <div class="field"><span class="eyebrow">${esc(t('setup.len'))}</span>${poSeg('visits', [[10, t('setup.v10')], [33, t('setup.v33')]])}</div>`;
+      break;
+    case 'bobs': case 'atc': case 'ladder':
+      f = `<p class="faint po-note">${esc(t({ bobs: 'vs.bobsInfo', atc: 'vs.atcInfo', ladder: 'vs.ladInfo' }[gm]))}</p>`;
+      break;
   }
   const n = MPS.players.length;
   const st = n > 1 ? `<div class="field"><span class="eyebrow">${esc(t('st.start'))}</span>${mpSeg('startMode', [['rnd', t('mp.st.rndShort')], ['fix', t('mp.st.fixShort')], ['bull', t('mp.st.bullShort')]])}</div>` : '';
@@ -149,7 +182,7 @@ function partyOptsCard() {
 }
 const halveLabel = x => x === 'D' ? t('ck.double') : x === 'T' ? t('ck.triple') : x === 'B' ? 'Bull' : x;
 function partyWhy() {
-  const gm = MPS.gm, n = MPS.players.length, mn = PM_MIN[gm], mx = pmMax(gm);
+  const gm = MPS.gm, n = MPS.players.length, mn = isVs(gm) ? 1 : PM_MIN[gm], mx = pmMax(gm);
   if (n < mn || n > mx) return mx >= 8 ? t('pm.needMin', { name: pmName(gm), min: mn }) : t('pm.need', { name: pmName(gm), min: mn, max: mx });
   if (gm === 'droute' && MPS.po.droute.tpl === 'own' && !(MPS.po.droute.own || []).length) return t('rt.ownEmpty');
   return '';
@@ -168,6 +201,7 @@ function poToParams() {
   switch (gm) {
     case 'clock': return { v: o.v, order: o.order, bull: o.bull !== 'off', skip: o.skip === 'on' };
     case 'droute': return { tpl: o.tpl, rounds: o.rounds, routes: o.tpl === 'own' ? [o.own || []] : null };
+    case 'random': return { range: String(o.range).split('-').map(Number) };
     default: return { ...o };
   }
 }
@@ -175,6 +209,8 @@ function startPartyFromSetup(first) {
   const s = MPS, gm = s.gm, n = s.players.length;
   const why = partyWhy();
   if (why) { toast(esc(why)); return; }
+  // Phase G: allein immer das unveränderte Solo-Spiel
+  if (isVs(gm) && n === 1) { startGame(freeCfg(gm, partyParams(gm, poToParams(), 1))); return; }
   if (s.startMode === 'bull' && first == null && n > 1) { openBullSheet(); return; }
   const players = s.players.map(p => {
     if (p.k === 'bot') { const cb = calibrateBot(p.avg, p.dq); return { nm: p.nm, k: 'bot', avg: p.avg, dq: p.dq, my: p.my, sig: cb.sig, sigD: cb.sigD }; }
@@ -182,9 +218,18 @@ function startPartyFromSetup(first) {
   });
   const now = Date.now();
   for (const p of s.players) if (p.k === 'guest' && S.vs.guests[p.nm]) S.vs.guests[p.nm].ts = now;
+  if (isVs(gm)) for (const p of s.players) if (p.k === 'guest' && S.vsg.guests[p.nm]) S.vsg.guests[p.nm].ts = now;
   const P = poToParams();
   P.first = first != null ? clamp(+first, 0, n - 1) : s.startMode === 'rnd' ? Math.floor(Math.random() * n) : 0;
   startGame(partyCfg(gm, players, P));
+}
+/* Aus dem Trainings-Setup: gleiche Optionen, Gegner auf dem Spielen-Screen wählen (Phase G) */
+function openVsSetup(gm, vs, opts) {
+  openMatchSetup(vs === 'bot' ? 'bot' : 'mp', true);
+  poGuard();
+  MPS.gm = gm;
+  if (opts) Object.assign(MPS.po[gm], opts);
+  closeLayer(); go('play');
 }
 /* Aus Start-Kacheln/Training: Spielen-Screen mit Modus öffnen (solo = nur du) */
 function openPartySetup(gm, solo) {
@@ -241,7 +286,7 @@ function ladResultHtml(R) {
 
 /* Gespeicherte Party-Konfiguration prüfen (Spieler wie im Match, Parameter über partyParams) */
 function cleanPartyCfg(c) {
-  if (!isObj(c) || !PARTY_MODES.includes(c.mode) || !Array.isArray(c.players) || !isObj(c.params)) return null;
+  if (!isObj(c) || !(PARTY_MODES.includes(c.mode) || isVs(c.mode)) || !Array.isArray(c.players) || !isObj(c.params)) return null;
   const n = c.players.length;
   if (n < PM_MIN[c.mode] || n > pmMax(c.mode)) return null;
   const players = c.players.map(p => {
@@ -269,9 +314,12 @@ function pEyebrow(c, st) {
     case 'shanghai': return t('p.roundOf', { r: Math.min(st.rnd, P.rounds), n: P.rounds });
     case 'konter': return P.fmt === 'ft' ? `${t('p.round', { r: st.rnd })} · ${t('ko.ftN', { n: P.n })}` : t('p.roundOf', { r: Math.min(st.rnd, P.n), n: P.n });
     case 'droute': return t('p.roundOf', { r: Math.min(st.rnd, P.rounds), n: P.rounds });
+    case 'atc': return t('p.round', { r: st.rnd });
   }
+  if (isVs(c.mode)) { const n = vsRounds(st, c); return t('p.roundOf', { r: Math.min(st.rnd, n), n }); }
   return partyVariant(c);
 }
+const vsRounds = (st, c) => { const P = st.sc.params; return { bobs: () => P.doubles.length, drill: () => Math.ceil(P.darts / 3), ladder: () => P.rounds, random: () => P.starts.length, score100: () => P.visits }[c.mode](); };
 const ckLabel = (v, n) => n === 25 ? 'Bull' : ({ any: '', single: 'S', double: 'D', triple: 'T' }[v] || '') + n;
 function pCard(c, st, i) {
   const P = c.params;
@@ -283,6 +331,17 @@ function pCard(c, st, i) {
     case 'konter': {
       const sub = st.ph === 'check' ? (st.ok[i] != null ? t('p.ko.checked', { n: st.ok[i] }) : `${t('p.ko.check', { n: st.rem[i] })}`) : (st.hist.some(h => h.pi === i && h.rnd === st.rnd && h.ph === 'score') ? `${st.ss[i]}` : '–');
       return { main: st.pts[i], sub };
+    }
+  }
+  if (st.subs) {
+    const s = st.subs[i], sp = st.sc.params;
+    switch (c.mode) {
+      case 'bobs': return { main: fmtI(s.score), sub: st.out[i] ? t('p.out') : t('u.hits', { n: sum(s.hist) }) };
+      case 'drill': return { main: drillHits(s), sub: t('u.darts', { n: s.throws.length }) };
+      case 'atc': return { main: vsDone(st, i) ? icon('check') : esc(tokLabel(PR.atc.tgt(st, i))), sub: t('ck.prog', { a: s.prog, length: sp.sequence.length, b: s.n }) };
+      case 'ladder': return { main: ladderTop(s) || '–', sub: t('vs.lad', { a: s.starts[Math.min(s.i, s.starts.length - 1)], b: vsOks(s).length }) };
+      case 'random': { const r = s.i >= st.rnd ? s.res[st.rnd - 1] : null; return { main: `${vsOks(s).length}`, sub: r ? (r.ok ? t('p.ko.checked', { n: r.darts }) : t('vs.fail')) : t('g.rest', { n: s.rem }) }; }
+      case 'score100': return { main: fmtI(visSum(s)), sub: s.visits.length ? avgT(fmt(visSum(s) / s.visits.length)) : '–' };
     }
   }
   return { main: '', sub: '' };
@@ -304,6 +363,7 @@ function crMarkSvg(m) {
   return `<svg class="mk" viewBox="0 0 20 20" aria-hidden="true">${p}${x}${o}</svg>`;
 }
 function pPanel(c, st, cur) {
+  if (st.subs) return vsPanel(c, st, cur);
   const P = c.params, pcs = playerColors(c.players);
   switch (c.mode) {
     case 'cricket': {
@@ -348,8 +408,30 @@ function pPanel(c, st, cur) {
   }
   return '';
 }
+/* Phase G: Ziel bzw. Rest des Spielers am Zug, dazu sein bisheriger Verlauf als Balken (wie die Aufgaben-Karte solo) */
+function vsPanel(c, st, cur) {
+  const s = st.subs[cur], sc = st.sc, sp = sc.params;
+  const target = (d, sub) => `<div class="p-target"><span class="eyebrow">${esc(t('p.target'))}</span><b class="num">${esc(tokLabel(d))}</b><small>${sub}</small></div>`;
+  const bar = (n, f, now) => turnsHtml(Array.from({ length: n }, (_, i) => i < now ? (f(i) ? 'ok' : 'bad') : i === now ? 'now' : ''));
+  switch (c.mode) {
+    case 'bobs': { const d = PR.bobs.tgt(st, cur); return target(d, esc(t('vs.bobs.sub', { n: dblValue(d) }))) + bar(sp.doubles.length, i => s.hist[i] > 0, s.hist.length); }
+    case 'drill': return target(sp.target, t('task.dartOf', { a: Math.min(s.throws.length + 1, sp.darts), darts: sp.darts })) + turnsHtml(perVisitCells(s.throws, sp.darts, ch => ch.some(Boolean)));
+    case 'atc': return target(PR.atc.tgt(st, cur), t('task.darts', { n: s.n })) + bar(sp.sequence.length, () => true, s.prog);
+    case 'ladder': case 'random': {
+      const tg = s.starts[Math.min(s.i, s.starts.length - 1)], n = vsRounds(st, c);
+      return `<div class="p-target ko"><span class="eyebrow">${esc(t('p.ko.check', { n: tg }))} · <i>${t('task.dartsUsed', { used: s.used, dartsEach: sp.dartsEach })}</i></span><b class="num rest-n">${s.rem}</b></div>${coHtml(suggestion(s.rem, 3 - s.vd))}${bar(n, i => s.res[i].ok, s.res.length)}`;
+    }
+    case 'score100': {
+      const kind = inputOf(sc, s);
+      return `<div class="p-target vs-sc"><span class="eyebrow">${esc(t('p.target'))} ${esc(sp.target)} · <i>${t('task.visitOf', { a: Math.min(s.visits.length + 1, sp.visits), visits: sp.visits })}</i></span></div>
+        ${kind === 'visit' ? entryHtml(true) : ''}${G.ui.err ? `<div class="hint bad">${esc(G.ui.err)}</div>` : ''}`;
+    }
+  }
+  return '';
+}
 /* Eingabe-Deck je Modus */
 function pDeckKind(c, st, cur) {
+  if (st.subs) return inputOf(st.sc, st.subs[cur]);   // Phase G: genau die Eingabe des Solo-Spiels
   switch (c.mode) {
     case 'cricket': return 'cricket';
     case 'clock': return 'sdt';
@@ -372,6 +454,7 @@ function pTargetNum(c, st, cur) {
 }
 function pDeck(c, st, cur) {
   const kind = pDeckKind(c, st, cur), dpv = PR[c.mode].dpv(st, c, cur), left = dpv - st.vis.length;
+  if (st.subs) return deckHtml(kind, st.sc, st.subs[cur]);
   const undo = `<button class="key ghost" data-act="g.undo" aria-label="${t('w.undo')}" aria-keyshortcuts="Backspace">${icon('undo')} ${t('w.undo.key')}</button>`;
   const restMiss = `<button class="key ghost" data-act="p.miss" aria-label="${esc(t('p.restMiss.aria'))}" ${left > 0 && left < dpv ? '' : 'disabled'}>${esc(t('p.restMiss'))}</button>`;
   const row2 = `<div class="p-row2">${undo}${restMiss}</div>`;
@@ -424,13 +507,17 @@ function pLastLine(c, st) {
   if (c.mode === 'halveit') extra = h.half ? ` · ${t('p.hv.half')} → ${h.sc}` : h.pts ? ` · +${h.pts}` : '';
   if (c.mode === 'konter' && h.ph === 'score' && h.g.length) extra = ` · ${h.s}`;
   if (c.mode === 'konter' && h.ph === 'check') extra = h.ok ? ` · ${t('tf.check')}` : ` · ${h.rem}`;
-  const darts = h.g.length ? h.g.map(tokLabel).join(' ') : String(h.s);
+  let darts = h.g.length ? h.g.map(tokLabel).join(' ') : String(h.s);
+  if (c.mode === 'bobs') { if (!h.g.length) darts = t('u.hits', { n: h.h }); extra = ` · ${h.dl > 0 ? '+' : '−'}${Math.abs(h.dl)} → ${h.sc}`; }
+  if (c.mode === 'score100' && h.g.length) extra = ` · ${h.s}`;
+  if (c.mode === 'ladder' || c.mode === 'random') extra = h.ok ? ` · ${t('tf.check')}` : h.end ? ` · ${t('vs.fail')}` : ` · ${h.b ? t('tf.bust') + ' · ' : ''}${h.rem}`;
   return `<div class="last-visit">${esc(pn(p))}: <b>${esc(darts)}</b>${esc(extra)}</div>`;
 }
 function viewParty() {
   const c = G.cfg, st = G.st, hold = G.ui.hold;
   if (!G.ui.pv) G.ui.pv = S.profile.settings.defaultInput === 'dart' ? 'dart' : 'visit';
   const cur = hold ? hold.pi : st.cur, pl = c.players[cur];
+  if (st.subs && !hold) { const k = pDeckKind(c, st, cur); if (k === 'visit' || k === 'dart') G.ui.mode = k; }
   const botTurn = !st.done && (!!hold || pl.k === 'bot');
   const pcs = playerColors(c.players), n = c.players.length;
   const cards = c.players.map((p, i) => {
@@ -454,10 +541,10 @@ function viewParty() {
         <div class="bz-info">${pSlots(Math.max(dpv, g.length), g)}<span class="hint" aria-live="polite">${esc(status)}</span></div></div>
       ${pLastLine(c, st)}</div>`;
   } else {
-    zone = `<div class="pzone ${turnIn ? 'turn-in' : ''} ${pmCls(c.mode)} pz-${c.mode}">
+    zone = `<div class="pzone ${turnIn ? 'turn-in' : ''} ${pmCls(c.mode)} pz-${c.mode}${st.subs ? ' pz-vs' + (G.ui.ask ? ' asking' : '') : ''}">
       ${n > 1 ? `<div class="now-throw pc${pcs[cur]}"><span class="eyebrow">${esc(t('p.turn'))}</span><b>${esc(pn(pl))}</b></div>` : ''}
       ${pPanel(c, st, cur)}
-      ${pDeckKind(c, st, cur) === 'visit' ? '' : pSlots(dpv, st.vis)}
+      ${['visit', 'hpr'].includes(pDeckKind(c, st, cur)) ? '' : pSlots(dpv, st.vis)}
       ${pLastLine(c, st)}</div>`;
   }
   const deck = botTurn
@@ -496,23 +583,27 @@ function pAfter() {
 function pDispatch(ev) {
   if (!G || G.finishing) return;
   const st = G.st, c = G.cfg;
-  if (!ev.bot && (G.ui.hold || c.players[st.cur].k === 'bot')) return;
+  if (!ev.bot && (G.ui.ask || G.ui.hold || c.players[st.cur].k === 'bot')) return;
   if (!partyAccepts(st, ev, c)) return;
   const nh = st.hist.length;
   G.events.push(ev);
   applyEv(st, ev, c);
   G.ui.err = ''; G.redo = null; G.ui.entry = '';
   vib(st.hist.length > nh ? [12] : 10);
-  if (st.hist.length > nh) srAnnounceParty();
+  if (st.hist.length > nh) {
+    srAnnounceParty();
+    const h = st.lastV;
+    if (c.mode === 'score100') { if (!ev.bot) moment({ s: h.s }, false, pn(c.players[h.pi])); callVisit({ s: h.s }, h.pi, false); }   // Ansage wie solo
+  }
   saveGame();
   if (isDone(st, c)) { clearBotTimers(); G.ui.hold = null; render(); G.finishing = setTimeout(() => finishGame(false), 900); return; }
   render();
 }
 function srAnnounceParty() {
-  const el = $('#sr-live'); if (!el || !G) return;
+  const el = $('#srlive'); if (!el || !G) return;
   const c = G.cfg, st = G.st, h = st.lastV;
   if (!h) return;
-  el.textContent = `${pn(c.players[h.pi])}: ${h.g.length ? h.g.map(tokLabel).join(' ') : h.s}. ${st.done ? '' : t('sr.turn', { name: pn(c.players[st.cur]) })}`;
+  el.textContent = `${pn(c.players[h.pi])}: ${h.g.length ? h.g.map(tokLabel).join(' ') : h.h != null ? t('u.hits', { n: h.h }) : h.s}. ${st.done ? '' : srTurn(c.players[st.cur])}`;
 }
 function pUndo() {
   clearBotTimers();
@@ -567,6 +658,7 @@ function pKey(e) {
   const c = G.cfg, st = G.st;
   if (G.ui.hold || c.players[st.cur].k === 'bot' || st.done) { if (e.key === 'Backspace') { undo(); e.preventDefault(); } return; }
   const kind = pDeckKind(c, st, st.cur);
+  if (st.subs && kind !== 'visit') { soloKey(e, kind); return; }
   if (kind === 'visit') {
     if (/^\d$/.test(e.key)) { ACT['g.digit'](e.key); e.preventDefault(); }
     else if (e.key === 'Enter') { ACT['g.ok'](); e.preventDefault(); }
@@ -595,7 +687,7 @@ function partyLabelFor(c, st, i, aborted) {
   if (st.win.length > 1) return st.win.includes(i) ? t('pl.draw') : t('pl.loseN', { name: st.win.map(j => c.players[j].nm).join(' & ') });
   return st.win[0] === i ? t('st.r.winN', { n }) : t('pl.lose', { name: c.players[st.win[0]].nm });
 }
-const P_PREFIX = { cricket: 'cr', clock: 'ck', halveit: 'hv', shanghai: 'sh', killer: 'kl', konter: 'ko', droute: 'rt' };
+const P_PREFIX = { cricket: 'cr', clock: 'ck', halveit: 'hv', shanghai: 'sh', killer: 'kl', konter: 'ko', droute: 'rt', bobs: 'vb', drill: 'vd', atc: 'va', ladder: 'vl', random: 'vr', score100: 'vs' };
 function partyQP(st, c, i, aborted) {
   const q = partyQ(st, c, i, aborted), o = {}, pf = P_PREFIX[c.mode] + '_';
   // Abgebrochene Spiele: Darts und Wurf-Kennzahlen zählen, aber nicht als Spiel/Ergebnis (Anzahl, Score, Punkte, Bestzeiten)
@@ -616,6 +708,17 @@ function pMainLabel(c, st, i) {
     case 'konter': return t('u.pts', { n: st.pts[i] });
     case 'droute': return `${st.sc[i]}/${st.pd[i]}`;
   }
+  if (st.subs) {
+    const s = st.subs[i], n = st.subs[i].res ? vsOks(s).length : 0;
+    switch (c.mode) {
+      case 'bobs': return st.out[i] ? `${t('p.out')} · ${t('p.round', { r: st.or[i] })}` : t('u.pts', { n: fmtI(s.score) });
+      case 'drill': return `${drillHits(s)}/${st.sc.params.darts}`;
+      case 'atc': return v != null ? t('u.darts', { n: v }) : `${s.prog}/${st.sc.params.sequence.length}`;
+      case 'ladder': return n ? `${t('u.upto', { n: ladderTop(s) })} · ${t('u.checkouts', { n })}` : '–';
+      case 'random': return n ? t('vs.coDarts', { a: n, b: st.sc.params.starts.length, n: okDarts(s) }) : `0/${st.sc.params.starts.length}`;
+      case 'score100': return t('u.pts', { n: fmtI(visSum(s)) });
+    }
+  }
   return t('u.pts', { n: fmtI(v || 0) });
 }
 /* Aufruf aus finishGame: Sieger, Profile, Rekorde */
@@ -627,10 +730,41 @@ function finishParty(R, aborted) {
   if (aborted) return;
   c.players.forEach((p, i) => { if (p.k === 'prof') recordProfileParty(R, i); });
   if (meI < 0) return;
+  if (isVs(c.mode)) vsRecord(st, c, meI);   // Rekorde: finishGame, gleiche Schlüssel wie solo (value nur bei zu Ende gespieltem Spiel)
   const v = PR[c.mode].value(st, c, meI);
   if (c.mode === 'clock' && v != null) setRecord(R, 'clk_' + clockRule(c.params), v);   // Bestwert je Regel-Satz
   if (c.mode === 'cricket' && st.nv[meI] >= 5) setRecord(R, 'crMpr', v);
   if (c.mode === 'halveit') setRecord(R, 'halveit', v);
+}
+/* Siegerbilanz je Spiel gegen Gäste und Bots: [Siege, Niederlagen, Unentschieden]. Gleiche Zählweise wie im X01-Match,
+   aber getrennt davon. Gewinnt ein anderer, zählt die Niederlage nur gegen ihn. */
+function vsRecord(st, c, meI) {
+  if (!st.win || !st.win.length) return;
+  const now = Date.now(), W = st.win, mine = W.includes(meI);
+  c.players.forEach((p, i) => {
+    if (p.k !== 'guest' && p.k !== 'bot') return;
+    const k = !mine ? (W.includes(i) ? 1 : -1) : W.length === 1 ? 0 : W.includes(i) ? 2 : 0;
+    if (k < 0) return;
+    const key = p.k === 'bot' ? String(Math.round(p.avg)) : p.nm, T0 = p.k === 'bot' ? S.vsg.bots : S.vsg.guests;
+    const x = T0[key] || (T0[key] = { m: {}, ts: now });
+    x.ts = now;
+    (x.m[c.mode] || (x.m[c.mode] = [0, 0, 0]))[k]++;
+  });
+  vsgTrim(S.vsg.guests);
+}
+const vsRecTxt = a => t(a[2] ? 'vs.recD' : 'vs.rec', { a: a[0], b: a[1], n: a[2] });
+/* Zeilen [Name, Bilanz] für einen Modus; only = nur diese Mitspieler */
+function vsRecs(mode, only) {
+  const g = Object.keys(S.vsg.guests).filter(k => S.vsg.guests[k].m[mode] && (!only || only.some(p => p.k === 'guest' && p.nm === k))).sort((a, b) => S.vsg.guests[b].ts - S.vsg.guests[a].ts);
+  const b = Object.keys(S.vsg.bots).filter(k => S.vsg.bots[k].m[mode] && (!only || only.some(p => p.k === 'bot' && String(Math.round(p.avg)) === k))).sort((x, y) => x - y);
+  return g.map(k => [k, S.vsg.guests[k].m[mode]]).concat(b.map(k => [`${t('w.bot')} ${avgT(k)}`, S.vsg.bots[k].m[mode]]));
+}
+function vsLine(mode, players) {
+  const l = vsRecs(mode, players);
+  return l.length ? `<p class="faint h2h">${t('mp.h2h', { n: l.map(([n, a]) => `${esc(n)} <b>${esc(vsRecTxt(a))}</b>`).join(' · ') })}</p>` : '';
+}
+function vsExtra(modes) {
+  return modes.map(m => { const l = vsRecs(m); return l.length ? `<section class="card"><span class="eyebrow">${esc(t('vs.title'))}${modes.length > 1 ? ' · ' + esc(pmName(m)) : ''}</span><table class="tbl vs-tbl"><thead><tr><th>${esc(t('vs.opp'))}</th><th>${t('car.wins')}</th><th>${t('car.losses')}</th><th>${esc(t('vs.draws'))}</th></tr></thead><tbody>${l.map(([n, a]) => `<tr><td>${esc(n)}</td><td>${a[0]}</td><td>${a[1]}</td><td>${a[2]}</td></tr>`).join('')}</tbody></table></section>` : ''; }).join('');
 }
 function recordProfileParty(R, i) {
   const c = R.cfg, st = R.st, p = c.players[i];
@@ -645,9 +779,17 @@ function recordProfileParty(R, i) {
   const sm = summarize(log);
   sm.q = partyQP(st, c, i, false);
   const label = stored(() => partyLabelFor(c, st, i, false));
-  T2.sessions.push({ id: uid(), ts: now, mode: c.mode, n: null, t: c.title.slice(0, 80), sm, v: [],
-    res: { value: PR[c.mode].value(st, c, i), stars: null, passed: c.players.length > 1 && st.win && st.win.length === 1 ? won : null, label, ab: 0 }, pg: partyPg(c, st, i, false) });
+  const vs = isVs(c.mode), value = PR[c.mode].value(st, c, i);
+  T2.sessions.push({ id: uid(), ts: now, mode: c.mode, n: null, t: c.title.slice(0, 80), sm, v: vs ? sessV(log) : [], ...(c.mode === 'score100' ? { tg: c.params.target } : {}),
+    res: { value, stars: null, passed: c.players.length > 1 && st.win && st.win.length === 1 ? won : null, label, ab: 0 }, pg: partyPg(c, st, i, false) });
   T2.profile.xp = (T2.profile.xp || 0) + log.darts + (won && c.players.length > 1 ? 25 : 0);
+  if (vs) {   // Phase G: dieselben Rekorde wie im eigenen Solo-Spiel dieses Profils
+    const rec = profRec(T2, now), key2 = freeRecKey(c, value);
+    if (sm.hv) rec('highVisit', sm.hv);
+    if (sm.hf) rec('highFinish', sm.hf);
+    if (sm.h180) rec('most180', sm.h180);
+    if (key2) rec(key2, value);
+  }
   T2.lastTrain[c.mode] = label;
   T2.updatedAt = now;
   compact(T2);
@@ -660,6 +802,7 @@ function recordProfileParty(R, i) {
 function pResTiles(R) {
   const c = R.cfg, st = R.st, i = c.players.findIndex(p => p.k === 'me');
   if (i < 0) return '';
+  if (st.subs) return resultTiles({ cfg: c, st: { ...st.subs[i], log: st.logs[i] }, sm: R.sm, value: PR[c.mode].value(st, c, i), aborted: R.aborted });   // Phase G: Kacheln wie solo
   const P = c.params, pct0 = (h, a) => a ? fmt(h / a * 100, 0) + '<small>%</small>' : '–';
   switch (c.mode) {
     case 'cricket': return tile('MPR', fmt(PR.cricket.value(st, c, i), 2)) + tile(t('w.marks'), st.eff[i]) + tile(t('w.rounds'), st.nv[i]) + tile(t('p.score'), st.pts[i]);
@@ -689,7 +832,7 @@ function viewPartyResult() {
   else if (win[0] === meI) h = t('pr.won');
   else { h = t('pr.wins', { name: pn(c.players[win[0]]) }); cls = 'neutral'; }
   const val = i => PR[c.mode].value(st, c, i);
-  const order = c.players.map((p, i) => i).sort((a, b) => ((win.includes(b) ? 1 : 0) - (win.includes(a) ? 1 : 0)) || (c.mode === 'killer' ? (st.lv[b] - st.lv[a]) : c.mode === 'clock' ? (st.prog[b] - st.prog[a]) || ((val(a) ?? 1e9) - (val(b) ?? 1e9)) : c.mode === 'cricket' ? (c.params.v === 'ct' ? st.pts[a] - st.pts[b] : st.pts[b] - st.pts[a]) : ((val(b) || 0) - (val(a) || 0))));
+  const order = c.players.map((p, i) => i).sort((a, b) => ((win.includes(b) ? 1 : 0) - (win.includes(a) ? 1 : 0)) || (PR[c.mode].cmp ? PR[c.mode].cmp(st, c, a, b) : c.mode === 'killer' ? (st.lv[b] - st.lv[a]) : c.mode === 'clock' ? (st.prog[b] - st.prog[a]) || ((val(a) ?? 1e9) - (val(b) ?? 1e9)) : c.mode === 'cricket' ? (c.params.v === 'ct' ? st.pts[a] - st.pts[b] : st.pts[b] - st.pts[a]) : ((val(b) || 0) - (val(a) || 0))));
   const rows = order.map((i, r) => `<tr class="${win.includes(i) && !R.aborted ? 'win' : ''} ${c.players[i].k} pc${pcs[i]}"><th scope="row"><span class="mt-nm"><i class="pdot-s" aria-hidden="true"></i>${win.includes(i) && !R.aborted && n > 1 ? icon('crown') : ''}<span class="nm-t">${esc(pn(c.players[i]))}</span></span></th><td>${esc(pMainLabel(c, st, i))}</td><td>${st.pd[i]}</td></tr>`).join('');
   const recs = R.newRecords.map(r => `<div>${icon('trophy')}<span>${RECORDS[r.key].label}</span><div style="border:0;padding:0;display:block;text-align:right"><b>${esc(RECORDS[r.key].f(r.v))}</b><small>${t('res.prev', { n: esc(RECORDS[r.key].f(r.prev)) })}</small></div></div>`).join('');
   return `<div class="result ${pmCls(c.mode)}">
@@ -699,9 +842,10 @@ function viewPartyResult() {
       <button class="pill brass" data-act="info" data-arg="xp">${t('res.xp', { a: fmtI(R.xp), b: esc(rankInfo(S.profile.xp).name) })}</button>
     </div>
     <div class="tiles">${pResTiles(R)}</div>
+    ${isVs(c.mode) && !R.aborted ? vsLine(c.mode, c.players) : ''}
     ${n > 1 ? `<section class="card mtable-card"><span class="eyebrow">${esc(t('pr.table'))}</span><div class="mtable-wrap"><table class="tbl mtable p-tbl"><thead><tr><th>${esc(t('name.player'))}</th><th>${t('w.result')}</th><th>${t('w.darts')}</th></tr></thead><tbody>${rows}</tbody></table></div></section>` : ''}
     ${recs ? `<section class="card"><span class="eyebrow">${t('res.rec')}</span><div class="rec-list">${recs}</div></section>` : ''}
-    <p class="faint pr-note">${esc(t('pr.note'))}</p>
+    ${isVs(c.mode) ? '' : `<p class="faint pr-note">${esc(t('pr.note'))}</p>`}
     <div class="res-actions"><div class="btn-row"><button class="btn secondary" data-act="p.new">${icon('users')}${esc(t('pr.new'))}</button><button class="btn primary" data-act="p.again">${icon('refresh')}${esc(n > 1 ? t('pr.rematch') : t('pr.again'))}</button></div>
     ${R.aborted ? '' : (typeof shareBtn === 'function' ? shareBtn('res') : '')}
     ${!R.aborted && R.game && R.game.events.length ? `<button class="btn ghost" data-act="res.fix">${icon('undo')}${t('res.fix')}</button>` : ''}
@@ -813,14 +957,14 @@ function trainNote(sm) {
   return a ? `<p class="faint heat-train">${esc(t('st.heat.trainNote', { v: `${fmtP(h / a * 100)} (${h}/${a})` }))}</p>` : '';
 }
 function partyDetailHtml(s) {
-  const pg = s.pg, q = s.sm.q || {};
-  void q;
+  const pg = s.pg;
   const rows = pg.pl.map(p => `<tr class="${p.w ? 'win' : ''}"><th scope="row"><span class="mt-nm">${p.w ? icon('crown') : ''}${esc(pn(p))}</span></th><td>${esc(loc(p.l) || (p.v != null ? fmt(p.v, 0) : '–'))}</td><td>${p.d != null ? p.d : '–'}</td></tr>`).join('');
   return `<span class="eyebrow">${esc(MODE_NAMES[s.mode] || t('car.game'))} · ${fmtDate(s.ts)}</span>
     <h2>${esc(loc(s.t) || MODE_NAMES[s.mode] || t('car.game'))}</h2>
     <div class="tiles">${tile(t('w.result'), esc(loc(s.res.label) || '–'))}${tile(t('w.darts'), fmtI(s.sm.d))}</div>
     <p class="faint" style="font-size:13px">${esc(loc(pg.v))}</p>
     ${pg.pl.length > 1 ? `<div class="mtable-wrap"><table class="tbl mtable p-tbl"><thead><tr><th>${esc(t('name.player'))}</th><th>${t('w.result')}</th><th>${t('w.darts')}</th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}
+    ${s.v && s.v.length ? `<div class="vblock"><span class="eyebrow">${t('car.allVisits', { n: s.v.length })}</span>${visitChips(s.v)}</div>` : ''}
     <div class="stack" style="margin-top:16px"><button class="btn ghost" data-act="closeSheet">${t('close')}</button></div>`;
 }
 
@@ -851,7 +995,7 @@ const D_ACT = {
   'p.inp': m => { if (!isParty() || (m !== 'visit' && m !== 'dart')) return; G.ui.pv = m; G.ui.entry = ''; render(); },
   'p.again': () => {
     const c = RES && RES.cfg; if (!c) return;
-    const P = { ...c.params }; delete P.seq; delete P.nums;
+    const P = { ...c.params }; delete P.seq; delete P.nums; delete P.starts;
     if (c.players.length > 1) P.first = (c.params.first + 1) % c.players.length;
     startGame(partyCfg(c.mode, c.players.map(p => ({ ...p })), P));
   },

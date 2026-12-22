@@ -1593,6 +1593,14 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 .p-target b{ font:800 76px/0.9 var(--f-display); text-transform:uppercase; font-variant-numeric:tabular-nums; }
 .p-target small{ font:500 13px var(--f-ui); color:var(--chalk-3); }
 .p-target.ko b{ font-size:72px; }
+.p-target small b, .p-target .eyebrow b{ font:inherit; color:var(--chalk); font-variant-numeric:tabular-nums; }
+.p-target.ko small b, .p-target.ko .eyebrow b{ font-size:inherit; }
+.p-target .eyebrow i{ font-style:normal; color:var(--chalk-2); }
+/* Phase G: Solo-Spiele gegeneinander – Verlaufsbalken über die ganze Breite, bei wenig Höhe zuerst Nebensachen weglassen */
+.pz-vs .turns{ width:100%; max-width:480px; margin-top:0; flex:none; }
+.pz-vs > *{ flex:none; }
+.pz-vs.asking .co-chips, .pz-vs.asking .co-alt, .pz-vs.asking .turns, .pz-vs.asking .last-visit{ display:none; }
+@media (max-height: 860px){ .pz-ladder .turns, .pz-random .turns{ display:none; } .pz-ladder .p-slots .dart-slot, .pz-random .p-slots .dart-slot{ height:40px; } }
 .p-target.ko .eyebrow{ white-space:normal; }
 .ck-track{ display:flex; flex-wrap:wrap; justify-content:center; gap:3px; max-width:340px; }
 .ck-track i{ font:700 12px/20px var(--f-display); font-style:normal; min-width:20px; height:20px; border-radius:5px; background:var(--surface-2); color:var(--chalk-3); text-align:center; }
@@ -1731,3 +1739,12 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
   .visit.sumv.err{ align-items:flex-start; }
   .visit.sumv.err .hint{ display:flex; position:absolute; bottom:0; left:0; right:0; justify-content:center; }
 }
+@media (max-height: 700px){
+  .pz-vs{ gap:4px; }
+  .pz-vs .p-target.ko b.rest-n{ font-size:46px; }
+  .pz-ladder .co-alt, .pz-random .co-alt, .pz-ladder .last-visit, .pz-random .last-visit{ display:none; }
+  .pz-ladder .p-slots .dart-slot, .pz-random .p-slots .dart-slot{ height:36px; }
+}
+@media (max-height: 700px) and (orientation: portrait){ .pz-vs.asking .p-slots{ display:none; } }
+#view .po-note + .field{ margin-top:var(--s3); }
+.vs-tbl td:first-child{ overflow-wrap:anywhere; }

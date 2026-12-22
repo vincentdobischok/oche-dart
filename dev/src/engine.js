@@ -402,6 +402,7 @@ function active(st, c) {
     const i = Math.min(st.si, c.params.stages.length - 1);
     return { st: st.subs[i], c: c.params.stages[i], stage: i };
   }
+  if (c.type === 'party' && st.subs) return { st: st.subs[st.cur], c: st.sc, stage: null, pi: st.cur };   // Phase G: Solo-Zustand des Spielers am Zug
   return { st, c, stage: null };
 }
 

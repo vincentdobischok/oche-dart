@@ -72,7 +72,7 @@ const FAIL_DE = /[äöüßÄÖÜ„]|\b(der|die|das|den|dem|und|oder|mit|auf|fü
     const OLD = () => { if (!localStorage.getItem('oche.v1')) localStorage.setItem('oche.v1', JSON.stringify({ v: 1, profile: { name: 'Alex', ob: 1, news: 5, settings: { callerLang: 'de', caller: 'rest' } }, levels: {}, sessions: [] })); };
     const { ctx, p } = await open(URL_I, 'de-DE', { init: OLD });
     ok('Bestand auf deutschem Gerät: bleibt Deutsch', (await lang(p)) === DE_NAV);
-    ok('„Was ist neu“: Phase F für Bestand', (await p.locator('.sheet .news-list li').count()) === 1 && (await p.locator('.sheet').textContent()).includes('Englisch'));
+    ok('„Was ist neu“: Phase F und G für Bestand', (await p.locator('.sheet .news-list li').count()) === 2 && (await p.locator('.sheet').textContent()).includes('Englisch'));
     ok('migrate: alte Ansage „Deutsch“ (Voreinstellung) → wie App', await p.evaluate(() => T.getS().profile.settings.callerLang === 'auto' && T.callLang() === 'de'));
     await ctx.close();
     const M = await open(URL, 'de-DE');

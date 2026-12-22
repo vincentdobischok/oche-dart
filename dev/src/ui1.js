@@ -100,6 +100,9 @@ function renderView() {
   }
   v.innerHTML = html;
   $('#app').classList.toggle('playing', route === 'game');
+  // Spielauswahl: gewähltes Spiel in die Mitte der Leiste holen
+  const gm = route === 'play' && v.querySelector('.gm-row [aria-pressed="true"]');
+  if (gm) { const s = gm.parentElement; s.scrollLeft = gm.offsetLeft - s.offsetLeft - (s.clientWidth - gm.offsetWidth) / 2; }
   if (route === 'game') {
     // Anzeige und Eingabe-Deck trennen: im Quer-/Tablet-Layout stehen sie nebeneinander (B1)
     const d = v.querySelector(':scope > .deck');
@@ -522,12 +525,14 @@ function openSetup(id) {
     bobs: {}, checkout: { mode: 'ladder', range: '61-100' }, score100: { target: '20', visits: 33 },
     quiz: { range: '2-170' }, warmup: {}, placement: { target: favDouble() }
   };
-  SETUP = { id, ...defaults[id] };
+  SETUP = { id, vs: 'solo', ...defaults[id] };
   openSheet(setupHtml(), t('setup.aria'));
 }
 function segOpt(key, options) {
   return `<div class="seg ${options.length === 3 ? 'three' : options.length === 4 ? 'four' : ''} big" role="group">${options.map(([v, l]) => `<button aria-pressed="${String(SETUP[key]) === String(v)}" data-act="setOpt" data-arg="${key}=${v}">${l}</button>`).join('')}</div>`;
 }
+/* Phase G: diese Trainingsspiele gehen auch gegen Freunde oder Bot (Voreinstellung: allein) */
+const VS_SETUP = ['doubles', 'bobs', 'checkout', 'score100'];
 function setupHtml() {
   const s = SETUP;
   let title = '', desc = '', fields = '';
@@ -568,13 +573,20 @@ function setupHtml() {
       fields = `<div class="field"><span class="eyebrow">${esc(t('pt.fav'))}</span><div class="dbl-grid">${ALL_DOUBLES.map(d => `<button aria-pressed="${s.target === d}" data-act="setOpt" data-arg="target=${d}">${d === 'BULL' ? 'Bull' : d.slice(1)}</button>`).join('')}</div></div>`;
       break;
   }
+  const vsOk = VS_SETUP.includes(s.id), next = vsOk && s.vs !== 'solo';
+  if (vsOk) fields += `<div class="field"><span class="eyebrow">${esc(t('play.vs'))}</span>${segOpt('vs', [['solo', t('setup.vs.solo')], ['mp', t('setup.vs.mp')], ['bot', t('w.bot')]])}</div>`;
   return `<span class="eyebrow">${t('train.title')}</span><h2>${title}</h2><p class="muted" style="margin-bottom:16px;font-size:15px">${desc}</p>${fields}
-    <div class="stack"><button class="btn primary" data-act="setupGo">${icon('play')}${t('w.start')}</button><button class="btn ghost" data-act="closeSheet">${t('cancel')}</button></div>`;
+    <div class="stack"><button class="btn primary" data-act="setupGo">${icon(next ? 'users' : 'play')}${esc(t(next ? 'setup.vs.hint' : 'w.start'))}</button><button class="btn ghost" data-act="closeSheet">${t('cancel')}</button></div>`;
 }
 function setupGo() {
   const s = SETUP;
   let cfg = null;
   const rng = r => r.split('-').map(Number);
+  if (VS_SETUP.includes(s.id) && (s.vs === 'mp' || s.vs === 'bot')) {
+    const gm = s.id === 'doubles' || s.id === 'checkout' ? s.mode : s.id;
+    openVsSetup(gm, s.vs, { drill: { target: s.target, darts: +s.darts }, random: { range: s.range }, score100: { target: +s.target, visits: +s.visits } }[gm]);
+    return;
+  }
   switch (s.id) {
     case 'x01': cfg = freeCfg('x01', { start: +s.start }); S.profile.settings.defaultInput = s.input; break;
     case 'doubles': cfg = s.mode === 'atc' ? freeCfg('atc') : freeCfg('drill', { target: s.target, darts: +s.darts }); break;
@@ -662,7 +674,7 @@ function viewSettings() {
     <div class="set-group-h"><h2>${esc(t('set.g.help'))}</h2></div>
     <section class="card help-card">
       <div class="help-list">
-        ${[['x01', 'target'], ['dq', 'ring'], ['match', 'users'], ['cricket', 'grid'], ['clock', 'clock'], ['halveit', 'half'], ['shanghai', 'layers'], ['killer', 'cross'], ['konter', 'swap'], ['droute', 'route'], ['botlad', 'ladder'], ['ranks', 'trophy'], ['gloss', 'info']].map(([k, ic]) => `<button class="help-row" data-act="help" data-arg="${k}">${icon(ic)}<span>${esc(t(k === 'gloss' ? 'help.gloss' : 'help.' + k))}</span>${icon('chev')}</button>`).join('')}
+        ${[['x01', 'target'], ['dq', 'ring'], ['match', 'users'], ['cricket', 'grid'], ['clock', 'clock'], ['halveit', 'half'], ['shanghai', 'layers'], ['killer', 'cross'], ['konter', 'swap'], ['droute', 'route'], ...VS_MODES.map(m => [m, PARTY_META[m].icon]), ['botlad', 'ladder'], ['ranks', 'trophy'], ['gloss', 'info']].map(([k, ic]) => `<button class="help-row" data-act="help" data-arg="${k}">${icon(ic)}<span>${esc(t(k === 'gloss' ? 'help.gloss' : 'help.' + k))}</span>${icon('chev')}</button>`).join('')}
       </div>
       <div class="stack" style="margin-top:10px">
         <button class="btn ghost small" data-act="about">${icon('info')}${esc(t('about.title'))}</button>

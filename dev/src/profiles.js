@@ -132,6 +132,12 @@ function profileSheetHtml() {
 function openProfileSheet() { PROFD = null; openSheet(profileSheetHtml(), t('prof.title')); }
 function profRender() { if ($('#layer .sheet')) { const nm = $('#profName'); if (nm && PROFD) PROFD.nm = nm.value; sheetBody(profileSheetHtml()); } }
 
+/* Rekord im Stand eines mitspielenden Profils setzen */
+const profRec = (T2, now) => (k, v) => {
+  if (v == null || !isFinite(v) || v <= 0) return;
+  const cur = T2.records[k], min = RECORDS[k].min;
+  if (!cur || (min ? v < cur.v : v > cur.v)) T2.records[k] = { v, ts: now, prev: cur ? cur.v : null };
+};
 /* Match mit Profil-Spielern (C3): deren Würfe landen in ihrem eigenen Stand – wie ein eigenes Match aus ihrer Sicht. */
 function recordProfileMatch(R, i) {
   const c = R.cfg, st = R.st, p = c.players[i];
@@ -151,7 +157,7 @@ function recordProfileMatch(R, i) {
   const sm = summarize(log);
   const label = stored(() => matchLabelFor(c, st, i));
   const sess = { id: uid(), ts: now, mode: c.mode, n: null, t: c.title, sm,
-    v: log.sv.map(v => { const o = { s: v.s, d: v.d }; if (v.r != null) o.r = v.r; if (v.b) o.b = 1; if (v.g) o.g = v.g; return o; }),
+    v: sessV(log),
     res: { value: m.avg != null ? Math.round(m.avg * 100) / 100 : null, stars: null, passed: won, label, ab: 0 }, mf: stored(() => formatText(c.params)).slice(0, 40),
     mp: ms.map((x, j) => {
       const o = { nm: x.nm, k: j === i ? 'me' : x.k === 'me' ? 'prof' : x.k, w: x.w ? 1 : 0, legs: x.legs, sets: x.sets, h100: x.h100, h140: x.h140, h180: x.h180, hf: x.hf, da: x.da, dh: x.dh, d: x.d, v: x.v };
@@ -161,11 +167,7 @@ function recordProfileMatch(R, i) {
     }) };
   T2.sessions.push(sess);
   T2.profile.xp = (T2.profile.xp || 0) + log.darts + (won ? 25 : 0);
-  const rec = (k, v) => {
-    if (v == null || !isFinite(v) || v <= 0) return;
-    const cur = T2.records[k], min = RECORDS[k].min;
-    if (!cur || (min ? v < cur.v : v > cur.v)) T2.records[k] = { v, ts: now, prev: cur ? cur.v : null };
-  };
+  const rec = profRec(T2, now);
   if (sm.hv) rec('highVisit', sm.hv);
   if (sm.hf) rec('highFinish', sm.hf);
   if (sm.h180) rec('most180', sm.h180);

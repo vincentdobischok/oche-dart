@@ -111,7 +111,7 @@ function viewMpSetup() {
     </li>`).join('');
   const used = new Set(s.players.map(p => p.nm.toLowerCase()));
   const profs = PROF.list.filter(pr => pr.id !== PROF.cur && !s.players.some(p => p.k === 'prof' && p.pid === pr.id));
-  const guests = guestList().filter(g => !used.has(g.toLowerCase()));
+  const guests = guestList().concat(Object.keys(S.vsg.guests).filter(g => !S.vs.guests[g]).sort((a, b) => S.vsg.guests[b].ts - S.vsg.guests[a].ts)).slice(0, 12).filter(g => !used.has(g.toLowerCase()));
   const recent = (profs.length || guests.length) && n < 8 ? `<div class="guest-chips recent" aria-label="${esc(t('mp.recent'))}">
       ${profs.map(pr => `<button class="pchip pc${(pr.c % 8) + 1}" data-act="mp.addProf" data-arg="${pr.id}"><i aria-hidden="true"></i>${esc(profName(pr))}<small>${esc(t('mp.profShort'))}</small></button>`).join('')}
       ${guests.map(g => `<button data-act="mp.addGuest" data-arg="${esc(g)}">${icon('plus')}${esc(g)}</button>`).join('')}
@@ -120,7 +120,7 @@ function viewMpSetup() {
     ${bot ? '' : `<div class="add-row"><input id="mpName" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="${t('mp.name.ph')}" aria-label="${t('mp.name.aria')}"><button class="btn secondary small" data-act="mp.add">${icon('plus')}${t('mp.add')}</button></div>`}
     ${bot ? '' : recent}
     ${bot ? '' : `<button class="btn ghost" data-act="mp.botSheet" data-arg="-1" ${n >= 8 ? 'disabled' : ''}>${icon('cpu')}${t('mp.addBot')}</button>`}`;
-  const h2h = s.gm && s.gm !== 'x01' ? '' : bot ? botRecordLine() : guestH2HLine();
+  const h2h = isVs(s.gm) ? vsLine(s.gm, s.players) : s.gm && s.gm !== 'x01' ? '' : bot ? botRecordLine() : guestH2HLine();
   const lm = S.profile.lastMatch;
   const reason = n < 2 ? t('mp.need2') : '';
   const starter = s.startMode === 'bull' ? t('mp.st.bull') : s.startMode === 'fix' ? t(isDu(s.players[0]) ? 'mp.st.fixed.me' : 'mp.st.fixed', { name: pn(s.players[0]) }) : t('mp.st.rnd');

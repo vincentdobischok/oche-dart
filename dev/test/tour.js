@@ -1,6 +1,6 @@
 // Rundgang durch alle Ansichten (läuft im Browser über page.evaluate; braucht window.T aus qa/harness.js mit TOUR_NAMES).
 // Sammelt je Ansicht sichtbare Texte (mit aria-label/title/placeholder) und Layout-Befunde. Der Zufall ist fest, der Ablauf damit wiederholbar.
-const TOUR_NAMES = ['go', 'partyCfg', 'PARTY_MODES', 'PM_MIN', 'pmMax', 'isParty', 'openLevel', 'finishGame', 'closeLayer', 'NEWS_VER', 'bridgeCfg', 'closeSheet', 'toast', 'RES', 'curProf', 'mkBotPlayer', 'startMatchFromSetup'];
+const TOUR_NAMES = ['go', 'partyCfg', 'PARTY_MODES', 'VS_MODES', 'PM_MIN', 'pmMax', 'isParty', 'openLevel', 'finishGame', 'closeLayer', 'NEWS_VER', 'bridgeCfg', 'closeSheet', 'toast', 'RES', 'curProf', 'mkBotPlayer', 'startMatchFromSetup'];
 /* Vor dem Laden: fester Zufall, schnelle Bots */
 const TOUR_INIT = () => {
   let x = 123456789; Math.random = () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296; };
@@ -101,7 +101,7 @@ const TOUR = async function (opts = {}) {
     T.startGame(T.cleanMatchCfg({ mode: pl.length === 2 && nm === 'Bot' ? 'bot' : 'mp', players: pl, params: { start: 301, dOut: true, dIn: false, sets: 0, first: 0, ...pa } })); await play('Match ' + nm, 90, 1);
   }
   if (P.includes('party')) {
-    for (const m of T.PARTY_MODES) { T.startGame(T.partyCfg(m, [me, guest, bot()].slice(0, Math.max(2, Math.min(3, T.pmMax(m)))), { first: 0, rounds: 5, n: 3, fmt: 'rounds', maxD: 6 })); await play('Modus ' + m, 110, 1); if (T.PM_MIN[m] === 1) { T.startGame(T.partyCfg(m, [me], { first: 0, rounds: 5, n: 3, fmt: 'rounds', maxD: 6 })); await play('Solo ' + m, 70); } }
+    for (const m of T.PARTY_MODES.concat(T.VS_MODES)) { T.startGame(T.partyCfg(m, [me, guest, bot()].slice(0, Math.max(2, Math.min(3, T.pmMax(m)))), { first: 0, rounds: 5, n: 3, fmt: 'rounds', maxD: 6, visits: 10, darts: 15 })); await play('Modus ' + m, 110, 1); if (T.PM_MIN[m] === 1) { T.startGame(T.partyCfg(m, [me], { first: 0, rounds: 5, n: 3, fmt: 'rounds', maxD: 6 })); await play('Solo ' + m, 70); } }
     T.ACT['lad.go'](0); await play('Bot-Leiter', 30);
   }
   T.go('stats'); await A('statsTab', 'games'); await snap('Statistik zum Schluss', 1);

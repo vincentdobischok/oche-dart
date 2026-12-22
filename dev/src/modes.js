@@ -11,6 +11,12 @@ const PARTY_MODES = ['cricket', 'clock', 'halveit', 'shanghai', 'killer', 'konte
 const PM_MIN = { cricket: 2, clock: 1, halveit: 1, shanghai: 1, killer: 2, konter: 2, droute: 1 };
 const PM_MAX = { konter: 4 };
 const pmMax = m => PM_MAX[m] || 8;
+/* Phase G: Trainingsspiele gegeneinander. Eigene Liste, weil sie (anders als PARTY_MODES) die Solo-Regeln der Engine
+   je Spieler nutzen und die eigenen Würfe wie im Solo-Spiel in Doppelquote, Aufnahmen und Rekorde zählen.
+   Allein laufen sie unverändert als Solo-Typ (freeCfg); als Party-Typ erst ab 2 Spielern. */
+const VS_MODES = ['bobs', 'drill', 'atc', 'ladder', 'random', 'score100'];
+const isVs = m => VS_MODES.includes(m);
+VS_MODES.forEach(m => { PM_MIN[m] = 2; });
 const CR_T = [20, 19, 18, 17, 16, 15, 25];
 const HALVE_T = ['15', '16', 'D', '17', '18', 'T', '19', '20', 'B'];
 const KONTER_B = [[2, 40], [41, 80], [81, 120], [121, 170]];
@@ -51,6 +57,12 @@ TYPES.party = {
     if (st.done || !partyAccepts(st, ev, c)) return;
     const R = PR[c.mode], pi = st.cur;
     if (st.vis.length === 0) st.nv[pi]++;
+    if (R.ev) {   // Phase G: Solo-Reducer des Spielers zählt selbst (Darts, Doppel, Aufnahmen)
+      const end = R.ev(st, c, pi, st.subs[pi], ev);
+      st.pd[pi] = st.logs[pi].darts;
+      if (end) endTurn(st, c, pi, {});
+      return;
+    }
     if (ev.k === 'visit') {
       const s = ev.s;
       st.logs[pi].darts += 3; st.pd[pi] += 3;
@@ -71,6 +83,7 @@ TYPES.party = {
 /* Darf dieses Event jetzt eingetragen werden? (UI und Replay nutzen dieselbe Regel) */
 function partyAccepts(st, ev, c) {
   if (st.done) return false;
+  if (PR[c.mode].accept) return PR[c.mode].accept(st, ev, c);
   if (ev.k === 'dart') return typeof ev.seg === 'string' && validToken(ev.seg);
   if (ev.k === 'visit') return Number.isInteger(ev.s) && ev.s >= 0 && ev.s <= 180 && !IMPOSSIBLE_VISITS.includes(ev.s)
     && !!PR[c.mode].visitOk && st.vis.length === 0 && PR[c.mode].visitOk(st, c, st.cur);
@@ -414,6 +427,131 @@ PR.droute = {
   aim: (st, c, pi) => PR.droute.route(st, c)[st.vis.length]
 };
 
+/* ---------- Phase G: Solo-Spiele gegeneinander ----------
+   st.subs[i] ist der unveränderte Solo-Zustand von Spieler i (gleiche Reducer, gleiche Kennzahl), st.sc die gemeinsame Solo-Konfiguration.
+   Menschen geben ein wie solo (hpr/hit/visit/dart mit Doppel-Abfrage), Bots werfen einzelne Darts. */
+function vsSub(c) {
+  const cfg = freeCfg(c.mode, c.params);
+  if (c.mode === 'random') cfg.params.starts = c.params.starts.slice();
+  return cfg;
+}
+const vsDone = (st, i) => isDone(st.subs[i], st.sc);
+const vsOks = s => s.res.filter(r => r.ok);
+const isInt = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+const botAt = (st, c) => c.players[st.cur].k === 'bot';
+function vsRules(R) {
+  return {
+    dpv: () => 3,
+    init: (c, o) => { const sc = vsSub(c); return Object.assign({ sc, subs: o.logs.map(l => mkState(sc, l)) }, R.more ? R.more(c) : {}); },
+    // Kennzahl wie solo – nur, wenn der Spieler sein Spiel wirklich beendet hat (sonst null: kein Rekord, kein Ø)
+    value: (st, c, i) => vsDone(st, i) ? metricOf(st.subs[i], st.sc) : null,
+    q: () => ({}),
+    ...R
+  };
+}
+const vsDart = ev => ev.k === 'dart' && typeof ev.seg === 'string' && validToken(ev.seg);
+/* Sieger über mehrere Kriterien (jeweils höher = besser), sonst Unentschieden */
+function vsBest(st, keys, idx) {
+  let w = idx || st.subs.map((s, i) => i);
+  for (const f of keys) { const top = Math.max(...w.map(i => f(st.subs[i]))); w = w.filter(i => f(st.subs[i]) === top); }
+  return w;
+}
+const vsCmp = (st, keys, a, b) => { for (const f of keys) { const d = f(st.subs[b]) - f(st.subs[a]); if (d) return d; } return 0; };
+
+/* Bob's 27: Mensch gibt die Treffer der Runde ein, der Bot wirft 3 Darts aufs Doppel */
+PR.bobs = vsRules({
+  more: c => ({ or: c.players.map(() => 0) }),
+  accept: (st, ev, c) => botAt(st, c) ? vsDart(ev) : ev.k === 'hpr' && isInt(ev.h, 0, 3),
+  tgt: (st, i) => st.sc.params.doubles[Math.min(st.subs[i].r, st.sc.params.doubles.length - 1)],
+  ev(st, c, pi, sub, ev) {
+    let h = ev.h;
+    if (ev.k === 'dart') { st.vis.push(ev.seg); if (st.vis.length < 3) return false; const d = PR.bobs.tgt(st, pi); h = st.vis.filter(x => x === d).length; }
+    st.b0 = sub.score;
+    applyEv(sub, { k: 'hpr', h }, st.sc);
+    return true;
+  },
+  endVisit(st, c, pi) {
+    const s = st.subs[pi];
+    if (s.out) { st.out[pi] = true; st.or[pi] = st.rnd; }
+    return { h: s.hist[s.hist.length - 1], dl: s.score - st.b0, sc: s.score };
+  },
+  endRound(st) {
+    const al = st.subs.map((s, i) => i).filter(i => !st.out[i]);
+    if (!al.length) finishWith(st, st.or.map((r, i) => r === st.rnd ? i : -1).filter(i => i >= 0));   // alle Verbliebenen in derselben Runde raus
+    else if (al.length === 1) finishWith(st, al);
+    else if (st.rnd >= st.sc.params.doubles.length) finishWith(st, vsBest(st, [s => s.score], al));
+  },
+  cmp: (st, c, a, b) => (st.out[a] ? 1 : 0) - (st.out[b] ? 1 : 0) || st.or[b] - st.or[a] || st.subs[b].score - st.subs[a].score,
+  aim: (st, c, pi) => PR.bobs.tgt(st, pi)
+});
+
+/* Doppel-Drill und Doppel-Runde: Mensch gibt Treffer/daneben je Dart ein */
+const vsHit = tgt => ({
+  accept: (st, ev, c) => botAt(st, c) ? vsDart(ev) : ev.k === 'hit' && (ev.v === 'HIT' || ev.v === 'MISS'),
+  tgt,
+  ev(st, c, pi, sub, ev) {
+    const d = tgt(st, pi), hit = ev.k === 'hit' ? ev.v === 'HIT' : ev.seg === d;
+    st.vis.push(hit ? d : ev.k === 'hit' ? 'MISS' : ev.seg);
+    st.vh = (st.vis.length === 1 ? 0 : st.vh) + (hit ? 1 : 0);
+    applyEv(sub, { k: 'hit', v: hit ? 'HIT' : 'MISS' }, st.sc);
+    return isDone(sub, st.sc) || st.vis.length >= 3;
+  },
+  endVisit: st => ({ h: st.vh }),
+  aim: (st, c, pi) => tgt(st, pi)
+});
+const drillHits = s => sum(s.throws);
+PR.drill = vsRules({
+  ...vsHit(st => st.sc.params.target),
+  endRound(st) { if (st.subs.every((s, i) => vsDone(st, i))) finishWith(st, vsBest(st, [drillHits])); },
+  cmp: (st, c, a, b) => vsCmp(st, [drillHits], a, b)
+});
+PR.atc = vsRules({
+  ...vsHit((st, i) => st.sc.params.sequence[Math.min(st.subs[i].prog, st.sc.params.sequence.length - 1)]),
+  endRound(st) { const f = st.subs.map((s, i) => i).filter(i => vsDone(st, i)); if (f.length) finishWith(st, vsBest(st, [s => -s.n], f)); },
+  cmp: (st, c, a, b) => vsCmp(st, [s => s.prog, s => -s.n], a, b)
+});
+
+/* Checkout-Leiter und Zufalls-Checkouts: Runde n = n-te Zahl; Aufnahme um Aufnahme, bis alle mit ihrer Zahl durch sind */
+const vsCheckout = keys => ({
+  accept: (st, ev) => vsDart(ev),
+  ev(st, c, pi, sub, ev) {
+    if (!st.vis.length) st.t0 = sub.starts[sub.i];
+    st.vis.push(ev.seg);
+    applyEv(sub, ev, st.sc);
+    return sub.vd === 0;      // Aufnahme voll, Bust oder Zahl beendet
+  },
+  endVisit(st, c, pi) {
+    const s = st.subs[pi], end = s.i >= st.rnd, r = end ? s.res[s.res.length - 1] : null;
+    return { tg: st.t0, end, ok: !!(r && r.ok), b: !!(s.last && s.last.b), rem: s.rem };
+  },
+  next(st, c, pi) {
+    for (let k = 1; k <= st.n; k++) { const j = (pi + k) % st.n; if (st.subs[j].i < st.rnd) { st.cur = j; return; } }
+    if (st.subs.every((s, i) => vsDone(st, i))) { finishWith(st, vsBest(st, keys)); return; }
+    st.rnd++; st.cur = st.first;
+  },
+  cmp: (st, c, a, b) => vsCmp(st, keys, a, b),
+  aim: (st, c, pi) => botAim(st.subs[pi].rem, 3 - st.subs[pi].vd, { dOut: true, opened: true })
+});
+const ladderTop = s => vsOks(s).reduce((m, r) => Math.max(m, r.start), 0);
+const okDarts = s => sum(vsOks(s).map(r => r.darts));
+PR.ladder = vsRules(vsCheckout([ladderTop, s => vsOks(s).length]));
+PR.random = vsRules(vsCheckout([s => vsOks(s).length, s => -okDarts(s)]));
+
+/* 100 Darts Scoring: Aufnahmen als Summe oder Dart für Dart */
+const visSum = s => sum(s.visits);
+PR.score100 = vsRules({
+  accept: (st, ev) => ev.k === 'visit' ? st.vis.length === 0 && isInt(ev.s, 0, 180) && !IMPOSSIBLE_VISITS.includes(ev.s) : vsDart(ev),
+  ev(st, c, pi, sub, ev) {
+    if (ev.k === 'dart') st.vis.push(ev.seg);
+    applyEv(sub, ev, st.sc);
+    return sub.pend.length === 0;
+  },
+  endVisit: (st, c, pi) => ({ s: st.subs[pi].visits[st.subs[pi].visits.length - 1] }),
+  endRound(st) { if (st.subs.every((s, i) => vsDone(st, i))) finishWith(st, vsBest(st, [visSum])); },
+  cmp: (st, c, a, b) => vsCmp(st, [visSum], a, b),
+  aim: st => 'T' + st.sc.params.target
+});
+
 /* Kennzahlen eines Spielers (additiv, landen in sm.q): Spiele, Siege, Unentschieden, Darts + modusspezifisch */
 function partyQ(st, c, i, aborted) {
   const o = { n: 1, d: st.pd[i] };
@@ -427,8 +565,10 @@ function partyQ(st, c, i, aborted) {
 /* ---------- Konfigurationen ---------- */
 const PARTY_META = {
   cricket: { icon: 'grid', mc: 'cricket' }, clock: { icon: 'clock', mc: 'atc' }, halveit: { icon: 'half', mc: 'party' }, shanghai: { icon: 'layers', mc: 'party' },
-  killer: { icon: 'cross', mc: 'party' }, konter: { icon: 'swap', mc: 'konter' }, droute: { icon: 'route', mc: 'route' }
+  killer: { icon: 'cross', mc: 'party' }, konter: { icon: 'swap', mc: 'konter' }, droute: { icon: 'route', mc: 'route' },
+  ...Object.fromEntries(VS_MODES.map(m => [m, { icon: FREE_META[m].icon, mc: 'atc' }]))
 };
+const CO_RANGES = [[2, 40], [41, 80], [61, 100], [101, 170]];
 function shuffleArr(a, rnd = Math.random) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
 function clockSeq(order, bull) {
   let s = Array.from({ length: 20 }, (_, i) => i + 1);
@@ -467,6 +607,15 @@ function partyParams(mode, P, n) {
       // Eigene Route nur, wenn vollständig gültig – sonst Standard (nichts erfinden oder halb übernehmen)
       if (o.tpl === 'own' && !(Array.isArray(P.routes) && P.routes.length >= 1 && P.routes.length <= 2 && P.routes.every(okR))) o.tpl = 'std';
       o.routes = o.tpl === 'own' ? P.routes.map(r => r.slice()) : ROUTE_TPL[o.tpl].map(r => r.slice());
+      break;
+    }
+    case 'drill': o.target = pick(P.target, ALL_DOUBLES, 'D16'); o.darts = pick(P.darts, [15, 30, 60], 30); break;
+    case 'score100': o.target = String(P.target) === '19' ? '19' : '20'; o.visits = pick(P.visits, [10, 33], 33); break;
+    case 'random': {
+      const r = P.range;
+      o.range = (CO_RANGES.find(([a, b]) => Array.isArray(r) && r.length === 2 && r[0] === a && r[1] === b) || CO_RANGES[2]).slice();
+      const st = P.starts;   // gleiche Zahlen für alle: gehören zum Spielstand
+      o.starts = Array.isArray(st) && st.length === 10 && st.every(v => isInt(v, o.range[0], o.range[1]) && !!CHECKOUTS[v]) ? st.slice() : randCheckouts(o.range[0], o.range[1], 10);
       break;
     }
   }

@@ -527,7 +527,7 @@ const ACT = {
     if (m === 'visit' && (a.st.pend && a.st.pend.length || a.st.vd > 0)) { toast(t('err.pending')); return; }
     // Wahl pro Spieler merken (UX-10); der eigene Standard folgt nur der eigenen Wahl
     G.ui.pm[modeKey()] = m; G.ui.mode = m; G.ui.manual = true; G.ui.entry = '';
-    const me = !isMatch() || G.cfg.players[G.st.cur].k === 'me';
+    const me = !(isMatch() || isParty()) || G.cfg.players[G.st.cur].k === 'me';
     if (me) { S.profile.settings.defaultInput = m; commit(); } else saveGame();
     render();
   },
@@ -636,7 +636,11 @@ document.addEventListener('keydown', e => {
   }
   if (isParty()) { pKey(e); return; }
   if (isMatch() && (G.ui.hold || G.cfg.players[G.st.cur].k === 'bot')) return;
-  const a = active(G.st, G.cfg), kind = inputOf(a.c, a.st);
+  const a = active(G.st, G.cfg);
+  soloKey(e, inputOf(a.c, a.st));
+});
+/* Tasten je Eingabe-Art – auch für die Solo-Spiele gegeneinander (Phase G) */
+function soloKey(e, kind) {
   if (kind === 'visit') {
     if (/^\d$/.test(e.key)) { ACT['g.digit'](e.key); e.preventDefault(); }
     else if (e.key === 'Enter') { ACT['g.ok'](); e.preventDefault(); }
@@ -651,7 +655,7 @@ document.addEventListener('keydown', e => {
     else if (e.key === 'Backspace') undo();
   } else if (kind === 'hpr' && /^[0-3]$/.test(e.key)) dispatch({ k: 'hpr', h: +e.key });
   else if (e.key === 'Backspace') undo();
-});
+}
 let resizeT = null;
 window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (route === 'path' || route === 'stats') { const v = $('#view'), y = v.scrollTop; render(); v.scrollTop = y; } else if (route === 'game') fitVlist(); }, 250); });
 if (window.matchMedia) matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => { if (route === 'stats') render(); });
