@@ -72,5 +72,5 @@ Im Dashboard unter **Project Settings → API Keys** den **Publishable Key** kop
 
 ## Gut zu wissen
 - Supabase kann Gratis-Projekte nach etwa 7 Tagen mit wenig Aktivität pausieren ([Quelle](https://supabase.com/docs/guides/platform/free-project-pausing)). Die App läuft dann normal weiter und gleicht später ab. Aufwecken: im Dashboard auf **Resume**.
-- Für Gratis-Projekte bietet Supabase keine Datenbank-Backups zum Herunterladen an (gleiche Quelle). Der Stand liegt zusätzlich auf jedem Gerät, und jeder kann ihn exportieren.
+- Verlass dich nicht auf Backups beim Anbieter: Der Stand liegt zusätzlich auf jedem Gerät, und jeder kann ihn in der App exportieren.
 - Vor der öffentlichen Freigabe fehlen noch Datenschutzerklärung und Impressum (Phase H4).
