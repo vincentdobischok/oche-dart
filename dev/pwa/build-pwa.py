@@ -98,10 +98,11 @@ BODY_BLOCK = """<!-- pwa:body -->
         t.type = 'button';
         t.className = 'pwa-toast';
         t.setAttribute('role', 'status');
-        t.innerHTML = '<span class="dot"></span><span><b>Neue Version</b> \\u2013 tippen zum Aktualisieren</span>';
+        var en = document.documentElement.lang === 'en';   /* App-Sprache (applyLang in ui1.js) */
+        t.innerHTML = '<span class="dot"></span><span>' + (en ? '<b>New version</b> \\u2013 tap to update' : '<b>Neue Version</b> \\u2013 tippen zum Aktualisieren') + '</span>';
         t.addEventListener('click', function () {
           asked = true;
-          t.textContent = 'Wird aktualisiert\\u2026';
+          t.textContent = en ? 'Updating\\u2026' : 'Wird aktualisiert\\u2026';
           var w = reg.waiting;
           if (w) w.postMessage({ type: 'SKIP_WAITING' }); else location.reload();
         });

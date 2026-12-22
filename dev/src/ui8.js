@@ -147,7 +147,7 @@ function partyOptsCard() {
   const st = n > 1 ? `<div class="field"><span class="eyebrow">${esc(t('st.start'))}</span>${mpSeg('startMode', [['rnd', t('mp.st.rndShort')], ['fix', t('mp.st.fixShort')], ['bull', t('mp.st.bullShort')]])}</div>` : '';
   return `<section class="card ${pmCls(gm)} po-card"><div class="card-h"><span class="eyebrow">${icon(PARTY_META[gm].icon)}${esc(t('pm.opts'))}</span><button class="link-btn" data-act="help" data-arg="${gm}">${icon('info')}${esc(t('help.eyebrow'))}</button></div>${f}${st}</section>`;
 }
-const halveLabel = x => x === 'D' ? t('w.dbl') : x === 'T' ? t('w.triple') : x === 'B' ? 'Bull' : x;
+const halveLabel = x => x === 'D' ? t('ck.double') : x === 'T' ? t('ck.triple') : x === 'B' ? 'Bull' : x;
 function partyWhy() {
   const gm = MPS.gm, n = MPS.players.length, mn = PM_MIN[gm], mx = pmMax(gm);
   if (n < mn || n > mx) return mx >= 8 ? t('pm.needMin', { name: pmName(gm), min: mn }) : t('pm.need', { name: pmName(gm), min: mn, max: mx });

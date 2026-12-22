@@ -99,7 +99,7 @@ function viewStats() {
   for (let w = nW - 1; w >= 0; w--) {
     const to = addDays(today, -7 * w), fr = addDays(to, -6);
     const s = periodSm(fr, to);
-    weeks.push({ l: fmtDayShort(fr), v: s.coD ? s.coL / s.coD * 100 : 0, tip: t('stat.weekFrom', { a: fmtDayShort(fr), b: s.coD ? fmt(s.coL / s.coD * 100, 0) + ' % (' + s.coL + '/' + s.coD + ')' : t('stat.noDbl') }) });
+    weeks.push({ l: fmtDayShort(fr), v: s.coD ? s.coL / s.coD * 100 : 0, tip: t('stat.weekFrom', { a: fmtDayShort(fr), b: s.coD ? fmtP(s.coL / s.coD * 100) + ' (' + s.coL + '/' + s.coD + ')' : t('stat.noDbl') }) });
   }
   // Darts pro Tag (30 Tage)
   const vol = [];

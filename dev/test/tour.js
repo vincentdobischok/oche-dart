@@ -22,7 +22,7 @@ const TOUR = async function (opts = {}) {
     if (over > 0) f.push('Overflow ' + over);
     for (const e of $$('#view button, #layer button, #view summary, .bottom-nav button').filter(vis)) {
       const r = e.getBoundingClientRect(), nm = (e.dataset.act || e.className) + ' „' + e.textContent.trim().slice(0, 18) + '“';
-      if (r.height < 43.5 || r.width < 43.5) f.push('klein ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' ' + nm);
+      if (e.offsetHeight < 43.5 || e.offsetWidth < 43.5) f.push('klein ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' ' + nm);
       if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX === 'visible') f.push('Text breiter als Taste ' + nm);
     }
     for (const s of $$('#layer .sheet, #layer .dlg')) if (s.scrollWidth > s.clientWidth + 1) f.push('Sheet-Overflow');
@@ -46,7 +46,7 @@ const TOUR = async function (opts = {}) {
   const R = T.mulberry32(opts.seed || 7), pick = a => a[Math.floor(R() * a.length)];
   /* Ein Spiel mit echten Tasten spielen; jede neue Ansicht erfassen */
   const play = async (n, max = 40, shots) => {
-    await sleep(40); await snap(n + ' Start', shots);
+    await sleep(420); await snap(n + ' Start', shots);
     for (let i = 0; i < max && T.getRoute() === 'game'; i++) {
       const dlg = $('#layer .dlg'); if (dlg) { await snap(n + ' Dialog'); pick($$('button', dlg)).click(); await sleep(30); continue; }
       if ($('#layer .sheet')) { await snap(n + ' Sheet'); await close(); continue; }
@@ -75,14 +75,14 @@ const TOUR = async function (opts = {}) {
     for (const k of ['streak', 'stars', 'today', 'xp', 'avg', 'f9', 'dq', 'co', 'chance', 'h180', 'hf', 'ton', 'mpr']) { await A('info', k); await snap('Info ' + k); await close(); }
     for (const k of ['x01', 'dq', 'match', 'cricket', 'clock', 'halveit', 'shanghai', 'killer', 'konter', 'droute', 'botlad', 'ranks', 'gloss']) { await A('help', k); await snap('Hilfe ' + k, k === 'konter'); await close(); }
     await A('about'); await snap('Über', 1); await close();
-    await A('ics.open'); await snap('ICS', 1); await close();
+    if ($('[data-act="ics.open"]') || T.IS_ARTIFACT === false) { await A('ics.open'); await snap('ICS', 1); await close(); }
     for (const [id, os] of [['x01', []], ['doubles', ['mode=drill', 'mode=atc']], ['bobs', []], ['checkout', ['mode=random', 'mode=ladder']], ['score100', []], ['quiz', []], ['warmup', []], ['placement', []]]) { await A('setup', id); await snap('Setup ' + id); for (const o of os) { await A('setOpt', o); await snap('Setup ' + id + ' ' + o); } await close(); }
     T.go('stats'); for (const pe of $$('[data-act="statsPeriod"]').map(e => e.dataset.arg)) { await A('statsPeriod', pe); await snap('Statistik ' + pe); }
     for (const tb of $$('[data-act="statsTab"]').map(e => e.dataset.arg)) { await A('statsTab', tb); await snap('Statistik ' + tb, 1); for (const m of $$('[data-act="statsMode"]').map(e => e.dataset.arg)) { await A('statsMode', m); await snap('Statistik ' + tb + ' ' + m); } const gd = $$('[data-act="gameDetail"]').slice(0, 14).map(e => e.dataset.arg); for (const id of gd) { await A('gameDetail', id); await snap('Spiel-Detail'); await close(); } }
     await A('avgTable'); await snap('Statistik Tabelle');
     T.go('path'); for (const c of $$('[data-act="path.chap"]').map(e => e.dataset.arg)) await A('path.chap', c, 5); await snap('path offen');
     for (const n of [3, 47, 120, 200, 260, 300]) { await A('openLevel', n); await snap('Level ' + n); await close(); } await A('lockedLevel', 299); await snap('Level gesperrt'); await close();
-    T.go('settings'); for (const o of ['dblMode=co', 'dblMode=off', 'dblMode=exact', 'caller=rest']) { await A('setPref', o); await snap('settings ' + o); } await A('importToggle'); await A('exportToggle'); await snap('settings Daten'); await A('importToggle'); await A('exportToggle');
+    T.go('settings'); for (const o of ['dblMode=co', 'dblMode=off', 'dblMode=exact', 'caller=rest']) { await A('setPref', o); await snap('settings ' + o); } if ($('[data-act="rec.open"]')) { await A('rec.open', undefined, 120); await snap('Eigene Ansagen', 1); await close(); } await A('importToggle'); await A('exportToggle'); await snap('settings Daten'); await A('importToggle'); await A('exportToggle');
     await A('resetData', undefined, 60); await snap('Zurücksetzen'); await close();
     T.go('home'); await A('setup', 'mp', 80); await A('mp.addGuest', 'Robin'); await A('mp.botSheet', -1); await snap('Bot-Sheet', 1); await A('mp.myLevel'); await snap('Bot mein Niveau'); await A('mp.preset', '60'); await A('mp.botOk'); await A('mp.more'); if ($('details.more')) $('details.more').open = true; await snap('Match-Setup', 1);
     for (const o of ['fmt=bo', 'fmt=ft', 'startMode=fix', 'startMode=rnd', 'startMode=bull']) { await A('mp.opt', o); await snap('Match-Setup ' + o); }

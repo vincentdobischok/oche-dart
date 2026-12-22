@@ -267,3 +267,20 @@ Geprüft: Update echter Stände (Phase B und Build der Phase D, dort je ein Leve
 - Angebot „Zu leicht?“ sagt, dass der Boss mit übersprungen wird. Der Hinweis danach nennt nur die wirklich übersprungenen Level.
 - 360×640: Summen-Zahl lag auf der Aufgaben-Karte; Zahl und Aufnahmen stehen dort nebeneinander. Mehr Rand im Knopf der Brücken-Karte.
 - Neuer Regressionstest `dev/test/qa_phase_e.js`.
+
+## Phase F – Englisch
+
+**F1 Zwei Sprachen**
+- Alle sichtbaren Texte laufen über `t()`: Oberfläche, `aria-label`, Level, Regeln, Statistik, Onboarding, Hinweise, Einheiten, Plural, Datum, Zahlen, Update-Hinweis der PWA. Die deutschen Texte sind wortgleich geblieben. Englisch steht vollständig in `dev/src/i18n_en.js` (britisches Dart-Englisch: visit, treble, checkout, bust, bull).
+- Sprache in den Einstellungen unter „Darstellung“ und im ersten Schritt des Onboardings: Automatisch / Deutsch / English. Automatisch heißt Gerätesprache: Deutsch bei `de-*`, sonst Englisch. Umschalten wirkt sofort; laufendes Spiel, offene Doppel-Frage und angefangene Eingaben bleiben.
+- **Wo gespeichert:** `profile.settings.lang` im jeweiligen Profil, Voreinstellung `auto`. So kann jede Person an einem gemeinsamen Gerät ihre Sprache haben, und eine bewusste Wahl wandert beim Hauptprofil über Cloud und Backup mit. Mit `auto` entscheidet weiter jedes Gerät selbst. Neue Profile und „Alles zurücksetzen“ behalten die aktuelle Wahl.
+- Cloud-Merge: `settings.langTs` merkt sich den Zeitpunkt der Wahl; die spätere Wahl gilt, auch wenn der andere Stand sonst neuer ist.
+- **Gespeicherte Daten sprachunabhängig:** Schlüssel, Modus-IDs und Rekorde enthielten nie Übersetztes. Verlaufstitel und Ergebnisse werden weiter in der bisherigen (deutschen) Fassung gespeichert (`stored()`/`tS()`) und erst beim Anzeigen übertragen (`loc()`, Namen: `pn()`). Alte Verläufe erscheinen dadurch auf Englisch; Unbekanntes bleibt, wie es ist.
+- Ansage: „Sprache der Ansage“ hat neu „Wie App“ (Standard). Die alte Voreinstellung Deutsch wird dazu, eine Wahl von Englisch bleibt. Stimme: en-GB vor anderen englischen. Eigene Aufnahmen gelten in beiden Sprachen.
+- Spracheingabe folgt der App-Sprache. Englischer Parser: „one hundred and forty“, „ton forty“, „one eighty“, „twenty-six“, „no score“, „treble twenty“, „double sixteen“, „tops“, „outer bull“, „bull“, „miss“. Der deutsche Parser ist unverändert.
+- Doppel-Auswahl (Drill, Route): Spaltenzahl passt sich an, damit jede Taste auch bei 360 px mindestens 44 px breit ist.
+- Eigennamen der Bot-Leiter und das PWA-Manifest bleiben, wie sie sind.
+
+**Fix Mikrofon-Taste (PWA):** Meldet der Browser das Ende der Spracherkennung nie, bricht ein Sicherheits-Timeout die Aufnahme ab und gibt die Taste frei (20 s nach dem Start, 3 s nach Ergebnis oder Stopp).
+
+**Tests:** `dev/test/phase_f.js` (Schlüssel und Platzhalter, Quellcode-Suche nach festen Texten über `src_texts.js`, Rundgang `tour.js` durch alle Ansichten auf Englisch, Umschalten im Spiel, Parser-Tabellen, Ansage, Mikrofon). Alle übrigen Suiten laufen fest mit `de-DE`.

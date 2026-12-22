@@ -32,7 +32,10 @@ function chooseLang(l) {
   applyLang();
   if (dictOn) { try { DICT?.stop?.(); } catch (e) { /* egal */ } }
   if (!DICT) initDictation();   // Gerät kannte die bisherige Sprache evtl. nicht
+  const v = $('#view'), y = v.scrollTop, inp = $$('input[id], textarea[id]:not([readonly])', v).map(e => [e.id, e.value]);
   render();
+  for (const [id, val] of inp) { const e = document.getElementById(id); if (e && e.value !== val) e.value = val; }   // Angefangene Eingaben bleiben
+  v.scrollTop = y;
 }
 const langSeg = () => `<div class="seg three" role="group" aria-label="${esc(t('set.lang'))}">${[['auto', t('set.lang.auto')], ['de', 'Deutsch'], ['en', 'English']].map(([v, l]) => `<button aria-pressed="${S.profile.settings.lang === v}" data-act="set.lang" data-arg="${v}"${v === 'auto' ? '' : ` lang="${v}"`}>${l}</button>`).join('')}</div>`;
 function applyTheme() {

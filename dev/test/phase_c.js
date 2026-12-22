@@ -99,7 +99,7 @@ const DEMO = require('../qa/demo');
     const before = JSON.parse(await ls(p, 'oche.v1'));   // Stand wie vor Phase C (ohne die neuen Felder)
     await p.reload(); await wait(p, 450);
     ok('C1 Bestandsnutzer: kein Onboarding', await route(p) === 'home');
-    ok('C1 Bestandsnutzer: „Was ist neu“ einmal', (await p.locator('.sheet .news-list li').count()) === 12);   // Phase E: 3 neue, Phase D: 3, Phase C: 6
+    ok('C1 Bestandsnutzer: „Was ist neu“ einmal', (await p.locator('.sheet .news-list li').count()) === 13);   // Phase F: 1, Phase E: 3 neue, Phase D: 3, Phase C: 6
     await p.screenshot({ path: SHOT + 'news.png' });
     await act(p, 'closeSheet'); await p.reload(); await wait(p, 450);
     const s = await S(p);

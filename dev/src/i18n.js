@@ -652,7 +652,7 @@ const I18N = {
     'wd.fr': 'Fr',
     'wd.sa': 'Sa',
     'wd.su': 'So',
-    'name.me': 'Du',
+    'name.me': 'Du', 'rec.file': 'oche-ansagen-{d}.json',
     'name.player': 'Spieler',
     'name.bot': 'Bot',
     'name.bot.my': 'Bot · Dein Level',
@@ -1263,15 +1263,15 @@ const LOC_C = new Map();
 function locPatterns() {
   const D = I18N.de, out = [];
   for (const k of LOC_KEYS.concat(Object.keys(D).filter(x => x.startsWith('lv.')))) {
-    const src = new Set([D[k], D[k + '.one'], D[k + '.other']].filter(Boolean));
-    for (const s of src) {
+    for (const [s, one] of [[D[k + '.one'], 1], [D[k]], [D[k + '.other']]]) {
+      if (!s) continue;
       const vars = [];
       const re = s.split(/\{(\w+)\}/).map((x, i) => {
         if (i % 2 === 0) return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         vars.push(x);
-        return LOC_NAME[k] === x ? '(.+?)' : x === 'list' ? '([\\d, ]+)' : '([SDT]?[\\d.,]+|Bull|BULL|–)';
+        return LOC_NAME[k] === x ? '(.+?)' : x === 'list' ? '([\\d, ]+)' : '([SDT]?[−-]?[\\d.,]+|Bull|BULL|–)';
       }).join('');
-      out.push({ k, vars, re: new RegExp('^' + re + '$'), w: s.replace(/\{\w+\}/g, '').length });
+      out.push({ k, one, vars, re: new RegExp('^' + re + '$'), w: s.replace(/\{\w+\}/g, '').length });
     }
   }
   return out.sort((a, b) => b.w - a.w);
@@ -1292,7 +1292,7 @@ function locOf(s) {
   for (const p of LOC_P) {
     const m = p.re.exec(s);
     if (!m) continue;
-    const v = {};
+    const v = p.one ? { n: 1 } : {};
     p.vars.forEach((x, i) => { const y = m[i + 1]; v[x] = LOC_NAME[p.k] === x ? (p.k === 'st.f.sets' || p.k === 'ko.sum' ? locOf(y) : y.split(' & ').map(locName).join(' & ')) : x === 'n' && /^\d+$/.test(y) ? +y : locNum(y); });
     return t(p.k, v);
   }

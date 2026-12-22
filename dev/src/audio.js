@@ -307,7 +307,7 @@ async function recExport() {
     if (r && r.blob) items.push({ id, type: r.blob.type || r.type || '', data: b64(await r.blob.arrayBuffer()) });
   }
   const txt = JSON.stringify({ app: 'oche-calls', v: 1, items });
-  if (await saveFile(`oche-ansagen-${dayKey()}.json`, txt, t('rec.shareTitle'))) toast(esc(t('rec.exported', { n: items.length })));
+  if (await saveFile(t('rec.file', { d: dayKey() }), txt, t('rec.shareTitle'))) toast(esc(t('rec.exported', { n: items.length })));
   else toast(esc(t('rec.exportFail')));
 }
 function recImport() {

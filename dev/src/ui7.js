@@ -475,8 +475,8 @@ function weeklyHtml() {
       ${row('darts', A.sm.d, B.sm.d, 0)}
       ${row('days', A.days, B.days, 0)}
       ${row('avg', avgOf(A.sm), avgOf(B.sm))}
-      ${row(cs.ch ? 'chance' : 'co', cs.v, csB.v, 0, ' %')}
-      ${row('dq', dp && dp.p, dpB && dpB.p, 0, ' %')}
+      ${row(cs.ch ? 'chance' : 'co', cs.v, csB.v, 0, t('u.pct', { n: '' }))}
+      ${row('dq', dp && dp.p, dpB && dpB.p, 0, t('u.pct', { n: '' }))}
       ${row('lv', A.lv, B.lv, 0)}
     </ul>
     ${A.dbls.length ? `<p class="wk-dbl">${esc(t('wk.dbl', { best: A.dbls[0].x, bp: fmt(A.dbls[0].p, 0), worst: A.dbls[A.dbls.length - 1].x, wp: fmt(A.dbls[A.dbls.length - 1].p, 0) }))}</p>` : ''}

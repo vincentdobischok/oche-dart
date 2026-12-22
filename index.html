@@ -612,7 +612,7 @@ textarea{ min-height:120px; resize:vertical; font-family:ui-monospace, Menlo, mo
 .sheet .stack{ gap:var(--s2); }
 .sheet .field{ margin-bottom:var(--s4); }
 .sheet .field > .eyebrow{ display:block; margin-bottom:8px; }
-.dbl-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+.dbl-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(44px,1fr)); gap:6px 3px; }
 .dbl-grid button{ height:44px; border-radius:var(--r-sm); background:var(--surface-2); font:700 16px var(--f-display); font-variant-numeric:tabular-nums; border:1.5px solid transparent; }
 .dbl-grid button[aria-pressed="true"]{ background:var(--hit-soft); color:var(--hit); border-color:var(--hit); }
 .dlg{
@@ -1098,6 +1098,7 @@ button.rest{ min-height:44px; min-width:44px; }   /* kleine Höhen (360×640, 3+
 .rec-now{ display:flex; flex-direction:column; align-items:center; gap:6px; padding:var(--s4); border-radius:var(--r-lg); background:var(--surface-2); margin-bottom:var(--s3); text-align:center; }
 .rec-now .num{ font:800 44px/1 var(--f-display); }
 .rec-now.on{ background:var(--miss-soft); box-shadow:inset 0 0 0 2px var(--miss); }
+.rec-now .btn-row{ width:100%; max-width:280px; }
 .rec-btn{ gap:8px; }
 .rec-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(64px, 1fr)); gap:6px; margin:var(--s3) 0; }
 .rec-grid button{ min-height:44px; border-radius:var(--r-sm); background:var(--surface-2); font:700 16px var(--f-display); color:var(--chalk-3); border:1.5px solid transparent; }
@@ -1380,7 +1381,7 @@ input[type="date"], input[type="time"]{ min-height:48px; }
 .ob-dots i.on{ background:var(--brass); }
 .page.ob{ gap:var(--s3); padding-bottom:calc(var(--s8) + var(--safe-b)); }
 .ob-hero{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; padding:var(--s2) 0 var(--s3); }
-.ob-lang{ max-width:340px; margin:0 auto var(--s2); }
+.ob-lang{ width:100%; max-width:340px; margin:0 auto var(--s2); }
 .ob-hero .chalk-board{ width:110px; height:110px; }
 .ob-hero h1{ font:800 36px/1 var(--f-display); text-transform:uppercase; letter-spacing:.02em; }
 .ob-hero p{ color:var(--chalk-2); }
@@ -1553,7 +1554,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 .since b{ font-size:34px; line-height:1; }
 .since b.up{ color:var(--hit); } .since b.down{ color:var(--miss); }
 .since span:last-child{ font-size:13px; color:var(--chalk-2); }
-.day-pick{ display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; }
+.day-pick{ display:grid; grid-template-columns:repeat(7, 1fr); gap:3px; }
 .day-pick button{ min-height:44px; border-radius:9px; background:var(--surface-2); font:600 14px var(--f-ui); color:var(--chalk-2); }
 .day-pick button[aria-pressed="true"]{ background:var(--gold); color:var(--on-brass); }
 
@@ -1869,7 +1870,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 <script>
 {
 'use strict';
-const APP_BUILD = 'cb7c77163c';
+const APP_BUILD = '2d50591fc8';
 /* ===== Daten: 300 Level (aus levels.json) ===== */
 const LEVELS = [
 {"n":1,"type":"score_total","title":"26 Punkte mit 3 Darts","desc":"Eine Aufnahme (3 Darts) auf die 20: mind. 26 Punkte.","params":{"visits":1,"input":"visit"},"pass":{"metric":"sum","op":">=","stars":[26,39,56]}},
@@ -2919,7 +2920,7 @@ const I18N = {
     'wd.fr': 'Fr',
     'wd.sa': 'Sa',
     'wd.su': 'So',
-    'name.me': 'Du',
+    'name.me': 'Du', 'rec.file': 'oche-ansagen-{d}.json',
     'name.player': 'Spieler',
     'name.bot': 'Bot',
     'name.bot.my': 'Bot · Dein Level',
@@ -3530,15 +3531,15 @@ const LOC_C = new Map();
 function locPatterns() {
   const D = I18N.de, out = [];
   for (const k of LOC_KEYS.concat(Object.keys(D).filter(x => x.startsWith('lv.')))) {
-    const src = new Set([D[k], D[k + '.one'], D[k + '.other']].filter(Boolean));
-    for (const s of src) {
+    for (const [s, one] of [[D[k + '.one'], 1], [D[k]], [D[k + '.other']]]) {
+      if (!s) continue;
       const vars = [];
       const re = s.split(/\{(\w+)\}/).map((x, i) => {
         if (i % 2 === 0) return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         vars.push(x);
-        return LOC_NAME[k] === x ? '(.+?)' : x === 'list' ? '([\\d, ]+)' : '([SDT]?[\\d.,]+|Bull|BULL|–)';
+        return LOC_NAME[k] === x ? '(.+?)' : x === 'list' ? '([\\d, ]+)' : '([SDT]?[−-]?[\\d.,]+|Bull|BULL|–)';
       }).join('');
-      out.push({ k, vars, re: new RegExp('^' + re + '$'), w: s.replace(/\{\w+\}/g, '').length });
+      out.push({ k, one, vars, re: new RegExp('^' + re + '$'), w: s.replace(/\{\w+\}/g, '').length });
     }
   }
   return out.sort((a, b) => b.w - a.w);
@@ -3559,7 +3560,7 @@ function locOf(s) {
   for (const p of LOC_P) {
     const m = p.re.exec(s);
     if (!m) continue;
-    const v = {};
+    const v = p.one ? { n: 1 } : {};
     p.vars.forEach((x, i) => { const y = m[i + 1]; v[x] = LOC_NAME[p.k] === x ? (p.k === 'st.f.sets' || p.k === 'ko.sum' ? locOf(y) : y.split(' & ').map(locName).join(' & ')) : x === 'n' && /^\d+$/.test(y) ? +y : locNum(y); });
     return t(p.k, v);
   }
@@ -3595,7 +3596,7 @@ Object.assign(I18N.en, {
   'u.pts': '{n} pts',
   'u.avg': '{n} avg',
   'u.upto': 'up to {n}',
-  'u.oe': 'avg {n}',
+  'u.oe': '{n} avg',
   'u.o': 'Avg',
   'u.pct': '{n}%',
   'u.dshort': '{n} darts',
@@ -3626,7 +3627,7 @@ Object.assign(I18N.en, {
   'st.f.bo': 'Best of {n} legs',
   'st.vsbot': 'v bot',
   'st.nplayers': '{n} players',
-  'g.throwing': 'throwing',
+  'g.throwing': 'now',
   'g.check': 'Checkout {n}',
   'st.r.winner': '{name} won',
   'st.r.win': 'Won {a}–{b}',
@@ -3641,7 +3642,7 @@ Object.assign(I18N.en, {
   'wd.fr': 'Fri',
   'wd.sa': 'Sat',
   'wd.su': 'Sun',
-  'name.me': 'You',
+  'name.me': 'You', 'rec.file': 'oche-calls-{d}.json',
   'name.player': 'Player',
   'name.bot': 'Bot',
   'name.bot.my': 'Bot · Your level',
@@ -4284,7 +4285,7 @@ Object.assign(I18N.en, {
   'big.hint': 'Tap to return to scoring',
   'big.throws': 'Now throwing',
   'tf.bust': 'Bust',
-  'tf.check': 'Checkout',
+  'tf.check': 'Finish',
   'chip.check': 'Checkout',
   'chip.check.aria': 'Check out {n}',
   'chip.setup.aria': '{n} – leaves {leave}',
@@ -4558,7 +4559,7 @@ Object.assign(I18N.en, {
   'ob.start.rec': 'From level {n}',
   'ob.start.one': 'Level 1',
   'ob.start.test': 'Test',
-  'ob.start.rec.sub': 'Levels 1 to {n} will be skipped. You can go back for the stars any time.',
+  'ob.start.rec.sub': 'Levels before {n} will be skipped. You can go back for the stars any time.',
   'ob.start.one.sub': 'You start at level 1 – the first levels go quickly.',
   'ob.start.test.sub': 'Short placement test: 2 legs of 501 + 15 darts at one double. Then you\'ll know where you stand.',
   'ob.start.beg': 'You start at level 1. The first levels are short and explain everything step by step.',
@@ -4930,7 +4931,7 @@ Object.assign(I18N.en, {
   'p.mark3': 'closed',
   'news.modes': 'New game modes',
   'news.modes.sub': ' – Cricket, Around the Clock, Halve-It, Shanghai and Killer, with guests, profiles and bots.',
-  'news.train': 'Counter-check & doubles route',
+  'news.train': 'Counter Checkout & Doubles Route',
   'news.train.sub': ' – checkouts under pressure and doubles routes; practice figures stay separate from your match stats.',
   'news.lad': 'Bot ladder',
   'news.lad.sub': ' – six bots, stronger with every step.',
@@ -4987,7 +4988,7 @@ Object.assign(I18N.en, {
   'help.halveit': 'Halve-It rules',
   'help.shanghai': 'Shanghai rules',
   'help.killer': 'Killer rules',
-  'help.konter': 'Counter-check rules',
+  'help.konter': 'Counter Checkout rules',
   'help.droute': 'Doubles route rules',
   'help.botlad': 'Bot ladder',
   'help.cricket.p': 'You play on 15, 16, 17, 18, 19, 20 and the bull. Single = 1 mark, double = 2, treble = 3; outer bull 1, bull 2.\n3 marks close a number. Further hits on it score points (the number\'s value, 25 for the bull) as long as at least one opponent still has it open.\nStandard: you get the points yourself. The winner is the first to close every number with at least as many points as every opponent.\nCut-throat: the points go to the opponents who still have the number open. The winner is the first to close everything with no more points than any opponent.\nRound limit: after that, points decide (cut-throat: the fewest), then marks if level, otherwise it\'s a draw.\nMPR = marks per round (3 darts). Only marks that close or score are counted.',
@@ -7486,7 +7487,10 @@ function chooseLang(l) {
   applyLang();
   if (dictOn) { try { DICT?.stop?.(); } catch (e) { /* egal */ } }
   if (!DICT) initDictation();   // Gerät kannte die bisherige Sprache evtl. nicht
+  const v = $('#view'), y = v.scrollTop, inp = $$('input[id], textarea[id]:not([readonly])', v).map(e => [e.id, e.value]);
   render();
+  for (const [id, val] of inp) { const e = document.getElementById(id); if (e && e.value !== val) e.value = val; }   // Angefangene Eingaben bleiben
+  v.scrollTop = y;
 }
 const langSeg = () => `<div class="seg three" role="group" aria-label="${esc(t('set.lang'))}">${[['auto', t('set.lang.auto')], ['de', 'Deutsch'], ['en', 'English']].map(([v, l]) => `<button aria-pressed="${S.profile.settings.lang === v}" data-act="set.lang" data-arg="${v}"${v === 'auto' ? '' : ` lang="${v}"`}>${l}</button>`).join('')}</div>`;
 function applyTheme() {
@@ -8727,13 +8731,13 @@ function lastOwnEvent() { for (let i = G.events.length - 1; i >= 0; i--) if (!G.
 function askRange(q) { return q.cds ? [1, q.maxFor(q.cd)] : [q.min, q.max]; }
 function askRowHtml(q) {
   const stage1 = q.cds && q.cd == null;
-  let title, sub = q.sub, keys, n;
+  let title, sub = q.sub && q.sub(), keys, n;
   if (stage1) {
-    title = q.title; n = q.cds.length;
+    title = q.title(); n = q.cds.length;
     keys = q.cds.map(v => `<button class="key dq cd" data-act="g.cd" data-arg="${v}" data-cd="${v}" aria-keyshortcuts="${v}">${esc(t(v === 1 ? 'dq.dart1' : 'dq.darts', { n: v }))}</button>`).join('');
   } else {
     const [min, max] = askRange(q);
-    title = q.cds ? t('dq.ofThem') : q.title;
+    title = q.cds ? t('dq.ofThem') : q.title();
     if (q.cds) sub = t('dq.coSub', { n: q.cd, pre: q.pre });
     n = max - min + 1;
     keys = Array.from({ length: n }, (_, i) => min + i).map(v => `<button class="key dq" data-act="g.dd" data-arg="${v}" data-dd="${v}" aria-keyshortcuts="${v}">${v}</button>`).join('');
@@ -8895,13 +8899,13 @@ function planDbl(ev0) {
       if (ev.b || ev.s !== pre) return { ev, q: null };
       const cds = [1, 2, 3].filter(k => canScore(pre, k));
       if (cds.length === 1) { ev.cd = cds[0]; return { ev, q: null }; }
-      return { ev, q: { cds, cd: null, noDd: true, pre, title: t('dq.co.title'), sub: t('dq.co.sub', { pre }) } };
+      return { ev, q: { cds, cd: null, noDd: true, pre, title: () => t('dq.co.title'), sub: () => t('dq.co.sub', { pre }) } };
     }
     if (ev.b) {
       const max = dblMaxFor({ pre, bust: true, opened });
       if (max < 1) return { ev, q: null };
       if (mode !== 'exact') { ev.nd = 1; return { ev, q: null }; }
-      return { ev, q: { min: 0, max, pre, title: t('dq.bust.title'), sub: t('dq.bust.sub', { pre }) } };
+      return { ev, q: { min: 0, max, pre, title: () => t('dq.bust.title'), sub: () => t('dq.bust.sub', { pre }) } };
     }
     if (ev.s === pre) {
       const cds = coDartOptions(pre), noDd = mode === 'off';
@@ -8911,14 +8915,14 @@ function planDbl(ev0) {
         if (noDd) { ev.nd = 1; return { ev, q: null }; }
         const m = maxFor(ev.cd);
         if (m <= 1) { ev.dd = 1; return { ev, q: null }; }
-        return { ev, q: { cds: null, min: 1, max: m, pre, title: t('dq.ofThem'), sub: t('dq.coSub', { n: ev.cd, pre }) } };
+        return { ev, q: { cds: null, min: 1, max: m, pre, title: () => t('dq.ofThem'), sub: () => t('dq.coSub', { n: ev.cd, pre }) } };
       }
-      return { ev, q: { cds, cd: null, maxFor, noDd, pre, title: t('dq.co.title'), sub: t('dq.co.sub', { pre }) } };
+      return { ev, q: { cds, cd: null, maxFor, noDd, pre, title: () => t('dq.co.title'), sub: () => t('dq.co.sub', { pre }) } };
     }
     const max = dblMaxFor({ pre, s: ev.s, opened });
     if (max < 1) return { ev, q: null };
     if (mode !== 'exact') { ev.nd = 1; return { ev, q: null }; }
-    return { ev, q: { min: 0, max, pre, title: t('dq.title'), sub: t('dq.sub', { pre, s: ev.s }) } };
+    return { ev, q: { min: 0, max, pre, title: () => t('dq.title'), sub: () => t('dq.sub', { pre, s: ev.s }) } };
   }
   // Dart für Dart: nur fragen, wenn mehrdeutig (wie bisher); „Aus“: Aufnahmen mit Doppel-Bezug nicht erfassen
   const pv = x01DartPreview(st, ev.seg, c);
@@ -8928,7 +8932,7 @@ function planDbl(ev0) {
   if (mode === 'co' && !pv.hit) { ev.nd = 1; return { ev, q: null }; }
   const h = pv.hit ? 1 : 0;
   const darts = pv.darts.map((x, i) => ({ g: x.g, c: pv.hit && i === pv.darts.length - 1 ? 'h' : x.t ? 'c' : '' }));   // grün: Doppel stand, voll: Treffer
-  return { ev, q: { min: h, max: h + pv.cand, offset: h, pre, darts, title: pv.hit ? t('dq.hit.title') : pv.bust ? t('dq.bust.title') : t('dq.title') } };
+  return { ev, q: { min: h, max: h + pv.cand, offset: h, pre, darts, title: () => t(pv.hit ? 'dq.hit.title' : pv.bust ? 'dq.bust.title' : 'dq.title') } };
 }
 function runPlan(ev, back) {
   const { ev: e2, q } = planDbl(ev);
@@ -10799,7 +10803,7 @@ async function recExport() {
     if (r && r.blob) items.push({ id, type: r.blob.type || r.type || '', data: b64(await r.blob.arrayBuffer()) });
   }
   const txt = JSON.stringify({ app: 'oche-calls', v: 1, items });
-  if (await saveFile(`oche-ansagen-${dayKey()}.json`, txt, t('rec.shareTitle'))) toast(esc(t('rec.exported', { n: items.length })));
+  if (await saveFile(t('rec.file', { d: dayKey() }), txt, t('rec.shareTitle'))) toast(esc(t('rec.exported', { n: items.length })));
   else toast(esc(t('rec.exportFail')));
 }
 function recImport() {
@@ -11315,8 +11319,8 @@ function weeklyHtml() {
       ${row('darts', A.sm.d, B.sm.d, 0)}
       ${row('days', A.days, B.days, 0)}
       ${row('avg', avgOf(A.sm), avgOf(B.sm))}
-      ${row(cs.ch ? 'chance' : 'co', cs.v, csB.v, 0, ' %')}
-      ${row('dq', dp && dp.p, dpB && dpB.p, 0, ' %')}
+      ${row(cs.ch ? 'chance' : 'co', cs.v, csB.v, 0, t('u.pct', { n: '' }))}
+      ${row('dq', dp && dp.p, dpB && dpB.p, 0, t('u.pct', { n: '' }))}
       ${row('lv', A.lv, B.lv, 0)}
     </ul>
     ${A.dbls.length ? `<p class="wk-dbl">${esc(t('wk.dbl', { best: A.dbls[0].x, bp: fmt(A.dbls[0].p, 0), worst: A.dbls[A.dbls.length - 1].x, wp: fmt(A.dbls[A.dbls.length - 1].p, 0) }))}</p>` : ''}
@@ -11707,7 +11711,7 @@ function partyOptsCard() {
   const st = n > 1 ? `<div class="field"><span class="eyebrow">${esc(t('st.start'))}</span>${mpSeg('startMode', [['rnd', t('mp.st.rndShort')], ['fix', t('mp.st.fixShort')], ['bull', t('mp.st.bullShort')]])}</div>` : '';
   return `<section class="card ${pmCls(gm)} po-card"><div class="card-h"><span class="eyebrow">${icon(PARTY_META[gm].icon)}${esc(t('pm.opts'))}</span><button class="link-btn" data-act="help" data-arg="${gm}">${icon('info')}${esc(t('help.eyebrow'))}</button></div>${f}${st}</section>`;
 }
-const halveLabel = x => x === 'D' ? t('w.dbl') : x === 'T' ? t('w.triple') : x === 'B' ? 'Bull' : x;
+const halveLabel = x => x === 'D' ? t('ck.double') : x === 'T' ? t('ck.triple') : x === 'B' ? 'Bull' : x;
 function partyWhy() {
   const gm = MPS.gm, n = MPS.players.length, mn = PM_MIN[gm], mx = pmMax(gm);
   if (n < mn || n > mx) return mx >= 8 ? t('pm.needMin', { name: pmName(gm), min: mn }) : t('pm.need', { name: pmName(gm), min: mn, max: mx });
@@ -12734,7 +12738,7 @@ function viewStats() {
   for (let w = nW - 1; w >= 0; w--) {
     const to = addDays(today, -7 * w), fr = addDays(to, -6);
     const s = periodSm(fr, to);
-    weeks.push({ l: fmtDayShort(fr), v: s.coD ? s.coL / s.coD * 100 : 0, tip: t('stat.weekFrom', { a: fmtDayShort(fr), b: s.coD ? fmt(s.coL / s.coD * 100, 0) + ' % (' + s.coL + '/' + s.coD + ')' : t('stat.noDbl') }) });
+    weeks.push({ l: fmtDayShort(fr), v: s.coD ? s.coL / s.coD * 100 : 0, tip: t('stat.weekFrom', { a: fmtDayShort(fr), b: s.coD ? fmtP(s.coL / s.coD * 100) + ' (' + s.coL + '/' + s.coD + ')' : t('stat.noDbl') }) });
   }
   // Darts pro Tag (30 Tage)
   const vol = [];
@@ -13372,10 +13376,11 @@ else start(window.claude?.hot?.data ?? {});
         t.type = 'button';
         t.className = 'pwa-toast';
         t.setAttribute('role', 'status');
-        t.innerHTML = '<span class="dot"></span><span><b>Neue Version</b> \u2013 tippen zum Aktualisieren</span>';
+        var en = document.documentElement.lang === 'en';   /* App-Sprache (applyLang in ui1.js) */
+        t.innerHTML = '<span class="dot"></span><span>' + (en ? '<b>New version</b> \u2013 tap to update' : '<b>Neue Version</b> \u2013 tippen zum Aktualisieren') + '</span>';
         t.addEventListener('click', function () {
           asked = true;
-          t.textContent = 'Wird aktualisiert\u2026';
+          t.textContent = en ? 'Updating\u2026' : 'Wird aktualisiert\u2026';
           var w = reg.waiting;
           if (w) w.postMessage({ type: 'SKIP_WAITING' }); else location.reload();
         });

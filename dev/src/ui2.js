@@ -579,13 +579,13 @@ function lastOwnEvent() { for (let i = G.events.length - 1; i >= 0; i--) if (!G.
 function askRange(q) { return q.cds ? [1, q.maxFor(q.cd)] : [q.min, q.max]; }
 function askRowHtml(q) {
   const stage1 = q.cds && q.cd == null;
-  let title, sub = q.sub, keys, n;
+  let title, sub = q.sub && q.sub(), keys, n;
   if (stage1) {
-    title = q.title; n = q.cds.length;
+    title = q.title(); n = q.cds.length;
     keys = q.cds.map(v => `<button class="key dq cd" data-act="g.cd" data-arg="${v}" data-cd="${v}" aria-keyshortcuts="${v}">${esc(t(v === 1 ? 'dq.dart1' : 'dq.darts', { n: v }))}</button>`).join('');
   } else {
     const [min, max] = askRange(q);
-    title = q.cds ? t('dq.ofThem') : q.title;
+    title = q.cds ? t('dq.ofThem') : q.title();
     if (q.cds) sub = t('dq.coSub', { n: q.cd, pre: q.pre });
     n = max - min + 1;
     keys = Array.from({ length: n }, (_, i) => min + i).map(v => `<button class="key dq" data-act="g.dd" data-arg="${v}" data-dd="${v}" aria-keyshortcuts="${v}">${v}</button>`).join('');
@@ -747,13 +747,13 @@ function planDbl(ev0) {
       if (ev.b || ev.s !== pre) return { ev, q: null };
       const cds = [1, 2, 3].filter(k => canScore(pre, k));
       if (cds.length === 1) { ev.cd = cds[0]; return { ev, q: null }; }
-      return { ev, q: { cds, cd: null, noDd: true, pre, title: t('dq.co.title'), sub: t('dq.co.sub', { pre }) } };
+      return { ev, q: { cds, cd: null, noDd: true, pre, title: () => t('dq.co.title'), sub: () => t('dq.co.sub', { pre }) } };
     }
     if (ev.b) {
       const max = dblMaxFor({ pre, bust: true, opened });
       if (max < 1) return { ev, q: null };
       if (mode !== 'exact') { ev.nd = 1; return { ev, q: null }; }
-      return { ev, q: { min: 0, max, pre, title: t('dq.bust.title'), sub: t('dq.bust.sub', { pre }) } };
+      return { ev, q: { min: 0, max, pre, title: () => t('dq.bust.title'), sub: () => t('dq.bust.sub', { pre }) } };
     }
     if (ev.s === pre) {
       const cds = coDartOptions(pre), noDd = mode === 'off';
@@ -763,14 +763,14 @@ function planDbl(ev0) {
         if (noDd) { ev.nd = 1; return { ev, q: null }; }
         const m = maxFor(ev.cd);
         if (m <= 1) { ev.dd = 1; return { ev, q: null }; }
-        return { ev, q: { cds: null, min: 1, max: m, pre, title: t('dq.ofThem'), sub: t('dq.coSub', { n: ev.cd, pre }) } };
+        return { ev, q: { cds: null, min: 1, max: m, pre, title: () => t('dq.ofThem'), sub: () => t('dq.coSub', { n: ev.cd, pre }) } };
       }
-      return { ev, q: { cds, cd: null, maxFor, noDd, pre, title: t('dq.co.title'), sub: t('dq.co.sub', { pre }) } };
+      return { ev, q: { cds, cd: null, maxFor, noDd, pre, title: () => t('dq.co.title'), sub: () => t('dq.co.sub', { pre }) } };
     }
     const max = dblMaxFor({ pre, s: ev.s, opened });
     if (max < 1) return { ev, q: null };
     if (mode !== 'exact') { ev.nd = 1; return { ev, q: null }; }
-    return { ev, q: { min: 0, max, pre, title: t('dq.title'), sub: t('dq.sub', { pre, s: ev.s }) } };
+    return { ev, q: { min: 0, max, pre, title: () => t('dq.title'), sub: () => t('dq.sub', { pre, s: ev.s }) } };
   }
   // Dart für Dart: nur fragen, wenn mehrdeutig (wie bisher); „Aus“: Aufnahmen mit Doppel-Bezug nicht erfassen
   const pv = x01DartPreview(st, ev.seg, c);
@@ -780,7 +780,7 @@ function planDbl(ev0) {
   if (mode === 'co' && !pv.hit) { ev.nd = 1; return { ev, q: null }; }
   const h = pv.hit ? 1 : 0;
   const darts = pv.darts.map((x, i) => ({ g: x.g, c: pv.hit && i === pv.darts.length - 1 ? 'h' : x.t ? 'c' : '' }));   // grün: Doppel stand, voll: Treffer
-  return { ev, q: { min: h, max: h + pv.cand, offset: h, pre, darts, title: pv.hit ? t('dq.hit.title') : pv.bust ? t('dq.bust.title') : t('dq.title') } };
+  return { ev, q: { min: h, max: h + pv.cand, offset: h, pre, darts, title: () => t(pv.hit ? 'dq.hit.title' : pv.bust ? 'dq.bust.title' : 'dq.title') } };
 }
 function runPlan(ev, back) {
   const { ev: e2, q } = planDbl(ev);
