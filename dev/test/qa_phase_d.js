@@ -101,7 +101,7 @@ const EXTRA = ['partyCfg', 'PR', 'PARTY_MODES', 'konterCap', 'partyAccepts', 'pa
       const c1 = g.st.done || g.st.rnd > 1; go(g, 'D1');
       ck('Konter: Gleichstand 1 Dart → beide 1 Punkt; erst nach vollem Durchgang', !c1 && g.st.pts.join() === '1,1' && g.st.rnd === 2 && g.st.cur === 1, g.st.pts);
       g = go(mk('konter', 2), 40, 3); go(g, 'S2');
-      ck('Konter: Rest 1 = Bust, Aufnahme endet, Rest bleibt', g.st.rem[0] === 3 && g.st.cur === 1 && g.st.cd[0] === 1);
+      ck('Konter: Rest 1 = Bust, Aufnahme endet, Rest bleibt, zählt volle 3 Darts (Phase E)', g.st.rem[0] === 3 && g.st.cur === 1 && g.st.cd[0] === 3);
       g = go(mk('konter', 2), 40, 20); go(g, 'S20');
       ck('Konter: 0 ohne Doppel = Bust', g.st.rem[0] === 20 && g.st.ok[0] === null);
       g = go(mk('konter', 2, { maxD: 6 }), 60, 60); go(g, ...M3, ...M3, ...M3, ...M3);

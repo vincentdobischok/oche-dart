@@ -319,7 +319,7 @@ const DEMO = require('../qa/demo');
     ok('D-UI Statistik „Pro Modus“: Gruppen der neuen Modi', ['Around the Clock', 'Halve-It', 'Shanghai', 'Doppel-Route'].every(x => v.includes(x)), v.slice(0, 300));
     await p.screenshot({ path: SHOT + 'stats-modes.png', fullPage: true });
     const s = await S(p);
-    ok('D-UI Bestwert ATC als Rekord', s.records.clk_a && s.records.clk_a.v > 0);
+    ok('D-UI Bestwert ATC als Rekord (Phase E: je Regel)', s.records.clk_a_b && s.records.clk_a_b.v > 0);
     await act(p, 'statsTab', 'over'); await wait(p, 250);
     if (await p.locator(sel('st.heat', 'train')).count()) {
       await act(p, 'st.heat', 'train'); await wait(p, 250);

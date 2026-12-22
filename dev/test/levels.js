@@ -19,21 +19,22 @@ const res = []; const ok = (n, c, x='') => res.push((c?'PASS ':'FAIL ')+n+(x?' â
   };
   const passed = async (n) => { await wait(1100); const s = await state(); return s.levels[n] && s.levels[n].passed ? s.levels[n].stars : 0; };
   await p.goto((await env.serve()).url); await wait(500);
-  // L5 Checkout 30, 41, 29
+  // L5 Checkout 36, 42, 31, 33 (Zahlen seit der Kalibrierung in Phase E)
   await startLvl(5);
-  await dart('D', 15); await p.screenshot({ path: SH + 'lv5.png' });
-  await dart('S', 9); await dart('D', 16);
-  await dart('S', 13); await dart('D', 8);
-  ok('L5 Checkout 3/3', await passed(5) === 3);
+  await dart('D', 18); await p.screenshot({ path: SH + 'lv5.png' });
+  await dart('S', 10); await dart('D', 16);
+  await dart('S', 15); await dart('D', 8);
+  await dart('S', 1); await dart('D', 16);
+  ok('L5 Checkout 4/4', await passed(5) === 3);
   // L6 Konstanz
   await startLvl(6);
   for (let i=0;i<8;i++) await act('g.chip','26');
   ok('L6 Konstanz', await passed(6) === 3);
   // L7 Bull
   await startLvl(7);
-  for (let i=0;i<12;i++) await act('g.hit', i<3?'BULL':'MISS');
-  ok('L7 Bull marks 6', await passed(7) === 3);
-  // L8 Leg 170 in 33
+  for (let i=0;i<12;i++) await act('g.hit', i<4?'BULL':'MISS');
+  ok('L7 Bull marks 8', await passed(7) === 3);
+  // L8 Leg 170 in 23
   await startLvl(8);
   await act('g.chip','60'); await act('g.chip','60'); await wait(200);
   ok('L8 60 von 110 fragt 0..2 (T20 â†’ 50 Bull)', (await p.locator('.dbl-row [data-dd]').allTextContents()).join() === '0,1,2');
@@ -52,14 +53,14 @@ const res = []; const ok = (n, c, x='') => res.push((c?'PASS ':'FAIL ')+n+(x?' â
   await startLvl(10);
   for (const v of ['45','45','45']) await act('g.chip', v);
   await wait(200); await p.screenshot({ path: SH + 'lv10-stage2.png' });
-  await dart('D', 17); await wait(200);
+  await dart('D', 8); await wait(200);
   await p.screenshot({ path: SH + 'lv10-stage3.png' });
   for (let i=0;i<5;i++) await act('g.chip','60');
   ok('L10 Boss bestanden', await passed(10) === 3);
   await p.screenshot({ path: SH + 'lv10-result.png' });
   // Boss scheitern (Stufe 1 zu wenig)
   await startLvl(20);
-  for (const v of ['26','26','26']) await act('g.chip', v);
+  await act('g.chip','26'); await act('g.chip','26'); await act('g.digit','2'); await act('g.digit','0'); await act('g.ok');   // 72 von 74 nÃ¶tigen
   await wait(1100);
   s = await state();
   ok('L20 Boss gescheitert nach Stufe 1', s.levels[20] && !s.levels[20].passed && s.levels[20].attempts === 1);
@@ -82,12 +83,17 @@ const res = []; const ok = (n, c, x='') => res.push((c?'PASS ':'FAIL ')+n+(x?' â
   ok('Einstufung fragt 56 von 96 â†’ 0..1', (await p.locator('.dbl-row [data-dd]').allTextContents()).join() === '0,1');
   await dbl(0);
   await act('g.mode','dart'); await dart('D', 20); await wait(300);
+  // Phase E: zweites Leg, dann 15 Darts aufs Lieblingsdoppel
+  await act('g.mode','visit');
+  for (const v of ['60','60','60','60','60','60','45']) await act('g.chip', v);
+  await wait(200); await act('g.digit','5'); await act('g.digit','6'); await act('g.ok'); await wait(200); await dbl(0);
+  await act('g.mode','dart'); await dart('D', 20); await wait(300);
   await p.screenshot({ path: SH + 'placement-d16.png' });
-  for (let i=0;i<10;i++) await act('g.hit', i<3?'HIT':'MISS');
+  for (let i=0;i<15;i++) await act('g.hit', i<3?'HIT':'MISS');
   await wait(1200);
   await p.screenshot({ path: SH + 'placement-result.png' });
   s = await state();
-  ok('Einstufung gespeichert', s.profile.placement && s.profile.placement.start > 1, JSON.stringify(s.profile.placement));
+  ok('Einstufung gespeichert', s.profile.placement && s.profile.placement.start > 1 && s.profile.placement.dq === 20, JSON.stringify(s.profile.placement));
   await act('skipToRes', String(s.profile.placement.start)); await wait(500);
   s = await state();
   ok('Ãœberspringen bis Startlevel', s.levels[s.profile.placement.start-1].passed);

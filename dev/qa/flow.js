@@ -43,11 +43,11 @@ const FRESH = {v:1,updatedAt:1,profile:{name:'',xp:0,settings:{dailyGoal:150,def
   // Phase C (UX-19): gesperrte Level zeigen eine Vorschau – ohne Start-Knopf
   ok('Gesperrtes Level: nur Vorschau, kein Start', (await p.locator('.sheet').count()) === 1 && (await p.locator('.sheet [data-act="startLevel"]').count()) === 0);
   await p.keyboard.press('Escape'); await wait(250);
-  // L1 bestehen mit 31 → 2 Sterne
+  // L1 bestehen mit 39 → 2 Sterne (Schwelle seit Phase E)
   await p.locator('#node-1 button.hit').click(); await wait(300); await act('startLevel','1'); await wait(200);
-  await act('g.digit','3'); await act('g.digit','1'); await act('g.ok'); await wait(1200);
+  await act('g.digit','3'); await act('g.digit','9'); await act('g.ok'); await wait(1200);
   s = await state();
-  ok('L1 31 Punkte = 2 Sterne', s.levels[1].passed && s.levels[1].stars === 2, JSON.stringify(s.levels[1]));
+  ok('L1 39 Punkte = 2 Sterne', s.levels[1].passed && s.levels[1].stars === 2, JSON.stringify(s.levels[1]));
   // schlechterer Versuch senkt Sterne nicht
   await act('res.again'); await wait(200); await act('g.chip','26'); await wait(1200);
   s = await state(); ok('Sterne bleiben Maximum', s.levels[1].stars === 2 && s.levels[1].attempts === 3);
@@ -100,26 +100,26 @@ const FRESH = {v:1,updatedAt:1,profile:{name:'',xp:0,settings:{dailyGoal:150,def
   await wait(1100);
   s = await state(); ok('Konstanz 6/8 → 2 Sterne', s.levels[6].passed && s.levels[6].stars === 2, JSON.stringify(s.levels[6]));
 
-  // ---- Doppel-Level 3 (Doppel-Runde, mind. 2 Doppel)
+  // ---- Doppel-Level 3 (Doppel-Runde, mind. 4 Doppel in 33 Darts, seit Phase E)
   await setState(withPassed(3)); await open(3);
-  await act('g.hit','HIT'); await act('g.hit','MISS'); await act('g.hit','HIT');
-  for (let i=0;i<27;i++) await act('g.hit','MISS');
+  for (const h of ['HIT','MISS','HIT','HIT','HIT']) await act('g.hit', h);
+  for (let i=0;i<28;i++) await act('g.hit','MISS');
   await wait(1100);
-  s = await state(); ok('L3 Doppel-Runde 2 Doppel bestanden', s.levels[3] && s.levels[3].passed && s.levels[3].stars >= 1, JSON.stringify(s.levels[3]));
+  s = await state(); ok('L3 Doppel-Runde 4 Doppel bestanden', s.levels[3] && s.levels[3].passed && s.levels[3].stars >= 1, JSON.stringify(s.levels[3]));
   ok('L4 frei', !!(await p.evaluate(() => 1)) && (await state()).levels[3].passed);
 
   // ---- Boss 10 (Stufe 2 nicht geschafft → Fail, nichts frei)
   await setState(withPassed(10)); await open(10);
   for (const v of ['60','60','60']) await act('g.chip', v);
   await wait(200);
-  for (let i=0;i<9;i++) await dart('S', 1); // 34 → 25 Rest… 9 Darts ohne Checkout
+  for (let i=0;i<9;i++) await dart('S', 1); // 16 → 7 Rest… 9 Darts ohne Checkout
   await wait(1200);
   s = await state();
   ok('Boss 10: Stufe 2 verfehlt → Fail', (await head()).includes('Knapp') && !s.levels[10].passed && !s.levels[11]);
   // Boss 10 bestehen
   await navTo('path'); await wait(200); await p.locator('#node-10 button.hit').click(); await wait(300); await act('startLevel','10'); await wait(200);
   for (const v of ['60','60','60']) await act('g.chip', v);
-  await wait(200); await dart('D', 17); await wait(200);
+  await wait(200); await dart('D', 8); await wait(200);
   for (let i=0;i<3;i++) { await act('g.chip','26'); await wait(380); }
   for (let i=0;i<2;i++) { await act('g.digit','1'); await act('g.digit','0'); await act('g.ok'); await wait(150); }
   await wait(1300);
@@ -134,7 +134,7 @@ const FRESH = {v:1,updatedAt:1,profile:{name:'',xp:0,settings:{dailyGoal:150,def
   // Rest 70 → Auto Dart-Modus
   await act('g.mode','dart'); await dart('T', 10); await dart('D', 20); await wait(300); // 7 Darts? nein: 3+2=5 Darts
   await wait(200);
-  await dart('D', 15); await dart('D', 8); await wait(300); // Stufe 2: 46 → D15 (30) → 16 → D8
+  await dart('D', 8); await dart('D', 8); await wait(300); // Stufe 2: 32 → D8 → 16 → D8
   await act('g.mode','visit');
   for (let i=0;i<5;i++) { await act('g.chip','45'); await wait(380); }
   await wait(1300);

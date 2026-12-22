@@ -99,7 +99,7 @@ const DEMO = require('../qa/demo');
     const before = JSON.parse(await ls(p, 'oche.v1'));   // Stand wie vor Phase C (ohne die neuen Felder)
     await p.reload(); await wait(p, 450);
     ok('C1 Bestandsnutzer: kein Onboarding', await route(p) === 'home');
-    ok('C1 Bestandsnutzer: „Was ist neu“ einmal', (await p.locator('.sheet .news-list li').count()) === 9);   // Phase D: 3 neue + 6 aus Phase C
+    ok('C1 Bestandsnutzer: „Was ist neu“ einmal', (await p.locator('.sheet .news-list li').count()) === 12);   // Phase E: 3 neue, Phase D: 3, Phase C: 6
     await p.screenshot({ path: SHOT + 'news.png' });
     await act(p, 'closeSheet'); await p.reload(); await wait(p, 450);
     const s = await S(p);
@@ -139,7 +139,7 @@ const DEMO = require('../qa/demo');
     const cur = await p.evaluate(() => { const S = T.getS(); for (let n = 1; n <= 300; n++) if (!(S.levels[n] && S.levels[n].passed)) return n; return 300; });
     const ch = Math.floor((cur - 1) / 50);
     ok('C2 Pfad: Tab „Start“ bleibt markiert', (await p.getAttribute('#nav [data-arg="home"]', 'aria-current')) === 'page');
-    ok('C7 Pfad: nur aktuelles Kapitel offen', (await p.locator('button.chapter[aria-expanded="true"]').count()) === 1 && (await p.locator(`#node-${cur}`).count()) === 1 && (await p.locator('.chap-wrap.closed').count()) === 5);
+    ok('C7 Pfad: nur aktuelles Kapitel offen', (await p.locator('button.chapter[aria-expanded="true"]').count()) === 1 && (await p.locator(`#node-${cur}`).count()) === 1 && (await p.locator('.chap-wrap.closed').count()) === 6);   // Phase E: dazu der gesperrte Meister-Modus
     ok('C7 Pfad: Kapitel zeigt Empfehlung „ab Ø“', (await p.textContent('.chapter')).includes('empfohlen ab Ø'));
     await act(p, 'path.chap', String(ch + 1));
     ok('C7 Pfad: weiteres Kapitel aufklappbar', (await p.locator('button.chapter[aria-expanded="true"]').count()) === 2 && (await p.locator(`#node-${(ch + 1) * 50 + 1}`).count()) === 1);
@@ -398,6 +398,8 @@ const DEMO = require('../qa/demo');
     const { ctx, p } = await newPage(URL);
     await p.clock.install({ time: new Date(new Date().setHours(20, 0, 0, 0)) });
     await demo(p, { skipToday: true });
+    // Die Demo-Daten hängen seit der Kalibrierung (Phase E) von anderen Level-Längen ab: gestern sicher über das Tagesziel heben
+    await p.evaluate(() => { const s = T.getS(); s.sessions[s.sessions.length - 1].sm.d += s.profile.settings.dailyGoal; T.commit(); T.render(); }); await wait(p, 200);
     ok('F18 „Streak in Gefahr“ am Abend', (await p.locator('.danger-card').count()) === 1, await view(p).then(v => v.slice(0, 120)));
     await ctx.close();
   }

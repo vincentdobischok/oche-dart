@@ -30,7 +30,7 @@ async function run(w, h, tag) {
   ok(`[${tag}] Level 1 Ergebnis-Screen`, (await p.textContent('.res-head h1')).includes('Geschafft'));
   await shot('result-pass');
   let s = await state();
-  ok(`[${tag}] Level 1 bestanden + Sterne`, s.levels[1].passed && s.levels[1].stars === 3, JSON.stringify(s.levels[1]));
+  ok(`[${tag}] Level 1 bestanden + Sterne`, s.levels[1].passed && s.levels[1].stars === 2, JSON.stringify(s.levels[1]));   // Phase E: 45 Punkte = 2 Sterne (Schwellen 26, 39, 56)
   await act('res.next'); await wait(500);
   ok(`[${tag}] Level 2 freigeschaltet (Sheet offen)`, await p.locator('.sheet [data-act=startLevel][data-arg="2"]').count() === 1);
   // Level 2 nicht bestehen (9 Darts daneben)
