@@ -6,15 +6,55 @@
 Aufruf:  python3 dev/tools/build.py [--out PFAD]
 Alle Pfade sind relativ zu diesem Skript.
 """
-import argparse, hashlib, json, pathlib, re
+import argparse, base64, hashlib, json, os, pathlib, re, sys
 
 DEV = pathlib.Path(__file__).resolve().parent.parent
 SRC, DATA = DEV / 'src', DEV / 'data'
 
 # Reihenfolge der Quelldateien. Wichtig: ui3.js kommt zuletzt, weil es ACT aus
 # MP_ACT (ui4.js) und STATS_ACT (ui5.js) zusammensetzt und danach start() aufruft.
-JS_ORDER = ['i18n.js', 'i18n_en.js', 'core.js', 'engine.js', 'bot.js', 'levelgen.js', 'modes.js', 'profiles.js', 'ui1.js', 'ui2.js', 'ui4.js', 'ui5.js', 'ui6.js', 'audio.js', 'ui7.js', 'ui8.js', 'ui9.js', 'ui3.js']
+JS_ORDER = ['i18n.js', 'i18n_en.js', 'core.js', 'engine.js', 'bot.js', 'levelgen.js', 'modes.js', 'profiles.js', 'merge3.js', 'i18n_acct.js', 'account.js', 'ui1.js', 'ui2.js', 'ui4.js', 'ui5.js', 'ui6.js', 'audio.js', 'ui7.js', 'ui8.js', 'ui9.js', 'ui3.js']
+# Zugang zum Konto-Server (Phase H): einzige Stelle ist dev/src/config.json. Leer = Konto-Funktion aus, kein Netzwerkaufruf.
+# OCHE_ACCT_CONFIG=<Datei> ersetzt sie nur für Tests (dann ist auch http://127.0.0.1 erlaubt).
+CONFIG = SRC / 'config.json'
 PWA_RE = re.compile(r'/\*<pwa>\*/.*?/\*</pwa>\*/', re.S)
+
+
+def acct_config():
+    """Konto-Zugang prüfen: nur der öffentliche Schlüssel darf in die App. Alles andere bricht den Build ab."""
+    over = os.environ.get('OCHE_ACCT_CONFIG')
+    path = pathlib.Path(over) if over else CONFIG
+    try:
+        c = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError) as e:
+        sys.exit(f'{path}: nicht lesbar ({e})')
+    vals = c.values() if isinstance(c, dict) else [c]
+    for v in vals:                                  # geheime Schlüssel in jedem Feld suchen, Wert nie ausgeben
+        if not isinstance(v, str):
+            sys.exit(f'{path}: nur Texte erlaubt')
+        if 'sb_secret_' in v or jwt_role(v) not in (None, 'anon'):
+            sys.exit(f'{path}: Das ist ein GEHEIMER Schlüssel. Er darf nie in die App. Bitte im Supabase-Dashboard erneuern und den Publishable Key eintragen.')
+    if set(c) - {'url', 'key'}:
+        sys.exit(f'{path}: nur "url" und "key" sind erlaubt')
+    url, key = c.get('url', '').strip().rstrip('/'), c.get('key', '').strip()
+    if not url and not key:
+        return {'url': '', 'key': ''}
+    if not (re.fullmatch(r'https://[a-z0-9]+\.supabase\.co', url) or (over and re.fullmatch(r'http://127\.0\.0\.1:\d+', url))):
+        sys.exit(f'{path}: "url" muss die Form https://<projekt>.supabase.co haben')
+    if not (re.fullmatch(r'sb_publishable_[A-Za-z0-9_-]+', key) or jwt_role(key) == 'anon'):
+        sys.exit(f'{path}: "key" muss der Publishable Key sein (beginnt mit sb_publishable_)')
+    return {'url': url, 'key': key}
+
+
+def jwt_role(v):
+    """Rolle aus einem alten JWT-Schlüssel; None = kein JWT, '?' = JWT ohne lesbare Rolle"""
+    m = re.search(r'eyJ[A-Za-z0-9_-]*\.([A-Za-z0-9_-]+)', v)
+    if not m:
+        return None
+    try:
+        return str(json.loads(base64.urlsafe_b64decode(m.group(1) + '=' * (-len(m.group(1)) % 4))).get('role', '?'))
+    except (ValueError, AttributeError):
+        return '?'
 
 
 def build(pwa=False):
@@ -29,15 +69,20 @@ def build(pwa=False):
     parts = [(SRC / f).read_text(encoding='utf-8') for f in JS_ORDER if (SRC / f).exists()]
     body_js = '\n'.join(parts)
     body_js = body_js.replace('/*<pwa>*/', '').replace('/*</pwa>*/', '') if pwa else PWA_RE.sub('/* (nur PWA) */', body_js)
+    css = (SRC / 'style.css').read_text(encoding='utf-8')
+    if not pwa:
+        css = PWA_RE.sub('', css)
     # Build-Kennung: Hash über Quellen und Daten (für „Über Oche“ und Fehlerberichte)
     h = hashlib.sha256()
     for p in sorted(list(SRC.iterdir()) + list(DATA.iterdir())):
         if p.is_file():
             h.update(p.name.encode()); h.update(p.read_bytes())
+    cfg = acct_config()
     build_id = h.hexdigest()[:10]
     js = '\n'.join([
         "'use strict';",
         f"const APP_BUILD = '{build_id}';",
+        *([f'const ACCT_CFG = {json.dumps(cfg)}, ACCT_ON = !!(ACCT_CFG.url && ACCT_CFG.key);'] if pwa else []),
         '/* ===== Daten: 300 Level (aus levels.json) ===== */', lv,
         '/* ===== Checkout-Wege 2–170, Double-Out (aus checkouts.json) ===== */', co,
         '/* ===== Dartboard (inline SVG) ===== */', (SRC / 'board.js').read_text(encoding='utf-8'),
@@ -53,7 +98,7 @@ def build(pwa=False):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-{(SRC / 'style.css').read_text(encoding='utf-8')}
+{css}
 </style>
 </head>
 <body>

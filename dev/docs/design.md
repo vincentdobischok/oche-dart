@@ -230,6 +230,9 @@ Aufbau (oben → unten), keine Bottom-Nav:
 
 ---
 
+### 4.9 Konto-Blatt (Phase H, nur PWA)
+Ein Bottom-Sheet (`.ac-sheet`) mit einem Schritt pro Ansicht: E-Mail, Code, Benutzername, Datenfrage, Übersicht, Abmelden, Löschen. Je Schritt ein Hauptknopf. Meldungen stehen direkt unter dem Feld (`.ac-msg`, Rand in `--miss`, `role="alert"`). Codefeld groß und mittig (`.ac-code`, 26 px, Ziffern-Tastatur, `one-time-code`). Status mit dem vorhandenen `.sync`-Punkt. Gehört das Profil schon zu einem anderen Konto, ist „Eigenes Profil“ der Hauptknopf.
+
 ## 5. Dartboard-Komponente
 
 ### Geometrie (Steel-Board, mm, Ursprung = Bull-Mitte, viewBox -214…214)

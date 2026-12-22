@@ -1,0 +1,87 @@
+// Nachbau des Supabase-Servers für Tests: Auth (otp, verify, token, logout) und Data API (profiles, game_states, rpc/*) im Speicher.
+// Verhalten nach der offiziellen Doku: apikey-Header, Bearer nur mit Sitzung, Codes, Token-Wechsel mit 10 s Toleranz, jsonb sortiert Schlüssel um.
+const http = require('http');
+const crypto = require('crypto');
+const KEY = 'sb_publishable_test_0123456789';
+/* jsonb: Schlüssel nach Länge, dann Bytes; halbe Emojis und \u0000 werden abgelehnt */
+function jsonb(x) {
+  if (Array.isArray(x)) return x.map(jsonb);
+  if (x && typeof x === 'object') { const o = {}; for (const k of Object.keys(x).sort((a, b) => a.length - b.length || (a < b ? -1 : 1))) o[k] = jsonb(x[k]); return o; }
+  return x;
+}
+async function mock() {
+  const M = { log: [], users: {}, codes: {}, sess: {}, prof: {}, state: {}, otpAt: {}, down: 0, delay: 0, dropAfter: null, ttl: 3600, reuse: 10000, refreshes: 0, otp: 0, bad: [], fail: null };
+  const uuid = () => crypto.randomUUID();
+  const mkTok = sid => { const s = M.sess[sid], a = 'at.' + uuid(), r = uuid().slice(0, 12); s.at[a] = Date.now() + M.ttl * 1000; s.prev = s.cur; s.prevAt = Date.now(); s.cur = r; return out(sid, a); };
+  const out = (sid, a) => ({ access_token: a, token_type: 'bearer', expires_in: M.ttl, expires_at: Math.floor(Date.now() / 1000) + M.ttl, refresh_token: M.sess[sid].cur, user: { id: M.sess[sid].uid, email: M.users[M.sess[sid].uid] } });
+  const auth = req => { const t = (req.headers.authorization || '').replace(/^Bearer /, ''); for (const sid in M.sess) { const e = M.sess[sid].at[t]; if (e) return { sid, uid: M.sess[sid].uid, exp: e < Date.now() }; } return null; };
+  const srv = http.createServer((q, r) => {
+    let b = '';
+    q.setEncoding('utf8'); q.on('data', d => { b += d; });
+    q.on('end', async () => {
+      const u = new URL(q.url, 'http://x'), cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*, authorization, apikey, content-type', 'access-control-allow-methods': '*' };
+      if (q.method === 'OPTIONS') { r.writeHead(204, cors); r.end(); return; }
+      const e = { m: q.method, p: u.pathname, s: u.search, b, h: q.headers, t: Date.now() }; M.log.push(e);
+      if (M.delay) await new Promise(z => setTimeout(z, typeof M.delay === 'function' ? M.delay(e) : M.delay));
+      if (M.down) { if (M.down === 'net') { r.destroy(); return; } r.writeHead(M.down, { ...cors, 'content-type': 'text/plain' }); r.end('paused'); return; }
+      const send = (st, j) => { e.st = st; if (M.dropAfter && M.dropAfter(e)) { M.dropAfter = null; r.destroy(); return; } r.writeHead(st, { ...cors, 'content-type': 'application/json' }); r.end(j == null ? '' : JSON.stringify(j)); };
+      const err = (st, code, msg = code) => send(st, { code: st, error_code: code, msg });
+      if (q.headers.apikey !== KEY) { M.bad.push('apikey ' + u.pathname); send(401, { message: 'Invalid API key' }); return; }
+      if ((q.headers.authorization || '').includes('sb_')) M.bad.push('Schlüssel als Bearer');
+      let j = null; try { j = b ? JSON.parse(b) : null; } catch (x) { err(400, 'bad_json'); return; }
+      if (M.fail) { const f = M.fail(e, j); if (f) { send(f[0], f[1]); return; } }
+      if (u.pathname === '/auth/v1/otp') {
+        if (!/@/.test(j.email)) return err(400, 'validation_failed');
+        if (Date.now() - (M.otpAt[j.email] || 0) < (M.otpWait || 0)) return err(429, 'over_email_send_rate_limit');
+        M.otpAt[j.email] = Date.now(); M.otp++; M.codes[j.email] = { c: String(100000 + M.otp * 7), x: Date.now() + 3600000 };
+        return send(200, {});
+      }
+      if (u.pathname === '/auth/v1/verify') {
+        const c = M.codes[j.email];
+        if (j.type !== 'email' || !c || c.c !== j.token || c.x < Date.now()) return err(403, 'otp_expired', 'Token has expired or is invalid');
+        delete M.codes[j.email];
+        let id = Object.keys(M.users).find(k => M.users[k] === j.email); if (!id) { id = uuid(); M.users[id] = j.email; }
+        const sid = uuid(); M.sess[sid] = { uid: id, at: {}, cur: null };
+        return send(200, mkTok(sid));
+      }
+      if (u.pathname === '/auth/v1/token') {
+        M.refreshes++;
+        const sid = Object.keys(M.sess).find(k => M.sess[k].cur === j.refresh_token || M.sess[k].prev === j.refresh_token), s = M.sess[sid];
+        if (!s) return err(400, 'refresh_token_not_found');
+        if (s.cur === j.refresh_token) return send(200, mkTok(sid));
+        if (Date.now() - s.prevAt < M.reuse) { const a = 'at.' + uuid(); s.at[a] = Date.now() + M.ttl * 1000; return send(200, out(sid, a)); }
+        delete M.sess[sid]; return err(400, 'refresh_token_already_used');
+      }
+      const me = auth(q);
+      if (u.pathname === '/auth/v1/logout') { if (!me) return err(401, 'no_authorization'); if (u.searchParams.get('scope') !== 'local') M.bad.push('logout ohne scope=local'); delete M.sess[me.sid]; return send(204, null); }
+      if (!me || me.exp) return send(401, { code: me ? 'PGRST303' : '42501', message: 'JWT expired' });
+      const id = me.uid;
+      if (u.pathname === '/rest/v1/profiles' && q.method === 'GET') return send(200, M.prof[id] ? [{ username: M.prof[id] }] : []);
+      if (u.pathname === '/rest/v1/game_states' && q.method === 'GET') { const m = /^gt\.(\d+)$/.exec(u.searchParams.get('version')), s = M.state[id]; return send(200, s && s.version > +m[1] ? [{ version: s.version, data: s.data }] : []); }
+      if (u.pathname === '/rest/v1/rpc/set_username') {
+        const n = j.p_name; if (!/^[A-Za-z0-9_.-]{3,20}$/.test(n)) return send(200, { ok: false, reason: 'invalid' });
+        if (n.toLowerCase() === 'admin') return send(200, { ok: false, reason: 'reserved' });
+        if (Object.keys(M.prof).some(k => k !== id && M.prof[k].toLowerCase() === n.toLowerCase())) return send(200, { ok: false, reason: 'taken' });
+        M.prof[id] = n; return send(200, { ok: true });
+      }
+      if (u.pathname === '/rest/v1/rpc/save_state') {
+        if (!M.users[id]) return send(409, { code: '23503', message: 'foreign key' });
+        if (/\\u(0000|d[89a-f]..)/i.test(b.replace(/\\\\/g, ''))) return send(400, { code: '22P05', message: 'unsupported Unicode' });
+        if (b.length > 1572864) return send(400, { code: '23514', message: 'game_states_size' });
+        const s = M.state[id], cur = s ? s.version : 0;
+        if (cur !== j.p_expected) return send(200, { ok: false, version: cur });
+        M.state[id] = { version: cur + 1, data: jsonb(j.p_data) };
+        return send(200, { ok: true, version: cur + 1 });
+      }
+      if (u.pathname === '/rest/v1/rpc/delete_account') { delete M.users[id]; delete M.prof[id]; delete M.state[id]; for (const k in M.sess) if (M.sess[k].uid === id && k !== me.sid) delete M.sess[k]; else if (M.sess[k].uid === id) M.sess[k].cur = M.sess[k].prev = null; return send(200, { ok: true }); }
+      send(404, { message: 'not found' });
+    });
+  });
+  await new Promise(z => srv.listen(0, '127.0.0.1', z)); srv.unref();
+  M.url = 'http://127.0.0.1:' + srv.address().port; M.key = KEY; M.close = () => srv.close();
+  M.uid = mail => Object.keys(M.users).find(k => M.users[k] === mail);
+  M.of = mail => { const s = M.state[M.uid(mail)]; return s ? s.data.s : null; };
+  M.n = (p, m) => M.log.filter(x => x.p.includes(p) && (!m || x.m === m)).length;
+  return M;
+}
+module.exports = { mock, KEY };

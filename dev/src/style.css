@@ -1748,3 +1748,20 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 @media (max-height: 700px) and (orientation: portrait){ .pz-vs.asking .p-slots{ display:none; } }
 #view .po-note + .field{ margin-top:var(--s3); }
 .vs-tbl td:first-child{ overflow-wrap:anywhere; }
+/*<pwa>*/
+/* ---------- Konto (Phase H, nur PWA) ---------- */
+.ac-sheet .stack{ margin-top:var(--s3); }
+.ac-sheet label.eyebrow{ display:block; margin-bottom:8px; }
+.ac-small{ font-size:13px; line-height:1.4; margin-top:8px; }
+.ac-msg{ margin-top:12px; padding:10px 12px; border-radius:var(--r-md); font-size:15px; line-height:1.4; color:var(--chalk); background:var(--surface-2); border-left:3px solid var(--miss); }
+.ac-note{ margin-top:12px; font-size:15px; color:var(--chalk-2); }
+.ac-code{ font-size:26px; letter-spacing:.24em; text-align:center; }
+.ac-mail{ min-width:0; } .ac-mail .set-sub{ overflow-wrap:anywhere; }
+.ac-me{ margin-top:var(--s2); }
+.ac-me .sync{ text-align:right; }
+.ac-hint b{ color:var(--chalk); }
+.ac-hint .btn-row{ margin-top:var(--s2); }
+.ac-row .btn{ flex:none; width:auto; }
+.ac-sheet .stack .ac-small{ margin:-4px 0 4px; }
+.ac-welcome{ display:flex; justify-content:center; }
+/*</pwa>*/

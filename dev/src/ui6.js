@@ -97,15 +97,17 @@ window.addEventListener('storage', e => {
     if (!G && route !== 'game' && route !== 'result') render();
     return;
   }
+  /*<pwa>*/if (e.key === AC_KEY) { acOtherTab(); return; }/*</pwa>*/
   if (e.key !== PKEY || e.newValue == null) return;
   let d;
   try { d = migrate(JSON.parse(e.newValue)); } catch (err) { return; }
   if (G || route === 'game' || route === 'result') {
     // Im Spiel nichts austauschen; beim nächsten Speichern zusammenführen
-    otherTab = otherTab ? mergeStates(otherTab, d) : d;
+    otherTab = otherTab ? keepSv(mergeStates(otherTab, d), d) : d;
     toast(t('store.other.game'));
     return;
   }
+  /*<pwa>*/if (d.updatedAt === S.updatedAt && S.updatedAt) { S = d; return; }/*</pwa>*/   // nur der Konto-Abgleich hat gespeichert
   S = d; hadLocal = true;   // außerhalb des Spiels: Stand des anderen Tabs übernehmen (dort wurde zuletzt gespeichert)
   applyTheme(); render(); toast(t('store.other'));
 });
@@ -197,7 +199,7 @@ function undoToast(msg) {
     let d = null;
     try { d = JSON.parse(bakMem || localStorage.getItem(bakKey()) || 'null'); } catch (e) { d = null; }
     if (!d) return;
-    S = migrate(d); compact(); S.resetAt = Date.now(); commit(); applyTheme(); render(); toast(t('data.undone'));
+    S = keepSv(migrate(d), S); compact(); S.resetAt = Date.now(); commit(); applyTheme(); render(); toast(t('data.undone'));
   } }, 8000);
 }
 async function importText(raw) {
@@ -208,7 +210,7 @@ async function importText(raw) {
   if (!ok) return;
   stashBackup();
   const pre = S;
-  S = migrate(d);
+  S = keepSv(migrate(d), pre);
   if (pre.profile.settings.langTs > S.profile.settings.langTs) keepLang(S, pre);   // zuletzt gewählte Sprache gilt, wie beim Zusammenführen
   compact(); S.resetAt = Date.now(); importOpen = false; commit(); applyTheme(); render();
   undoToast(t('data.imported'));
@@ -229,15 +231,15 @@ function pickBackupFile() {
   inp.click();
 }
 async function resetAll() {
-  const ok = await ask({ title: t('data.reset.title'), text: hasCloud() ? t('data.reset.text.cloud') : t('data.reset.text'), buttons: [{ label: t('cancel'), value: false, kind: 'primary' }, { label: t('data.reset.ok'), value: true, kind: 'danger' }] });
+  const ok = await ask({ title: t('data.reset.title'), text: hasCloud()/*<pwa>*/ || acOn()/*</pwa>*/ ? t('data.reset.text.cloud') : t('data.reset.text'), buttons: [{ label: t('cancel'), value: false, kind: 'primary' }, { label: t('data.reset.ok'), value: true, kind: 'danger' }] });
   if (!ok) return;
   stashBackup();
-  S = keepLang(freshState()); S.profile.ob = 1; S.resetAt = Date.now(); commit(); clearGame(); G = null; applyTheme(); go('home');
+  S = keepSv(keepLang(freshState()), S); S.profile.ob = 1; S.resetAt = Date.now(); commit(); clearGame(); G = null; applyTheme(); go('home');
   undoToast(t('data.resetDone'));
 }
 /* Erinnerung (nur PWA ohne Cloud): > 14 Tage und ≥ 10 Sessions seit dem letzten Backup */
 function backupDue() {
-  if (hasCloud() || storeState === 'none') return 0;
+  if (hasCloud()/*<pwa>*/ || acOn()/*</pwa>*/ || storeState === 'none') return 0;
   const n = careerGames() - (S.profile.backupN || 0);
   const since = Date.now() - Math.max(S.profile.lastBackupAt || 0, S.profile.backupSnooze || 0);
   return n >= 10 && since > 14 * 864e5 ? n : 0;
@@ -280,7 +282,7 @@ function aboutHtml() {
   return `<span class="eyebrow">Oche</span><h2>${esc(t('about.title'))}</h2>
     <div class="about">
       <div class="set-row"><span>${esc(t('about.version'))}</span><b class="num">${esc(APP_BUILD)}</b></div>
-      <h3>${esc(t('about.privacy'))}</h3><p>${esc(IS_ARTIFACT ? t('about.privacy.artifact') : t('about.privacy.pwa'))}</p>
+      <h3>${esc(t('about.privacy'))}</h3><p>${esc(IS_ARTIFACT ? t('about.privacy.artifact') : /*<pwa>*/ACCT_ON ? acT('privacy') : /*</pwa>*/t('about.privacy.pwa'))}</p>
       <h3>${esc(t('about.licenses'))}</h3><p>${esc(t('about.licenses.text'))}${IS_ARTIFACT ? '' : ` <a href="fonts/OFL.txt" target="_blank" rel="noopener">${esc(t('about.ofl'))}</a>`}</p>
     </div>
     <div class="stack"><button class="btn ghost" data-act="closeSheet">${esc(t('about.close'))}</button></div>`;

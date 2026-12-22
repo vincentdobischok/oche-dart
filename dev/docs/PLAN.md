@@ -159,6 +159,22 @@ Quellen: docs/review/ux.md (UX-xx), features.md (Fxx), tech.md (Txx). Der Nutzer
   - Warm-up, Einstufung und Quiz bleiben solo.
 - **Daten:** Nur eigene Würfe zählen in Statistik, Rekorde und Doppelquote. Rekorde gelten für Solo und Mehrspieler gemeinsam, weil die Regeln gleich sind – aber nur, wenn man selbst bis zum Ende gespielt hat. Siegerbilanz gegen Gäste und Bots je Spiel, getrennt von der X01-Bilanz.
 
+## Phase H – Konten
+- **Ziel (Nutzerwunsch):** Mit E-Mail und einmaligem Benutzernamen anmelden; der Stand ist auf allen Geräten gleich. Später: Freunde melden sich beim Spiel auf einem fremden Handy an, und die Partie zählt in ihrer Statistik. Ohne Konto bleibt alles voll spielbar. Nur in der PWA; die Claude-Artifact-Version behält ihren eigenen Cloud-Sync.
+- **Server:** Supabase (Gratis-Stufe). Zugang nur in `dev/src/config.json` (Projekt-Adresse und Publishable Key). Leer = Funktion unsichtbar, kein Netzwerkaufruf. Geheime Schlüssel brechen den Build ab. Einrichtung: `dev/docs/konten-setup.md`.
+- **H1 Anmelden:**
+  - E-Mail → Code aus der Mail, kein Passwort, kein Link (der öffnet auf iOS außerhalb der installierten App). Erneut senden nach 60 s; klare Meldungen bei falschem Code, Limit, offline, Serverpause.
+  - Benutzername: 3–20 Zeichen (A–Z, Ziffern, `_ . -`), eindeutig ohne Groß-/Kleinschreibung, gesperrte Namen, änderbar.
+  - Sitzung nur in `oche.acct`; Erneuerung unter einer Sperre für alle Tabs; Abmelden.
+- **H2 Abgleich:**
+  - Ein Konto gehört zu genau einem lokalen Profil. Liegen dort schon Daten, wird immer gefragt: verbinden (mit Sicherung vorher) oder eigenes Profil.
+  - Ein Spielstand je Nutzer mit Versionsnummer. Geschrieben wird nur auf die erwartete Version; sonst laden, zusammenführen, erneut schreiben. Nie während einer Partie oder auf dem Ergebnis-Screen austauschen.
+  - Zusammenführen mit dem letzten gemeinsamen Stand (Drei-Wege, `merge3.js`): Zähler sind exakt L + R − Basis.
+  - Rechte: RLS an allen Tabellen, nur Lesen des Eigenen, Schreiben nur über Funktionen, ohne Anmeldung nichts.
+  - Abmelden (Daten behalten oder vom Gerät löschen), Konto löschen in der App.
+- **H3 (später):** Freund per QR- oder Zahlencode auf einem fremden Gerät ins Spiel holen; die Partie landet in seinem Konto.
+- **H4 (später):** Datenschutzerklärung, Impressum, Freigabe für alle.
+
 ## Abschluss jeder Phase
 1. Tests:
    - `dev/test/run_all.sh` grün.

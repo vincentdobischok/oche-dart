@@ -54,7 +54,7 @@ function viewWelcome() {
   let body = '';
   if (s === 0) {
     body = `<div class="ob-hero">${chalkBoard()}<h1>${esc(t('ob.hello'))}</h1><p>${esc(t('ob.hello.sub'))}</p></div>
-      <div class="ob-lang">${langSeg()}</div>
+      <div class="ob-lang">${langSeg()}</div>${/*<pwa>*/acWelcome() + /*</pwa>*/''}
       <h2 class="ob-q">${esc(t('ob.q1'))}</h2>
       <div class="ob-opts">
         ${obOpt('ob.goal', 'train', OB.goal, 'path', t('ob.goal.train'), t('ob.goal.train.sub'))}
@@ -145,13 +145,15 @@ function coachTour() {
 function newsHtml(prev) {
   const it = (ic, k) => `<li>${icon(ic)}<span><b>${esc(t('news.' + k))}</b>${esc(t('news.' + k + '.sub'))}</span></li>`;
   // Phase G immer; F, E, D und C nur für alle, die sie noch nicht gesehen haben (news < 6, < 5, < 4 bzw. < 3)
-  const g = it('users', 'vs');
+  const g = /*<pwa>*/ACCT_ON && (prev || 0) >= 7 ? '' : /*</pwa>*/it('users', 'vs');
+  let h = '';
+  /*<pwa>*/if (ACCT_ON) h = it('cloud', 'acct');/*</pwa>*/
   const f = (prev || 0) < 6 ? it('info', 'lang') : '';
   const e = (prev || 0) < 5 ? it('scale', 'calib') + it('target', 'comp') + it('crown', 'master') : '';
   const d = (prev || 0) < 4 ? it('grid', 'modes') + it('swap', 'train') + it('ladder', 'lad') : '';
   const c = (prev || 0) < 3 ? it('home', 'nav') + it('calendar', 'plan') + it('users', 'prof') + it('chart', 'stats') + it('flag', 'goal') + it('sun', 'look') : '';
   return `<span class="eyebrow">${esc(t('news.eyebrow'))}</span><h2>${esc(t('news.title'))}</h2>
-    <ul class="news-list">${g}${f}${e}${d}${c}</ul>
+    <ul class="news-list">${h}${g}${f}${e}${d}${c}</ul>
     <div class="stack"><button class="btn primary" data-act="closeSheet">${esc(t('news.ok'))}</button></div>`;
 }
 /* Nach dem Zeichnen des Start-Screens: höchstens ein Sheet (Neuigkeiten vor Wochenreport) */

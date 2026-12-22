@@ -1,0 +1,76 @@
+# Konten einrichten – Schritt für Schritt
+
+Solange `dev/src/config.json` leer ist, ist die Konto-Funktion in der App unsichtbar. Du kannst also in Ruhe alles vorbereiten.
+Die Namen im Supabase-Dashboard können sich leicht ändern; gemeint ist immer der Menüpunkt mit dem ähnlichsten Namen.
+
+## 1. Datenbank anlegen
+1. Supabase-Dashboard öffnen und dein Projekt wählen.
+2. Links **SQL Editor** → **New query**.
+3. Den ganzen Inhalt von `dev/supabase/konten.sql` einfügen → **Run**.
+4. Supabase warnt vielleicht vor „destructive operations“. Das kommt von den Zeilen mit `drop policy`/`drop constraint`; sie ersetzen nur Regeln, keine Daten. Bestätigen.
+5. Am Ende steht „Success“. Das Skript darf jederzeit noch einmal laufen.
+
+## 2. Anmeldung einstellen
+1. **Authentication → URL Configuration**: Site URL = `https://vincentdobischok.github.io/oche-dart/`
+2. **Authentication → Sign In / Providers → Email**: eingeschaltet lassen, „Confirm email“ an. Neue Anmeldungen („Allow new users to sign up“) müssen erlaubt sein. Code-Länge: 6 Ziffern.
+
+## 3. E-Mail-Versand (SMTP) einrichten – nötig!
+Der eingebaute Versand von Supabase reicht nicht: Er schickt nur an Mitglieder deines Supabase-Teams ([Quelle](https://supabase.com/changelog/29370-supabase-auth-changes-to-default-email-provider)), nur 2 Mails pro Stunde ([Quelle](https://supabase.com/docs/guides/deployment/going-into-prod)), und neue Gratis-Projekte (ab 3. Juni 2026) können damit die E-Mail-Texte nicht ändern ([Quelle](https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier)). Ohne geänderten Text käme ein Link statt des Codes.
+
+| Anbieter | Gratis | Ohne eigene Domain? |
+|---|---|---|
+| **Gmail** (eigenes, neues Google-Konto nur für Oche) | nicht genau zugesichert; laut Google-Community grob 100 Mails pro Tag über SMTP, bei neuen Konten eher weniger ([Quelle](https://support.google.com/mail/community-guide/479162850/gmail-sending-limits-bounce-codes-emails-going-to-spam-the-full-guide-personal-workspace?hl=en)) | **Ja.** Braucht die Bestätigung in zwei Schritten und ein App-Passwort ([Quelle](https://support.google.com/accounts/answer/185833?hl=en)) |
+| **Brevo** | 300 Mails pro Tag ([Quelle](https://help.brevo.com/hc/en-us/articles/208580669)) | Nur als Notlösung: Gratis-Adressen wie gmail.com lassen sich nicht bestätigen, Brevo ersetzt den Absender durch eine Adresse auf `brevosend.com`; solche Mails landen leichter im Spam ([Quelle](https://help.brevo.com/hc/en-us/articles/14925263522578-Comply-with-Gmail-Yahoo-and-Microsoft-s-requirements-for-email-senders)) |
+| **Resend** | 3000 Mails pro Monat, höchstens 100 pro Tag ([Quelle](https://resend.com/docs/knowledge-base/account-quotas-and-limits)) | Nein, eigene Domain mit DNS-Einträgen nötig |
+| **SMTP2GO** | 1000 Mails pro Monat, 200 pro Tag ([Quelle](https://smtp2go.com/pricing)) | Nein, Gmail-Absender sind ausgeschlossen ([Quelle](https://support.smtp2go.com/hc/en-gb/articles/9150216032537-Verified-Senders-Sender-Domain-vs-Single-Sender-Emails)) |
+
+**Empfehlung:** Zum Testen mit Freunden ein eigenes Gmail-Konto. Sobald Oche richtig veröffentlicht wird, eine eigene Domain kaufen und **Resend** nehmen: Der Absender passt dann zur App und das Tageslimit ist klar. Der Wechsel ist nur eine Änderung im Dashboard, die App bleibt gleich.
+
+**So geht es mit Gmail**
+1. Neues Google-Konto anlegen (nicht dein privates: Der Absender ist für alle Empfänger sichtbar).
+2. Bestätigung in zwei Schritten einschalten, dann unter `myaccount.google.com/apppasswords` ein App-Passwort erzeugen.
+3. Supabase: **Authentication → Emails → SMTP Settings** → Custom SMTP einschalten:
+   - Sender email: die neue Gmail-Adresse, Sender name: `Oche`
+   - Host: `smtp.gmail.com`, Port: `465`
+   - Username: die Gmail-Adresse, Password: das App-Passwort
+4. Speichern. Das App-Passwort gehört nur in dieses Feld, nie in die App oder ins Repo.
+
+Mit eigenem SMTP erlaubt Supabase anfangs 30 Mails pro Stunde ([Quelle](https://supabase.com/pricing)). Das lässt sich unter **Authentication → Rate Limits** ändern.
+
+## 4. E-Mail-Texte ändern
+**Authentication → Emails → Templates**. Diese beiden Vorlagen ändern: **Confirm sign up** (erste Anmeldung) und **Magic Link** (jede weitere). In beiden:
+
+- Betreff: `Dein Oche-Code: {{ .Token }}`
+- Text:
+
+```html
+<h2>Dein Code für Oche</h2>
+<p style="font-size:28px;letter-spacing:4px"><b>{{ .Token }}</b></p>
+<p>Gib ihn in der App ein. Er gilt eine Stunde. Wenn du dich nicht anmelden wolltest, ignoriere diese Mail.</p>
+```
+
+Wichtig: Kein `{{ .ConfirmationURL }}` stehen lassen. Links öffnen auf dem iPhone außerhalb der installierten App, und manche Mail-Programme rufen sie vorab auf, dann ist der Code verbraucht.
+
+## 5. Zugang in die App eintragen
+Im Dashboard unter **Project Settings → API Keys** den **Publishable Key** kopieren (beginnt mit `sb_publishable_`), die Projekt-Adresse steht unter **Data API** bzw. **Connect**. Beides kommt in `dev/src/config.json`:
+
+```json
+{
+  "url": "https://DEINPROJEKT.supabase.co",
+  "key": "sb_publishable_…"
+}
+```
+
+- Der Publishable Key ist öffentlich und darf ins Repo. Den Schutz machen die Regeln aus Schritt 1.
+- Der **Secret Key** (`sb_secret_…`) und der alte `service_role`-Schlüssel dürfen **nie** in die App, ins Repo oder in einen Chat. Steht einer davon in der Datei, bricht der Build ab.
+- Danach `dev/tools/build_all.sh` ausführen, committen und veröffentlichen.
+
+## 6. Kurz testen
+1. Anmelden mit einer Adresse, die nicht zum Supabase-Team gehört. Kommt ein Code (kein Link)?
+2. Benutzername setzen, ein Spiel machen, auf einem zweiten Gerät anmelden: gleicher Stand?
+3. Mit einem Testkonto „Konto löschen“ ausprobieren. Im Dashboard unter **Authentication → Users** muss der Nutzer weg sein.
+
+## Gut zu wissen
+- Supabase kann Gratis-Projekte nach etwa 7 Tagen mit wenig Aktivität pausieren ([Quelle](https://supabase.com/docs/guides/platform/free-project-pausing)). Die App läuft dann normal weiter und gleicht später ab. Aufwecken: im Dashboard auf **Resume**.
+- Für Gratis-Projekte bietet Supabase keine Datenbank-Backups zum Herunterladen an (gleiche Quelle). Der Stand liegt zusätzlich auf jedem Gerät, und jeder kann ihn exportieren.
+- Vor der öffentlichen Freigabe fehlen noch Datenschutzerklärung und Impressum (Phase H4).

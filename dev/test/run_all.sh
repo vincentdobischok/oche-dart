@@ -4,7 +4,7 @@
 # Optional: OCHE_HTML=<pfad> testet eine andere gebaute Datei (Standard: dev/dist/artifact.html).
 cd "$(dirname "$0")/.."
 SUITES="test/unit_checkout.js test/smoke.js test/hot.js test/cloud.js test/full.js test/levels.js test/match.js test/botcalib.js test/dblmax.js test/round3.js
-  test/phase_a.js test/qa_phase_a.js test/phase_b.js test/qa_phase_b.js test/phase_c.js test/qa_phase_c.js test/phase_d.js test/qa_phase_d.js test/phase_e.js test/qa_phase_e.js test/phase_f.js test/qa_phase_f.js test/phase_g.js test/qa_phase_g.js test/migrate_agg.js test/pwa.js
+  test/phase_a.js test/qa_phase_a.js test/phase_b.js test/qa_phase_b.js test/phase_c.js test/qa_phase_c.js test/phase_d.js test/qa_phase_d.js test/phase_e.js test/qa_phase_e.js test/phase_f.js test/qa_phase_f.js test/phase_g.js test/qa_phase_g.js test/phase_h.js test/migrate_agg.js test/pwa.js
   qa/logic.js qa/flow.js qa/memory.js qa/contrast.js qa/match_logic.js qa/match_ui.js qa/touch3.js qa/fit3.js
   qa/repro_dd.js qa/sanity.js qa/fuzz_engine.js qa/fuzz_reload.js qa/fuzz_ui.js"
 UX="qa/ux3.js qa/ux.js qa/ux2.js qa/ux_b.js"
@@ -28,5 +28,8 @@ done
 alt=$(python3 qa/alt_check.py); rc=$?
 echo "qa/alt_check.py rc=$rc :: $(echo "$alt" | head -1)"
 [ $rc -ne 0 ] && { fail=1; failed="$failed qa/alt_check.py"; }
+sql=$(bash test/sql_konten.sh); rc=$?
+echo "test/sql_konten.sh rc=$rc :: $(echo "$sql" | tail -1)"
+[ $rc -ne 0 ] && { fail=1; failed="$failed test/sql_konten.sh"; echo "$sql" | grep FAIL | head -8; }
 if [ $fail -ne 0 ]; then echo "FEHLGESCHLAGEN:$failed"; exit 1; fi
 echo "ALLES GRÜN"

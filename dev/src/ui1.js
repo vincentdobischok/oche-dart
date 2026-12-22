@@ -271,7 +271,7 @@ function viewHome() {
     ${danger ? `<section class="card danger-card" role="status">${icon('flame')}<div><b>${esc(t('danger.title', { n: si.cur }))}</b><p>${esc(t('danger.text', { n: Math.max(0, goal - (ts.d || 0)) }))}</p></div></section>` : ''}
     ${play ? quickPlayCard() : ''}
     ${planCard()}
-    ${installCard()}${backupCard()}
+    ${installCard()}${backupCard()}${/*<pwa>*/acHint() + /*</pwa>*/''}
     ${levelCard()}
     ${goalCard()}
     <div class="section-h"><h2>${esc(t('home.modes'))}</h2></div>
@@ -620,7 +620,8 @@ function viewSettings() {
       <input id="nameIn" type="text" maxlength="30" autocomplete="nickname" value="${esc(S.profile.name)}" placeholder="${t('set.name.ph')}">
       <div class="set-rank">${rankBar(S.profile.xp)}<span class="faint num">${t('w.xp', { n: fmtI(S.profile.xp) })}</span></div>
       <div class="set-row"><span>${esc(t('prof.title'))}<small class="set-sub">${esc(hasProfiles() ? t('prof.count', { n: PROF.list.length, name: profName(curProf()) }) : t('prof.none'))}</small></span><button class="btn secondary small" data-act="prof.open">${avatarHtml(curProf(), 'sm')}${esc(t('prof.manage'))}</button></div>
-      <div class="set-row"><span>${t('set.storage', { n: PKEY !== STORE_KEY ? `<small class="set-sub">${esc(t('prof.noCloud'))}</small>` : '' })}</span>${syncBadge()}</div>
+      <div class="set-row"><span>${t('set.storage', { n: PKEY !== STORE_KEY/*<pwa>*/ && !acOn()/*</pwa>*/ ? `<small class="set-sub">${esc(t('prof.noCloud'))}</small>` : '' })}</span>${syncBadge()}</div>
+      ${/*<pwa>*/acRow() + /*</pwa>*/''}
       ${IS_ARTIFACT ? '' : `<div class="set-row"><span>${esc(t('about.storage'))}</span><span class="store-info" id="storeInfo">…</span></div>`}
     </section>
     <section class="card">

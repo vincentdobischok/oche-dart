@@ -963,7 +963,7 @@ function finishGame(aborted) {
   const c = G.cfg, st = G.st, log = st.log;
   if (aborted && (G.events.length === 0 || ((c.type === 'match' || c.type === 'party') && log.darts === 0 && !st.hist.length))) { clearGame(); G = null; go(c.src === 'level' ? 'path' : 'train'); return; }
   // Stand aus einem anderen Tab vor der Sicherung einmischen, sonst ginge er bei „Letzte Eingabe korrigieren“ verloren
-  if (otherTab) { S = mergeStates(S, otherTab); otherTab = null; applyLang(); }
+  takeOtherTab();
   const snapshot = JSON.stringify(S);
   const value = aborted ? null : metricOf(st, c);
   const now = Date.now();
@@ -1178,7 +1178,7 @@ function resultFix() {
   if (!R || !R.game) return;
   const ladGain = R.ladUp ? [S.profile.lad, S.profile.ladTs] : null;
   const at = S.updatedAt;
-  S = migrate(JSON.parse(R.snapshot));
+  S = keepSv(migrate(JSON.parse(R.snapshot)), S);
   // Zurückgenommene Partie merken: Cloud-Stand und andere Tabs dürfen sie beim Zusammenführen nicht zurückholen
   if (R.undo) S.undone = S.undone.concat([R.undo], at !== R.undo[1] ? [[R.undo[0], at]] : []).slice(-UNDONE_KEEP);
   if (ladGain) S.profile.ladU = ladGain;   // zurückgenommene Stufe: der Cloud-Stand darf genau diesen Gewinn nicht zurückbringen

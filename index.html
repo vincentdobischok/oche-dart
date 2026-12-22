@@ -1819,6 +1819,23 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 @media (max-height: 700px) and (orientation: portrait){ .pz-vs.asking .p-slots{ display:none; } }
 #view .po-note + .field{ margin-top:var(--s3); }
 .vs-tbl td:first-child{ overflow-wrap:anywhere; }
+/*<pwa>*/
+/* ---------- Konto (Phase H, nur PWA) ---------- */
+.ac-sheet .stack{ margin-top:var(--s3); }
+.ac-sheet label.eyebrow{ display:block; margin-bottom:8px; }
+.ac-small{ font-size:13px; line-height:1.4; margin-top:8px; }
+.ac-msg{ margin-top:12px; padding:10px 12px; border-radius:var(--r-md); font-size:15px; line-height:1.4; color:var(--chalk); background:var(--surface-2); border-left:3px solid var(--miss); }
+.ac-note{ margin-top:12px; font-size:15px; color:var(--chalk-2); }
+.ac-code{ font-size:26px; letter-spacing:.24em; text-align:center; }
+.ac-mail{ min-width:0; } .ac-mail .set-sub{ overflow-wrap:anywhere; }
+.ac-me{ margin-top:var(--s2); }
+.ac-me .sync{ text-align:right; }
+.ac-hint b{ color:var(--chalk); }
+.ac-hint .btn-row{ margin-top:var(--s2); }
+.ac-row .btn{ flex:none; width:auto; }
+.ac-sheet .stack .ac-small{ margin:-4px 0 4px; }
+.ac-welcome{ display:flex; justify-content:center; }
+/*</pwa>*/
 
 </style>
 </head>
@@ -1889,7 +1906,8 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 <script>
 {
 'use strict';
-const APP_BUILD = 'be68db8fea';
+const APP_BUILD = '30e2bc0569';
+const ACCT_CFG = {"url": "", "key": ""}, ACCT_ON = !!(ACCT_CFG.url && ACCT_CFG.key);
 /* ===== Daten: 300 Level (aus levels.json) ===== */
 const LEVELS = [
 {"n":1,"type":"score_total","title":"26 Punkte mit 3 Darts","desc":"Eine Aufnahme (3 Darts) auf die 20: mind. 26 Punkte.","params":{"visits":1,"input":"visit"},"pass":{"metric":"sum","op":">=","stars":[26,39,56]}},
@@ -5159,7 +5177,7 @@ const STORE_KEY = 'oche.v1';
 const GAME_KEY = 'oche.v1.game';
 /* Phase C: Schlüssel des aktiven Profils (C3). Hauptprofil = STORE_KEY, weitere Profile = STORE_KEY + '.p.' + id */
 let PKEY = STORE_KEY;
-const NEWS_VER = 7;                // „Was ist neu“: Version der zuletzt gezeigten Neuigkeiten (3 = Phase C, 4 = Phase D, 5 = Phase E, 6 = Phase F, 7 = Phase G)
+const NEWS_VER = 7 + (ACCT_ON ? 1 : 0);   // 8 = Konto (Phase H, nur wenn eingerichtet); „Was ist neu“: Version der zuletzt gezeigten Neuigkeiten (3 = Phase C, 4 = Phase D, 5 = Phase E, 6 = Phase F, 7 = Phase G)
 const BOGEYS = [159, 162, 163, 165, 166, 168, 169];
 const IMPOSSIBLE_VISITS = [163, 166, 169, 172, 173, 175, 176, 178, 179];
 const SUM_CHIPS = [26, 40, 41, 45, 60, 81, 85, 100, 140, 180];   // 2 Reihen à 5
@@ -5309,6 +5327,7 @@ function freshState() {
       ob: 0, news: NEWS_VER, goal: '', lvl: '', botAvg: 0, coachTips: 0, plan: null, target: null, wk: '', lastMatch: null,
       lad: 0, ladTs: 0, ladU: null,   // Phase D: Bot-Leiter; ladTs = Zeitpunkt des letzten Aufstiegs, ladU = [Stufe, ladTs] eines zurückgenommenen Siegs
       reAt: 0 },   // Phase E: Angebot zum Überspringen zuletzt weggetippt
+    sv: 0,        // Phase H2: Version des Konto-Stands, die hier schon enthalten ist (siehe account.js)
     tipRef: {},    // F13: Bezugswert je Coach-Tipp {id: [ts, wert, erledigt]}
     levels: {}, sessions: [], agg: {}, records: {}, tipsShown: {}, lastTrain: {},
     undone: [],    // zurückgenommene Partien [[Session-ID, Stempel des Stands mit dieser Partie]] (Zusammenführen, letzte UNDONE_KEEP)
@@ -5328,7 +5347,7 @@ const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const AGG_RE = /^\d{4}-\d{2}(-\d{2})?(\|[a-z0-9]{1,12})?$/;   // Tag (alt ohne Modus, neu Tag|Modus) oder Monat (YYYY-MM|Modus, verdichtet)
 const MODE_RE = /^[a-z0-9]{1,12}$/;
 /* Spielernamen: einzeilig, ohne Steuerzeichen, max. 20 Zeichen */
-const cleanName = v => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20) : '';
+const cleanName = v => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20).replace(/[\ud800-\udfff]/gu, '') : '';   // zuletzt: halbe Emojis vom Kürzen (kein gültiges JSON für Server)
 const cnt = v => Math.max(0, Math.round(num(v)));
 function cleanX(x) {
   if (!isObj(x)) return null;
@@ -5477,6 +5496,7 @@ function migrate(d) {
   out.profile.backupN = cnt(p.backupN);
   out.profile.backupSnooze = Math.max(0, num(p.backupSnooze));
   out.resetAt = Math.max(0, num(d.resetAt));
+  out.sv = cnt(d.sv);
   out.profile.hintInstall = Math.max(0, num(p.hintInstall));
   if (ps.bullFinish === 'normal' || ps.bullFinish === 'avoid') set.bullFinish = ps.bullFinish;
   // Phase C: fehlt ob, ist es ein bestehender Stand → kein Onboarding, aber einmal „Was ist neu“
@@ -5608,11 +5628,22 @@ function setStoreState(st) {
 function commit() {
   S.updatedAt = Date.now();
   dirty = true;
-  if (otherTab) { S = mergeStates(S, otherTab); otherTab = null; applyLang(); }
+  takeOtherTab();
   compact();
   saveLocal();
   schedulePush();
+  acTouch();
 }
+/* Stand aus einem anderen Tab einmischen */
+function takeOtherTab() {
+  if (!otherTab) return;
+  const sv = Math.max(S.sv || 0, otherTab.sv || 0);
+  S = mergeStates(S, otherTab); otherTab = null;
+  S.sv = sv;
+  applyLang();
+}
+/* Stand ersetzt (Import, Rückgängig, Zurücksetzen, Korrektur): Er setzt auf dem zuletzt abgeglichenen Konto-Stand auf */
+function keepSv(st, from) { st.sv = from.sv || 0; return st; }
 /* Cloud-Sync nur für das Hauptprofil (C3) */
 const cloudProfile = () => PKEY === STORE_KEY;
 function schedulePush() {
@@ -5633,6 +5664,7 @@ function setSync(st) {
   $$('[data-sync]').forEach(el => { el.outerHTML = syncBadge(); });
 }
 function syncBadge() {
+  { const a = acBadge(); if (a) return a; }
   const m = { synced: ['ok', t('sync.ok')], pending: ['pending', t('sync.pending')], local: ['', t('sync.local')], error: ['', t('sync.error')] }[cloud.state] || ['', t('sync.local')];
   return `<span class="sync ${m[0]}" data-sync><i></i>${m[1]}</span>`;
 }
@@ -7535,6 +7567,7 @@ function avatarHtml(p, cls = '') { return `<span class="avatar pc${(p.c % 8) + 1
 async function switchProfile(id) {
   if (G || !profById(id) || id === PROF.cur) return false;
   if (pushTimer && cloudProfile()) { clearTimeout(pushTimer); pushTimer = null; try { await pushCloud(); } catch (e) { /* lokal ist gesichert */ } }
+  await acFlush(); if (G || !profById(id)) return false;
   PROF.cur = id; PKEY = profKey(id);
   saveProfiles();
   S = freshState(); hadLocal = false; dirty = false; memo = { key: null }; otherTab = null;
@@ -7547,6 +7580,7 @@ async function switchProfile(id) {
   else setSync('local');
   go(S.profile.ob ? 'home' : 'welcome');
   toast(esc(t('prof.switched', { name: profName(curProf()) })));
+  acProfile();
   return true;
 }
 function newProfileId() {
@@ -7576,6 +7610,7 @@ async function deleteProfile(id) {
   const ok = await ask({ title: t('prof.del.title', { name: profName(p) }), text: t('prof.del.text'), buttons: [{ label: t('cancel'), value: false, kind: 'primary' }, { label: t('prof.del.ok'), value: true, kind: 'danger' }] });
   if (!ok) return;
   for (const k of [profKey(id), profKey(id) + '.bak', profKey(id) + '.corrupt']) { try { localStorage.removeItem(k); } catch (e) { /* egal */ } }
+  acForget(id);
   PROF.list = PROF.list.filter(q => q.id !== id);
   saveProfiles();
   toast(esc(t('prof.deleted', { name: profName(p) })));
@@ -7586,7 +7621,7 @@ function profileSheetHtml() {
   const rows = PROF.list.map(p => {
     const on = p.id === PROF.cur;
     return `<li class="prof-row ${on ? 'on' : ''}">
-      <button class="prof-pick" data-act="prof.switch" data-arg="${p.id}" ${on ? 'aria-current="true"' : ''}>${avatarHtml(p)}<span><b>${esc(profName(p))}</b><small>${esc(on ? t('prof.active') : p.id === 'main' ? t('prof.mainSub') : t('prof.sub'))}</small></span>${on ? icon('check') : icon('chev')}</button>
+      <button class="prof-pick" data-act="prof.switch" data-arg="${p.id}" ${on ? 'aria-current="true"' : ''}>${avatarHtml(p)}<span><b>${esc(profName(p))}</b><small>${esc(acSub(p.id, on) || (on ? t('prof.active') : p.id === 'main' ? t('prof.mainSub') : t('prof.sub')))}</small></span>${on ? icon('check') : icon('chev')}</button>
       ${p.id !== 'main' && !on ? `<button class="icon-btn sm" data-act="prof.del" data-arg="${p.id}" aria-label="${esc(t('prof.del.aria', { name: profName(p) }))}">${icon('close')}</button>` : ''}
     </li>`;
   }).join('');
@@ -7598,7 +7633,7 @@ function profileSheetHtml() {
       <div class="btn-row" style="margin-top:14px"><button class="btn ghost" data-act="prof.cancel">${esc(t('cancel'))}</button><button class="btn primary" data-act="prof.create">${icon('check')}${esc(t('prof.new.ok'))}</button></div>
     </div>` : (PROF.list.length < PROF_MAX ? `<button class="btn secondary small" data-act="prof.new">${icon('plus')}${esc(t('prof.new'))}</button>` : '');
   return `<span class="eyebrow">${esc(t('prof.eyebrow'))}</span><h2>${esc(t('prof.title'))}</h2>
-    <p class="muted sheet-intro">${esc(t('prof.intro'))}</p>
+    <p class="muted sheet-intro">${esc(ACCT_ON ? acT('profIntro') : t('prof.intro'))}</p>
     <ul class="prof-list">${rows}</ul>
     ${form}
     <div class="stack" style="margin-top:12px"><button class="btn ghost" data-act="closeSheet">${esc(t('close'))}</button></div>`;
@@ -7675,6 +7710,839 @@ const PROF_ACT = {
   },
   'prof.del': id => deleteProfile(id)
 };
+
+
+/* =========================================================
+   DREI-WEGE-ABGLEICH (Phase H2, nur PWA)
+   mergeStates() (core.js) kennt nur zwei Stände und nimmt bei Zählern den größeren Wert: Spielen zwei Geräte parallel, geht eine Seite
+   verloren. Mit Konto ist zusätzlich der letzte gemeinsame Stand A bekannt (Basis). Damit sind Zähler exakt: L + R − A – für XP, Bilanzen
+   (vs, vsg), Versuche je Level, Aggregate und Tageskarte. Zurückgenommene Partien ergeben einen negativen Zuwachs und kommen nicht zurück.
+   Alles andere: Hat nur eine Seite geändert, gilt diese; haben beide geändert, entscheidet mergeStates().
+   Das Format des Spielstands bleibt gleich, alte Stände brauchen keine Umrechnung.
+   ========================================================= */
+/* Vergleich unabhängig von der Reihenfolge der Schlüssel (jsonb sortiert sie um) */
+function canon(x) {
+  if (Array.isArray(x)) return '[' + x.map(v => canon(v === undefined ? null : v)).join(',') + ']';
+  if (x && typeof x === 'object') return '{' + Object.keys(x).filter(k => x[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + canon(x[k])).join(',') + '}';
+  return x === undefined ? 'undefined' : JSON.stringify(x);
+}
+const eqv = (a, b) => canon(a) === canon(b);
+const copyState = x => { const c = migrate(JSON.parse(JSON.stringify(x))); compact(c); return c; };
+const own = (o, k) => o && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined;
+/* b mit Vorzeichen auf a rechnen (Zähler jeder Tiefe); Höchstwerte nur beim Dazuzählen */
+const MAX_F = ['hv', 'hf', 'vmax'], MIN_F = ['vmin'];
+function addTree(a, b, sign) {
+  for (const k in b) {
+    const v = b[k];
+    if (v == null) { if (!(k in a)) a[k] = v; continue; }
+    if (typeof v === 'object') { a[k] = addTree(a[k] || (Array.isArray(v) ? [] : {}), v, sign); continue; }
+    if (MAX_F.includes(k)) { if (sign > 0) a[k] = a[k] == null ? v : Math.max(a[k], v); }
+    else if (MIN_F.includes(k)) { if (sign > 0) a[k] = a[k] == null ? v : Math.min(a[k], v); }
+    else a[k] = (a[k] || 0) + sign * v;
+  }
+  return a;
+}
+const cloneJ = x => x === undefined ? undefined : JSON.parse(JSON.stringify(x));
+const empt = v => Array.isArray(v) ? [] : {};
+/* Zähler-Eintrag: L + R − A (unveränderte Seite exakt übernehmen, damit keine Rundungsreste entstehen) */
+function sum3(l, r, a) {
+  if (eqv(l, a)) return cloneJ(r);
+  if (eqv(r, a)) return cloneJ(l);
+  const o = empt(l || r);
+  if (l) addTree(o, l, 1);
+  if (r) addTree(o, r, 1);
+  if (a) addTree(o, a, -1);
+  return o;
+}
+const num3 = (l, r, a) => Math.max(0, (l || 0) + (r || 0) - (a || 0));
+/* Tabelle Schlüssel → Eintrag */
+function map3(L, R, A, both) {
+  const o = Object.create(null);
+  for (const k of new Set([...Object.keys(L), ...Object.keys(R)])) {
+    const l = own(L, k), r = own(R, k), a = own(A, k);
+    const v = eqv(l, a) ? r : eqv(r, a) ? l : both(l, r, a, k);
+    if (v !== undefined) o[k] = cloneJ(v);
+  }
+  return o;
+}
+const PROF_SPECIAL = ['xp', 'settings', 'lad', 'ladTs', 'ladU', 'ob', 'news', 'coachTips'];
+/* L = lokal, R = Server, A = letzter gemeinsamer Stand. Alle drei bleiben unverändert. */
+function merge3(L0, R0, A0) {
+  const L = copyState(L0), R = copyState(R0), A = copyState(A0);
+  // Seit A auf einer Seite zurückgesetzt/importiert: dieser Stand gilt allein
+  const rl = L.resetAt > A.resetAt, rr = R.resetAt > A.resetAt;
+  if (rl || rr) return rl && (!rr || L.resetAt >= R.resetAt) ? L : R;
+  // Nur eine Seite hat etwas geändert: unverändert übernehmen (sonst schrieben zwei Geräte abwechselnd nur neu sortierte Listen)
+  const bare = x => canon({ ...x, sv: 0, updatedAt: 0 }), ca = bare(A);
+  if (bare(L) === ca) return R;
+  if (bare(R) === ca) return L;
+  const o = mergeStates(L, R);
+  // Profil und Einstellungen: nur einseitig geändert → diese Seite; sonst die Entscheidung von mergeStates
+  const pick = (dst, l, r, a, keys) => { for (const k of keys) { if (eqv(l[k], a[k])) dst[k] = cloneJ(r[k]); else if (eqv(r[k], a[k])) dst[k] = cloneJ(l[k]); } };
+  const lp = L.profile, rp = R.profile, ap = A.profile;
+  pick(o.profile, lp, rp, ap, Object.keys(o.profile).filter(k => !PROF_SPECIAL.includes(k)));
+  pick(o.profile.settings, lp.settings, rp.settings, ap.settings, Object.keys(o.profile.settings).filter(k => k !== 'lang' && k !== 'langTs'));
+  const lad = p => [p.lad, p.ladTs, p.ladU], ls = eqv(lad(lp), lad(ap)) ? rp : eqv(lad(rp), lad(ap)) ? lp : null;
+  if (ls) { o.profile.lad = ls.lad; o.profile.ladTs = ls.ladTs; o.profile.ladU = cloneJ(ls.ladU); }
+  for (const k of ['ob', 'news', 'coachTips']) o.profile[k] = Math.max(lp[k] || 0, rp[k] || 0);
+  o.profile.xp = num3(lp.xp, rp.xp, ap.xp);
+  o.levels = map3(L.levels, R.levels, A.levels, (l, r, a, k) => ({ ...(l && r ? o.levels[k] || r : l || r), attempts: num3(l && l.attempts, r && r.attempts, a && a.attempts) }));
+  o.records = map3(L.records, R.records, A.records, (l, r, a, k) => l && r ? o.records[k] || r : l || r);
+  for (const f of ['tipsShown', 'tipRef', 'lastTrain']) o[f] = map3(L[f], R[f], A[f], (l, r, a, k) => l !== undefined && r !== undefined ? (own(o[f], k) ?? r) : l ?? r);
+  // Bilanzen: Zähler addieren, Zeitpunkt = der spätere
+  const bal = (l, r, a) => { const x = sum3(l, r, a); if (isObj(x) && ((l && l.ts) || (r && r.ts))) x.ts = Math.max((l && l.ts) || 0, (r && r.ts) || 0); return x; };
+  for (const side of ['bots', 'guests']) {
+    o.vs[side] = map3(L.vs[side], R.vs[side], A.vs[side], bal);
+    o.vsg[side] = map3(L.vsg[side], R.vsg[side], A.vsg[side], bal);
+  }
+  // Partien: je ID zählen, wie oft sie in L + R − A schon in den Aggregaten steckt (m), und auf genau einmal (oder gar nicht) bringen
+  o.agg = map3(L.agg, R.agg, A.agg, sum3);
+  o.days = map3(L.days, R.days, A.days, sum3);
+  const raw = [L, R, A].map(s => new Map(s.sessions.map(x => [x.id, x]))), sq = [L, R, A].map(s => new Set(s.sq)), un = [L, R].map(s => new Set(s.undone.map(u => u[0])));
+  const all = new Map([...raw[2], ...raw[1], ...raw[0]]), keep = [];
+  const cut = addDays(dayKey(), -ROLL_DAYS);
+  for (const [id, s] of all) {
+    const gone = un[0].has(id) || un[1].has(id), inA = raw[2].has(id) || sq[2].has(id);
+    const a = !raw[2].has(id) && sq[2].has(id) ? 1 : 0;
+    const [l, r] = [0, 1].map(i => raw[i].has(id) ? 0 : un[i].has(id) ? 0 : inA || sq[i].has(id) ? 1 : 0);
+    const m = l + r - a, stay = !gone && m <= 0 && (raw[0].has(id) || raw[1].has(id));
+    if (stay) keep.push(cloneJ(s));
+    let d = (gone || stay ? 0 : 1) - m;
+    const day = dayKey(s.ts), old = day < cut, md = MODE_RE.test(s.mode) ? '|' + s.mode : '', k = (old ? day.slice(0, 7) : day) + md;
+    for (; d; d += d > 0 ? -1 : 1) {
+      const sg = d > 0 ? 1 : -1, e = { ...sparseSm(s.sm) }, x = sessX(s);
+      if (x) e.x = x;
+      if (!o.agg[k] && sg < 0) break;
+      addTree(o.agg[k] || (o.agg[k] = {}), e, sg);
+      if (old) { const dv = o.days[day] || (o.days[day] = [0, 0]); dv[0] += sg * cnt(s.sm.d); dv[1] += sg * cnt(s.sm.lv); }
+    }
+  }
+  for (const k in o.agg) { const e = o.agg[k]; if (!((e.x && e.x.n) > 0) && !(e.d > 0)) delete o.agg[k]; }
+  o.sessions = keep.sort((x, y) => x.ts - y.ts);
+  const kept = new Set(keep.map(s => s.id));
+  o.sq = Array.from(new Set([...R.sq, ...L.sq, ...Array.from(all.keys())])).filter(id => !kept.has(id) && !un[0].has(id) && !un[1].has(id)).slice(-SQ_KEEP);
+  const U = [...L.undone, ...R.undone];
+  o.undone = U.filter((u, i) => U.findIndex(w => w[0] === u[0] && w[1] === u[1]) === i).sort((x, y) => x[1] - y[1]).slice(-UNDONE_KEEP);
+  o.resetAt = Math.max(L.resetAt, R.resetAt);
+  o.updatedAt = Math.max(L.updatedAt, R.updatedAt);
+  return copyState(o);   // begrenzt, bereinigt und verdichtet
+}
+/* Erstes Verbinden: Es gibt keinen gemeinsamen Stand. Sind die Partien beider Seiten nachweislich verschieden (getrennt gespielt), wird alles addiert.
+   Ist das nicht sicher (z. B. ein eingespieltes Backup desselben Stands), nimmt mergeStates() je Zähler den größeren Wert – lieber nicht doppelt zählen. */
+function independent(L, R) {
+  const info = s => {
+    let n = 0, known = true;
+    for (const k in s.agg) { const x = s.agg[k].x; if (x && x.n) n += x.n; else known = false; }
+    const games = s.sessions.length + n;
+    return { ids: new Set([...s.sessions.map(x => x.id), ...s.sq]), full: known && n <= s.sq.length && !(s.profile.xp > 0 && !games), raw: !Object.keys(s.agg).length && !(s.profile.xp > 0 && !games) };
+  };
+  const a = info(L), b = info(R);
+  for (const id of a.ids) if (b.ids.has(id)) return false;
+  if (a.full && b.full) return true;
+  // X hat alle Partien noch einzeln: Y enthält keine davon, wenn Y sie noch einzeln haben müsste oder an dem Tag/Monat in diesem Modus nichts verdichtet hat
+  const none = (X, Y) => X.sessions.every(s => (Y.sessions.length && s.ts >= Y.sessions[0].ts)
+    || !['', '|' + s.mode].some(m => own(Y.agg, dayKey(s.ts) + m) || own(Y.agg, dayKey(s.ts).slice(0, 7) + m)));
+  return (a.raw && none(L, R)) || (b.raw && none(R, L));
+}
+function mergeFirst(L0, R0) {
+  const L = copyState(L0), R = copyState(R0), rs = R.resetAt;
+  L.resetAt = 0; R.resetAt = 0;             // ein früherer Import/Reset auf einer Seite darf hier nichts verwerfen
+  const A = freshState(); A.updatedAt = 0;
+  A.profile.news = 0;
+  const o = independent(L, R) ? merge3(L, R, A) : mergeStates(L, R);
+  o.resetAt = rs;
+  return o;
+}
+
+
+
+/* Texte der Konto-Funktion (Phase H, nur PWA). Zugriff über acT('…') in account.js. */
+Object.assign(I18N.de, {
+  'news.acct': 'Konto', 'news.acct.sub': ' – freiwillig: anmelden per E-Mail und Code, dann ist dein Stand auf allen Geräten gleich. Ohne Konto bleibt alles wie bisher.',
+  'ac.title': 'Konto', 'ac.eyebrow': 'Oche-Konto', 'ac.close': 'Schließen', 'ac.cancel': 'Abbrechen',
+  'ac.row.none': 'Freiwillig: gleicher Stand auf allen Geräten', 'ac.row.out': 'Abgemeldet', 'ac.row.lost': 'Bitte neu anmelden', 'ac.login': 'Anmelden', 'ac.manage': 'Verwalten',
+  'ac.sub': 'Konto: {name}', 'ac.sub.on': 'Aktiv · Konto: {name}', 'ac.noname': 'ohne Benutzername',
+  'ac.profIntro': 'Jedes Profil hat eigene Level, Statistik und Einstellungen. Ein Konto gehört immer zu genau einem Profil.',
+  'ac.hint.title': 'Handy verloren, Daten weg?', 'ac.hint.text': 'Mit einem Konto liegt dein Stand auch online und ist auf allen Geräten gleich.', 'ac.hint.go': 'Ansehen', 'ac.hint.no': 'Nein danke',
+  'ac.welcome': 'Schon ein Konto? Anmelden',
+  'ac.mail.h': 'Anmelden', 'ac.mail.p': 'Du bekommst einen Code per E-Mail, kein Passwort nötig. Gibt es noch kein Konto, wird es dabei angelegt.', 'ac.mail.l': 'E-Mail-Adresse', 'ac.mail.ph': 'name@beispiel.de', 'ac.mail.go': 'Code senden',
+  'ac.mail.note': 'Gespeichert werden deine E-Mail-Adresse, dein Benutzername und dein Spielstand. Andere sehen deine E-Mail-Adresse nicht.',
+  'ac.code.h': 'Code eingeben', 'ac.code.p': 'Der Code ist unterwegs an {mail}. Schau auch im Spam-Ordner nach.', 'ac.code.l': 'Code aus der E-Mail', 'ac.code.go': 'Anmelden', 'ac.code.again': 'Code erneut senden', 'ac.code.wait': 'Erneut senden in {n} s', 'ac.code.sent': 'Neuer Code ist unterwegs', 'ac.code.mail': 'Andere E-Mail-Adresse',
+  'ac.name.h': 'Benutzername', 'ac.name.p': 'So finden dich später Freunde. Du kannst ihn jederzeit ändern.', 'ac.name.l': 'Benutzername', 'ac.name.rule': '3–20 Zeichen: Buchstaben A–Z, Ziffern und _ . -', 'ac.name.go': 'Speichern', 'ac.name.ok': 'Benutzername gespeichert',
+  'ac.data.h': 'Sind das deine Daten?', 'ac.data.p.one': 'Im Profil „{prof}“ liegt auf diesem Gerät schon 1 Spiel.', 'ac.data.p.other': 'Im Profil „{prof}“ liegen auf diesem Gerät schon {n} Spiele.', 'ac.data.warn': 'Dieses Profil gehört zum Konto „{name}“. Verbinde es nur, wenn die Spiele wirklich dir gehören.',
+  'ac.data.yes': 'Ja, mit meinem Konto verbinden', 'ac.data.yes.s': 'Wird mit deinem Konto zusammengeführt. Vorher wird eine Sicherung angelegt.', 'ac.data.no': 'Nein, eigenes Profil anlegen', 'ac.data.no.s': 'Die Daten auf diesem Gerät bleiben, wie sie sind.',
+  'ac.else.h': 'Schon verbunden', 'ac.else.p': 'Dein Konto gehört auf diesem Gerät zum Profil „{prof}“.', 'ac.else.go': 'Zu diesem Profil wechseln',
+  'ac.linked': 'Angemeldet als {name}', 'ac.wait': 'Einen Moment …', 'ac.fail.h': 'Das hat nicht geklappt', 'ac.retry': 'Erneut versuchen',
+  'ac.me.mail': 'E-Mail', 'ac.me.name': 'Benutzername', 'ac.me.change': 'Ändern', 'ac.me.sync': 'Abgleich', 'ac.me.now': 'Jetzt abgleichen', 'ac.me.export': 'Daten exportieren', 'ac.me.pre': 'Stand vor dem Verbinden speichern', 'ac.me.other': 'Mit anderem Konto anmelden', 'ac.me.out': 'Abmelden', 'ac.me.del': 'Konto löschen',
+  'ac.out.h': 'Abmelden', 'ac.out.p': 'Sollen Level und Statistik auf diesem Gerät bleiben? Im Konto bleiben sie in jedem Fall.', 'ac.out.keep': 'Abmelden, Daten behalten', 'ac.out.wipe': 'Abmelden und Daten vom Gerät löschen', 'ac.out.dirty': 'Achtung: Die letzten Änderungen sind noch nicht im Konto. Wenn du sie jetzt vom Gerät löschst, sind sie weg.', 'ac.out.wipe2': 'Trotzdem löschen', 'ac.out.done': 'Abgemeldet',
+  'ac.del.h': 'Konto löschen?', 'ac.del.p': 'E-Mail-Adresse, Benutzername und der Spielstand im Konto werden endgültig gelöscht. Die Daten auf diesem Gerät bleiben. Exportiere sie vorher, wenn du sichergehen willst.', 'ac.del.go': 'Endgültig löschen', 'ac.del.done': 'Konto gelöscht. Deine Daten auf diesem Gerät bleiben.',
+  'ac.st.ok': 'Synchronisiert', 'ac.st.pending': 'Wird synchronisiert …', 'ac.st.off': 'Offline – wird später synchronisiert', 'ac.st.err': 'Server nicht erreichbar – neuer Versuch folgt', 'ac.st.lost': 'Bitte neu anmelden', 'ac.st.big': 'Spielstand zu groß zum Abgleichen', 'ac.st.upd': 'Bitte Oche aktualisieren, dann geht der Abgleich weiter',
+  'ac.lost': 'Dein Konto ist abgemeldet. Deine Daten sind auf dem Gerät gespeichert.', 'ac.reset': 'Auf einem anderen Gerät zurückgesetzt oder importiert – Stand übernommen',
+  'ac.e.mail': 'Diese E-Mail-Adresse sieht nicht richtig aus.', 'ac.e.codefmt': 'Der Code besteht nur aus Ziffern.', 'ac.e.code': 'Der Code ist falsch oder abgelaufen. Prüfe ihn oder lass dir einen neuen senden.', 'ac.e.rate': 'Zu viele Versuche. Warte kurz und probier es dann noch einmal.', 'ac.e.off': 'Du bist offline. Zum Anmelden brauchst du Internet.', 'ac.e.net': 'Der Server ist gerade nicht erreichbar. Versuch es später noch einmal, spielen kannst du trotzdem.',
+  'ac.e.notauth': 'An diese Adresse kann noch kein Code gesendet werden.', 'ac.e.closed': 'Neue Konten sind gerade nicht möglich.', 'ac.e.unknown': 'Das hat nicht geklappt. Versuch es bitte noch einmal.', 'ac.e.lost': 'Die Anmeldung ist abgelaufen. Bitte melde dich neu an.', 'ac.e.taken': 'Der Name ist schon vergeben.', 'ac.e.reserved': 'Dieser Name ist nicht erlaubt.', 'ac.e.invalid': 'Bitte 3–20 Zeichen: Buchstaben A–Z, Ziffern und _ . -', 'ac.e.store': 'Der Speicher auf diesem Gerät ist voll. Die Sicherung konnte nicht angelegt werden, es wurde nichts verändert.',
+  'ac.privacy': 'Oche hat kein Tracking und keine Werbung. Ohne Konto bleiben alle Trainingsdaten auf diesem Gerät. Mit Konto speichert Oche deine E-Mail-Adresse, deinen Benutzernamen und deinen Spielstand bei Supabase, damit er auf allen Geräten gleich ist. Du kannst das Konto jederzeit in der App löschen. Nur wenn du die Spracheingabe antippst, verarbeitet der Sprachdienst deines Browsers (z. B. Apple oder Google) die Aufnahme. Der Hoster (GitHub Pages) verarbeitet beim Laden deine IP-Adresse.'
+});
+Object.assign(I18N.en, {
+  'news.acct': 'Account', 'news.acct.sub': ' – optional: sign in with your email and a code, and your progress is the same on all your devices. Without an account nothing changes.',
+  'ac.title': 'Account', 'ac.eyebrow': 'Oche account', 'ac.close': 'Close', 'ac.cancel': 'Cancel',
+  'ac.row.none': 'Optional: same progress on all devices', 'ac.row.out': 'Signed out', 'ac.row.lost': 'Please sign in again', 'ac.login': 'Sign in', 'ac.manage': 'Manage',
+  'ac.sub': 'Account: {name}', 'ac.sub.on': 'Active · Account: {name}', 'ac.noname': 'no username',
+  'ac.profIntro': 'Each profile has its own levels, stats and settings. An account always belongs to exactly one profile.',
+  'ac.hint.title': 'Lost phone, lost data?', 'ac.hint.text': 'With an account your progress is also stored online and is the same on all your devices.', 'ac.hint.go': 'Show me', 'ac.hint.no': 'No thanks',
+  'ac.welcome': 'Already have an account? Sign in',
+  'ac.mail.h': 'Sign in', 'ac.mail.p': 'We send you a code by email, no password needed. If you have no account yet, one is created.', 'ac.mail.l': 'Email address', 'ac.mail.ph': 'name@example.com', 'ac.mail.go': 'Send code',
+  'ac.mail.note': 'We store your email address, your username and your progress. Other people cannot see your email address.',
+  'ac.code.h': 'Enter the code', 'ac.code.p': 'The code is on its way to {mail}. Check your spam folder too.', 'ac.code.l': 'Code from the email', 'ac.code.go': 'Sign in', 'ac.code.again': 'Send code again', 'ac.code.wait': 'Send again in {n} s', 'ac.code.sent': 'A new code is on its way', 'ac.code.mail': 'Different email address',
+  'ac.name.h': 'Username', 'ac.name.p': 'This is how friends will find you later. You can change it at any time.', 'ac.name.l': 'Username', 'ac.name.rule': '3–20 characters: letters A–Z, digits and _ . -', 'ac.name.go': 'Save', 'ac.name.ok': 'Username saved',
+  'ac.data.h': 'Is this your data?', 'ac.data.p.one': 'The profile “{prof}” already has 1 game on this device.', 'ac.data.p.other': 'The profile “{prof}” already has {n} games on this device.', 'ac.data.warn': 'This profile belongs to the account “{name}”. Only connect it if the games are really yours.',
+  'ac.data.yes': 'Yes, connect to my account', 'ac.data.yes.s': 'It is merged with your account. A backup is made first.', 'ac.data.no': 'No, create a separate profile', 'ac.data.no.s': 'The data on this device stays as it is.',
+  'ac.else.h': 'Already connected', 'ac.else.p': 'On this device your account belongs to the profile “{prof}”.', 'ac.else.go': 'Switch to this profile',
+  'ac.linked': 'Signed in as {name}', 'ac.wait': 'One moment …', 'ac.fail.h': 'That did not work', 'ac.retry': 'Try again',
+  'ac.me.mail': 'Email', 'ac.me.name': 'Username', 'ac.me.change': 'Change', 'ac.me.sync': 'Sync', 'ac.me.now': 'Sync now', 'ac.me.export': 'Export data', 'ac.me.pre': 'Save the state from before connecting', 'ac.me.other': 'Sign in with another account', 'ac.me.out': 'Sign out', 'ac.me.del': 'Delete account',
+  'ac.out.h': 'Sign out', 'ac.out.p': 'Should levels and stats stay on this device? They stay in your account either way.', 'ac.out.keep': 'Sign out, keep data', 'ac.out.wipe': 'Sign out and delete data from device', 'ac.out.dirty': 'Careful: your latest changes are not in your account yet. If you delete them from this device now, they are gone.', 'ac.out.wipe2': 'Delete anyway', 'ac.out.done': 'Signed out',
+  'ac.del.h': 'Delete account?', 'ac.del.p': 'Your email address, username and the progress in your account are deleted for good. The data on this device stays. Export it first if you want to be safe.', 'ac.del.go': 'Delete for good', 'ac.del.done': 'Account deleted. Your data on this device stays.',
+  'ac.st.ok': 'Synced', 'ac.st.pending': 'Syncing …', 'ac.st.off': 'Offline – will sync later', 'ac.st.err': 'Server not reachable – will try again', 'ac.st.lost': 'Please sign in again', 'ac.st.big': 'Progress is too large to sync', 'ac.st.upd': 'Please update Oche to continue syncing',
+  'ac.lost': 'Your account was signed out. Your data is saved on this device.', 'ac.reset': 'Reset or imported on another device – progress updated',
+  'ac.e.mail': 'This email address does not look right.', 'ac.e.codefmt': 'The code only contains digits.', 'ac.e.code': 'The code is wrong or has expired. Check it or request a new one.', 'ac.e.rate': 'Too many attempts. Wait a moment and try again.', 'ac.e.off': 'You are offline. You need internet to sign in.', 'ac.e.net': 'The server cannot be reached right now. Try again later, you can still play.',
+  'ac.e.notauth': 'No code can be sent to this address yet.', 'ac.e.closed': 'New accounts are not possible right now.', 'ac.e.unknown': 'That did not work. Please try again.', 'ac.e.lost': 'Your sign-in has expired. Please sign in again.', 'ac.e.taken': 'This name is already taken.', 'ac.e.reserved': 'This name is not allowed.', 'ac.e.invalid': 'Please use 3–20 characters: letters A–Z, digits and _ . -', 'ac.e.store': 'The storage on this device is full. The backup could not be made, nothing was changed.',
+  'ac.privacy': 'Oche has no tracking and no ads. Without an account all training data stays on this device. With an account Oche stores your email address, your username and your progress with Supabase, so it is the same on all your devices. You can delete the account in the app at any time. Only if you tap voice input does your browser’s speech service (e.g. Apple or Google) process the recording. The host (GitHub Pages) processes your IP address when the app loads.'
+});
+
+
+
+/* =========================================================
+   KONTO (Phase H, nur PWA): Anmelden per E-Mail-Code, Benutzername, Abgleich des Spielstands
+   Zugang: ACCT_CFG/ACCT_ON aus dev/src/config.json (build.py). Leer → alles hier ist unsichtbar und es gibt keinen Netzwerkaufruf.
+   Server: Supabase (Auth-REST und Data API), Tabellen und Funktionen in dev/supabase/konten.sql.
+
+   Speicher auf dem Gerät (nie im Spielstand, nie im Export, nie im Fehlerbericht):
+     oche.acct         { hint, pl: {e, t} offene Anmeldung, t: Sitzung ohne Profil, links: { Profil-ID: {u, e, n, d, q, f, s, lost} } }
+                       u = Konto-ID, e = E-Mail, n = Benutzername, d = Gerätekennung dieser Verknüpfung, q = letzte Schreibnummer,
+                       f = 1 bis zum ersten Abgleich, s = Sitzung {a: Zugriffs-, r: Erneuerungs-Token, x: Ablauf}
+     oche.acct.b.<id>  { b: Basis-Stände [{v, u, q, vv, s}], p: abgeschickter, noch unbestätigter Stand {u, q, s} }
+   Ein Konto gehört zu genau einem lokalen Profil. Abgeglichen wird nur das aktive Profil.
+
+   Abgleich: S.sv = Version des Konto-Stands, die in S steckt. Geschrieben wird nur auf genau diese Version (optimistische Sperre);
+   sonst neu laden, mit merge3() zusammenführen, erneut schreiben. vv = {Gerätekennung: [Schreibnummer, Tag]} im Server-Dokument sagt,
+   welcher Schreibvorgang dieses Geräts schon enthalten ist – so zählt nichts doppelt, wenn nur die Antwort verloren ging.
+   ========================================================= */
+const AC_KEY = 'oche.acct', AC_BASE = 'oche.acct.b.';
+const AC_UID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, AC_DEV = /^[a-z0-9]{6,16}$/;
+const AC_NAME = /^(?=.*[A-Za-z0-9])[A-Za-z0-9_.-]{3,20}$/;
+const AC_WAIT = 60, AC_MAX_UP = 900 * 1024, AC_MAX_DOWN = 4e6;    // Sekunden bis „erneut senden“; Bytes (die Datenbank erlaubt 1,5 MB)
+const AC_LOST = ['refresh_token_not_found', 'refresh_token_already_used', 'session_not_found', 'session_expired', 'user_not_found', 'user_banned', 'invalid_grant'];
+const AC_TKEY = 'ac.';
+const acT = (k, v) => t(AC_TKEY + k, v);
+const AC = { mem: null, step: 'mail', mail: '', code: '', name: '', msg: '', note: '', busy: false, edit: false, warn: false, back: '',
+  st: 'pending', run: null, again: 0, want: false, timer: null, tick: null, fail: 0, seen: 0, told: false };
+
+/* ---------- Gerätespeicher ---------- */
+const acSess = s => isObj(s) && typeof s.a === 'string' && typeof s.r === 'string' && s.a && s.r && s.a.length < 9000 && s.r.length < 3000 ? { a: s.a, r: s.r, x: num(s.x) } : null;
+function acId(o) {
+  if (!isObj(o) || typeof o.u !== 'string' || !AC_UID.test(o.u)) return null;
+  return { u: o.u.toLowerCase(), e: str(o.e, 254), n: typeof o.n === 'string' && AC_NAME.test(o.n) ? o.n : '' };
+}
+function acLoad() {
+  if (AC.mem) return AC.mem;
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(AC_KEY) || 'null'); } catch (e) { d = null; }
+  const o = { hint: 0, pl: null, t: null, links: {} };
+  if (!isObj(d)) return o;
+  o.hint = num(d.hint);
+  if (isObj(d.pl) && typeof d.pl.e === 'string') o.pl = { e: d.pl.e.slice(0, 254), t: num(d.pl.t) };
+  const ti = acId(d.t), ts = ti && acSess(d.t.s);
+  if (ts) o.t = { ...ti, s: ts };
+  if (isObj(d.links)) for (const id in d.links) {
+    const l = d.links[id], i = acId(l);
+    if (!i || (id !== 'main' && !PROF_ID_RE.test(id)) || !AC_DEV.test(l.d)) continue;
+    o.links[id] = { ...i, d: l.d, q: cnt(l.q), f: l.f ? 1 : 0, s: acSess(l.s), lost: l.lost ? 1 : 0 };
+  }
+  return o;
+}
+/* Lesen, ändern, schreiben in einem Zug. Klappt das Schreiben nicht, gilt der Stand bis zum Neuladen im Speicher (sonst ginge ein neuer Token verloren). */
+function acUpd(fn) {
+  const d = acLoad(); fn(d);
+  try { localStorage.setItem(AC_KEY, JSON.stringify(d)); AC.mem = null; } catch (e) { AC.mem = d; }
+  return d;
+}
+const acLink = (id = PROF.cur) => ACCT_ON ? own(acLoad().links, id) || null : null;
+const acOn = () => { const l = acLink(); return !!(l && l.s); };
+function acBases(id) {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(AC_BASE + id) || 'null'); } catch (e) { d = null; }
+  const good = x => isObj(x) && isObj(x.s) && typeof x.u === 'string';
+  return { b: isObj(d) && Array.isArray(d.b) ? d.b.filter(good) : [], p: isObj(d) && good(d.p) ? d.p : null };
+}
+/* Ohne Platz für die Basis geht es weiter, dann führt der nächste Abgleich vorsichtig zusammen (größerer Wert statt Summe) */
+function acSetBases(id, b, p) {
+  try { localStorage.setItem(AC_BASE + id, JSON.stringify({ b, p })); return true; }
+  catch (e) { try { localStorage.removeItem(AC_BASE + id); } catch (e2) { /* egal */ } return false; }
+}
+const acPreKey = () => PKEY + '.prelink';
+/* Verknüpfung eines Profils auf diesem Gerät vergessen */
+function acForget(id) {
+  if (!ACCT_ON) return;
+  const l = acLink(id);
+  if (l && l.s) acHttp('POST', '/auth/v1/logout?scope=local', { tok: l.s.a, ms: 5000 });
+  acUpd(d => { delete d.links[id]; });
+  for (const k of [AC_BASE + id, profKey(id) + '.prelink']) { try { localStorage.removeItem(k); } catch (e) { /* egal */ } }
+}
+
+/* ---------- Netz ---------- */
+/* Wirft nie. → {st, j} mit st 0 bei Netzfehler; err: 'off' | 'net' */
+async function acHttp(method, path, { body, tok, ms = 15000 } = {}) {
+  if (!ACCT_ON) return { st: 0, j: null, err: 'net' };
+  const c = new AbortController(), tm = setTimeout(() => c.abort(), ms);
+  try {
+    const headers = { apikey: ACCT_CFG.key };
+    if (tok) headers.Authorization = 'Bearer ' + tok;
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    const r = await fetch(ACCT_CFG.url + path, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined, signal: c.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' });
+    if (+r.headers.get('content-length') > AC_MAX_DOWN) { c.abort(); return { st: 0, j: null, err: 'net' }; }
+    const txt = await r.text();
+    let j = null;
+    if (txt.length <= AC_MAX_DOWN) { try { j = JSON.parse(txt); } catch (e) { j = null; } }
+    return { st: r.status, j, ok: r.ok };
+  } catch (e) { return { st: 0, j: null, err: navigator.onLine === false ? 'off' : 'net' }; }
+  finally { clearTimeout(tm); }
+}
+const acCode = r => isObj(r.j) ? String(r.j.error_code || r.j.code || r.j.error || '') : '';
+/* Fehlermeldung (Textschlüssel) zu einer Antwort */
+function acErr(r) {
+  if (r.err) return 'e.' + r.err;
+  const c = acCode(r);
+  if (r.st === 429) return 'e.rate';
+  if (r.st >= 500) return 'e.net';
+  if (c === 'otp_expired') return 'e.code';
+  if (c === 'email_address_invalid' || c === 'validation_failed') return 'e.mail';
+  if (c === 'email_address_not_authorized') return 'e.notauth';
+  if (c === 'signup_disabled' || c === 'otp_disabled' || c === 'email_provider_disabled') return 'e.closed';
+  return 'e.unknown';
+}
+/* Nur ein Tab gleichzeitig (Web Locks); ohne Web Locks schützen die 10 s Toleranz des Servers bzw. die Versionsprüfung */
+const acLock = (name, fn) => navigator.locks && navigator.locks.request ? navigator.locks.request('oche-' + name, fn) : fn();
+const acWho = (d, w) => w === 't' ? d.t : own(d.links, w);
+/* Gültiger Zugriffs-Token für w ('t' = Sitzung ohne Profil, sonst Profil-ID). bad = Token, den der Server abgelehnt hat. */
+function acToken(w, bad) {
+  const fresh = s => s.a !== bad && s.x - Date.now() > 60000;
+  const o0 = acWho(acLoad(), w);
+  if (o0 && o0.s && fresh(o0.s)) return Promise.resolve({ tok: o0.s.a });
+  return acLock('auth', async () => {
+    const o = acWho(acLoad(), w);
+    if (!o || !o.s) return { err: 'lost' };
+    if (fresh(o.s)) return { tok: o.s.a };                       // ein anderer Tab war schneller
+    const old = o.s.r, r = await acHttp('POST', '/auth/v1/token?grant_type=refresh_token', { body: { refresh_token: old } });
+    const s = r.ok ? acMkSess(r.j) : null, now = acWho(acLoad(), w);
+    if (!now || !now.s) return { err: 'lost' };                  // inzwischen abgemeldet
+    if (now.s.r !== old) return { tok: now.s.a };                // inzwischen von einem anderen Tab erneuert
+    if (s) { acUpd(d => { acWho(d, w).s = s; }); return { tok: s.a }; }
+    if (r.st >= 400 && r.st < 500 && AC_LOST.includes(acCode(r))) {
+      acUpd(d => { if (w === 't') d.t = null; else { d.links[w].s = null; d.links[w].lost = 1; } });
+      return { err: 'lost' };
+    }
+    return { err: r.err || (r.st === 429 ? 'rate' : 'net') };
+  });
+}
+function acMkSess(j) {
+  if (!isObj(j)) return null;
+  return acSess({ a: j.access_token, r: j.refresh_token, x: Date.now() + clamp(num(j.expires_in, 3600), 60, 604800) * 1000 });   // eigene Uhr, nicht expires_at: die Geräteuhr kann falsch gehen
+}
+/* Data API mit Anmeldung; abgelehnter Token → einmal erneuern */
+async function acRest(w, method, path, body) {
+  let bad = null, r = null;
+  for (let i = 0; i < 2; i++) {
+    const k = await acToken(w, bad);
+    if (k.err) return { st: 0, j: null, err: k.err };
+    r = await acHttp(method, '/rest/v1/' + path, { body, tok: k.tok, ms: 25000 });
+    if (r.st !== 401) return r;
+    bad = k.tok;
+  }
+  return r;
+}
+
+/* ---------- Abgleich ---------- */
+const acHasData = (st = S) => st.sessions.length > 0 || st.profile.xp > 0 || Object.keys(st.levels).length > 0 || Object.keys(st.agg).length > 0;
+/* Halbe Emojis und Nullzeichen lehnt die Datenbank ab */
+function acClean(x) {
+  if (typeof x === 'string') return x.replace(/[\ud800-\udfff]/gu, '').split('\u0000').join('');
+  if (Array.isArray(x)) return x.map(acClean);
+  if (x && typeof x === 'object') { const o = {}; for (const k in x) o[acClean(k)] = acClean(x[k]); return o; }
+  return x;
+}
+function acPayload() {
+  const size = p => new TextEncoder().encode(JSON.stringify(p)).length;
+  let p = acClean(JSON.parse(JSON.stringify(S)));
+  delete p.sv;
+  if (size(p) > AC_MAX_UP) { const c = copyState(S); compact(c, { keep: 15 }); p = acClean(JSON.parse(JSON.stringify(c))); delete p.sv; if (size(p) > AC_MAX_UP) return null; }
+  return p;
+}
+function acVv(x) {
+  const o = {};
+  if (isObj(x)) for (const k of Object.keys(x).slice(0, 60)) if (AC_DEV.test(k) && Array.isArray(x[k])) o[k] = [cnt(x[k][0]), cnt(x[k][1])];
+  const ks = Object.keys(o);
+  if (ks.length > 30) ks.sort((a, b) => o[a][1] - o[b][1]).slice(0, ks.length - 30).forEach(k => delete o[k]);
+  return o;
+}
+/* Darf der Stand jetzt ausgetauscht werden? Nie im Spiel/Ergebnis und nicht, während jemand tippt oder ein Dialog offen ist. */
+function acCanApply() {
+  if (G || otherTab || route === 'game' || route === 'result') return false;
+  if ($('#layer .dlg') || $('#layer .sheet:not(.ac-sheet)')) return false;
+  return !$$('#view input, #view textarea, #view select').some(e => e === document.activeElement || (e.value !== undefined && e.tagName !== 'SELECT' && !e.readOnly && e.value !== e.defaultValue));
+}
+function acStatus(st) {
+  AC.st = st;
+  if (st === 'ok') AC.fail = 0;
+  $$('[data-sync]').forEach(el => { el.outerHTML = syncBadge(); });
+}
+function acBadge() {
+  if (!ACCT_ON) return '';
+  const l = acLink();
+  if (!l) return '';
+  const st = l.s ? AC.st : l.lost ? 'lost' : '';
+  if (!st) return '';
+  return `<span class="sync ${st === 'ok' ? 'ok' : st === 'pending' ? 'pending' : ''}" data-sync><i></i>${esc(acT('st.' + st))}</span>`;
+}
+function acPlan(ms, o) {
+  clearTimeout(AC.timer);
+  AC.timer = setTimeout(() => { AC.timer = null; acSync(o); }, ms);
+}
+/* Nach jeder Änderung (commit) */
+function acTouch() { if (ACCT_ON && acOn()) { if (AC.st === 'ok') acStatus('pending'); acPlan(window.__ocheSyncDelay || 4000); } }
+function acFailed(r) {
+  if (r.err === 'lost') { acLostNow(); return; }
+  AC.fail++;
+  acStatus(r.err === 'off' || navigator.onLine === false ? 'off' : 'err');
+  acPlan(window.__ocheSyncRetry || [8000, 20000, 60000, 300000][Math.min(AC.fail - 1, 3)], { pull: true });
+}
+function acLostNow() {
+  clearTimeout(AC.timer);
+  acStatus('lost');
+  if (!AC.told) { AC.told = true; if (route !== 'game') toast(esc(acT('lost')), { label: acT('login'), fn: () => acOpen() }, 6000); }
+  if (route === 'settings') render();
+}
+/* Abgleich starten; läuft schon einer, folgt danach noch einer. o.pull: zuerst nachsehen, ob es Neues gibt */
+function acSync(o = {}) {
+  if (!ACCT_ON || !acOn()) return Promise.resolve();
+  if (AC.run) { AC.again = Math.max(AC.again, o.pull ? 2 : 1); return AC.run; }
+  clearTimeout(AC.timer); AC.timer = null;
+  AC.run = Promise.resolve(acLock('sync', () => acSyncRun(o))).catch(e => { logError(e && e.message, e && e.stack); AC.fail++; acStatus('err'); })
+    .then(() => { AC.run = null; const g = AC.again; AC.again = 0; if (g && AC.st !== 'err' && AC.st !== 'off') acPlan(300, { pull: g > 1 }); });
+  return AC.run;
+}
+async function acSyncRun(o) {
+  const id = PROF.cur, key = PKEY, L = acLink(id);
+  if (!L || !L.s) return;
+  const alive = () => { const l = acLink(); return PROF.cur === id && PKEY === key && !!l && l.d === L.d && l.u === L.u; };
+  // Neues vom Server kann gerade nicht eingesetzt werden: im Spiel bis zum Verlassen warten (Ereignis oche:route), sonst gleich noch einmal
+  const later = () => { AC.want = true; acStatus('pending'); if (route !== 'game' && route !== 'result') acPlan(5000, { pull: true }); };
+  let pull = !!o.pull, must = false, skipped = false;
+  for (let i = 0; i < 8; i++) {
+    if (otherTab) { later(); return; }                 // erst den Stand des anderen Tabs einmischen (macht das nächste commit)
+    const B = acBases(id), slot = B.b.find(x => x.v === S.sv && x.u === L.u) || null;
+    if ((pull || !slot || B.p) && !acCanApply()) {
+      if (!slot || B.p || must) { later(); return; }
+      pull = false; skipped = true;                    // nur nachsehen wäre schön, aber nicht nötig: Eigenes trotzdem hochladen
+    }
+    if (pull || !slot || B.p) {
+      const r = await acRest(id, 'GET', 'game_states?select=version,data&version=gt.' + (slot ? S.sv : 0));
+      if (!alive()) return;
+      if (!r.ok || !Array.isArray(r.j)) { acFailed(r); return; }
+      AC.seen = Date.now(); pull = must = false;
+      const row = r.j[0];
+      if (row) {
+        if (!acCanApply()) { later(); return; }
+        const a = acApply(id, L, row, acBases(id));
+        if (a === 'newer') { acStatus('upd'); return; }
+        continue;
+      }
+      if (B.p) acSetBases(id, B.b, null);              // der offene Schreibvorgang ist nie angekommen
+    }
+    if (slot && slot.s.updatedAt === S.updatedAt) break;
+    if (!S.profile.ob) break;                          // Onboarding offen: noch nichts zu sichern
+    acStatus('pending');
+    const P = acPayload();
+    if (!P) { acStatus('big'); return; }
+    const q = acUpd(d => { if (own(d.links, id)) d.links[id].q++; }).links[id].q;
+    const vv = { ...(slot ? slot.vv : {}), [L.d]: [q, Math.floor(Date.now() / 864e5)] };
+    acSetBases(id, B.b, { u: L.u, q, s: P });
+    const r = await acRest(id, 'POST', 'rpc/save_state', { p_expected: slot ? slot.v : 0, p_data: { v: 1, s: P, vv: acVv(vv) } });
+    if (!alive()) return;                              // Antwort gehört zu einem anderen Profil: klärt sich beim nächsten Abgleich über vv
+    if (r.st === 409) { acFailed(acCode(r) === '23503' ? { err: 'lost' } : r); return; }   // Konto existiert nicht mehr
+    if (acCode(r) === '23514') { acSetBases(id, B.b, null); acStatus('big'); return; }
+    if (!r.ok || !isObj(r.j)) { acFailed(r); return; }
+    const ver = cnt(r.j.version);
+    if (r.j.ok && ver) {
+      const nb = { v: ver, u: L.u, q, vv, s: P };
+      acSetBases(id, [nb].concat(slot ? [slot] : []), null);
+      S.sv = ver;
+      if (!otherTab) { saveLocal(); if (storeState === 'ok') acSetBases(id, [nb], null); }
+      acUpd(d => { if (own(d.links, id)) d.links[id].f = 0; });
+      continue;
+    }
+    if (slot && ver < slot.v) acSetBases(id, [], null);   // Server steht auf einem älteren Stand (z. B. Wiederherstellung): vorsichtig zusammenführen
+    pull = must = true;
+  }
+  if (!alive()) return;
+  AC.want = skipped; AC.told = false;
+  acStatus('ok');
+}
+/* Konto-Stand übernehmen bzw. mit dem lokalen zusammenführen */
+function acApply(id, L, row, B) {
+  const ver = cnt(row.version), doc = isObj(row.data) ? row.data : {};
+  if (num(doc.v) > 1) return 'newer';
+  const R = migrate(isObj(doc.s) ? doc.s : null), vv = acVv(doc.vv), acc = own(vv, L.d) ? vv[L.d][0] : 0;
+  R.sv = 0; compact(R);
+  const slot = B.b.find(x => x.v === S.sv && x.u === L.u), l = acLink(id), first = !!(l && l.f);
+  const A = slot && slot.q === acc ? slot.s : B.p && B.p.u === L.u && B.p.q === acc ? B.p.s : null;
+  let N, reset = false;
+  if (!isObj(doc.s)) N = copyState(S);                                   // unlesbar: eigenen Stand behalten und neu schreiben
+  else if (first && !acHasData()) {
+    N = copyState(R);
+    if (S.profile.settings.langTs > N.profile.settings.langTs) keepLang(N, S);   // im Onboarding schon gewählt
+    if (!N.profile.name) N.profile.name = S.profile.name;
+  } else if (A) { const a = migrate(A); reset = R.resetAt > a.resetAt && R.resetAt > S.resetAt; N = merge3(S, R, a); }
+  else N = first ? mergeFirst(S, R) : mergeStates(S, R);
+  const cmp = x => canon({ ...x, sv: 0, updatedAt: 0 });
+  N.updatedAt = cmp(N) === cmp(R) ? R.updatedAt : Math.max(Date.now(), R.updatedAt + 1);
+  N.sv = ver;
+  if (reset && acHasData()) stashBackup(); else reset = false;
+  const nb = { v: ver, u: L.u, q: acc, vv, s: JSON.parse(JSON.stringify(R)) };
+  acSetBases(id, [nb].concat(slot ? [slot] : []), B.p);
+  S = N; hadLocal = true; dirty = true; memo = { key: null }; PLAN_CACHE = null;
+  saveLocal();
+  acSetBases(id, storeState === 'ok' || !slot ? [nb] : [nb, slot], null);
+  acUpd(d => { if (own(d.links, id)) d.links[id].f = 0; });
+  if (route === 'welcome' && S.profile.ob) route = 'home';
+  syncProfName(); applyTheme();
+  const v = $('#view'), y = v.scrollTop; render(); v.scrollTop = y;
+  if (reset) undoToast(acT('reset'));
+  return 'ok';
+}
+/* Vor dem Profilwechsel: Offenes noch schnell hochladen (höchstens 3 s) */
+async function acFlush() {
+  if (!ACCT_ON || !acOn() || navigator.onLine === false || AC.st === 'ok') return;
+  await withTimeout(acSync(), 3000);
+}
+function acProfile() {
+  if (!ACCT_ON) return;
+  clearTimeout(AC.timer); AC.fail = 0; AC.want = false; AC.told = false; AC.st = 'pending';
+  $$('[data-sync]').forEach(el => { el.outerHTML = syncBadge(); });
+  if (acOn()) { if (AC.run) AC.again = 2; else acSync({ pull: true }); }
+}
+/* Ein anderer Tab hat Anmeldung oder Verknüpfung geändert */
+function acOtherTab() {
+  if (!ACCT_ON) return;
+  AC.mem = null;
+  if (route === 'settings' && acCanApply()) render();
+  if (!acOn()) clearTimeout(AC.timer);
+}
+function acWake() { if (acOn() && (AC.st !== 'ok' || Date.now() - AC.seen > 30000)) acSync({ pull: true }); }
+function acStart() {
+  if (!ACCT_ON) return;
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') acWake(); });
+  window.addEventListener('online', () => { AC.fail = 0; acWake(); });
+  window.addEventListener('oche:route', () => { if (AC.want && route !== 'game' && route !== 'result') acPlan(400, { pull: true }); });
+  if (acOn()) acSync({ pull: true });
+  // Anmeldung war mitten im Gang (iOS lädt die App neu, während man den Code in der Mail-App nachsieht): dort weitermachen
+  const d = acLoad();
+  if ((d.t || (d.pl && Date.now() - d.pl.t < 15 * 60000)) && (route === 'home' || route === 'welcome')) setTimeout(() => { if (!G && !$('#layer .sheet, #layer .dlg')) acOpen(); }, 300);
+}
+
+/* ---------- Oberfläche ---------- */
+const acName = l => l && l.n ? l.n : acT('noname');
+function acRow() {
+  if (!ACCT_ON) return '';
+  const l = acLink(), sub = !l ? acT('row.none') : l.s ? acName(l) : acT(l.lost ? 'row.lost' : 'row.out');
+  return `<div class="set-row ac-row"><span>${esc(acT('title'))}<small class="set-sub">${esc(sub)}</small></span><button class="btn secondary small" data-act="ac.open">${esc(l && l.s ? acT('manage') : acT('login'))}</button></div>`;
+}
+function acSub(id, on) { const l = acLink(id); return l ? acT(on ? 'sub.on' : 'sub', { name: acName(l) }) : ACCT_ON && id === 'main' && !on ? t('prof.sub') : ''; }
+function acWelcome() { return ACCT_ON && !acLink() ? `<div class="ac-welcome"><button class="link-btn" data-act="ac.open">${esc(acT('welcome'))}</button></div>` : ''; }
+/* Dezenter Hinweis: erst nach ein paar Spielen, einmal weggetippt für immer weg */
+function acHint() {
+  if (!ACCT_ON || acLink() || careerGames() < 5 || acLoad().hint || backupDue() || installHintDue()) return '';
+  return `<section class="card tip-card ac-hint">${icon('refresh')}<div><p><b>${esc(acT('hint.title'))}</b> ${esc(acT('hint.text'))}</p>
+    <div class="btn-row"><button class="btn secondary small" data-act="ac.open">${esc(acT('hint.go'))}</button><button class="btn ghost small" data-act="ac.nohint">${esc(acT('hint.no'))}</button></div></div></section>`;
+}
+function acField(id, label, val, attrs) {
+  return `<label class="eyebrow" for="${id}">${esc(label)}</label><input id="${id}" value="${esc(val)}" ${attrs} ${AC.msg ? 'aria-invalid="true" aria-describedby="acMsg"' : ''}>`;
+}
+const acBtn = (kind, act, label, x = '') => `<button class="btn ${kind}" data-act="${act}" ${AC.busy ? 'disabled' : ''} ${x}>${esc(label)}</button>`;
+const acLeft = () => { const p = acLoad().pl; return p ? Math.max(0, Math.ceil((p.t + AC_WAIT * 1000 - Date.now()) / 1000)) : 0; };
+const acAgainTxt = n => n > 0 ? acT('code.wait', { n }) : acT('code.again');
+function acHtml() {
+  const l = acLink(), msg = AC.msg ? `<p class="ac-msg" id="acMsg" role="alert">${esc(acT(AC.msg))}</p>` : AC.note ? `<p class="ac-note" role="status">${esc(acT(AC.note))}</p>` : '';
+  const head = k => `<span class="eyebrow">${esc(acT('eyebrow'))}</span><h2>${esc(acT(k))}</h2>`;
+  const p = (k, v) => `<p class="muted sheet-intro">${esc(acT(k, v))}</p>`;
+  const close = `<button class="btn ghost" data-act="closeSheet">${esc(acT('close'))}</button>`;
+  const cancel = acBtn('ghost', 'ac.cancel', acT('cancel')), back = acOn() ? acBtn('ghost', 'ac.back', acT('cancel')) : '';
+  switch (AC.step) {
+    case 'mail': return `${head('mail.h')}${p('mail.p')}${acField('acMail', acT('mail.l'), AC.mail, `type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" enterkeyhint="send" placeholder="${esc(acT('mail.ph'))}"`)}
+      ${msg}<div class="stack">${acBtn('primary', 'ac.send', acT('mail.go'))}${back || close}</div><p class="faint ac-small">${esc(acT('mail.note'))}</p>`;
+    case 'code': { const n = acLeft(); return `${head('code.h')}${p('code.p', { mail: (acLoad().pl || {}).e || AC.mail })}${acField('acCode', acT('code.l'), AC.code, 'type="text" class="ac-code num" inputmode="numeric" autocomplete="one-time-code" maxlength="12" enterkeyhint="go"')}
+      ${msg}<div class="stack">${acBtn('primary', 'ac.verify', acT('code.go'))}<button class="btn secondary" id="acAgain" data-act="ac.again" ${n || AC.busy ? 'disabled' : ''}>${esc(acAgainTxt(n))}</button>${acBtn('ghost', 'ac.othermail', acT('code.mail'))}${back}</div>`; }
+    case 'name': return `${head('name.h')}${p('name.p')}${acField('acName', acT('name.l'), AC.name, 'type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" enterkeyhint="done"')}
+      <p class="faint ac-small">${esc(acT('name.rule'))}</p>${msg}<div class="stack">${acBtn('primary', 'ac.setname', acT('name.go'))}${cancel}</div>`;
+    case 'data': { const own1 = l ? `<p class="ac-msg">${esc(acT('data.warn', { name: acName(l) }))}</p>` : '';
+      const yes = `<button class="btn ${l ? 'secondary' : 'primary'}" data-act="ac.merge" ${AC.busy ? 'disabled' : ''}>${esc(acT('data.yes'))}</button><p class="faint ac-small">${esc(acT('data.yes.s'))}</p>`;
+      const no = `<button class="btn ${l ? 'primary' : 'secondary'}" data-act="ac.newprof" ${AC.busy ? 'disabled' : ''}>${esc(acT('data.no'))}</button><p class="faint ac-small">${esc(acT('data.no.s'))}</p>`;
+      return `${head('data.h')}${p('data.p', { prof: profName(curProf()), n: careerGames() })}${own1}${msg}<div class="stack">${l ? no + yes : yes + no}${cancel}</div>`; }
+    case 'else': { const pr = profById(AC.other); return `${head('else.h')}${p('else.p', { prof: pr ? profName(pr) : '' })}${msg}<div class="stack">${acBtn('primary', 'ac.toprof', acT('else.go'))}${cancel}</div>`; }
+    case 'wait': return `${head('title')}${p('wait')}<div class="stack">${close}</div>`;
+    case 'fail': return `${head('fail.h')}${msg}<div class="stack">${acBtn('primary', 'ac.resume', acT('retry'))}${cancel}</div>`;
+    case 'out': return `${head('out.h')}${p('out.p')}${AC.warn ? `<p class="ac-msg" role="alert">${esc(acT('out.dirty'))}</p>` : ''}<div class="stack">${acBtn('primary', 'ac.outkeep', acT('out.keep'))}${acBtn('danger', 'ac.outwipe', acT(AC.warn ? 'out.wipe2' : 'out.wipe'))}${acBtn('ghost', 'ac.me', acT('cancel'))}</div>`;
+    case 'del': return `${head('del.h')}${p('del.p')}${msg}<div class="stack">${acBtn('secondary', 'backupExport', acT('me.export'))}${acBtn('danger', 'ac.dodel', acT('del.go'))}${acBtn('ghost', 'ac.me', acT('cancel'))}</div>`;
+  }
+  let pre = null;
+  try { pre = localStorage.getItem(acPreKey()); } catch (e) { pre = null; }
+  return `${head('title')}
+    <div class="ac-me"><div class="set-row"><span>${esc(acT('me.name'))}<small class="set-sub">${esc(l ? acName(l) : '')}</small></span><button class="btn secondary small" data-act="ac.editname">${esc(acT('me.change'))}</button></div>
+    <div class="set-row"><span class="ac-mail">${esc(acT('me.mail'))}<small class="set-sub">${esc(l ? l.e : '')}</small></span></div>
+    <div class="set-row"><span>${esc(acT('me.sync'))}</span>${syncBadge()}</div></div>${msg}
+    <div class="stack"><button class="btn secondary" data-act="ac.sync">${icon('refresh')}${esc(acT('me.now'))}</button><button class="btn secondary" data-act="backupExport">${esc(acT('me.export'))}</button>
+    ${pre ? `<button class="btn ghost" data-act="ac.pre">${esc(acT('me.pre'))}</button>` : ''}
+    <button class="btn secondary" data-act="ac.other">${esc(acT('me.other'))}</button><button class="btn secondary" data-act="ac.out">${esc(acT('me.out'))}</button><button class="btn danger" data-act="ac.del">${esc(acT('me.del'))}</button>${close}</div>`;
+}
+const acSheetOpen = () => !!$('#layer .ac-sheet');
+function acReadInputs() { for (const [k, id] of [['mail', 'acMail'], ['code', 'acCode'], ['name', 'acName']]) { const e = $('#' + id); if (e) AC[k] = e.value; } }
+/* Schritt zeigen. Ist das Blatt inzwischen geschlossen, nichts aufdrängen. */
+function acShow(step, o = {}) {
+  acReadInputs();
+  const same = AC.step === step;
+  AC.step = step; AC.msg = o.msg || ''; AC.note = o.note || ''; AC.busy = !!o.busy;
+  if (step !== 'out') AC.warn = false;
+  if (!acSheetOpen()) return;
+  sheetBody(acHtml());
+  acWire(!same || !!o.msg);
+}
+function acWire(focus) {
+  const go1 = { acMail: 'ac.send', acCode: 'ac.verify', acName: 'ac.setname' };
+  const f = $('#layer .ac-sheet input');
+  if (f) f.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (!AC.busy) ACT[go1[f.id]](); } });
+  if (focus && !AC.busy) setTimeout(() => { const x = $('#layer .ac-sheet input') || $('#layer .ac-sheet .btn'); if (x) x.focus({ preventScroll: true }); }, 60);
+  clearInterval(AC.tick);
+  if (AC.step === 'code') AC.tick = setInterval(() => {
+    const b = $('#acAgain'); if (!b) { clearInterval(AC.tick); return; }
+    const n = acLeft(); b.textContent = acAgainTxt(n); b.disabled = n > 0 || AC.busy;
+    if (!n) clearInterval(AC.tick);
+  }, 500);
+}
+function acOpen() {
+  if (!ACCT_ON || G) return;
+  const d = acLoad(), l = acLink();
+  AC.msg = AC.note = ''; AC.busy = false; AC.code = ''; AC.edit = false; AC.warn = false;
+  AC.step = d.t ? 'wait' : d.pl && Date.now() - d.pl.t < (l && l.s ? 15 : 60) * 60000 ? 'code' : l && l.s ? 'me' : 'mail';
+  if (!AC.mail) AC.mail = (d.pl && d.pl.e) || (l && l.e) || '';
+  openSheet(acHtml(), acT('title')).classList.add('ac-sheet');
+  acWire(true);
+  if (d.t) acResume();
+  else if (AC.step === 'me') acRefreshName();
+}
+/* Auf einem anderen Gerät umbenannt? */
+async function acRefreshName() {
+  const id = PROF.cur, l = acLink(), r = await acRest(id, 'GET', 'profiles?select=username&id=eq.' + l.u);
+  const n = r.ok && Array.isArray(r.j) && isObj(r.j[0]) ? r.j[0].username : '';
+  if (typeof n !== 'string' || !AC_NAME.test(n) || n === l.n) return;
+  acUpd(d => { if (own(d.links, id)) d.links[id].n = n; });
+  if (AC.step === 'me' && PROF.cur === id) acShow('me');
+}
+async function acSend(again) {
+  acReadInputs();
+  const pl = acLoad().pl, m = again && pl ? pl.e : AC.mail.trim().toLowerCase();
+  if (AC.busy || (again && acLeft())) return;
+  if (!/^[^\s@"<>]+@[^\s@"<>]+\.[^\s@"<>]{2,}$/.test(m) || m.length > 254) { acShow('mail', { msg: 'e.mail' }); return; }
+  AC.mail = m;
+  // Gleiche Adresse, Code gerade erst verschickt: nicht noch einmal anfordern
+  if (!again && pl && pl.e === m && acLeft()) { AC.code = ''; acShow('code'); return; }
+  acShow(AC.step, { busy: true });
+  const r = await acHttp('POST', '/auth/v1/otp', { body: { email: m, create_user: true } });
+  if (r.ok) { acUpd(d => { d.pl = { e: m, t: Date.now() }; }); AC.code = ''; acShow('code', { note: again ? 'code.sent' : '' }); if ($('#acCode')) $('#acCode').value = ''; return; }
+  if (again && r.st === 429) acUpd(d => { if (d.pl) d.pl.t = Date.now(); });
+  acShow(AC.step, { msg: acErr(r) });
+}
+async function acVerify() {
+  acReadInputs();
+  const pl = acLoad().pl, code = AC.code.replace(/[\s-]/g, '');
+  if (AC.busy) return;
+  if (!pl) { acShow('mail'); return; }
+  if (!/^\d{4,12}$/.test(code)) { acShow('code', { msg: 'e.codefmt' }); return; }
+  acShow('code', { busy: true });
+  const r = await acHttp('POST', '/auth/v1/verify', { body: { type: 'email', email: pl.e, token: code } });
+  const s = r.ok ? acMkSess(r.j) : null, id = r.ok && isObj(r.j) && isObj(r.j.user) ? acId({ u: r.j.user.id, e: pl.e }) : null;
+  if (!s || !id) { acShow('code', { msg: acErr(r) }); return; }
+  AC.code = ''; if ($('#acCode')) $('#acCode').value = '';
+  acUpd(d => { d.pl = null; d.t = { ...id, s }; });
+  await acResume();
+}
+/* Angemeldet, aber noch keinem Profil zugeordnet: Benutzername holen, dann entscheiden */
+async function acResume() {
+  const me = acLoad().t;
+  if (!me) { acShow('mail'); return; }
+  acShow(AC.step, { busy: true });
+  const r = await acRest('t', 'GET', 'profiles?select=username&id=eq.' + me.u);
+  if (r.err === 'lost') { acShow('mail', { msg: 'e.lost' }); return; }
+  if (!r.ok || !Array.isArray(r.j)) { acShow('fail', { msg: acErr(r) }); return; }
+  const n = isObj(r.j[0]) && typeof r.j[0].username === 'string' && AC_NAME.test(r.j[0].username) ? r.j[0].username : '';
+  if (!n) { AC.edit = false; acShow('name'); return; }
+  acUpd(d => { if (d.t) d.t.n = n; });
+  acDecide();
+}
+async function acSetName() {
+  acReadInputs();
+  const n = AC.name.trim(), w = AC.edit ? PROF.cur : 't';
+  if (AC.busy) return;
+  if (!AC_NAME.test(n)) { acShow('name', { msg: 'e.invalid' }); return; }
+  acShow('name', { busy: true });
+  const r = await acRest(w, 'POST', 'rpc/set_username', { p_name: n });
+  if (r.err === 'lost') { acShow('mail', { msg: 'e.lost' }); return; }
+  if (!r.ok || !isObj(r.j)) { acShow('name', { msg: acErr(r) }); return; }
+  if (!r.j.ok) { acShow('name', { msg: ['taken', 'reserved', 'invalid'].includes(r.j.reason) ? 'e.' + r.j.reason : 'e.unknown' }); return; }
+  acUpd(d => { const o = acWho(d, w); if (o) o.n = n; });
+  if (AC.edit) { AC.edit = false; acShow('me', { note: 'name.ok' }); if (route === 'settings') render(); return; }
+  acDecide();
+}
+/* Welchem Profil gehört das Konto? Nie still vermischen. */
+function acDecide() {
+  const d = acLoad(), me = d.t;
+  if (!me) { acShow('mail'); return; }
+  const at = Object.keys(d.links).find(id => d.links[id].u === me.u && profById(id)), l = acLink();
+  if (at && at !== PROF.cur) { AC.other = at; acShow('else'); return; }
+  if (at) { acAttach(at); return; }
+  if (!acHasData()) { acAttach(PROF.cur); return; }
+  acShow('data');
+}
+/* Sitzung einem Profil zuordnen. Neue Verknüpfung → neue Gerätekennung und erster Abgleich ohne gemeinsamen Stand. */
+function acAttach(id) {
+  const me = acLoad().t, old = acLink(id);
+  if (!me) return;
+  const again = old && old.u === me.u;
+  if (!again) {
+    if (old && old.s) acHttp('POST', '/auth/v1/logout?scope=local', { tok: old.s.a, ms: 5000 });
+    try { localStorage.removeItem(AC_BASE + id); } catch (e) { /* egal */ }
+    if (id === PROF.cur && S.sv) { S.sv = 0; saveLocal(); }
+  }
+  acUpd(d => {
+    for (const k in d.links) if (k !== id && d.links[k].u === me.u) delete d.links[k];
+    d.links[id] = again ? { ...d.links[id], e: me.e, n: me.n, s: me.s, lost: 0 } : { u: me.u, e: me.e, n: me.n, d: acDevId(), q: 0, f: 1, s: me.s, lost: 0 };
+    d.t = null; d.hint = d.hint || Date.now();
+  });
+  AC.told = false; AC.name = '';
+  if (id !== PROF.cur) return;
+  acProfile();
+  toast(esc(acT('linked', { name: acName(acLink()) })));
+  acShow('me');
+  if (route === 'settings' || route === 'home' || route === 'welcome') { if (acCanApply()) render(); }
+}
+function acDevId() {
+  const b = new Uint8Array(12); crypto.getRandomValues(b);
+  return Array.from(b, x => (x % 36).toString(36)).join('');
+}
+function acMerge() {
+  if (AC.busy) return;
+  // Sicherung zuerst; ohne sie wird nichts zusammengeführt
+  try { localStorage.setItem(acPreKey(), JSON.stringify({ ...S, sv: 0 })); } catch (e) { acShow('data', { msg: 'e.store' }); return; }
+  acAttach(PROF.cur);
+}
+async function acNewProf() {
+  const me = acLoad().t;
+  if (AC.busy || !me) return;
+  const has = n => PROF.list.some(p => profName(p).toLowerCase() === n.toLowerCase());
+  let nm = cleanName(me.n);
+  for (let i = 2; has(nm) && i < 20; i++) nm = me.n.slice(0, 17) + ' ' + i;
+  const id = createProfile(nm);
+  if (!id) return;                                     // Meldung kommt aus createProfile
+  acAttach(id);
+  closeLayer();
+  await switchProfile(id);
+}
+/* Abbrechen nach dem Code: Sitzung wieder beenden */
+function acCancel() {
+  if (AC.edit) { AC.edit = false; acShow('me'); return; }
+  const me = acLoad().t;
+  if (me) { acHttp('POST', '/auth/v1/logout?scope=local', { tok: me.s.a, ms: 5000 }); acUpd(d => { d.t = null; }); }
+  closeLayer();
+}
+const acDirty = () => { const b = acBases(PROF.cur).b.find(x => x.v === S.sv); return acHasData() && !(b && b.s.updatedAt === S.updatedAt); };
+async function acLogout(wipe) {
+  if (AC.busy) return;
+  const id = PROF.cur, l = acLink();
+  if (!l) return;
+  if (acDirty() && !AC.warn) {
+    acShow('out', { busy: true });
+    await withTimeout(acSync(), 6000);
+    AC.busy = false;
+    if (PROF.cur !== id) return;
+    if (wipe && acDirty()) { AC.warn = true; acShow('out'); return; }
+  }
+  clearTimeout(AC.timer);
+  const s = (acLink(id) || {}).s;
+  if (s) acHttp('POST', '/auth/v1/logout?scope=local', { tok: s.a, ms: 5000 });
+  acUpd(d => { if (own(d.links, id)) { d.links[id].s = null; d.links[id].lost = 0; } });
+  if (wipe) { await acWipe(id); toast(esc(acT('out.done'))); return; }
+  closeLayer(); render(); toast(esc(acT('out.done')));
+}
+/* Daten des Profils von diesem Gerät löschen (im Konto bleiben sie) */
+async function acWipe(id) {
+  acForget(id);
+  const drop = () => { for (const k of ['', '.bak', '.corrupt']) { try { localStorage.removeItem(profKey(id) + k); } catch (e) { /* egal */ } } };
+  bakMem = null; RES = null; clearGame();
+  if (id !== 'main') {
+    closeLayer();
+    await switchProfile('main');
+    PROF.list = PROF.list.filter(p => p.id !== id); saveProfiles(); drop(); render();
+    return;
+  }
+  S = keepLang(freshState()); hadLocal = false; dirty = false; memo = { key: null }; PLAN_CACHE = null; otherTab = null;
+  drop(); syncProfName();
+  if (noIntro()) S.profile.ob = 1;
+  applyTheme(); go(S.profile.ob ? 'home' : 'welcome');
+}
+async function acDelete() {
+  if (AC.busy || !acOn()) return;
+  const id = PROF.cur;
+  acShow('del', { busy: true });
+  clearTimeout(AC.timer);
+  const r = await acRest(id, 'POST', 'rpc/delete_account', {});
+  if (r.err === 'lost') { acShow('mail', { msg: 'e.lost' }); return; }
+  if (!r.ok || !isObj(r.j) || !r.j.ok) { acShow('del', { msg: acErr(r) }); return; }
+  acUpd(d => { delete d.links[id]; });
+  try { localStorage.removeItem(AC_BASE + id); } catch (e) { /* egal */ }
+  if (PROF.cur === id) { S.sv = 0; if (!otherTab) saveLocal(); }
+  AC.mail = '';
+  closeLayer(); render(); toast(esc(acT('del.done')), null, 5000);
+}
+async function acSavePre() {
+  let x = null;
+  try { x = localStorage.getItem(acPreKey()); } catch (e) { x = null; }
+  if (!x) return;
+  const r = await saveFile(`oche-backup-${dayKey()}-alt.json`, x, t('data.backupTitle'));
+  if (r === 'shared' || r === 'saved') toast(t('data.saved'));
+}
+const AC_ACT = {
+  'ac.open': () => acOpen(),
+  'ac.nohint': () => { acUpd(d => { d.hint = Date.now(); }); render(); },
+  'ac.send': () => acSend(false),
+  'ac.again': () => acSend(true),
+  'ac.othermail': () => { acUpd(d => { d.pl = null; }); acShow('mail'); },
+  'ac.other': () => { AC.mail = ''; acShow('mail'); },   // z. B. ein Freund auf diesem Gerät: bekommt sein eigenes Profil
+  'ac.back': () => { acUpd(d => { d.pl = null; }); acShow('me'); },
+  'ac.verify': () => acVerify(),
+  'ac.setname': () => acSetName(),
+  'ac.merge': () => acMerge(),
+  'ac.newprof': () => acNewProf(),
+  'ac.toprof': () => { const id = AC.other; if (!profById(id)) return; acAttach(id); closeLayer(); switchProfile(id); },
+  'ac.resume': () => acResume(),
+  'ac.cancel': () => acCancel(),
+  'ac.me': () => acShow('me'),
+  'ac.editname': () => { AC.edit = true; const l = acLink(); AC.name = l ? l.n : ''; acShow('name'); },
+  'ac.sync': () => { AC.fail = 0; acSync({ pull: true }); },
+  'ac.pre': () => acSavePre(),
+  'ac.out': () => acShow('out'),
+  'ac.outkeep': () => acLogout(false),
+  'ac.outwipe': () => acLogout(true),
+  'ac.del': () => acShow('del'),
+  'ac.dodel': () => acDelete()
+};
+
 
 /* =========================================================
    ROUTING & GRUNDGERÜST
@@ -7949,7 +8817,7 @@ function viewHome() {
     ${danger ? `<section class="card danger-card" role="status">${icon('flame')}<div><b>${esc(t('danger.title', { n: si.cur }))}</b><p>${esc(t('danger.text', { n: Math.max(0, goal - (ts.d || 0)) }))}</p></div></section>` : ''}
     ${play ? quickPlayCard() : ''}
     ${planCard()}
-    ${installCard()}${backupCard()}
+    ${installCard()}${backupCard()}${acHint() + ''}
     ${levelCard()}
     ${goalCard()}
     <div class="section-h"><h2>${esc(t('home.modes'))}</h2></div>
@@ -8298,7 +9166,8 @@ function viewSettings() {
       <input id="nameIn" type="text" maxlength="30" autocomplete="nickname" value="${esc(S.profile.name)}" placeholder="${t('set.name.ph')}">
       <div class="set-rank">${rankBar(S.profile.xp)}<span class="faint num">${t('w.xp', { n: fmtI(S.profile.xp) })}</span></div>
       <div class="set-row"><span>${esc(t('prof.title'))}<small class="set-sub">${esc(hasProfiles() ? t('prof.count', { n: PROF.list.length, name: profName(curProf()) }) : t('prof.none'))}</small></span><button class="btn secondary small" data-act="prof.open">${avatarHtml(curProf(), 'sm')}${esc(t('prof.manage'))}</button></div>
-      <div class="set-row"><span>${t('set.storage', { n: PKEY !== STORE_KEY ? `<small class="set-sub">${esc(t('prof.noCloud'))}</small>` : '' })}</span>${syncBadge()}</div>
+      <div class="set-row"><span>${t('set.storage', { n: PKEY !== STORE_KEY && !acOn() ? `<small class="set-sub">${esc(t('prof.noCloud'))}</small>` : '' })}</span>${syncBadge()}</div>
+      ${acRow() + ''}
       ${IS_ARTIFACT ? '' : `<div class="set-row"><span>${esc(t('about.storage'))}</span><span class="store-info" id="storeInfo">…</span></div>`}
     </section>
     <section class="card">
@@ -9350,7 +10219,7 @@ function finishGame(aborted) {
   const c = G.cfg, st = G.st, log = st.log;
   if (aborted && (G.events.length === 0 || ((c.type === 'match' || c.type === 'party') && log.darts === 0 && !st.hist.length))) { clearGame(); G = null; go(c.src === 'level' ? 'path' : 'train'); return; }
   // Stand aus einem anderen Tab vor der Sicherung einmischen, sonst ginge er bei „Letzte Eingabe korrigieren“ verloren
-  if (otherTab) { S = mergeStates(S, otherTab); otherTab = null; applyLang(); }
+  takeOtherTab();
   const snapshot = JSON.stringify(S);
   const value = aborted ? null : metricOf(st, c);
   const now = Date.now();
@@ -9565,7 +10434,7 @@ function resultFix() {
   if (!R || !R.game) return;
   const ladGain = R.ladUp ? [S.profile.lad, S.profile.ladTs] : null;
   const at = S.updatedAt;
-  S = migrate(JSON.parse(R.snapshot));
+  S = keepSv(migrate(JSON.parse(R.snapshot)), S);
   // Zurückgenommene Partie merken: Cloud-Stand und andere Tabs dürfen sie beim Zusammenführen nicht zurückholen
   if (R.undo) S.undone = S.undone.concat([R.undo], at !== R.undo[1] ? [[R.undo[0], at]] : []).slice(-UNDONE_KEEP);
   if (ladGain) S.profile.ladU = ladGain;   // zurückgenommene Stufe: der Cloud-Stand darf genau diesen Gewinn nicht zurückbringen
@@ -10528,15 +11397,17 @@ window.addEventListener('storage', e => {
     if (!G && route !== 'game' && route !== 'result') render();
     return;
   }
+  if (e.key === AC_KEY) { acOtherTab(); return; }
   if (e.key !== PKEY || e.newValue == null) return;
   let d;
   try { d = migrate(JSON.parse(e.newValue)); } catch (err) { return; }
   if (G || route === 'game' || route === 'result') {
     // Im Spiel nichts austauschen; beim nächsten Speichern zusammenführen
-    otherTab = otherTab ? mergeStates(otherTab, d) : d;
+    otherTab = otherTab ? keepSv(mergeStates(otherTab, d), d) : d;
     toast(t('store.other.game'));
     return;
   }
+  if (d.updatedAt === S.updatedAt && S.updatedAt) { S = d; return; }   // nur der Konto-Abgleich hat gespeichert
   S = d; hadLocal = true;   // außerhalb des Spiels: Stand des anderen Tabs übernehmen (dort wurde zuletzt gespeichert)
   applyTheme(); render(); toast(t('store.other'));
 });
@@ -10628,7 +11499,7 @@ function undoToast(msg) {
     let d = null;
     try { d = JSON.parse(bakMem || localStorage.getItem(bakKey()) || 'null'); } catch (e) { d = null; }
     if (!d) return;
-    S = migrate(d); compact(); S.resetAt = Date.now(); commit(); applyTheme(); render(); toast(t('data.undone'));
+    S = keepSv(migrate(d), S); compact(); S.resetAt = Date.now(); commit(); applyTheme(); render(); toast(t('data.undone'));
   } }, 8000);
 }
 async function importText(raw) {
@@ -10639,7 +11510,7 @@ async function importText(raw) {
   if (!ok) return;
   stashBackup();
   const pre = S;
-  S = migrate(d);
+  S = keepSv(migrate(d), pre);
   if (pre.profile.settings.langTs > S.profile.settings.langTs) keepLang(S, pre);   // zuletzt gewählte Sprache gilt, wie beim Zusammenführen
   compact(); S.resetAt = Date.now(); importOpen = false; commit(); applyTheme(); render();
   undoToast(t('data.imported'));
@@ -10660,15 +11531,15 @@ function pickBackupFile() {
   inp.click();
 }
 async function resetAll() {
-  const ok = await ask({ title: t('data.reset.title'), text: hasCloud() ? t('data.reset.text.cloud') : t('data.reset.text'), buttons: [{ label: t('cancel'), value: false, kind: 'primary' }, { label: t('data.reset.ok'), value: true, kind: 'danger' }] });
+  const ok = await ask({ title: t('data.reset.title'), text: hasCloud() || acOn() ? t('data.reset.text.cloud') : t('data.reset.text'), buttons: [{ label: t('cancel'), value: false, kind: 'primary' }, { label: t('data.reset.ok'), value: true, kind: 'danger' }] });
   if (!ok) return;
   stashBackup();
-  S = keepLang(freshState()); S.profile.ob = 1; S.resetAt = Date.now(); commit(); clearGame(); G = null; applyTheme(); go('home');
+  S = keepSv(keepLang(freshState()), S); S.profile.ob = 1; S.resetAt = Date.now(); commit(); clearGame(); G = null; applyTheme(); go('home');
   undoToast(t('data.resetDone'));
 }
 /* Erinnerung (nur PWA ohne Cloud): > 14 Tage und ≥ 10 Sessions seit dem letzten Backup */
 function backupDue() {
-  if (hasCloud() || storeState === 'none') return 0;
+  if (hasCloud() || acOn() || storeState === 'none') return 0;
   const n = careerGames() - (S.profile.backupN || 0);
   const since = Date.now() - Math.max(S.profile.lastBackupAt || 0, S.profile.backupSnooze || 0);
   return n >= 10 && since > 14 * 864e5 ? n : 0;
@@ -10711,7 +11582,7 @@ function aboutHtml() {
   return `<span class="eyebrow">Oche</span><h2>${esc(t('about.title'))}</h2>
     <div class="about">
       <div class="set-row"><span>${esc(t('about.version'))}</span><b class="num">${esc(APP_BUILD)}</b></div>
-      <h3>${esc(t('about.privacy'))}</h3><p>${esc(IS_ARTIFACT ? t('about.privacy.artifact') : t('about.privacy.pwa'))}</p>
+      <h3>${esc(t('about.privacy'))}</h3><p>${esc(IS_ARTIFACT ? t('about.privacy.artifact') : ACCT_ON ? acT('privacy') : t('about.privacy.pwa'))}</p>
       <h3>${esc(t('about.licenses'))}</h3><p>${esc(t('about.licenses.text'))}${IS_ARTIFACT ? '' : ` <a href="fonts/OFL.txt" target="_blank" rel="noopener">${esc(t('about.ofl'))}</a>`}</p>
     </div>
     <div class="stack"><button class="btn ghost" data-act="closeSheet">${esc(t('about.close'))}</button></div>`;
@@ -11143,7 +12014,7 @@ function viewWelcome() {
   let body = '';
   if (s === 0) {
     body = `<div class="ob-hero">${chalkBoard()}<h1>${esc(t('ob.hello'))}</h1><p>${esc(t('ob.hello.sub'))}</p></div>
-      <div class="ob-lang">${langSeg()}</div>
+      <div class="ob-lang">${langSeg()}</div>${acWelcome() + ''}
       <h2 class="ob-q">${esc(t('ob.q1'))}</h2>
       <div class="ob-opts">
         ${obOpt('ob.goal', 'train', OB.goal, 'path', t('ob.goal.train'), t('ob.goal.train.sub'))}
@@ -11234,13 +12105,15 @@ function coachTour() {
 function newsHtml(prev) {
   const it = (ic, k) => `<li>${icon(ic)}<span><b>${esc(t('news.' + k))}</b>${esc(t('news.' + k + '.sub'))}</span></li>`;
   // Phase G immer; F, E, D und C nur für alle, die sie noch nicht gesehen haben (news < 6, < 5, < 4 bzw. < 3)
-  const g = it('users', 'vs');
+  const g = ACCT_ON && (prev || 0) >= 7 ? '' : it('users', 'vs');
+  let h = '';
+  if (ACCT_ON) h = it('cloud', 'acct');
   const f = (prev || 0) < 6 ? it('info', 'lang') : '';
   const e = (prev || 0) < 5 ? it('scale', 'calib') + it('target', 'comp') + it('crown', 'master') : '';
   const d = (prev || 0) < 4 ? it('grid', 'modes') + it('swap', 'train') + it('ladder', 'lad') : '';
   const c = (prev || 0) < 3 ? it('home', 'nav') + it('calendar', 'plan') + it('users', 'prof') + it('chart', 'stats') + it('flag', 'goal') + it('sun', 'look') : '';
   return `<span class="eyebrow">${esc(t('news.eyebrow'))}</span><h2>${esc(t('news.title'))}</h2>
-    <ul class="news-list">${g}${f}${e}${d}${c}</ul>
+    <ul class="news-list">${h}${g}${f}${e}${d}${c}</ul>
     <div class="stack"><button class="btn primary" data-act="closeSheet">${esc(t('news.ok'))}</button></div>`;
 }
 /* Nach dem Zeichnen des Start-Screens: höchstens ein Sheet (Neuigkeiten vor Wochenreport) */
@@ -13578,7 +14451,7 @@ const ACT = {
   'res.next': () => { const n = RES.cfg.n + 1; go('path'); setTimeout(() => openLevel(n), 60); },
   'res.fix': () => resultFix()
 };
-Object.assign(ACT, MP_ACT, STATS_ACT, SYS_ACT, AUDIO_ACT, PROF_ACT, C_ACT, D_ACT, E_ACT);   // ui3.js wird zuletzt eingebunden (siehe dev/tools/build.py)
+Object.assign(ACT, MP_ACT, STATS_ACT, SYS_ACT, AUDIO_ACT, PROF_ACT, C_ACT, D_ACT, E_ACT, AC_ACT);   // ui3.js wird zuletzt eingebunden (siehe dev/tools/build.py)
 /* Long-Press-Zustand (Triple per Halten) */
 const LP_MS = 350, LP_MOVE = 10;
 let lpS = null, lpSuppress = 0;
@@ -13733,6 +14606,7 @@ function start(hotData) {
   initDownloads();
   recInit();
   startShortcut();
+  acStart();
 }
 if (window.claude?.hot?.ready) window.claude.hot.ready(start);
 else start(window.claude?.hot?.data ?? {});

@@ -329,3 +329,26 @@ Geprüft: Bestand aus dem Build vor Phase F → Update: Stand auf DE und EN iden
 
 **Tests:** `dev/test/qa_phase_g.js` – 2400 Zufallspartien gegen eine eigene Nachrechnung der Regeln, Profile (Korrektur, Revanche, Reload, korrupter Stand), Partien gegen zwei Bots mit Rückgängig und Reload, Layout mit 2/4/8 Spielern, Weg vom Setup ins Spiel.
 - Testfix: `qa/ux2.js` brach ab, wenn der zufällige Bot für das Leg länger als 60 Schritte brauchte.
+
+## Phase H – Konten (H1 Anmelden, H2 Abgleich)
+Nur in der PWA und erst sichtbar, wenn `dev/src/config.json` ausgefüllt ist. Bis dahin ändert sich für niemanden etwas und es gibt keinen Netzwerkaufruf. Einrichtung: `dev/docs/konten-setup.md`.
+
+**H1 Anmelden** (`account.js`, Texte in `i18n_acct.js`)
+- Per E-Mail und Code, ohne Passwort. Meldungen für falschen oder abgelaufenen Code, zu viele Versuche, offline und Serverpause; „Erneut senden“ nach 60 s. Lädt iOS die App neu, während man in der Mail nachsieht, geht es an derselben Stelle weiter.
+- Benutzername: eindeutig ohne Groß-/Kleinschreibung, gesperrte Namen, änderbar.
+- Sitzung nur in `oche.acct`, nie im Spielstand, Backup oder Fehlerbericht. Mehrere Tabs erneuern sie gemeinsam nur einmal.
+- Einstieg: eine Zeile in den Einstellungen, ein Link im Willkommen-Screen und ein Hinweis auf „Start“ nach fünf Spielen, der sich dauerhaft wegtippen lässt.
+
+**H2 Abgleich** (`merge3.js`, `dev/supabase/konten.sql`)
+- Ein Konto gehört zu genau einem lokalen Profil. Liegen dort schon Daten, fragt die App: verbinden (mit Sicherung vorher) oder eigenes Profil anlegen.
+- Automatisch nach Änderungen, beim Start, bei Rückkehr in die App und wieder online. Während einer Partie, auf dem Ergebnis-Screen und beim Tippen wird der Stand nie ausgetauscht.
+- Neuer Drei-Wege-Abgleich mit dem letzten gemeinsamen Stand. Damit stimmen XP, Bilanzen (`vs`, `vsg`), Versuche je Level, Statistik und Tageskarte auch, wenn zwei Geräte parallel spielen (bisher zählte nur das Gerät mit dem größeren Wert). Zurückgenommene Partien bleiben weg. Das Format des Spielstands bleibt; neu ist nur `sv` (Version des enthaltenen Konto-Stands, nur PWA).
+- Beim ersten Verbinden gibt es noch keinen gemeinsamen Stand: Nachweislich getrennt gespielte Stände werden addiert, sonst gilt je Zähler weiter der größere Wert, damit nichts doppelt zählt.
+- Abmelden (Daten behalten oder vom Gerät löschen) und Konto löschen direkt in der App.
+- Unverändert: der Cloud-Sync der Claude-Artifact-Version. Er kennt den gemeinsamen Stand nicht und nimmt bei Zählern weiter den größeren Wert.
+
+**Build:** `build.py` prüft die Konfiguration und bricht bei geheimen Schlüsseln ab. PWA-Marker wirken jetzt auch in `style.css`.
+
+**Behoben:** Spielernamen können beim Kürzen kein halbes Emoji mehr behalten.
+
+**Tests:** `dev/test/phase_h.js` (Server-Nachbau in `mock_supabase.js`) und `dev/test/sql_konten.sh` (Rechte, RLS, Sperre und Löschen gegen ein lokales PostgreSQL; ohne PostgreSQL übersprungen).

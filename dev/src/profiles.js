@@ -61,6 +61,7 @@ function avatarHtml(p, cls = '') { return `<span class="avatar pc${(p.c % 8) + 1
 async function switchProfile(id) {
   if (G || !profById(id) || id === PROF.cur) return false;
   if (pushTimer && cloudProfile()) { clearTimeout(pushTimer); pushTimer = null; try { await pushCloud(); } catch (e) { /* lokal ist gesichert */ } }
+  /*<pwa>*/await acFlush(); if (G || !profById(id)) return false;/*</pwa>*/
   PROF.cur = id; PKEY = profKey(id);
   saveProfiles();
   S = freshState(); hadLocal = false; dirty = false; memo = { key: null }; otherTab = null;
@@ -73,6 +74,7 @@ async function switchProfile(id) {
   else setSync('local');
   go(S.profile.ob ? 'home' : 'welcome');
   toast(esc(t('prof.switched', { name: profName(curProf()) })));
+  /*<pwa>*/acProfile();/*</pwa>*/
   return true;
 }
 function newProfileId() {
@@ -102,6 +104,7 @@ async function deleteProfile(id) {
   const ok = await ask({ title: t('prof.del.title', { name: profName(p) }), text: t('prof.del.text'), buttons: [{ label: t('cancel'), value: false, kind: 'primary' }, { label: t('prof.del.ok'), value: true, kind: 'danger' }] });
   if (!ok) return;
   for (const k of [profKey(id), profKey(id) + '.bak', profKey(id) + '.corrupt']) { try { localStorage.removeItem(k); } catch (e) { /* egal */ } }
+  /*<pwa>*/acForget(id);/*</pwa>*/
   PROF.list = PROF.list.filter(q => q.id !== id);
   saveProfiles();
   toast(esc(t('prof.deleted', { name: profName(p) })));
@@ -112,7 +115,7 @@ function profileSheetHtml() {
   const rows = PROF.list.map(p => {
     const on = p.id === PROF.cur;
     return `<li class="prof-row ${on ? 'on' : ''}">
-      <button class="prof-pick" data-act="prof.switch" data-arg="${p.id}" ${on ? 'aria-current="true"' : ''}>${avatarHtml(p)}<span><b>${esc(profName(p))}</b><small>${esc(on ? t('prof.active') : p.id === 'main' ? t('prof.mainSub') : t('prof.sub'))}</small></span>${on ? icon('check') : icon('chev')}</button>
+      <button class="prof-pick" data-act="prof.switch" data-arg="${p.id}" ${on ? 'aria-current="true"' : ''}>${avatarHtml(p)}<span><b>${esc(profName(p))}</b><small>${esc(/*<pwa>*/acSub(p.id, on) || (/*</pwa>*/on ? t('prof.active') : p.id === 'main' ? t('prof.mainSub') : t('prof.sub')/*<pwa>*/)/*</pwa>*/)}</small></span>${on ? icon('check') : icon('chev')}</button>
       ${p.id !== 'main' && !on ? `<button class="icon-btn sm" data-act="prof.del" data-arg="${p.id}" aria-label="${esc(t('prof.del.aria', { name: profName(p) }))}">${icon('close')}</button>` : ''}
     </li>`;
   }).join('');
@@ -124,7 +127,7 @@ function profileSheetHtml() {
       <div class="btn-row" style="margin-top:14px"><button class="btn ghost" data-act="prof.cancel">${esc(t('cancel'))}</button><button class="btn primary" data-act="prof.create">${icon('check')}${esc(t('prof.new.ok'))}</button></div>
     </div>` : (PROF.list.length < PROF_MAX ? `<button class="btn secondary small" data-act="prof.new">${icon('plus')}${esc(t('prof.new'))}</button>` : '');
   return `<span class="eyebrow">${esc(t('prof.eyebrow'))}</span><h2>${esc(t('prof.title'))}</h2>
-    <p class="muted sheet-intro">${esc(t('prof.intro'))}</p>
+    <p class="muted sheet-intro">${esc(/*<pwa>*/ACCT_ON ? acT('profIntro') : /*</pwa>*/t('prof.intro'))}</p>
     <ul class="prof-list">${rows}</ul>
     ${form}
     <div class="stack" style="margin-top:12px"><button class="btn ghost" data-act="closeSheet">${esc(t('close'))}</button></div>`;

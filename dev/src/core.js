@@ -5,7 +5,7 @@ const STORE_KEY = 'oche.v1';
 const GAME_KEY = 'oche.v1.game';
 /* Phase C: Schlüssel des aktiven Profils (C3). Hauptprofil = STORE_KEY, weitere Profile = STORE_KEY + '.p.' + id */
 let PKEY = STORE_KEY;
-const NEWS_VER = 7;                // „Was ist neu“: Version der zuletzt gezeigten Neuigkeiten (3 = Phase C, 4 = Phase D, 5 = Phase E, 6 = Phase F, 7 = Phase G)
+const NEWS_VER = 7/*<pwa>*/ + (ACCT_ON ? 1 : 0)/*</pwa>*/;   // 8 = Konto (Phase H, nur wenn eingerichtet); „Was ist neu“: Version der zuletzt gezeigten Neuigkeiten (3 = Phase C, 4 = Phase D, 5 = Phase E, 6 = Phase F, 7 = Phase G)
 const BOGEYS = [159, 162, 163, 165, 166, 168, 169];
 const IMPOSSIBLE_VISITS = [163, 166, 169, 172, 173, 175, 176, 178, 179];
 const SUM_CHIPS = [26, 40, 41, 45, 60, 81, 85, 100, 140, 180];   // 2 Reihen à 5
@@ -155,7 +155,8 @@ function freshState() {
       ob: 0, news: NEWS_VER, goal: '', lvl: '', botAvg: 0, coachTips: 0, plan: null, target: null, wk: '', lastMatch: null,
       lad: 0, ladTs: 0, ladU: null,   // Phase D: Bot-Leiter; ladTs = Zeitpunkt des letzten Aufstiegs, ladU = [Stufe, ladTs] eines zurückgenommenen Siegs
       reAt: 0 },   // Phase E: Angebot zum Überspringen zuletzt weggetippt
-    tipRef: {},    // F13: Bezugswert je Coach-Tipp {id: [ts, wert, erledigt]}
+    /*<pwa>*/sv: 0,        // Phase H2: Version des Konto-Stands, die hier schon enthalten ist (siehe account.js)
+    /*</pwa>*/tipRef: {},    // F13: Bezugswert je Coach-Tipp {id: [ts, wert, erledigt]}
     levels: {}, sessions: [], agg: {}, records: {}, tipsShown: {}, lastTrain: {},
     undone: [],    // zurückgenommene Partien [[Session-ID, Stempel des Stands mit dieser Partie]] (Zusammenführen, letzte UNDONE_KEEP)
     days: {},      // schlanke Tageskarte {Tag: [Darts, Level]} für Tage, deren Aggregate auf Monate verdichtet sind (Streak, Kalender)
@@ -174,7 +175,7 @@ const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const AGG_RE = /^\d{4}-\d{2}(-\d{2})?(\|[a-z0-9]{1,12})?$/;   // Tag (alt ohne Modus, neu Tag|Modus) oder Monat (YYYY-MM|Modus, verdichtet)
 const MODE_RE = /^[a-z0-9]{1,12}$/;
 /* Spielernamen: einzeilig, ohne Steuerzeichen, max. 20 Zeichen */
-const cleanName = v => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20) : '';
+const cleanName = v => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20).replace(/[\ud800-\udfff]/gu, '') : '';   // zuletzt: halbe Emojis vom Kürzen (kein gültiges JSON für Server)
 const cnt = v => Math.max(0, Math.round(num(v)));
 function cleanX(x) {
   if (!isObj(x)) return null;
@@ -323,6 +324,7 @@ function migrate(d) {
   out.profile.backupN = cnt(p.backupN);
   out.profile.backupSnooze = Math.max(0, num(p.backupSnooze));
   out.resetAt = Math.max(0, num(d.resetAt));
+  /*<pwa>*/out.sv = cnt(d.sv);/*</pwa>*/
   out.profile.hintInstall = Math.max(0, num(p.hintInstall));
   if (ps.bullFinish === 'normal' || ps.bullFinish === 'avoid') set.bullFinish = ps.bullFinish;
   // Phase C: fehlt ob, ist es ein bestehender Stand → kein Onboarding, aber einmal „Was ist neu“
@@ -454,11 +456,22 @@ function setStoreState(st) {
 function commit() {
   S.updatedAt = Date.now();
   dirty = true;
-  if (otherTab) { S = mergeStates(S, otherTab); otherTab = null; applyLang(); }
+  takeOtherTab();
   compact();
   saveLocal();
   schedulePush();
+  /*<pwa>*/acTouch();/*</pwa>*/
 }
+/* Stand aus einem anderen Tab einmischen */
+function takeOtherTab() {
+  if (!otherTab) return;
+  /*<pwa>*/const sv = Math.max(S.sv || 0, otherTab.sv || 0);/*</pwa>*/
+  S = mergeStates(S, otherTab); otherTab = null;
+  /*<pwa>*/S.sv = sv;/*</pwa>*/
+  applyLang();
+}
+/* Stand ersetzt (Import, Rückgängig, Zurücksetzen, Korrektur): Er setzt auf dem zuletzt abgeglichenen Konto-Stand auf */
+function keepSv(st, from) { /*<pwa>*/st.sv = from.sv || 0;/*</pwa>*/ return st; }
 /* Cloud-Sync nur für das Hauptprofil (C3) */
 const cloudProfile = () => PKEY === STORE_KEY;
 function schedulePush() {
@@ -479,6 +492,7 @@ function setSync(st) {
   $$('[data-sync]').forEach(el => { el.outerHTML = syncBadge(); });
 }
 function syncBadge() {
+  /*<pwa>*/{ const a = acBadge(); if (a) return a; }/*</pwa>*/
   const m = { synced: ['ok', t('sync.ok')], pending: ['pending', t('sync.pending')], local: ['', t('sync.local')], error: ['', t('sync.error')] }[cloud.state] || ['', t('sync.local')];
   return `<span class="sync ${m[0]}" data-sync><i></i>${m[1]}</span>`;
 }
