@@ -147,7 +147,7 @@ function newsHtml(prev) {
   // Phase G immer; F, E, D und C nur für alle, die sie noch nicht gesehen haben (news < 6, < 5, < 4 bzw. < 3)
   const g = /*<pwa>*/ACCT_ON && (prev || 0) >= 7 ? '' : /*</pwa>*/it('users', 'vs');
   let h = '';
-  /*<pwa>*/if (ACCT_ON) h = it('cloud', 'acct');/*</pwa>*/
+  /*<pwa>*/if (ACCT_ON) h = it('refresh', 'acct');/*</pwa>*/
   const f = (prev || 0) < 6 ? it('info', 'lang') : '';
   const e = (prev || 0) < 5 ? it('scale', 'calib') + it('target', 'comp') + it('crown', 'master') : '';
   const d = (prev || 0) < 4 ? it('grid', 'modes') + it('swap', 'train') + it('ladder', 'lad') : '';

@@ -335,6 +335,7 @@ const jwt = role => 'eyJhbGciOiJIUzI1NiJ9.' + Buffer.from(JSON.stringify({ role 
     await cl(w, 'ac.open'); await w.fill('#acMail', 'duo@example.com'); await cl(w, 'ac.send'); await toStep(w, 'code'); await w.fill('#acCode', M.codes['duo@example.com'].c); await cl(w, 'ac.verify'); await synced(w); await wait(w, 200);
     ok('Willkommen: nach dem Anmelden ist alles da, Onboarding entfällt', await w.evaluate(() => T.getRoute()) === 'home' && await games(w) > 100 && !w.errs.length); await w.context().close();
     const nw = await dev({ url: URL1I }); await seed(nw); await nw.evaluate(() => { T.getS().profile.news = 7; T.getS().profile.wk = ''; T.commit(); }); await nw.reload(); await wait(nw, 500); ok('„Was ist neu“: Konto, nur das Neue', await nw.locator('.news-list li').count() === 1 && (await nw.locator('.news-list').innerText()).includes('Konto')); 
+    ok('„Was ist neu“: Symbol vorhanden', await nw.evaluate(() => { const u = document.querySelector('.news-list use'); return !!u && !!document.querySelector(u.getAttribute('href')); })); await nw.screenshot({ path: SHOT + 'neu.png' });
     await nw.evaluate(() => { T.closeLayer(); T.ACT.about(); }); await wait(nw, 100); ok('Datenschutztext passt zum Konto', (await nw.locator('.sheet').innerText()).includes('Supabase')); await nw.context().close();
   }
 
