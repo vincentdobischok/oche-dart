@@ -1832,7 +1832,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 .ac-me .sync{ text-align:right; }
 .ac-hint b{ color:var(--chalk); }
 .ac-hint .btn-row{ margin-top:var(--s2); }
-.ac-row .btn{ flex:none; width:auto; }
+.ac-row .btn{ flex:none; width:auto; padding:0 16px; }
 .ac-sheet .stack .ac-small{ margin:-4px 0 4px; }
 .ac-welcome{ display:flex; justify-content:center; }
 /*</pwa>*/
@@ -1906,7 +1906,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 <script>
 {
 'use strict';
-const APP_BUILD = '9e7930fc1e';
+const APP_BUILD = 'c650487cc4';
 const ACCT_CFG = {"url": "", "key": ""}, ACCT_ON = !!(ACCT_CFG.url && ACCT_CFG.key);
 /* ===== Daten: 300 Level (aus levels.json) ===== */
 const LEVELS = [
@@ -5327,7 +5327,7 @@ function freshState() {
       ob: 0, news: NEWS_VER, goal: '', lvl: '', botAvg: 0, coachTips: 0, plan: null, target: null, wk: '', lastMatch: null,
       lad: 0, ladTs: 0, ladU: null,   // Phase D: Bot-Leiter; ladTs = Zeitpunkt des letzten Aufstiegs, ladU = [Stufe, ladTs] eines zurückgenommenen Siegs
       reAt: 0 },   // Phase E: Angebot zum Überspringen zuletzt weggetippt
-    sv: 0,        // Phase H2: Version des Konto-Stands, die hier schon enthalten ist (siehe account.js)
+    ...(typeof ACCT_ON !== 'undefined' && ACCT_ON ? { sv: 0 } : {}),   // Phase H2: Version des Konto-Stands, die hier schon enthalten ist (siehe account.js)
     tipRef: {},    // F13: Bezugswert je Coach-Tipp {id: [ts, wert, erledigt]}
     levels: {}, sessions: [], agg: {}, records: {}, tipsShown: {}, lastTrain: {},
     undone: [],    // zurückgenommene Partien [[Session-ID, Stempel des Stands mit dieser Partie]] (Zusammenführen, letzte UNDONE_KEEP)
@@ -5496,7 +5496,7 @@ function migrate(d) {
   out.profile.backupN = cnt(p.backupN);
   out.profile.backupSnooze = Math.max(0, num(p.backupSnooze));
   out.resetAt = Math.max(0, num(d.resetAt));
-  out.sv = cnt(d.sv);
+  if ('sv' in out) out.sv = cnt(d.sv);
   out.profile.hintInstall = Math.max(0, num(p.hintInstall));
   if (ps.bullFinish === 'normal' || ps.bullFinish === 'avoid') set.bullFinish = ps.bullFinish;
   // Phase C: fehlt ob, ist es ein bestehender Stand → kein Onboarding, aber einmal „Was ist neu“
@@ -5609,6 +5609,7 @@ function saveLocal() {
   if (!hadLocal && !dirty && cloud.state === 'pending') return;
   try { writeState(); hadLocal = true; if (storeState === 'broken') setStoreState('ok'); }
   catch (e) {
+    while (acFree()) { try { writeState(); hadLocal = true; if (storeState === 'broken') setStoreState('ok'); return; } catch (e1) { /* noch mehr freigeben */ } }
     // Speicher voll o. ä.: einmal kräftig verdichten und erneut versuchen, sonst sichtbar warnen
     // (auf einer Kopie: klappt auch das nicht, bleiben alle Rohsessions im Speicher erhalten)
     try {
@@ -5639,11 +5640,13 @@ function takeOtherTab() {
   if (!otherTab) return;
   const sv = Math.max(S.sv || 0, otherTab.sv || 0);
   S = mergeStates(S, otherTab); otherTab = null;
-  S.sv = sv;
+  if (ACCT_ON) S.sv = sv;
   applyLang();
 }
 /* Stand ersetzt (Import, Rückgängig, Zurücksetzen, Korrektur): Er setzt auf dem zuletzt abgeglichenen Konto-Stand auf */
-function keepSv(st, from) { st.sv = from.sv || 0; return st; }
+function keepSv(st, from) { if (ACCT_ON) st.sv = from.sv || 0; return st; }
+/* Zeitpunkt für Reset/Import; mit Konto immer später als der vorige, auch wenn die Uhr eines Geräts falsch geht */
+const resetNow = prev => Math.max(Date.now(), ACCT_ON ? (prev || 0) + 1 : 0);
 /* Cloud-Sync nur für das Hauptprofil (C3) */
 const cloudProfile = () => PKEY === STORE_KEY;
 function schedulePush() {
@@ -7769,13 +7772,15 @@ const PROF_SPECIAL = ['xp', 'settings', 'lad', 'ladTs', 'ladU', 'ob', 'news', 'c
 /* L = lokal, R = Server, A = letzter gemeinsamer Stand. Alle drei bleiben unverändert. */
 function merge3(L0, R0, A0) {
   const L = copyState(L0), R = copyState(R0), A = copyState(A0);
-  // Seit A auf einer Seite zurückgesetzt/importiert: dieser Stand gilt allein
-  const rl = L.resetAt > A.resetAt, rr = R.resetAt > A.resetAt;
-  if (rl || rr) return rl && (!rr || L.resetAt >= R.resetAt) ? L : R;
+  // Seit A auf beiden Seiten zurückgesetzt/importiert: der spätere Stand gilt allein. Nur auf einer Seite: Dieser Stand gilt, dazu kommt,
+  // was die andere Seite seit A neu gespielt hat (rst = Seite, die zurückgesetzt hat; was dort seit A fehlt, ist gelöscht).
+  const rl = L.resetAt > A.resetAt, rr = R.resetAt > A.resetAt, resetAt = Math.max(L.resetAt, R.resetAt), rst = rl ? 0 : rr ? 1 : -1;
+  if (rl && rr) return L.resetAt >= R.resetAt ? L : R;
   // Nur eine Seite hat etwas geändert: unverändert übernehmen (sonst schrieben zwei Geräte abwechselnd nur neu sortierte Listen)
   const bare = x => canon({ ...x, sv: 0, updatedAt: 0 }), ca = bare(A);
   if (bare(L) === ca) return R;
   if (bare(R) === ca) return L;
+  L.resetAt = R.resetAt = 0;                // mergeStates() soll keine Seite verwerfen
   const o = mergeStates(L, R);
   // Profil und Einstellungen: nur einseitig geändert → diese Seite; sonst die Entscheidung von mergeStates
   const pick = (dst, l, r, a, keys) => { for (const k of keys) { if (eqv(l[k], a[k])) dst[k] = cloneJ(r[k]); else if (eqv(r[k], a[k])) dst[k] = cloneJ(l[k]); } };
@@ -7799,12 +7804,12 @@ function merge3(L0, R0, A0) {
   o.agg = map3(L.agg, R.agg, A.agg, sum3);
   o.days = map3(L.days, R.days, A.days, sum3);
   const raw = [L, R, A].map(s => new Map(s.sessions.map(x => [x.id, x]))), sq = [L, R, A].map(s => new Set(s.sq)), un = [L, R].map(s => new Set(s.undone.map(u => u[0])));
-  const all = new Map([...raw[2], ...raw[1], ...raw[0]]), keep = [];
+  const all = new Map([...raw[2], ...raw[1], ...raw[0]]), keep = [], isDel = id => rst >= 0 && (raw[2].has(id) || sq[2].has(id)) && !raw[rst].has(id) && !sq[rst].has(id);   // isDel: durch Zurücksetzen/Import gelöscht
   const cut = addDays(dayKey(), -ROLL_DAYS);
   for (const [id, s] of all) {
-    const gone = un[0].has(id) || un[1].has(id), inA = raw[2].has(id) || sq[2].has(id);
+    const inA = raw[2].has(id) || sq[2].has(id), del = isDel(id), gone = un[0].has(id) || un[1].has(id) || del;
     const a = !raw[2].has(id) && sq[2].has(id) ? 1 : 0;
-    const [l, r] = [0, 1].map(i => raw[i].has(id) ? 0 : un[i].has(id) ? 0 : inA || sq[i].has(id) ? 1 : 0);
+    const [l, r] = [0, 1].map(i => raw[i].has(id) ? 0 : un[i].has(id) || (del && i === rst) ? 0 : inA || sq[i].has(id) ? 1 : 0);
     const m = l + r - a, stay = !gone && m <= 0 && (raw[0].has(id) || raw[1].has(id));
     if (stay) keep.push(cloneJ(s));
     let d = (gone || stay ? 0 : 1) - m;
@@ -7820,10 +7825,10 @@ function merge3(L0, R0, A0) {
   for (const k in o.agg) { const e = o.agg[k]; if (!((e.x && e.x.n) > 0) && !(e.d > 0)) delete o.agg[k]; }
   o.sessions = keep.sort((x, y) => x.ts - y.ts);
   const kept = new Set(keep.map(s => s.id));
-  o.sq = Array.from(new Set([...R.sq, ...L.sq, ...Array.from(all.keys())])).filter(id => !kept.has(id) && !un[0].has(id) && !un[1].has(id)).slice(-SQ_KEEP);
+  o.sq = Array.from(new Set([...R.sq, ...L.sq, ...Array.from(all.keys())])).filter(id => !kept.has(id) && !isDel(id) && !un[0].has(id) && !un[1].has(id)).slice(-SQ_KEEP);
   const U = [...L.undone, ...R.undone];
   o.undone = U.filter((u, i) => U.findIndex(w => w[0] === u[0] && w[1] === u[1]) === i).sort((x, y) => x[1] - y[1]).slice(-UNDONE_KEEP);
-  o.resetAt = Math.max(L.resetAt, R.resetAt);
+  o.resetAt = resetAt;
   o.updatedAt = Math.max(L.updatedAt, R.updatedAt);
   return copyState(o);   // begrenzt, bereinigt und verdichtet
 }
@@ -7878,7 +7883,7 @@ Object.assign(I18N.de, {
   'ac.del.h': 'Konto löschen?', 'ac.del.p': 'E-Mail-Adresse, Benutzername und der Spielstand im Konto werden endgültig gelöscht. Die Daten auf diesem Gerät bleiben. Exportiere sie vorher, wenn du sichergehen willst.', 'ac.del.go': 'Endgültig löschen', 'ac.del.done': 'Konto gelöscht. Deine Daten auf diesem Gerät bleiben.',
   'ac.st.ok': 'Synchronisiert', 'ac.st.pending': 'Wird synchronisiert …', 'ac.st.off': 'Offline – wird später synchronisiert', 'ac.st.err': 'Server nicht erreichbar – neuer Versuch folgt', 'ac.st.lost': 'Bitte neu anmelden', 'ac.st.big': 'Spielstand zu groß zum Abgleichen', 'ac.st.upd': 'Bitte Oche aktualisieren, dann geht der Abgleich weiter',
   'ac.lost': 'Dein Konto ist abgemeldet. Deine Daten sind auf dem Gerät gespeichert.', 'ac.reset': 'Auf einem anderen Gerät zurückgesetzt oder importiert – Stand übernommen',
-  'ac.e.mail': 'Diese E-Mail-Adresse sieht nicht richtig aus.', 'ac.e.codefmt': 'Der Code besteht nur aus Ziffern.', 'ac.e.code': 'Der Code ist falsch oder abgelaufen. Prüfe ihn oder lass dir einen neuen senden.', 'ac.e.rate': 'Zu viele Versuche. Warte kurz und probier es dann noch einmal.', 'ac.e.off': 'Du bist offline. Zum Anmelden brauchst du Internet.', 'ac.e.net': 'Der Server ist gerade nicht erreichbar. Versuch es später noch einmal, spielen kannst du trotzdem.',
+  'ac.e.mail': 'Diese E-Mail-Adresse sieht nicht richtig aus.', 'ac.e.codefmt': 'Der Code besteht nur aus Ziffern (6 bis 10). Gib ihn vollständig ein.', 'ac.e.send': 'Die E-Mail konnte nicht verschickt werden. Versuch es später noch einmal.', 'ac.e.code': 'Der Code ist falsch oder abgelaufen. Prüfe ihn oder lass dir einen neuen senden.', 'ac.e.rate': 'Zu viele Versuche. Warte kurz und probier es dann noch einmal.', 'ac.e.off': 'Du bist offline. Zum Anmelden brauchst du Internet.', 'ac.e.net': 'Der Server ist gerade nicht erreichbar. Versuch es später noch einmal, spielen kannst du trotzdem.',
   'ac.e.notauth': 'An diese Adresse kann noch kein Code gesendet werden.', 'ac.e.closed': 'Neue Konten sind gerade nicht möglich.', 'ac.e.unknown': 'Das hat nicht geklappt. Versuch es bitte noch einmal.', 'ac.e.lost': 'Die Anmeldung ist abgelaufen. Bitte melde dich neu an.', 'ac.e.taken': 'Der Name ist schon vergeben.', 'ac.e.reserved': 'Dieser Name ist nicht erlaubt.', 'ac.e.invalid': 'Bitte 3–20 Zeichen: Buchstaben A–Z, Ziffern und _ . -', 'ac.e.store': 'Der Speicher auf diesem Gerät ist voll. Die Sicherung konnte nicht angelegt werden, es wurde nichts verändert.',
   'ac.privacy': 'Oche hat kein Tracking und keine Werbung. Ohne Konto bleiben alle Trainingsdaten auf diesem Gerät. Mit Konto speichert Oche deine E-Mail-Adresse, deinen Benutzernamen und deinen Spielstand bei Supabase, damit er auf allen Geräten gleich ist. Du kannst das Konto jederzeit in der App löschen. Nur wenn du die Spracheingabe antippst, verarbeitet der Sprachdienst deines Browsers (z. B. Apple oder Google) die Aufnahme. Der Hoster (GitHub Pages) verarbeitet beim Laden deine IP-Adresse.'
 });
@@ -7903,7 +7908,7 @@ Object.assign(I18N.en, {
   'ac.del.h': 'Delete account?', 'ac.del.p': 'Your email address, username and the progress in your account are deleted for good. The data on this device stays. Export it first if you want to be safe.', 'ac.del.go': 'Delete for good', 'ac.del.done': 'Account deleted. Your data on this device stays.',
   'ac.st.ok': 'Synced', 'ac.st.pending': 'Syncing …', 'ac.st.off': 'Offline – will sync later', 'ac.st.err': 'Server not reachable – will try again', 'ac.st.lost': 'Please sign in again', 'ac.st.big': 'Progress is too large to sync', 'ac.st.upd': 'Please update Oche to continue syncing',
   'ac.lost': 'Your account was signed out. Your data is saved on this device.', 'ac.reset': 'Reset or imported on another device – progress updated',
-  'ac.e.mail': 'This email address does not look right.', 'ac.e.codefmt': 'The code only contains digits.', 'ac.e.code': 'The code is wrong or has expired. Check it or request a new one.', 'ac.e.rate': 'Too many attempts. Wait a moment and try again.', 'ac.e.off': 'You are offline. You need internet to sign in.', 'ac.e.net': 'The server cannot be reached right now. Try again later, you can still play.',
+  'ac.e.mail': 'This email address does not look right.', 'ac.e.codefmt': 'The code is 6 to 10 digits long. Please enter all of it.', 'ac.e.send': 'The email could not be sent. Please try again later.', 'ac.e.code': 'The code is wrong or has expired. Check it or request a new one.', 'ac.e.rate': 'Too many attempts. Wait a moment and try again.', 'ac.e.off': 'You are offline. You need internet to sign in.', 'ac.e.net': 'The server cannot be reached right now. Try again later, you can still play.',
   'ac.e.notauth': 'No code can be sent to this address yet.', 'ac.e.closed': 'New accounts are not possible right now.', 'ac.e.unknown': 'That did not work. Please try again.', 'ac.e.lost': 'Your sign-in has expired. Please sign in again.', 'ac.e.taken': 'This name is already taken.', 'ac.e.reserved': 'This name is not allowed.', 'ac.e.invalid': 'Please use 3–20 characters: letters A–Z, digits and _ . -', 'ac.e.store': 'The storage on this device is full. The backup could not be made, nothing was changed.',
   'ac.privacy': 'Oche has no tracking and no ads. Without an account all training data stays on this device. With an account Oche stores your email address, your username and your progress with Supabase, so it is the same on all your devices. You can delete the account in the app at any time. Only if you tap voice input does your browser’s speech service (e.g. Apple or Google) process the recording. The host (GitHub Pages) processes your IP address when the app loads.'
 });
@@ -7930,11 +7935,11 @@ const AC_KEY = 'oche.acct', AC_BASE = 'oche.acct.b.';
 const AC_UID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, AC_DEV = /^[a-z0-9]{6,16}$/;
 const AC_NAME = /^(?=.*[A-Za-z0-9])[A-Za-z0-9_.-]{3,20}$/;
 const AC_WAIT = 60, AC_MAX_UP = 900 * 1024, AC_MAX_DOWN = 4e6;    // Sekunden bis „erneut senden“; Bytes (die Datenbank erlaubt 1,5 MB)
-const AC_LOST = ['refresh_token_not_found', 'refresh_token_already_used', 'session_not_found', 'session_expired', 'user_not_found', 'user_banned', 'invalid_grant'];
+const AC_LOST = ['refresh_token_not_found', 'refresh_token_already_used', 'session_not_found', 'session_expired', 'user_not_found', 'user_banned', 'invalid_grant', 'validation_failed', 'invalid_request'];
 const AC_TKEY = 'ac.';
 const acT = (k, v) => t(AC_TKEY + k, v);
 const AC = { mem: null, step: 'mail', mail: '', code: '', name: '', msg: '', note: '', busy: false, edit: false, warn: false, back: '',
-  st: 'pending', run: null, again: 0, want: false, timer: null, tick: null, fail: 0, seen: 0, told: false };
+  st: 'pending', run: null, again: 0, want: false, timer: null, tick: null, fail: 0, seen: 0, told: false, bm: {} };
 
 /* ---------- Gerätespeicher ---------- */
 const acSess = s => isObj(s) && typeof s.a === 'string' && typeof s.r === 'string' && s.a && s.r && s.a.length < 9000 && s.r.length < 3000 ? { a: s.a, r: s.r, x: num(s.x) } : null;
@@ -7960,9 +7965,9 @@ function acLoad() {
   return o;
 }
 /* Lesen, ändern, schreiben in einem Zug. Klappt das Schreiben nicht, gilt der Stand bis zum Neuladen im Speicher (sonst ginge ein neuer Token verloren). */
-function acUpd(fn) {
-  const d = acLoad(); fn(d);
-  try { localStorage.setItem(AC_KEY, JSON.stringify(d)); AC.mem = null; } catch (e) { AC.mem = d; }
+function acUpd(fn, d0) {
+  const d = d0 || acLoad(); if (!d0) fn(d);
+  try { localStorage.setItem(AC_KEY, JSON.stringify(d)); AC.mem = null; } catch (e) { if (acFree()) return acUpd(fn, d); AC.mem = d; }
   return d;
 }
 const acLink = (id = PROF.cur) => ACCT_ON ? own(acLoad().links, id) || null : null;
@@ -7970,13 +7975,26 @@ const acOn = () => { const l = acLink(); return !!(l && l.s); };
 function acBases(id) {
   let d = null;
   try { d = JSON.parse(localStorage.getItem(AC_BASE + id) || 'null'); } catch (e) { d = null; }
+  if (!d && own(AC.bm, id)) return AC.bm[id];
   const good = x => isObj(x) && isObj(x.s) && typeof x.u === 'string';
   return { b: isObj(d) && Array.isArray(d.b) ? d.b.filter(good) : [], p: isObj(d) && good(d.p) ? d.p : null };
 }
-/* Ohne Platz für die Basis geht es weiter, dann führt der nächste Abgleich vorsichtig zusammen (größerer Wert statt Summe) */
+/* Ohne Platz für die Basis bleibt sie im Speicher der App; nach einem Neuladen führt der Abgleich dann vorsichtig zusammen (größerer Wert statt Summe) */
 function acSetBases(id, b, p) {
-  try { localStorage.setItem(AC_BASE + id, JSON.stringify({ b, p })); return true; }
-  catch (e) { try { localStorage.removeItem(AC_BASE + id); } catch (e2) { /* egal */ } return false; }
+  try { localStorage.setItem(AC_BASE + id, JSON.stringify({ b, p })); delete AC.bm[id]; }
+  catch (e) { acDropBases(id); AC.bm[id] = { b, p }; }
+}
+function acDropBases(id) { delete AC.bm[id]; try { localStorage.removeItem(AC_BASE + id); } catch (e) { /* egal */ } }
+/* Speicher voll: Entbehrliches des Kontos löschen, bevor der Spielstand selbst verdichtet wird. Je Aufruf ein Eintrag:
+   erst Sicherungen von vor dem Verbinden (nur nach geglücktem Abgleich), dann Basis-Stände (bleiben im Speicher der App). */
+function acFree() {
+  if (!ACCT_ON) return false;
+  try {
+    const L = acLoad().links, ids = Object.keys(L).sort((a, b) => (a === PROF.cur) - (b === PROF.cur));
+    for (const id of ids) { const k = profKey(id) + '.prelink'; if (!L[id].f && localStorage.getItem(k) != null) { localStorage.removeItem(k); return true; } }
+    for (const id of ids) if (localStorage.getItem(AC_BASE + id) != null) { const B = acBases(id); localStorage.removeItem(AC_BASE + id); AC.bm[id] = B; return true; }
+  } catch (e) { /* Speicher nicht nutzbar */ }
+  return false;
 }
 const acPreKey = () => PKEY + '.prelink';
 /* Verknüpfung eines Profils auf diesem Gerät vergessen */
@@ -7985,7 +8003,8 @@ function acForget(id) {
   const l = acLink(id);
   if (l && l.s) acHttp('POST', '/auth/v1/logout?scope=local', { tok: l.s.a, ms: 5000 });
   acUpd(d => { delete d.links[id]; });
-  for (const k of [AC_BASE + id, profKey(id) + '.prelink']) { try { localStorage.removeItem(k); } catch (e) { /* egal */ } }
+  acDropBases(id);
+  try { localStorage.removeItem(profKey(id) + '.prelink'); } catch (e) { /* egal */ }
 }
 
 /* ---------- Netz ---------- */
@@ -8050,8 +8069,10 @@ function acMkSess(j) {
 /* Data API mit Anmeldung; abgelehnter Token → einmal erneuern */
 async function acRest(w, method, path, body) {
   let bad = null, r = null;
+  const who = () => (acWho(acLoad(), w) || {}).u, u = who();
   for (let i = 0; i < 2; i++) {
     const k = await acToken(w, bad);
+    if (who() !== u) return { st: 0, j: null, err: 'lost' };     // inzwischen anderes Konto: diese Anfrage nie mit dessen Anmeldung senden
     if (k.err) return { st: 0, j: null, err: k.err };
     r = await acHttp(method, '/rest/v1/' + path, { body, tok: k.tok, ms: 25000 });
     if (r.st !== 401) return r;
@@ -8135,9 +8156,12 @@ async function acSyncRun(o) {
   const alive = () => { const l = acLink(); return PROF.cur === id && PKEY === key && !!l && l.d === L.d && l.u === L.u; };
   // Neues vom Server kann gerade nicht eingesetzt werden: im Spiel bis zum Verlassen warten (Ereignis oche:route), sonst gleich noch einmal
   const later = () => { AC.want = true; acStatus('pending'); if (route !== 'game' && route !== 'result') acPlan(5000, { pull: true }); };
-  let pull = !!o.pull, must = false, skipped = false;
+  let pull = !!o.pull, must = false, skipped = false, done = false;
   for (let i = 0; i < 8; i++) {
-    if (otherTab) { later(); return; }                 // erst den Stand des anderen Tabs einmischen (macht das nächste commit)
+    if (otherTab) {                                    // erst den Stand des anderen Tabs einmischen (im Spiel macht das finishGame)
+      if (G || route === 'game' || route === 'result') { later(); return; }
+      commit(); if (acCanApply()) render();
+    }
     const B = acBases(id), slot = B.b.find(x => x.v === S.sv && x.u === L.u) || null;
     if ((pull || !slot || B.p) && !acCanApply()) {
       if (!slot || B.p || must) { later(); return; }
@@ -8157,8 +8181,8 @@ async function acSyncRun(o) {
       }
       if (B.p) acSetBases(id, B.b, null);              // der offene Schreibvorgang ist nie angekommen
     }
-    if (slot && slot.s.updatedAt === S.updatedAt) break;
-    if (!S.profile.ob) break;                          // Onboarding offen: noch nichts zu sichern
+    if (slot && slot.s.updatedAt === S.updatedAt) { done = true; break; }
+    if (!S.profile.ob) { done = true; break; }                          // Onboarding offen: noch nichts zu sichern
     acStatus('pending');
     const P = acPayload();
     if (!P) { acStatus('big'); return; }
@@ -8183,24 +8207,36 @@ async function acSyncRun(o) {
     pull = must = true;
   }
   if (!alive()) return;
+  if (!done) { acFailed({ err: 'net' }); return; }     // andere Geräte schreiben ständig dazwischen: später weiter
   AC.want = skipped; AC.told = false;
   acStatus('ok');
 }
+/* Was seit dem Stand A dazukam (S − A), auf den Stand U übertragen */
+function acSince(U, now, A) { const z = x => { const c = copyState(x); c.resetAt = 0; return c; }; return merge3(z(U), z(now), z(A)); }
+const acGames = st => st.sessions.length + Object.values(st.agg).reduce((n, g) => n + ((g.x && g.x.n) || 0), 0);
+/* x ist leer, obwohl der gemeinsame Stand a Daten hatte und niemand zurückgesetzt oder die letzte Partie zurückgenommen hat: Speicher weg oder defekt, keine Löschung */
+const acGone = (x, a) => !acHasData(x) && acHasData(a) && x.resetAt <= a.resetAt && !x.undone.some(u => !a.undone.some(w => w[0] === u[0]));
 /* Konto-Stand übernehmen bzw. mit dem lokalen zusammenführen */
 function acApply(id, L, row, B) {
   const ver = cnt(row.version), doc = isObj(row.data) ? row.data : {};
   if (num(doc.v) > 1) return 'newer';
-  const R = migrate(isObj(doc.s) ? doc.s : null), vv = acVv(doc.vv), acc = own(vv, L.d) ? vv[L.d][0] : 0;
+  let good = isObj(doc.s) && isObj(doc.s.profile) && isObj(doc.s.levels) && Array.isArray(doc.s.sessions);
+  const R = migrate(good ? doc.s : null), vv = acVv(doc.vv), acc = own(vv, L.d) ? vv[L.d][0] : 0;
   R.sv = 0; compact(R);
   const slot = B.b.find(x => x.v === S.sv && x.u === L.u), l = acLink(id), first = !!(l && l.f);
   const A = slot && slot.q === acc ? slot.s : B.p && B.p.u === L.u && B.p.q === acc ? B.p.s : null;
+  if (A && acGone(R, migrate(A))) good = false;
   let N, reset = false;
-  if (!isObj(doc.s)) N = copyState(S);                                   // unlesbar: eigenen Stand behalten und neu schreiben
+  if (!good) N = copyState(S);                                   // unlesbar: eigenen Stand behalten und neu schreiben
   else if (first && !acHasData()) {
     N = copyState(R);
     if (S.profile.settings.langTs > N.profile.settings.langTs) keepLang(N, S);   // im Onboarding schon gewählt
     if (!N.profile.name) N.profile.name = S.profile.name;
-  } else if (A) { const a = migrate(A); reset = R.resetAt > a.resetAt && R.resetAt > S.resetAt; N = merge3(S, R, a); }
+  } else if (A && !acGone(S, migrate(A))) {
+    const a = migrate(A);
+    N = merge3(S, R, a);
+    reset = (R.resetAt > a.resetAt && R.resetAt > S.resetAt) || acGames(N) < acGames(S) - R.undone.length;   // deutlich weniger als vorher: immer mit Sicherung und „Rückgängig“
+  }
   else N = first ? mergeFirst(S, R) : mergeStates(S, R);
   const cmp = x => canon({ ...x, sv: 0, updatedAt: 0 });
   N.updatedAt = cmp(N) === cmp(R) ? R.updatedAt : Math.max(Date.now(), R.updatedAt + 1);
@@ -8278,7 +8314,7 @@ function acHtml() {
   switch (AC.step) {
     case 'mail': return `${head('mail.h')}${p('mail.p')}${acField('acMail', acT('mail.l'), AC.mail, `type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" enterkeyhint="send" placeholder="${esc(acT('mail.ph'))}"`)}
       ${msg}<div class="stack">${acBtn('primary', 'ac.send', acT('mail.go'))}${back || close}</div><p class="faint ac-small">${esc(acT('mail.note'))}</p>`;
-    case 'code': { const n = acLeft(); return `${head('code.h')}${p('code.p', { mail: (acLoad().pl || {}).e || AC.mail })}${acField('acCode', acT('code.l'), AC.code, 'type="text" class="ac-code num" inputmode="numeric" autocomplete="one-time-code" maxlength="12" enterkeyhint="go"')}
+    case 'code': { const n = acLeft(); return `${head('code.h')}${p('code.p', { mail: (acLoad().pl || {}).e || AC.mail })}${acField('acCode', acT('code.l'), AC.code, 'type="text" class="ac-code num" inputmode="numeric" autocomplete="one-time-code" maxlength="24" enterkeyhint="go"')}
       ${msg}<div class="stack">${acBtn('primary', 'ac.verify', acT('code.go'))}<button class="btn secondary" id="acAgain" data-act="ac.again" ${n || AC.busy ? 'disabled' : ''}>${esc(acAgainTxt(n))}</button>${acBtn('ghost', 'ac.othermail', acT('code.mail'))}${back}</div>`; }
     case 'name': return `${head('name.h')}${p('name.p')}${acField('acName', acT('name.l'), AC.name, 'type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" enterkeyhint="done"')}
       <p class="faint ac-small">${esc(acT('name.rule'))}</p>${msg}<div class="stack">${acBtn('primary', 'ac.setname', acT('name.go'))}${cancel}</div>`;
@@ -8357,14 +8393,14 @@ async function acSend(again) {
   const r = await acHttp('POST', '/auth/v1/otp', { body: { email: m, create_user: true } });
   if (r.ok) { acUpd(d => { d.pl = { e: m, t: Date.now() }; }); AC.code = ''; acShow('code', { note: again ? 'code.sent' : '' }); if ($('#acCode')) $('#acCode').value = ''; return; }
   if (again && r.st === 429) acUpd(d => { if (d.pl) d.pl.t = Date.now(); });
-  acShow(AC.step, { msg: acErr(r) });
+  acShow(AC.step, { msg: r.st >= 500 && ['unexpected_failure', 'request_timeout'].includes(acCode(r)) ? 'e.send' : acErr(r) });   // meist: E-Mail-Versand (SMTP) falsch eingestellt
 }
 async function acVerify() {
   acReadInputs();
   const pl = acLoad().pl, code = AC.code.replace(/[\s-]/g, '');
   if (AC.busy) return;
   if (!pl) { acShow('mail'); return; }
-  if (!/^\d{4,12}$/.test(code)) { acShow('code', { msg: 'e.codefmt' }); return; }
+  if (!/^\d{6,10}$/.test(code)) { acShow('code', { msg: 'e.codefmt' }); return; }
   acShow('code', { busy: true });
   const r = await acHttp('POST', '/auth/v1/verify', { body: { type: 'email', email: pl.e, token: code } });
   const s = r.ok ? acMkSess(r.j) : null, id = r.ok && isObj(r.j) && isObj(r.j.user) ? acId({ u: r.j.user.id, e: pl.e }) : null;
@@ -8417,7 +8453,7 @@ function acAttach(id) {
   const again = old && old.u === me.u;
   if (!again) {
     if (old && old.s) acHttp('POST', '/auth/v1/logout?scope=local', { tok: old.s.a, ms: 5000 });
-    try { localStorage.removeItem(AC_BASE + id); } catch (e) { /* egal */ }
+    acDropBases(id);
     if (id === PROF.cur && S.sv) { S.sv = 0; saveLocal(); }
   }
   acUpd(d => {
@@ -8505,7 +8541,7 @@ async function acDelete() {
   if (r.err === 'lost') { acShow('mail', { msg: 'e.lost' }); return; }
   if (!r.ok || !isObj(r.j) || !r.j.ok) { acShow('del', { msg: acErr(r) }); return; }
   acUpd(d => { delete d.links[id]; });
-  try { localStorage.removeItem(AC_BASE + id); } catch (e) { /* egal */ }
+  acDropBases(id);
   if (PROF.cur === id) { S.sv = 0; if (!otherTab) saveLocal(); }
   AC.mail = '';
   closeLayer(); render(); toast(esc(acT('del.done')), null, 5000);
@@ -8522,7 +8558,7 @@ const AC_ACT = {
   'ac.nohint': () => { acUpd(d => { d.hint = Date.now(); }); render(); },
   'ac.send': () => acSend(false),
   'ac.again': () => acSend(true),
-  'ac.othermail': () => { acUpd(d => { d.pl = null; }); acShow('mail'); },
+  'ac.othermail': () => acShow('mail'),   // offene Anmeldung bleibt: Wer dieselbe Adresse noch einmal eingibt, kommt zum schon verschickten Code zurück
   'ac.other': () => { AC.mail = ''; acShow('mail'); },   // z. B. ein Freund auf diesem Gerät: bekommt sein eigenes Profil
   'ac.back': () => { acUpd(d => { d.pl = null; }); acShow('me'); },
   'ac.verify': () => acVerify(),
@@ -9274,7 +9310,10 @@ function gameSnap() {
   if (PROF.cur !== 'main') o.pid = PROF.cur;
   return JSON.parse(JSON.stringify(o));
 }
-function saveGame() { try { localStorage.setItem(GAME_KEY, JSON.stringify(gameSnap())); } catch (e) { setStoreState('broken'); } }
+function saveGame() {
+  try { localStorage.setItem(GAME_KEY, JSON.stringify(gameSnap())); }
+  catch (e) { if (acFree()) return saveGame(); setStoreState('broken'); }
+}
 function clearGame() { try { localStorage.removeItem(GAME_KEY); } catch (e) { /* nichts zu tun */ } }
 function newUi(mode) { return { mode: mode || S.profile.settings.defaultInput || 'visit', entry: '', mult: 'S', qpath: [], fb: null, manual: false, flash: null, err: '', pm: {}, ask: null, big: false, tf: null, def0: S.profile.settings.defaultInput === 'dart' ? 'dart' : 'visit' }; }
 function startGame(cfg) {
@@ -11407,7 +11446,7 @@ window.addEventListener('storage', e => {
     toast(t('store.other.game'));
     return;
   }
-  if (d.updatedAt === S.updatedAt && S.updatedAt) { S = d; return; }   // nur der Konto-Abgleich hat gespeichert
+  if (ACCT_ON && d.updatedAt === S.updatedAt && S.updatedAt) { S = d; return; }   // nur der Konto-Abgleich hat gespeichert
   S = d; hadLocal = true;   // außerhalb des Spiels: Stand des anderen Tabs übernehmen (dort wurde zuletzt gespeichert)
   applyTheme(); render(); toast(t('store.other'));
 });
@@ -11495,11 +11534,14 @@ function stashBackup() {
   catch (e) { try { localStorage.removeItem(bakKey()); } catch (e2) { /* egal */ } return false; }
 }
 function undoToast(msg) {
+  const post = ACCT_ON && acOn() ? copyState(S) : null;
   toast(esc(msg), { label: t('data.undo'), fn: () => {
     let d = null;
     try { d = JSON.parse(bakMem || localStorage.getItem(bakKey()) || 'null'); } catch (e) { d = null; }
     if (!d) return;
-    S = keepSv(migrate(d), S); compact(); S.resetAt = Date.now(); commit(); applyTheme(); render(); toast(t('data.undone'));
+    let u = migrate(d); const prev = S.resetAt;
+    if (post && S.updatedAt !== post.updatedAt) u = acSince(u, S, post);   // inzwischen von einem anderen Gerät Dazugekommenes behalten
+    S = keepSv(u, S); compact(); S.resetAt = resetNow(prev); commit(); applyTheme(); render(); toast(t('data.undone'));
   } }, 8000);
 }
 async function importText(raw) {
@@ -11512,7 +11554,7 @@ async function importText(raw) {
   const pre = S;
   S = keepSv(migrate(d), pre);
   if (pre.profile.settings.langTs > S.profile.settings.langTs) keepLang(S, pre);   // zuletzt gewählte Sprache gilt, wie beim Zusammenführen
-  compact(); S.resetAt = Date.now(); importOpen = false; commit(); applyTheme(); render();
+  compact(); S.resetAt = resetNow(Math.max(pre.resetAt, S.resetAt)); importOpen = false; commit(); applyTheme(); render();
   undoToast(t('data.imported'));
 }
 function pickBackupFile() {
@@ -11534,7 +11576,8 @@ async function resetAll() {
   const ok = await ask({ title: t('data.reset.title'), text: hasCloud() || acOn() ? t('data.reset.text.cloud') : t('data.reset.text'), buttons: [{ label: t('cancel'), value: false, kind: 'primary' }, { label: t('data.reset.ok'), value: true, kind: 'danger' }] });
   if (!ok) return;
   stashBackup();
-  S = keepSv(keepLang(freshState()), S); S.profile.ob = 1; S.resetAt = Date.now(); commit(); clearGame(); G = null; applyTheme(); go('home');
+  const prev = S.resetAt;
+  S = keepSv(keepLang(freshState()), S); S.profile.ob = 1; S.resetAt = resetNow(prev); commit(); clearGame(); G = null; applyTheme(); go('home');
   undoToast(t('data.resetDone'));
 }
 /* Erinnerung (nur PWA ohne Cloud): > 14 Tage und ≥ 10 Sessions seit dem letzten Backup */

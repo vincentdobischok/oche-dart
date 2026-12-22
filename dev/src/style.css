@@ -1761,7 +1761,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 .ac-me .sync{ text-align:right; }
 .ac-hint b{ color:var(--chalk); }
 .ac-hint .btn-row{ margin-top:var(--s2); }
-.ac-row .btn{ flex:none; width:auto; }
+.ac-row .btn{ flex:none; width:auto; padding:0 16px; }
 .ac-sheet .stack .ac-small{ margin:-4px 0 4px; }
 .ac-welcome{ display:flex; justify-content:center; }
 /*</pwa>*/

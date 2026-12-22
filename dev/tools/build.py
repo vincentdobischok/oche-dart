@@ -87,6 +87,9 @@ def build(pwa=False):
         '/* ===== Checkout-Wege 2–170, Double-Out (aus checkouts.json) ===== */', co,
         '/* ===== Dartboard (inline SVG) ===== */', (SRC / 'board.js').read_text(encoding='utf-8'),
         body_js])
+    # Letzte Kontrolle: kein geheimer Schlüssel irgendwo in den Quellen (Wert nie ausgeben)
+    if re.search(r'sb_secret_[A-Za-z0-9]', js) or any(jwt_role(m) not in (None, 'anon') for m in re.findall(r'eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+', js)):
+        sys.exit('GEHEIMER Schlüssel in den Quellen gefunden. Er darf nie in die App. Bitte entfernen und im Supabase-Dashboard erneuern.')
     return f'''<!DOCTYPE html>
 <html lang="de">
 <head>

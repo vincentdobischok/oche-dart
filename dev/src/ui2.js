@@ -18,7 +18,10 @@ function gameSnap() {
   if (PROF.cur !== 'main') o.pid = PROF.cur;
   return JSON.parse(JSON.stringify(o));
 }
-function saveGame() { try { localStorage.setItem(GAME_KEY, JSON.stringify(gameSnap())); } catch (e) { setStoreState('broken'); } }
+function saveGame() {
+  try { localStorage.setItem(GAME_KEY, JSON.stringify(gameSnap())); }
+  catch (e) { /*<pwa>*/if (acFree()) return saveGame();/*</pwa>*/ setStoreState('broken'); }
+}
 function clearGame() { try { localStorage.removeItem(GAME_KEY); } catch (e) { /* nichts zu tun */ } }
 function newUi(mode) { return { mode: mode || S.profile.settings.defaultInput || 'visit', entry: '', mult: 'S', qpath: [], fb: null, manual: false, flash: null, err: '', pm: {}, ask: null, big: false, tf: null, def0: S.profile.settings.defaultInput === 'dart' ? 'dart' : 'visit' }; }
 function startGame(cfg) {

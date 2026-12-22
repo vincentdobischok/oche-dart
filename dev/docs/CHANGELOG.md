@@ -352,3 +352,22 @@ Nur in der PWA und erst sichtbar, wenn `dev/src/config.json` ausgefüllt ist. Bi
 **Behoben:** Spielernamen können beim Kürzen kein halbes Emoji mehr behalten.
 
 **Tests:** `dev/test/phase_h.js` (Server-Nachbau in `mock_supabase.js`) und `dev/test/sql_konten.sh` (Rechte, RLS, Sperre und Löschen gegen ein lokales PostgreSQL; ohne PostgreSQL übersprungen).
+
+## QA Phase H
+**Abgleich**
+- Zurücksetzen oder Import auf einem Gerät verwarf alles, was ein anderes Gerät seit dem letzten Abgleich gespielt hatte. Jetzt kommen diese Partien dazu, exakt gezählt.
+- „Rückgängig“ nach Import/Zurücksetzen löschte Partien, die in der Zwischenzeit vom anderen Gerät kamen.
+- Defekter oder leerer Stand im Konto konnte den Stand auf dem Gerät löschen, ein verlorener Stand auf dem Gerät den im Konto. Beides wird erkannt. Hat ein Stand nach dem Abgleich deutlich weniger Partien, gibt es immer Sicherung und „Rückgängig“.
+- Voller Speicher: Zuerst weichen Sicherung und Basis-Stände des Kontos, erst dann wird der Spielstand verdichtet. Ohne Platz für die Basis wurde vorher gar nichts mehr hochgeladen.
+- Reset-Zeitpunkt steigt immer, auch wenn die Uhr eines Geräts falsch geht.
+- Bei Dauerkonflikt stand „Synchronisiert“, obwohl nichts hochgeladen war. Nach einem abgebrochenen Spiel in einem zweiten Tab blieb der Abgleich hängen.
+- Wechselt das Konto eines Profils, während eine Anfrage wartet, wird sie nicht mehr mit der neuen Anmeldung gesendet.
+
+**Anmelden**
+- Code mit 6 bis 10 Ziffern, auch mit Leerzeichen eingefügt. Eigene Meldung, wenn der E-Mail-Versand (SMTP) scheitert. Wer dieselbe Adresse noch einmal eingibt, kommt zum schon verschickten Code zurück.
+- Endgültig abgelehnte Erneuerung der Sitzung führt zu „Bitte neu anmelden“ statt zu Dauerversuchen.
+- Knopf in der Konto-Zeile der Einstellungen mit Abstand zum Rand.
+
+**Sonst:** Ohne Konfiguration bekommt der Spielstand kein zusätzliches Feld. Der Build sucht geheime Schlüssel in allen Quellen.
+
+**Tests:** `dev/test/qa_phase_h.js`.

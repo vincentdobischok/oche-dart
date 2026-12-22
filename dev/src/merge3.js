@@ -56,13 +56,15 @@ const PROF_SPECIAL = ['xp', 'settings', 'lad', 'ladTs', 'ladU', 'ob', 'news', 'c
 /* L = lokal, R = Server, A = letzter gemeinsamer Stand. Alle drei bleiben unverändert. */
 function merge3(L0, R0, A0) {
   const L = copyState(L0), R = copyState(R0), A = copyState(A0);
-  // Seit A auf einer Seite zurückgesetzt/importiert: dieser Stand gilt allein
-  const rl = L.resetAt > A.resetAt, rr = R.resetAt > A.resetAt;
-  if (rl || rr) return rl && (!rr || L.resetAt >= R.resetAt) ? L : R;
+  // Seit A auf beiden Seiten zurückgesetzt/importiert: der spätere Stand gilt allein. Nur auf einer Seite: Dieser Stand gilt, dazu kommt,
+  // was die andere Seite seit A neu gespielt hat (rst = Seite, die zurückgesetzt hat; was dort seit A fehlt, ist gelöscht).
+  const rl = L.resetAt > A.resetAt, rr = R.resetAt > A.resetAt, resetAt = Math.max(L.resetAt, R.resetAt), rst = rl ? 0 : rr ? 1 : -1;
+  if (rl && rr) return L.resetAt >= R.resetAt ? L : R;
   // Nur eine Seite hat etwas geändert: unverändert übernehmen (sonst schrieben zwei Geräte abwechselnd nur neu sortierte Listen)
   const bare = x => canon({ ...x, sv: 0, updatedAt: 0 }), ca = bare(A);
   if (bare(L) === ca) return R;
   if (bare(R) === ca) return L;
+  L.resetAt = R.resetAt = 0;                // mergeStates() soll keine Seite verwerfen
   const o = mergeStates(L, R);
   // Profil und Einstellungen: nur einseitig geändert → diese Seite; sonst die Entscheidung von mergeStates
   const pick = (dst, l, r, a, keys) => { for (const k of keys) { if (eqv(l[k], a[k])) dst[k] = cloneJ(r[k]); else if (eqv(r[k], a[k])) dst[k] = cloneJ(l[k]); } };
@@ -86,12 +88,12 @@ function merge3(L0, R0, A0) {
   o.agg = map3(L.agg, R.agg, A.agg, sum3);
   o.days = map3(L.days, R.days, A.days, sum3);
   const raw = [L, R, A].map(s => new Map(s.sessions.map(x => [x.id, x]))), sq = [L, R, A].map(s => new Set(s.sq)), un = [L, R].map(s => new Set(s.undone.map(u => u[0])));
-  const all = new Map([...raw[2], ...raw[1], ...raw[0]]), keep = [];
+  const all = new Map([...raw[2], ...raw[1], ...raw[0]]), keep = [], isDel = id => rst >= 0 && (raw[2].has(id) || sq[2].has(id)) && !raw[rst].has(id) && !sq[rst].has(id);   // isDel: durch Zurücksetzen/Import gelöscht
   const cut = addDays(dayKey(), -ROLL_DAYS);
   for (const [id, s] of all) {
-    const gone = un[0].has(id) || un[1].has(id), inA = raw[2].has(id) || sq[2].has(id);
+    const inA = raw[2].has(id) || sq[2].has(id), del = isDel(id), gone = un[0].has(id) || un[1].has(id) || del;
     const a = !raw[2].has(id) && sq[2].has(id) ? 1 : 0;
-    const [l, r] = [0, 1].map(i => raw[i].has(id) ? 0 : un[i].has(id) ? 0 : inA || sq[i].has(id) ? 1 : 0);
+    const [l, r] = [0, 1].map(i => raw[i].has(id) ? 0 : un[i].has(id) || (del && i === rst) ? 0 : inA || sq[i].has(id) ? 1 : 0);
     const m = l + r - a, stay = !gone && m <= 0 && (raw[0].has(id) || raw[1].has(id));
     if (stay) keep.push(cloneJ(s));
     let d = (gone || stay ? 0 : 1) - m;
@@ -107,10 +109,10 @@ function merge3(L0, R0, A0) {
   for (const k in o.agg) { const e = o.agg[k]; if (!((e.x && e.x.n) > 0) && !(e.d > 0)) delete o.agg[k]; }
   o.sessions = keep.sort((x, y) => x.ts - y.ts);
   const kept = new Set(keep.map(s => s.id));
-  o.sq = Array.from(new Set([...R.sq, ...L.sq, ...Array.from(all.keys())])).filter(id => !kept.has(id) && !un[0].has(id) && !un[1].has(id)).slice(-SQ_KEEP);
+  o.sq = Array.from(new Set([...R.sq, ...L.sq, ...Array.from(all.keys())])).filter(id => !kept.has(id) && !isDel(id) && !un[0].has(id) && !un[1].has(id)).slice(-SQ_KEEP);
   const U = [...L.undone, ...R.undone];
   o.undone = U.filter((u, i) => U.findIndex(w => w[0] === u[0] && w[1] === u[1]) === i).sort((x, y) => x[1] - y[1]).slice(-UNDONE_KEEP);
-  o.resetAt = Math.max(L.resetAt, R.resetAt);
+  o.resetAt = resetAt;
   o.updatedAt = Math.max(L.updatedAt, R.updatedAt);
   return copyState(o);   // begrenzt, bereinigt und verdichtet
 }

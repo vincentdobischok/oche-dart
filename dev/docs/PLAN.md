@@ -170,6 +170,8 @@ Quellen: docs/review/ux.md (UX-xx), features.md (Fxx), tech.md (Txx). Der Nutzer
   - Ein Konto gehört zu genau einem lokalen Profil. Liegen dort schon Daten, wird immer gefragt: verbinden (mit Sicherung vorher) oder eigenes Profil.
   - Ein Spielstand je Nutzer mit Versionsnummer. Geschrieben wird nur auf die erwartete Version; sonst laden, zusammenführen, erneut schreiben. Nie während einer Partie oder auf dem Ergebnis-Screen austauschen.
   - Zusammenführen mit dem letzten gemeinsamen Stand (Drei-Wege, `merge3.js`): Zähler sind exakt L + R − Basis.
+  - Zurücksetzen/Import auf einem Gerät gilt überall. Was ein anderes Gerät seit dem letzten Abgleich neu gespielt hat, kommt dazu; dort gibt es Sicherung und „Rückgängig“.
+  - Bekommt der Spielstand später neue Felder oder Bedeutungen, die ältere App-Versionen beim Hochladen verlieren würden: `v` im Konto-Dokument erhöhen (`acPayload`/`acApply`), dann warten ältere Versionen mit „Bitte aktualisieren“.
   - Rechte: RLS an allen Tabellen, nur Lesen des Eigenen, Schreiben nur über Funktionen, ohne Anmeldung nichts.
   - Abmelden (Daten behalten oder vom Gerät löschen), Konto löschen in der App.
 - **H3 (später):** Freund per QR- oder Zahlencode auf einem fremden Gerät ins Spiel holen; die Partie landet in seinem Konto.

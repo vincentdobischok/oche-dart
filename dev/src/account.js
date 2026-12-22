@@ -19,11 +19,11 @@ const AC_KEY = 'oche.acct', AC_BASE = 'oche.acct.b.';
 const AC_UID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, AC_DEV = /^[a-z0-9]{6,16}$/;
 const AC_NAME = /^(?=.*[A-Za-z0-9])[A-Za-z0-9_.-]{3,20}$/;
 const AC_WAIT = 60, AC_MAX_UP = 900 * 1024, AC_MAX_DOWN = 4e6;    // Sekunden bis „erneut senden“; Bytes (die Datenbank erlaubt 1,5 MB)
-const AC_LOST = ['refresh_token_not_found', 'refresh_token_already_used', 'session_not_found', 'session_expired', 'user_not_found', 'user_banned', 'invalid_grant'];
+const AC_LOST = ['refresh_token_not_found', 'refresh_token_already_used', 'session_not_found', 'session_expired', 'user_not_found', 'user_banned', 'invalid_grant', 'validation_failed', 'invalid_request'];
 const AC_TKEY = 'ac.';
 const acT = (k, v) => t(AC_TKEY + k, v);
 const AC = { mem: null, step: 'mail', mail: '', code: '', name: '', msg: '', note: '', busy: false, edit: false, warn: false, back: '',
-  st: 'pending', run: null, again: 0, want: false, timer: null, tick: null, fail: 0, seen: 0, told: false };
+  st: 'pending', run: null, again: 0, want: false, timer: null, tick: null, fail: 0, seen: 0, told: false, bm: {} };
 
 /* ---------- Gerätespeicher ---------- */
 const acSess = s => isObj(s) && typeof s.a === 'string' && typeof s.r === 'string' && s.a && s.r && s.a.length < 9000 && s.r.length < 3000 ? { a: s.a, r: s.r, x: num(s.x) } : null;
@@ -49,9 +49,9 @@ function acLoad() {
   return o;
 }
 /* Lesen, ändern, schreiben in einem Zug. Klappt das Schreiben nicht, gilt der Stand bis zum Neuladen im Speicher (sonst ginge ein neuer Token verloren). */
-function acUpd(fn) {
-  const d = acLoad(); fn(d);
-  try { localStorage.setItem(AC_KEY, JSON.stringify(d)); AC.mem = null; } catch (e) { AC.mem = d; }
+function acUpd(fn, d0) {
+  const d = d0 || acLoad(); if (!d0) fn(d);
+  try { localStorage.setItem(AC_KEY, JSON.stringify(d)); AC.mem = null; } catch (e) { if (acFree()) return acUpd(fn, d); AC.mem = d; }
   return d;
 }
 const acLink = (id = PROF.cur) => ACCT_ON ? own(acLoad().links, id) || null : null;
@@ -59,13 +59,26 @@ const acOn = () => { const l = acLink(); return !!(l && l.s); };
 function acBases(id) {
   let d = null;
   try { d = JSON.parse(localStorage.getItem(AC_BASE + id) || 'null'); } catch (e) { d = null; }
+  if (!d && own(AC.bm, id)) return AC.bm[id];
   const good = x => isObj(x) && isObj(x.s) && typeof x.u === 'string';
   return { b: isObj(d) && Array.isArray(d.b) ? d.b.filter(good) : [], p: isObj(d) && good(d.p) ? d.p : null };
 }
-/* Ohne Platz für die Basis geht es weiter, dann führt der nächste Abgleich vorsichtig zusammen (größerer Wert statt Summe) */
+/* Ohne Platz für die Basis bleibt sie im Speicher der App; nach einem Neuladen führt der Abgleich dann vorsichtig zusammen (größerer Wert statt Summe) */
 function acSetBases(id, b, p) {
-  try { localStorage.setItem(AC_BASE + id, JSON.stringify({ b, p })); return true; }
-  catch (e) { try { localStorage.removeItem(AC_BASE + id); } catch (e2) { /* egal */ } return false; }
+  try { localStorage.setItem(AC_BASE + id, JSON.stringify({ b, p })); delete AC.bm[id]; }
+  catch (e) { acDropBases(id); AC.bm[id] = { b, p }; }
+}
+function acDropBases(id) { delete AC.bm[id]; try { localStorage.removeItem(AC_BASE + id); } catch (e) { /* egal */ } }
+/* Speicher voll: Entbehrliches des Kontos löschen, bevor der Spielstand selbst verdichtet wird. Je Aufruf ein Eintrag:
+   erst Sicherungen von vor dem Verbinden (nur nach geglücktem Abgleich), dann Basis-Stände (bleiben im Speicher der App). */
+function acFree() {
+  if (!ACCT_ON) return false;
+  try {
+    const L = acLoad().links, ids = Object.keys(L).sort((a, b) => (a === PROF.cur) - (b === PROF.cur));
+    for (const id of ids) { const k = profKey(id) + '.prelink'; if (!L[id].f && localStorage.getItem(k) != null) { localStorage.removeItem(k); return true; } }
+    for (const id of ids) if (localStorage.getItem(AC_BASE + id) != null) { const B = acBases(id); localStorage.removeItem(AC_BASE + id); AC.bm[id] = B; return true; }
+  } catch (e) { /* Speicher nicht nutzbar */ }
+  return false;
 }
 const acPreKey = () => PKEY + '.prelink';
 /* Verknüpfung eines Profils auf diesem Gerät vergessen */
@@ -74,7 +87,8 @@ function acForget(id) {
   const l = acLink(id);
   if (l && l.s) acHttp('POST', '/auth/v1/logout?scope=local', { tok: l.s.a, ms: 5000 });
   acUpd(d => { delete d.links[id]; });
-  for (const k of [AC_BASE + id, profKey(id) + '.prelink']) { try { localStorage.removeItem(k); } catch (e) { /* egal */ } }
+  acDropBases(id);
+  try { localStorage.removeItem(profKey(id) + '.prelink'); } catch (e) { /* egal */ }
 }
 
 /* ---------- Netz ---------- */
@@ -139,8 +153,10 @@ function acMkSess(j) {
 /* Data API mit Anmeldung; abgelehnter Token → einmal erneuern */
 async function acRest(w, method, path, body) {
   let bad = null, r = null;
+  const who = () => (acWho(acLoad(), w) || {}).u, u = who();
   for (let i = 0; i < 2; i++) {
     const k = await acToken(w, bad);
+    if (who() !== u) return { st: 0, j: null, err: 'lost' };     // inzwischen anderes Konto: diese Anfrage nie mit dessen Anmeldung senden
     if (k.err) return { st: 0, j: null, err: k.err };
     r = await acHttp(method, '/rest/v1/' + path, { body, tok: k.tok, ms: 25000 });
     if (r.st !== 401) return r;
@@ -224,9 +240,12 @@ async function acSyncRun(o) {
   const alive = () => { const l = acLink(); return PROF.cur === id && PKEY === key && !!l && l.d === L.d && l.u === L.u; };
   // Neues vom Server kann gerade nicht eingesetzt werden: im Spiel bis zum Verlassen warten (Ereignis oche:route), sonst gleich noch einmal
   const later = () => { AC.want = true; acStatus('pending'); if (route !== 'game' && route !== 'result') acPlan(5000, { pull: true }); };
-  let pull = !!o.pull, must = false, skipped = false;
+  let pull = !!o.pull, must = false, skipped = false, done = false;
   for (let i = 0; i < 8; i++) {
-    if (otherTab) { later(); return; }                 // erst den Stand des anderen Tabs einmischen (macht das nächste commit)
+    if (otherTab) {                                    // erst den Stand des anderen Tabs einmischen (im Spiel macht das finishGame)
+      if (G || route === 'game' || route === 'result') { later(); return; }
+      commit(); if (acCanApply()) render();
+    }
     const B = acBases(id), slot = B.b.find(x => x.v === S.sv && x.u === L.u) || null;
     if ((pull || !slot || B.p) && !acCanApply()) {
       if (!slot || B.p || must) { later(); return; }
@@ -246,8 +265,8 @@ async function acSyncRun(o) {
       }
       if (B.p) acSetBases(id, B.b, null);              // der offene Schreibvorgang ist nie angekommen
     }
-    if (slot && slot.s.updatedAt === S.updatedAt) break;
-    if (!S.profile.ob) break;                          // Onboarding offen: noch nichts zu sichern
+    if (slot && slot.s.updatedAt === S.updatedAt) { done = true; break; }
+    if (!S.profile.ob) { done = true; break; }                          // Onboarding offen: noch nichts zu sichern
     acStatus('pending');
     const P = acPayload();
     if (!P) { acStatus('big'); return; }
@@ -272,24 +291,36 @@ async function acSyncRun(o) {
     pull = must = true;
   }
   if (!alive()) return;
+  if (!done) { acFailed({ err: 'net' }); return; }     // andere Geräte schreiben ständig dazwischen: später weiter
   AC.want = skipped; AC.told = false;
   acStatus('ok');
 }
+/* Was seit dem Stand A dazukam (S − A), auf den Stand U übertragen */
+function acSince(U, now, A) { const z = x => { const c = copyState(x); c.resetAt = 0; return c; }; return merge3(z(U), z(now), z(A)); }
+const acGames = st => st.sessions.length + Object.values(st.agg).reduce((n, g) => n + ((g.x && g.x.n) || 0), 0);
+/* x ist leer, obwohl der gemeinsame Stand a Daten hatte und niemand zurückgesetzt oder die letzte Partie zurückgenommen hat: Speicher weg oder defekt, keine Löschung */
+const acGone = (x, a) => !acHasData(x) && acHasData(a) && x.resetAt <= a.resetAt && !x.undone.some(u => !a.undone.some(w => w[0] === u[0]));
 /* Konto-Stand übernehmen bzw. mit dem lokalen zusammenführen */
 function acApply(id, L, row, B) {
   const ver = cnt(row.version), doc = isObj(row.data) ? row.data : {};
   if (num(doc.v) > 1) return 'newer';
-  const R = migrate(isObj(doc.s) ? doc.s : null), vv = acVv(doc.vv), acc = own(vv, L.d) ? vv[L.d][0] : 0;
+  let good = isObj(doc.s) && isObj(doc.s.profile) && isObj(doc.s.levels) && Array.isArray(doc.s.sessions);
+  const R = migrate(good ? doc.s : null), vv = acVv(doc.vv), acc = own(vv, L.d) ? vv[L.d][0] : 0;
   R.sv = 0; compact(R);
   const slot = B.b.find(x => x.v === S.sv && x.u === L.u), l = acLink(id), first = !!(l && l.f);
   const A = slot && slot.q === acc ? slot.s : B.p && B.p.u === L.u && B.p.q === acc ? B.p.s : null;
+  if (A && acGone(R, migrate(A))) good = false;
   let N, reset = false;
-  if (!isObj(doc.s)) N = copyState(S);                                   // unlesbar: eigenen Stand behalten und neu schreiben
+  if (!good) N = copyState(S);                                   // unlesbar: eigenen Stand behalten und neu schreiben
   else if (first && !acHasData()) {
     N = copyState(R);
     if (S.profile.settings.langTs > N.profile.settings.langTs) keepLang(N, S);   // im Onboarding schon gewählt
     if (!N.profile.name) N.profile.name = S.profile.name;
-  } else if (A) { const a = migrate(A); reset = R.resetAt > a.resetAt && R.resetAt > S.resetAt; N = merge3(S, R, a); }
+  } else if (A && !acGone(S, migrate(A))) {
+    const a = migrate(A);
+    N = merge3(S, R, a);
+    reset = (R.resetAt > a.resetAt && R.resetAt > S.resetAt) || acGames(N) < acGames(S) - R.undone.length;   // deutlich weniger als vorher: immer mit Sicherung und „Rückgängig“
+  }
   else N = first ? mergeFirst(S, R) : mergeStates(S, R);
   const cmp = x => canon({ ...x, sv: 0, updatedAt: 0 });
   N.updatedAt = cmp(N) === cmp(R) ? R.updatedAt : Math.max(Date.now(), R.updatedAt + 1);
@@ -367,7 +398,7 @@ function acHtml() {
   switch (AC.step) {
     case 'mail': return `${head('mail.h')}${p('mail.p')}${acField('acMail', acT('mail.l'), AC.mail, `type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" enterkeyhint="send" placeholder="${esc(acT('mail.ph'))}"`)}
       ${msg}<div class="stack">${acBtn('primary', 'ac.send', acT('mail.go'))}${back || close}</div><p class="faint ac-small">${esc(acT('mail.note'))}</p>`;
-    case 'code': { const n = acLeft(); return `${head('code.h')}${p('code.p', { mail: (acLoad().pl || {}).e || AC.mail })}${acField('acCode', acT('code.l'), AC.code, 'type="text" class="ac-code num" inputmode="numeric" autocomplete="one-time-code" maxlength="12" enterkeyhint="go"')}
+    case 'code': { const n = acLeft(); return `${head('code.h')}${p('code.p', { mail: (acLoad().pl || {}).e || AC.mail })}${acField('acCode', acT('code.l'), AC.code, 'type="text" class="ac-code num" inputmode="numeric" autocomplete="one-time-code" maxlength="24" enterkeyhint="go"')}
       ${msg}<div class="stack">${acBtn('primary', 'ac.verify', acT('code.go'))}<button class="btn secondary" id="acAgain" data-act="ac.again" ${n || AC.busy ? 'disabled' : ''}>${esc(acAgainTxt(n))}</button>${acBtn('ghost', 'ac.othermail', acT('code.mail'))}${back}</div>`; }
     case 'name': return `${head('name.h')}${p('name.p')}${acField('acName', acT('name.l'), AC.name, 'type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" enterkeyhint="done"')}
       <p class="faint ac-small">${esc(acT('name.rule'))}</p>${msg}<div class="stack">${acBtn('primary', 'ac.setname', acT('name.go'))}${cancel}</div>`;
@@ -446,14 +477,14 @@ async function acSend(again) {
   const r = await acHttp('POST', '/auth/v1/otp', { body: { email: m, create_user: true } });
   if (r.ok) { acUpd(d => { d.pl = { e: m, t: Date.now() }; }); AC.code = ''; acShow('code', { note: again ? 'code.sent' : '' }); if ($('#acCode')) $('#acCode').value = ''; return; }
   if (again && r.st === 429) acUpd(d => { if (d.pl) d.pl.t = Date.now(); });
-  acShow(AC.step, { msg: acErr(r) });
+  acShow(AC.step, { msg: r.st >= 500 && ['unexpected_failure', 'request_timeout'].includes(acCode(r)) ? 'e.send' : acErr(r) });   // meist: E-Mail-Versand (SMTP) falsch eingestellt
 }
 async function acVerify() {
   acReadInputs();
   const pl = acLoad().pl, code = AC.code.replace(/[\s-]/g, '');
   if (AC.busy) return;
   if (!pl) { acShow('mail'); return; }
-  if (!/^\d{4,12}$/.test(code)) { acShow('code', { msg: 'e.codefmt' }); return; }
+  if (!/^\d{6,10}$/.test(code)) { acShow('code', { msg: 'e.codefmt' }); return; }
   acShow('code', { busy: true });
   const r = await acHttp('POST', '/auth/v1/verify', { body: { type: 'email', email: pl.e, token: code } });
   const s = r.ok ? acMkSess(r.j) : null, id = r.ok && isObj(r.j) && isObj(r.j.user) ? acId({ u: r.j.user.id, e: pl.e }) : null;
@@ -506,7 +537,7 @@ function acAttach(id) {
   const again = old && old.u === me.u;
   if (!again) {
     if (old && old.s) acHttp('POST', '/auth/v1/logout?scope=local', { tok: old.s.a, ms: 5000 });
-    try { localStorage.removeItem(AC_BASE + id); } catch (e) { /* egal */ }
+    acDropBases(id);
     if (id === PROF.cur && S.sv) { S.sv = 0; saveLocal(); }
   }
   acUpd(d => {
@@ -594,7 +625,7 @@ async function acDelete() {
   if (r.err === 'lost') { acShow('mail', { msg: 'e.lost' }); return; }
   if (!r.ok || !isObj(r.j) || !r.j.ok) { acShow('del', { msg: acErr(r) }); return; }
   acUpd(d => { delete d.links[id]; });
-  try { localStorage.removeItem(AC_BASE + id); } catch (e) { /* egal */ }
+  acDropBases(id);
   if (PROF.cur === id) { S.sv = 0; if (!otherTab) saveLocal(); }
   AC.mail = '';
   closeLayer(); render(); toast(esc(acT('del.done')), null, 5000);
@@ -611,7 +642,7 @@ const AC_ACT = {
   'ac.nohint': () => { acUpd(d => { d.hint = Date.now(); }); render(); },
   'ac.send': () => acSend(false),
   'ac.again': () => acSend(true),
-  'ac.othermail': () => { acUpd(d => { d.pl = null; }); acShow('mail'); },
+  'ac.othermail': () => acShow('mail'),   // offene Anmeldung bleibt: Wer dieselbe Adresse noch einmal eingibt, kommt zum schon verschickten Code zurück
   'ac.other': () => { AC.mail = ''; acShow('mail'); },   // z. B. ein Freund auf diesem Gerät: bekommt sein eigenes Profil
   'ac.back': () => { acUpd(d => { d.pl = null; }); acShow('me'); },
   'ac.verify': () => acVerify(),

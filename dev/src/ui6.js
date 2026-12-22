@@ -107,7 +107,7 @@ window.addEventListener('storage', e => {
     toast(t('store.other.game'));
     return;
   }
-  /*<pwa>*/if (d.updatedAt === S.updatedAt && S.updatedAt) { S = d; return; }/*</pwa>*/   // nur der Konto-Abgleich hat gespeichert
+  /*<pwa>*/if (ACCT_ON && d.updatedAt === S.updatedAt && S.updatedAt) { S = d; return; }/*</pwa>*/   // nur der Konto-Abgleich hat gespeichert
   S = d; hadLocal = true;   // außerhalb des Spiels: Stand des anderen Tabs übernehmen (dort wurde zuletzt gespeichert)
   applyTheme(); render(); toast(t('store.other'));
 });
@@ -195,11 +195,14 @@ function stashBackup() {
   catch (e) { try { localStorage.removeItem(bakKey()); } catch (e2) { /* egal */ } return false; }
 }
 function undoToast(msg) {
+  /*<pwa>*/const post = ACCT_ON && acOn() ? copyState(S) : null;/*</pwa>*/
   toast(esc(msg), { label: t('data.undo'), fn: () => {
     let d = null;
     try { d = JSON.parse(bakMem || localStorage.getItem(bakKey()) || 'null'); } catch (e) { d = null; }
     if (!d) return;
-    S = keepSv(migrate(d), S); compact(); S.resetAt = Date.now(); commit(); applyTheme(); render(); toast(t('data.undone'));
+    let u = migrate(d); const prev = S.resetAt;
+    /*<pwa>*/if (post && S.updatedAt !== post.updatedAt) u = acSince(u, S, post);/*</pwa>*/   // inzwischen von einem anderen Gerät Dazugekommenes behalten
+    S = keepSv(u, S); compact(); S.resetAt = resetNow(prev); commit(); applyTheme(); render(); toast(t('data.undone'));
   } }, 8000);
 }
 async function importText(raw) {
@@ -212,7 +215,7 @@ async function importText(raw) {
   const pre = S;
   S = keepSv(migrate(d), pre);
   if (pre.profile.settings.langTs > S.profile.settings.langTs) keepLang(S, pre);   // zuletzt gewählte Sprache gilt, wie beim Zusammenführen
-  compact(); S.resetAt = Date.now(); importOpen = false; commit(); applyTheme(); render();
+  compact(); S.resetAt = resetNow(Math.max(pre.resetAt, S.resetAt)); importOpen = false; commit(); applyTheme(); render();
   undoToast(t('data.imported'));
 }
 function pickBackupFile() {
@@ -234,7 +237,8 @@ async function resetAll() {
   const ok = await ask({ title: t('data.reset.title'), text: hasCloud()/*<pwa>*/ || acOn()/*</pwa>*/ ? t('data.reset.text.cloud') : t('data.reset.text'), buttons: [{ label: t('cancel'), value: false, kind: 'primary' }, { label: t('data.reset.ok'), value: true, kind: 'danger' }] });
   if (!ok) return;
   stashBackup();
-  S = keepSv(keepLang(freshState()), S); S.profile.ob = 1; S.resetAt = Date.now(); commit(); clearGame(); G = null; applyTheme(); go('home');
+  const prev = S.resetAt;
+  S = keepSv(keepLang(freshState()), S); S.profile.ob = 1; S.resetAt = resetNow(prev); commit(); clearGame(); G = null; applyTheme(); go('home');
   undoToast(t('data.resetDone'));
 }
 /* Erinnerung (nur PWA ohne Cloud): > 14 Tage und ≥ 10 Sessions seit dem letzten Backup */

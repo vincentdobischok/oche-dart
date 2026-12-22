@@ -155,7 +155,7 @@ function freshState() {
       ob: 0, news: NEWS_VER, goal: '', lvl: '', botAvg: 0, coachTips: 0, plan: null, target: null, wk: '', lastMatch: null,
       lad: 0, ladTs: 0, ladU: null,   // Phase D: Bot-Leiter; ladTs = Zeitpunkt des letzten Aufstiegs, ladU = [Stufe, ladTs] eines zurückgenommenen Siegs
       reAt: 0 },   // Phase E: Angebot zum Überspringen zuletzt weggetippt
-    /*<pwa>*/sv: 0,        // Phase H2: Version des Konto-Stands, die hier schon enthalten ist (siehe account.js)
+    /*<pwa>*/...(typeof ACCT_ON !== 'undefined' && ACCT_ON ? { sv: 0 } : {}),   // Phase H2: Version des Konto-Stands, die hier schon enthalten ist (siehe account.js)
     /*</pwa>*/tipRef: {},    // F13: Bezugswert je Coach-Tipp {id: [ts, wert, erledigt]}
     levels: {}, sessions: [], agg: {}, records: {}, tipsShown: {}, lastTrain: {},
     undone: [],    // zurückgenommene Partien [[Session-ID, Stempel des Stands mit dieser Partie]] (Zusammenführen, letzte UNDONE_KEEP)
@@ -324,7 +324,7 @@ function migrate(d) {
   out.profile.backupN = cnt(p.backupN);
   out.profile.backupSnooze = Math.max(0, num(p.backupSnooze));
   out.resetAt = Math.max(0, num(d.resetAt));
-  /*<pwa>*/out.sv = cnt(d.sv);/*</pwa>*/
+  /*<pwa>*/if ('sv' in out) out.sv = cnt(d.sv);/*</pwa>*/
   out.profile.hintInstall = Math.max(0, num(p.hintInstall));
   if (ps.bullFinish === 'normal' || ps.bullFinish === 'avoid') set.bullFinish = ps.bullFinish;
   // Phase C: fehlt ob, ist es ein bestehender Stand → kein Onboarding, aber einmal „Was ist neu“
@@ -437,6 +437,7 @@ function saveLocal() {
   if (!hadLocal && !dirty && cloud.state === 'pending') return;
   try { writeState(); hadLocal = true; if (storeState === 'broken') setStoreState('ok'); }
   catch (e) {
+    /*<pwa>*/while (acFree()) { try { writeState(); hadLocal = true; if (storeState === 'broken') setStoreState('ok'); return; } catch (e1) { /* noch mehr freigeben */ } }/*</pwa>*/
     // Speicher voll o. ä.: einmal kräftig verdichten und erneut versuchen, sonst sichtbar warnen
     // (auf einer Kopie: klappt auch das nicht, bleiben alle Rohsessions im Speicher erhalten)
     try {
@@ -467,11 +468,13 @@ function takeOtherTab() {
   if (!otherTab) return;
   /*<pwa>*/const sv = Math.max(S.sv || 0, otherTab.sv || 0);/*</pwa>*/
   S = mergeStates(S, otherTab); otherTab = null;
-  /*<pwa>*/S.sv = sv;/*</pwa>*/
+  /*<pwa>*/if (ACCT_ON) S.sv = sv;/*</pwa>*/
   applyLang();
 }
 /* Stand ersetzt (Import, Rückgängig, Zurücksetzen, Korrektur): Er setzt auf dem zuletzt abgeglichenen Konto-Stand auf */
-function keepSv(st, from) { /*<pwa>*/st.sv = from.sv || 0;/*</pwa>*/ return st; }
+function keepSv(st, from) { /*<pwa>*/if (ACCT_ON) st.sv = from.sv || 0;/*</pwa>*/ return st; }
+/* Zeitpunkt für Reset/Import; mit Konto immer später als der vorige, auch wenn die Uhr eines Geräts falsch geht */
+const resetNow = prev => Math.max(Date.now(), /*<pwa>*/ACCT_ON ? (prev || 0) + 1 : /*</pwa>*/0);
 /* Cloud-Sync nur für das Hauptprofil (C3) */
 const cloudProfile = () => PKEY === STORE_KEY;
 function schedulePush() {

@@ -70,6 +70,8 @@ Im Dashboard unter **Project Settings → API Keys** den **Publishable Key** kop
 2. Benutzername setzen, ein Spiel machen, auf einem zweiten Gerät anmelden: gleicher Stand?
 3. Mit einem Testkonto „Konto löschen“ ausprobieren. Im Dashboard unter **Authentication → Users** muss der Nutzer weg sein.
 
+**Meldet die App „Die E-Mail konnte nicht verschickt werden“?** Dann stimmt fast immer etwas an den SMTP-Daten nicht. Der genaue Grund steht im Dashboard unter **Logs → Auth**.
+
 ## Gut zu wissen
 - Supabase kann Gratis-Projekte nach etwa 7 Tagen mit wenig Aktivität pausieren ([Quelle](https://supabase.com/docs/guides/platform/free-project-pausing)). Die App läuft dann normal weiter und gleicht später ab. Aufwecken: im Dashboard auf **Resume**.
 - Verlass dich nicht auf Backups beim Anbieter: Der Stand liegt zusätzlich auf jedem Gerät, und jeder kann ihn in der App exportieren.
