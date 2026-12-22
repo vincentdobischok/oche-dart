@@ -5,9 +5,9 @@ const core = fs.readFileSync(T + '/src/core.js', 'utf8');
 const head = core.slice(0, core.indexOf('ZUSTAND & PERSISTENZ'));
 let bot = fs.readFileSync(T + '/src/bot.js', 'utf8');
 const code = 'const CHECKOUTS = ' + fs.readFileSync(T + '/data/checkouts.json', 'utf8') + ';\n' +
-  fs.readFileSync(T + '/src/board.js', 'utf8') + '\n' + head.replace(/\/\*[=\s]*$/, '') + '\n' + bot +
+  fs.readFileSync(T + '/src/board.js', 'utf8') + '\n' + fs.readFileSync(T + '/src/i18n.js', 'utf8') + '\n' + head.replace(/\/\*[=\s]*$/, '') + '\n' + bot +
   '\nthis.API = { calibrateExact: typeof calibrateExact === "function" ? calibrateExact : calibrateBot, botDblRate };';
-const ctx = { console, Math, Date }; vm.createContext(ctx); vm.runInContext(code, ctx);
+const ctx = { console, Math, Date, Intl }; vm.createContext(ctx); vm.runInContext(code, ctx);
 const A = ctx.API;
 const AV = [], DQ = [];
 for (let a = 20; a <= 110; a += 5) AV.push(a);

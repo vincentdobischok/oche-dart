@@ -72,7 +72,8 @@ const normLv = L => Object.keys(L).sort((a, b) => a - b).map(k => { const x = L[
     ok('A Kennzahlen-Summen unverändert (Darts, Punkte, 180er, HF, Doppel, Checkout)', deq(T0, T1), JSON.stringify({ T0, T1 }));
     ok('A Level, Rekorde, XP, Gäste/Bots, Einstellungen, Einstufung unverändert',
       deq(normLv(st1.levels), normLv(FIX.state.levels)) && deq(st1.records, FIX.state.records) && st1.profile.xp === FIX.state.profile.xp && deq(st1.vs, FIX.state.vs)
-      && Object.keys(FIX.state.profile.settings).every(k => deq(st1.profile.settings[k], FIX.state.profile.settings[k])) && deq(st1.profile.placement, FIX.state.profile.placement)
+      && Object.keys(FIX.state.profile.settings).every(k => deq(st1.profile.settings[k], k === 'callerLang' && FIX.state.profile.settings[k] === 'de' ? 'auto' : FIX.state.profile.settings[k]))   // Phase F: alte Voreinstellung der Ansage = wie App
+      && deq(st1.profile.placement, FIX.state.profile.placement)
       && deq(st1.lastTrain, FIX.state.lastTrain) && st1.profile.name === FIX.state.profile.name,
       ['records', 'vs', 'lastTrain'].filter(k => !deq(st1[k], FIX.state[k])).map(k => k + ': ' + Object.keys(FIX.state[k]).filter(x => !deq(FIX.state[k][x], st1[k][x])).map(x => x + ' ' + JSON.stringify(FIX.state[k][x]) + '→' + JSON.stringify(st1[k][x])).join('; ')).join(' | '));
     // Rohdaten-Kontrolle: Punkte/Darts/180er jeder X01-Session = Summe ihrer Aufnahmen
