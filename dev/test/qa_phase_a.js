@@ -7,7 +7,7 @@ const SH = env.out('qa_a');
 const R = []; const ok = (n, c, x = '') => R.push((c ? 'PASS ' : 'FAIL ') + n + (x !== '' ? ' – ' + x : ''));
 (async () => {
   const b = await chromium.launch();
-  const p = await b.newPage({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 1 });
+  const p = await b.newPage({ locale: 'de-DE', viewport: { width: 360, height: 740 }, deviceScaleFactor: 1 });
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(await testHtml(['routeChips', 'coHtml', 'fitVlist', 'importText', 'stashBackup'])); await p.waitForTimeout(300);
   const load = async (snap, settings = {}) => {

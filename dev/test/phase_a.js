@@ -16,7 +16,7 @@ const FAKE_CLAUDE = () => { window.claude = { use: async n => n === 'user' ? { i
   const URL_PWA = await testHtml(['wakeSync', 'otherTab', 'errLog', 'IS_ARTIFACT', 'APP_BUILD'], path.join(__dirname, '..', 'dist', 'pwa-src.html'));
   const b = await chromium.launch();
   const newPage = async (opts = {}, init) => {
-    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, ...opts });
+    const ctx = await b.newContext({ locale: 'de-DE', viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, ...opts });
     const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
     if (init) await p.addInitScript(init.fn || init, init.arg);
     return { ctx, p };
@@ -83,7 +83,7 @@ const FAKE_CLAUDE = () => { window.claude = { use: async n => n === 'user' ? { i
 
   /* ---------- T19: Änderungen aus anderen Tabs ---------- */
   {
-    const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+    const ctx = await b.newContext({ locale: 'de-DE', viewport: { width: 390, height: 844 } });
     const p1 = await ctx.newPage(), p2 = await ctx.newPage(); const errs = []; p1.on('pageerror', e => errs.push(e.message));
     await p1.goto(URL); await p2.goto(URL); await wait(p1, 400);
     await p2.evaluate(() => { T.getS().profile.name = 'ZweiterTab'; T.commit(); }); await wait(p1, 300);

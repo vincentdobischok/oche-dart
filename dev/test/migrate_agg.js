@@ -94,7 +94,7 @@ function diff(a, b, path = '') {
   const URL = await testHtml(EXTRA);
   const b = await chromium.launch();
   for (const [DAYS, label] of [[1, '1 Tag'], [730, '2 Jahre'], [1825, '5 Jahre']]) {
-    const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await ctx.newPage();
+    const ctx = await b.newContext({ locale: 'de-DE', viewport: { width: 390, height: 844 } }); const p = await ctx.newPage();
     const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto(URL); await p.waitForTimeout(300);
     const before = await p.evaluate(({ genSrc, metSrc, DAYS }) => {
@@ -140,7 +140,7 @@ function diff(a, b, path = '') {
 
   /* ---------- mergeStates (T10/T19) ---------- */
   {
-    const ctx = await b.newContext(); const p = await ctx.newPage(); await p.goto(URL); await p.waitForTimeout(300);
+    const ctx = await b.newContext({ locale: 'de-DE' }); const p = await ctx.newPage(); await p.goto(URL); await p.waitForTimeout(300);
     const r = await p.evaluate(({ genSrc }) => {
       const T = window.T, genOld = eval('(' + genSrc + ')');
       const base = T.migrate(genOld({ DAYS: 200, seed: 3 })); T.compact(base);
@@ -184,7 +184,7 @@ function diff(a, b, path = '') {
 
   /* ---------- Cloud: lokal und Cloud haben je eigene Spiele → zusammenführen + hochladen (T10) ---------- */
   {
-    const ctx = await b.newContext(); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+    const ctx = await b.newContext({ locale: 'de-DE' }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     const now = Date.now();
     const sess = (id, ts, d) => ({ id, ts, mode: 'x01', n: null, t: '501', sm: { d, p: d * 10, pd: d }, v: [], res: { value: 50, stars: null, passed: null, label: 'x', ab: 0 } });
     const local = { v: 1, updatedAt: now - 5000, profile: { name: 'Lokal', xp: 100, settings: {} }, levels: { 1: { passed: true, stars: 1, attempts: 1, fs: 0 } }, sessions: [sess('L1', now - 6000, 33)], agg: {}, records: {}, tipsShown: {}, lastTrain: {} };

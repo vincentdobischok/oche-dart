@@ -90,15 +90,18 @@ function srAnnounce() {
   if (sug && sug.route) txt += '. ' + t('sr.sug', { route: sug.route.map(tokName).join(' ') });
   if (isMatch()) {
     const lv = G.st.lastV, P = G.cfg.players;
-    if (lv) txt = `${P[lv.pi].nm}: ${lv.b ? t('tf.bust') : lv.co ? t('tf.check') + ' ' + lv.pre : lv.s}. ` + (G.st.done ? '' : t('sr.turn', { name: P[G.st.cur].nm }) + ', ' + txt);
+    if (lv) txt = `${pn(P[lv.pi])}: ${lv.b ? t('tf.bust') : lv.co ? t('tf.check') + ' ' + lv.pre : lv.s}. ` + (G.st.done ? '' : t('sr.turn', { name: pn(P[G.st.cur]) }) + ', ' + txt);
   }
   el.textContent = txt;
 }
 
 /* ---------- Caller ---------- */
 const CALL = { token: 0 };
+/* Sprache der Ansage: „wie App“ oder fest gewählt */
+function callLang() { const l = S.profile.settings.callerLang; return l === 'de' || l === 'en' ? l : LANG; }
+const callName = p => p.k === 'me' ? p.nm : pn(p);
 function callT(key, vars) {
-  const lang = S.profile.settings.callerLang === 'en' ? 'en' : 'de';
+  const lang = callLang();
   let s = (I18N[lang] && I18N[lang][key]) ?? I18N.de[key] ?? key;
   if (vars) s = s.replace(/\{(\w+)\}/g, (m, v) => (v in vars ? String(vars[v]) : m));
   return s;
@@ -117,8 +120,8 @@ function callVisit(v, pi, legType) {
   if (mode === 'rest' && legType && !(isMatch() && G.st.done)) {
     const a = active(G.st, G.cfg), rem = a.st.rem;
     if (!a.st.checked && rem <= 170 && CHECKOUTS[rem] && a.c.params.doubleOut !== false && a.st.opened !== false) {
-      const nm = isMatch() ? G.cfg.players[G.st.cur].nm : '';
-      const named = nm && nm.toLowerCase() !== 'du' && G.cfg.players.length > 1;
+      const nm = isMatch() ? callName(G.cfg.players[G.st.cur]) : '';
+      const named = nm && !ME_NAMES.includes(nm.toLowerCase()) && G.cfg.players.length > 1;
       parts.push({ id: 'need', num: rem, text: named ? callT('call.needName', { name: nm, n: rem }) : callT('call.need', { n: rem }) });
     }
   }
@@ -128,16 +131,17 @@ function pickVoice() {
   if (!hasTTS()) return null;
   let vs = [];
   try { vs = speechSynthesis.getVoices() || []; } catch (e) { vs = []; }
-  const set = S.profile.settings, lang = set.callerLang === 'en' ? 'en' : 'de';
-  return vs.find(v => v.voiceURI === set.callerVoice && (v.lang || '').toLowerCase().startsWith(lang)) || vs.find(v => (v.lang || '').toLowerCase().startsWith(lang)) || null;
+  const set = S.profile.settings, lang = callLang();
+  const of = tag => vs.find(v => (v.lang || '').toLowerCase().replace('_', '-').startsWith(tag)) || null;
+  return vs.find(v => v.voiceURI === set.callerVoice && (v.lang || '').toLowerCase().startsWith(lang)) || (lang === 'en' && of('en-gb')) || of(lang);
 }
 function speak(text, emph) {
   if (!hasTTS() || !text) return;
   try {
     const u = new SpeechSynthesisUtterance(text);
-    const en = S.profile.settings.callerLang === 'en';
-    u.lang = en ? 'en-GB' : 'de-DE';
-    const v = pickVoice(); if (v) u.voice = v;
+    const v = pickVoice();
+    u.lang = (v && v.lang) || (callLang() === 'en' ? 'en-GB' : 'de-DE');
+    if (v) u.voice = v;
     u.rate = emph ? 0.92 : 1.02; u.pitch = emph ? 1.12 : 1;
     speechSynthesis.speak(u);
   } catch (e) { /* TTS nicht verfügbar */ }
@@ -303,7 +307,7 @@ async function recExport() {
     if (r && r.blob) items.push({ id, type: r.blob.type || r.type || '', data: b64(await r.blob.arrayBuffer()) });
   }
   const txt = JSON.stringify({ app: 'oche-calls', v: 1, items });
-  if (await saveFile(`oche-ansagen-${dayKey()}.json`, txt, 'Oche-Ansagen')) toast(esc(t('rec.exported', { n: items.length })));
+  if (await saveFile(`oche-ansagen-${dayKey()}.json`, txt, t('rec.shareTitle'))) toast(esc(t('rec.exported', { n: items.length })));
   else toast(esc(t('rec.exportFail')));
 }
 function recImport() {

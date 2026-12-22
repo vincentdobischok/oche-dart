@@ -42,7 +42,7 @@ const normLv = L => Object.keys(L).sort((a, b) => a - b).map(k => { const x = L[
   const URL_I = await testHtml(EXTRA, APP_HTML, { intro: true });
   const b = await chromium.launch();
   const newPage = async (url, init, botDelay = 5) => {
-    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+    const ctx = await b.newContext({ locale: 'de-DE', viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
     const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') p.errs.push(m.text()); });
     await p.addInitScript(d => { window.__ocheBotDelay = d; }, botDelay);
     if (init) await p.addInitScript(init);

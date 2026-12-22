@@ -11,7 +11,7 @@ const EXTRA = ['partyCfg', 'PR', 'PARTY_MODES', 'konterCap', 'partyAccepts', 'pa
   const URL = await testHtml(EXTRA);
   const b = await chromium.launch();
   const newPage = async (opts = {}) => {
-    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, ...opts });
+    const ctx = await b.newContext({ locale: 'de-DE', viewport: { width: 390, height: 844 }, ...opts });
     const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
     await p.addInitScript(() => { window.__ocheBotDelay = 5; });
     await p.goto(URL); await wait(p, 350);

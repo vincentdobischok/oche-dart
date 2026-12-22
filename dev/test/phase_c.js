@@ -23,7 +23,7 @@ const DEMO = require('../qa/demo');
   const PWA_I = await testHtml(EXTRA, PWA_FILE, { intro: true });
   const b = await chromium.launch();
   const newPage = async (url = URL, opts = {}, init) => {
-    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, ...opts });
+    const ctx = await b.newContext({ locale: 'de-DE', viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, ...opts });
     const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') p.errs.push(m.text()); });
     await p.addInitScript(() => { window.__ocheBotDelay = 5; });
     if (init) await p.addInitScript(init.fn || init, init.arg);
@@ -443,7 +443,7 @@ const DEMO = require('../qa/demo');
   for (const [w, h] of SIZES) for (const theme of ['dark', 'light']) for (const cb of (w === 390 ? [false, true] : [false])) {
     const tag = `${w}x${h}-${theme}${cb ? '-cb' : ''}`;
     const mobile = Math.min(w, h) < 500;
-    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, colorScheme: theme, hasTouch: mobile, isMobile: mobile });
+    const ctx = await b.newContext({ locale: 'de-DE', viewport: { width: w, height: h }, deviceScaleFactor: 1, colorScheme: theme, hasTouch: mobile, isMobile: mobile });
     const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') p.errs.push(m.text()); });
     await p.addInitScript(() => { window.__ocheBotDelay = 5; });
     await p.goto(URL_I); await wait(p, 300);

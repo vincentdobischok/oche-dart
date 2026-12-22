@@ -78,7 +78,7 @@ function drawBoard(svg, opts = {}) {
   // Titel für Screenreader/Tooltips im Heatmap-Modus
   if (o.mode === 'heatmap') segs.concat([...g.querySelectorAll('circle[data-seg]')]).forEach(p => {
     const v = o.heat[p.dataset.seg]; const t = document.createElementNS(NS, 'title');
-    t.textContent = `${p.dataset.seg}: ${v == null ? 'keine Daten' : Math.round(v*100) + ' %'}`; p.appendChild(t);
+    t.textContent = `${p.dataset.seg}: ${v == null ? tx('board.nodata') : fmtP(v * 100)}`; p.appendChild(t);
   });
   return { segments: segs, ramp };
 }

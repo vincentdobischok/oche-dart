@@ -5,12 +5,12 @@
    Beide werden per Monte-Carlo + Bisektion auf Ziel-Ø und Doppelquote kalibriert.
    ========================================================= */
 const BOT_PRESETS = [
-  { id: 'kneipe', name: 'Kneipe', avg: 30 },
-  { id: 'verein', name: 'Vereinsspieler', avg: 45 },
-  { id: 'liga', name: 'Liga', avg: 60 },
-  { id: 'semi', name: 'Semi-Pro', avg: 75 },
-  { id: 'profi', name: 'Profi', avg: 95 },
-  { id: 'welt', name: 'Weltklasse', avg: 105 }
+  { id: 'kneipe', get name() { return t('bot.kneipe'); }, avg: 30 },
+  { id: 'verein', get name() { return t('bot.verein'); }, avg: 45 },
+  { id: 'liga', get name() { return t('bot.liga'); }, avg: 60 },
+  { id: 'semi', get name() { return t('bot.semi'); }, avg: 75 },
+  { id: 'profi', get name() { return t('bot.profi'); }, avg: 95 },
+  { id: 'welt', get name() { return t('bot.welt'); }, avg: 105 }
 ];
 
 /* typische Doppelquote zu einem Schnitt (Erfahrungswerte Amateur → Profi) */

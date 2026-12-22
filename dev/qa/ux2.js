@@ -12,7 +12,7 @@ const ONLY = process.argv[2];
   for (const [w, h] of VPS) for (const th of THEMES) {
     const tag = `${w}x${h}-${th || 'none'}`;
     if (ONLY && !tag.includes(ONLY)) continue;
-    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, colorScheme: th === null ? 'light' : 'dark' });
+    const ctx = await b.newContext({ locale: 'de-DE', viewport: { width: w, height: h }, deviceScaleFactor: 1, colorScheme: th === null ? 'light' : 'dark' });
     const p = await ctx.newPage();
     await p.addInitScript(() => { const d = sessionStorage.getItem('botDelay'); window.__ocheBotDelay = d ? +d : 5; });
     const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });

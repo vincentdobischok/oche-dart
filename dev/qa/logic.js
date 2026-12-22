@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 const results = []; const ok = (n, c, x='') => results.push((c ? 'PASS ' : 'FAIL ') + n + (x ? ' – ' + x : ''));
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage();
+  const b = await chromium.launch(); const p = await b.newPage({ locale: 'de-DE' });
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type()==='error') errs.push(m.text()); });
   await p.goto(await require('./harness').testHtml()); await p.waitForTimeout(400);
   const r = await p.evaluate(() => { const {isDbl,segVal,validToken,sum,CHECKOUTS,BOGEYS,suggestion,mkState,applyEv,metricOf,summarize,avgOf,f9Of,ALL_DOUBLES,judgeQuiz} = window.T;

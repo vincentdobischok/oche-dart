@@ -9,7 +9,34 @@ let trainFilter = 'all';
 let showAvgTable = false;
 const ORIG_THEME = document.documentElement.getAttribute('data-theme');
 
+/* Sprache aus der Einstellung setzen (auto = Gerätesprache). Zeichnet nicht neu; feste Texte aus body.html kommen hier nach. */
+function applyLang() {
+  const l = S.profile.settings.lang;
+  setLang(l === 'de' || l === 'en' ? l : deviceLang());
+  document.documentElement.lang = LANG;
+  document.title = t('app.title');
+  const nav = $('#nav');
+  if (nav) {
+    nav.setAttribute('aria-label', t('nav.main'));
+    $$('[data-t]', nav).forEach(e => { e.textContent = t(e.dataset.t); });
+  }
+}
+/* Neuer Stand (Profil, Zurücksetzen) behält die gewählte Sprache */
+function keepLang(st, from = S) { const a = from.profile.settings, b = st.profile.settings; b.lang = a.lang; b.langTs = a.langTs; return st; }
+/* Sprache wählen: wirkt sofort; laufendes Spiel (G), Entwürfe und Eingaben bleiben stehen */
+function chooseLang(l) {
+  if (!LANGS.includes(l)) return;
+  const set = S.profile.settings;
+  set.lang = l; set.langTs = Date.now();
+  if (S.profile.ob) commit();   // im Onboarding speichert erst dessen Abschluss (sonst gälte der leere Stand als neuer als die Cloud)
+  applyLang();
+  if (dictOn) { try { DICT?.stop?.(); } catch (e) { /* egal */ } }
+  if (!DICT) initDictation();   // Gerät kannte die bisherige Sprache evtl. nicht
+  render();
+}
+const langSeg = () => `<div class="seg three" role="group" aria-label="${esc(t('set.lang'))}">${[['auto', t('set.lang.auto')], ['de', 'Deutsch'], ['en', 'English']].map(([v, l]) => `<button aria-pressed="${S.profile.settings.lang === v}" data-act="set.lang" data-arg="${v}"${v === 'auto' ? '' : ` lang="${v}"`}>${l}</button>`).join('')}</div>`;
 function applyTheme() {
+  applyLang();
   const t = S.profile.settings.theme, root = document.documentElement;
   if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t);
   else if (ORIG_THEME) root.setAttribute('data-theme', ORIG_THEME);
@@ -264,7 +291,7 @@ function viewHome() {
   </div>`;
 }
 function modeTile(arg, mc, ic, name, last, sub) {
-  return `<button class="mode-tile m-${mc}" data-act="setup" data-arg="${arg}"><span class="mt-ic">${icon(ic)}</span><b>${esc(name)}</b><small>${last ? esc(t('home.last', { v: last })) : esc(sub)}</small></button>`;
+  return `<button class="mode-tile m-${mc}" data-act="setup" data-arg="${arg}"><span class="mt-ic">${icon(ic)}</span><b>${esc(name)}</b><small>${last ? esc(t('home.last', { v: loc(last) })) : esc(sub)}</small></button>`;
 }
 /* Nächstes Level (der Pfad ist Teil des Start-Screens, UX-04) */
 function levelCard() {
@@ -274,8 +301,8 @@ function levelCard() {
   return `<section class="card hero-card m-train">
     <div class="lvl-badge ${boss ? 'boss' : ''}">${boss ? icon('crown') : n}</div>
     <span class="eyebrow">${esc(ms ? t('home.next.master') : t('home.next', { c: chapterOf(n) + 1, name: chapterInfo(chapterOf(n)).name }))}</span>
-    <h2>${n} · ${esc(boss ? L.title : TYPE_NAMES[L.type])}</h2>
-    <p>${n === LEVELS.length + 1 && !p.attempts ? esc(t('master.start')) + ' ' : ''}${esc(L.desc)}</p>
+    <h2>${n} · ${esc(boss ? loc(L.title) : TYPE_NAMES[L.type])}</h2>
+    <p>${n === LEVELS.length + 1 && !p.attempts ? esc(t('master.start')) + ' ' : ''}${esc(loc(L.desc))}</p>
     ${p.attempts ? `<div class="mini-stars" aria-label="${esc(t('home.starsAria', { n: st }))}">${starSvg(st >= 1)}${starSvg(st >= 2)}${starSvg(st >= 3)}<span class="faint">${esc(t('home.tries', { n: p.attempts }))}</span></div>` : ''}
     <div class="btn-row hero-acts"><button class="btn primary" data-act="openLevel" data-arg="${n}">${icon('play')}${esc(passedCount() ? t('home.cont') : t('home.go'))}</button><button class="btn secondary" data-act="nav" data-arg="path">${icon('path')}${esc(t('home.path'))}</button></div>
     ${showPlacement ? `<button class="link-btn" data-act="setup" data-arg="placement">${icon('scale')}${esc(t('home.placement'))}</button>` : ''}${rerateHtml()}
@@ -285,7 +312,7 @@ function levelCard() {
 function quickPlayCard(compact) {
   const lm = S.profile.lastMatch;
   if (compact && !lm) return '';
-  const who = lm ? lm.players.map(p => p.k === 'me' ? meName() : p.k === 'prof' ? ((profById(p.pid) && profName(profById(p.pid))) || p.nm) : p.nm).join(' · ') : '';
+  const who = lm ? lm.players.map(p => p.k === 'prof' && profById(p.pid) ? profName(profById(p.pid)) || p.nm : pn(p.k === 'me' ? { k: 'me', nm: meName() } : p)).join(' · ') : '';
   return `<section class="card quick-play m-x01">
     <div class="card-h"><span class="eyebrow">${icon('users')}${esc(t('qp.eyebrow'))}</span></div>
     ${lm ? `<p class="qp-line"><b>${lm.start}</b> · ${esc(formatText({ fmt: lm.fmt, legs: lm.legs, sets: lm.sets }))}</p><p class="qp-who">${esc(who)}</p>` : `<p class="qp-who">${esc(t('qp.none'))}</p>`}
@@ -318,7 +345,7 @@ function viewPath() {
   <div class="path-head">
     <button class="stat-chip streak ${si.cur ? '' : 'cold'}" data-act="info" data-arg="streak">${icon('flame')}${esc(t('chip.streak', { n: si.cur }))}</button>
     <button class="stat-chip stars" data-act="info" data-arg="stars">${icon('star')}<span class="num">${totalStars()} / ${LEVELS.length * 3}</span></button>
-    <span class="stat-chip">${icon('target', 'faint')}Ø&nbsp;<span class="num">${a != null ? fmt(a) : '–'}</span></span>
+    <span class="stat-chip">${icon('target', 'faint')}${t('u.o')}&nbsp;<span class="num">${a != null ? fmt(a) : '–'}</span></span>
   </div>`;
   const lastCh = Math.max(CHAPTERS.length, curCh);   // danach Meister-Modus: Abschnitte bis zum aktuellen Level
   for (let c = 0; c <= lastCh; c++) {
@@ -353,12 +380,12 @@ function nodeHtml(p, cur, W) {
   const st = (lp(n) || {}).stars || 0;
   const cls = `node ${state}${boss ? ' boss' : ''}${big ? ' big' : ''}${p.x > W / 2 ? ' cta-left' : ''}`;
   const stars = `<div class="stars">${starSvg(st >= 1)}${starSvg(st >= 2)}${starSvg(st >= 3)}</div>`;
-  const label = `Level ${n}: ${L.title}${state === 'locked' ? ' (gesperrt, Vorschau)' : state === 'passed' ? ` (${st} Sterne)` : ' (aktuell)'}`;
+  const label = `Level ${n}: ${loc(L.title)}${state === 'locked' ? ` (${t('path.locked.s')})` : state === 'passed' ? ` ${t('path.node.stars', { n: st })}` : ` (${t('path.cur.s')})`}`;
   let inner;
   if (boss) {
-    inner = `${state === 'current' ? '<span class="spot"></span><span class="cta">Starten</span>' : ''}<div class="disc"><div class="boss-inner">${icon(state === 'locked' ? 'lock' : 'crown')}<span>${n}</span></div></div>${state === 'passed' ? stars : `<span class="tag">${big ? 'Kapitel-Boss' : 'Boss'}</span>`}`;
+    inner = `${state === 'current' ? `<span class="spot"></span><span class="cta">${t('w.start')}</span>` : ''}<div class="disc"><div class="boss-inner">${icon(state === 'locked' ? 'lock' : 'crown')}<span>${n}</span></div></div>${state === 'passed' ? stars : `<span class="tag">${big ? t('path.bossch') : t('w.boss')}</span>`}`;
   } else if (state === 'locked') inner = `<div class="disc">${icon('lock')}</div><span class="lvl">${n}</span>`;
-  else if (state === 'current') inner = `<span class="spot"></span><span class="cta">Starten</span><div class="disc">${n}</div>`;
+  else if (state === 'current') inner = `<span class="spot"></span><span class="cta">${t('w.start')}</span><div class="disc">${n}</div>`;
   else inner = `<div class="disc">${n}</div>${stars}`;
   return `<div class="${cls}" id="node-${n}" style="left:${p.x.toFixed(1)}px;top:${p.y}px">${inner}<button class="hit" data-act="${state === 'locked' ? 'lockedLevel' : 'openLevel'}" data-arg="${n}" aria-label="${esc(label)}"></button></div>`;
 }
@@ -374,57 +401,53 @@ AFTER.path = () => scrollToNode(currentLevel());
 /* =========================================================
    LEVEL-SHEET
    ========================================================= */
-const METRIC_UNIT = { sum: 'Punkte', marks: 'Marks', hits: 'Treffer', progress: 'Doppel', longestRun: '× in Folge', countAtLeast: 'Aufnahmen',
-  checkouts: 'gecheckt', darts: 'Darts', roundsSurvived: 'Runden', endScore: 'Punkte', allStages: 'Sterne' };
 function metricLabel(pass, v) {
   if (v == null) return '–';
   if (pass.metric === 'allStages') return `${v} ★`;
-  if (pass.metric === 'longestRun') return `${v}× in Folge`;
-  return `${v} ${METRIC_UNIT[pass.metric] || ''}`;
+  return ('u.' + pass.metric) in I18N.de ? t('u.' + pass.metric, { n: v }) : String(v);
 }
 function critText(pass, i) {
   const s = pass.stars[i];
-  if (pass.metric === 'allStages') return `Schwächste Stufe mit ${s} Stern${s > 1 ? 'en' : ''}`;
-  if (pass.op === '<=') return `Fertig in max. ${s} Darts`;
-  if (pass.metric === 'longestRun') return `${s}× in Folge`;
-  return `mind. ${s} ${METRIC_UNIT[pass.metric] || ''}`;
+  if (pass.metric === 'allStages') return t('crit.stage', { n: s });
+  if (pass.op === '<=') return t('crit.max', { n: s });
+  return pass.metric === 'longestRun' ? metricLabel(pass, s) : t('crit.min', { v: metricLabel(pass, s) });
 }
 function levelTip(n) {
   const L = lvl(n), p = lp(n) || {};
   if ((p.fs || 0) >= 5 && L.type === 'checkout') {
-    return 'Hängst du hier fest? Die Standard-Wege: ' + L.params.starts.map(s => `${s} → ${CHECKOUTS[s] || '–'}`).join(', ') + '.';
+    return `${t('tip.stuck.co')} ` + L.params.starts.map(s => `${s} → ${CHECKOUTS[s] || '–'}`).join(', ') + '.';
   }
-  if ((p.fs || 0) >= 5) return 'Hängst du hier fest? ' + TYPE_TIPS[L.type];
+  if ((p.fs || 0) >= 5) return `${t('tip.stuck')} ` + TYPE_TIPS[L.type];
   return TYPE_TIPS[L.type];
 }
 function levelSheetHtml(n) {
   const L = lvl(n), p = lp(n) || {}, boss = L.type === 'boss', ch = chapterOf(n);
   const stars = p.stars || 0;
-  const stagesHtml = boss ? `<ol class="crit" style="margin-bottom:12px">${L.params.stages.map((s, i) => `<li>${icon(s.type === 'leg' ? 'target' : s.type === 'checkout' ? 'bolt' : 'chart')}<span>Stufe ${i + 1}: ${esc(s.title)}</span></li>`).join('')}</ol>` : '';
+  const stagesHtml = boss ? `<ol class="crit" style="margin-bottom:12px">${L.params.stages.map((s, i) => `<li>${icon(s.type === 'leg' ? 'target' : s.type === 'checkout' ? 'bolt' : 'chart')}<span>${t('lvl.stage', { a: i + 1, b: esc(loc(s.title)) })}</span></li>`).join('')}</ol>` : '';
   return `
-    <span class="eyebrow ${boss ? 'boss' : ''}">${boss ? 'Boss-Level · ' : ''}Level ${n} · ${isMaster(n) ? esc(t('master.name')) : `Kapitel ${ch + 1}`}</span>
-    <h2>${esc(L.title)}</h2>
-    <div class="task-box">${icon('target')}<p>${esc(L.desc)}</p></div>
+    <span class="eyebrow ${boss ? 'boss' : ''}">${t('lvl.eyebrow', { a: boss ? `${t('lvl.boss')} ` : '', b: n, c: isMaster(n) ? esc(t('master.name')) : t('lvl.chapter', { n: ch + 1 }) })}</span>
+    <h2>${esc(loc(L.title))}</h2>
+    <div class="task-box">${icon('target')}<p>${esc(loc(L.desc))}</p></div>
     ${stagesHtml}
     <div class="info3">
-      <div><b class="num">${esc(p.best != null ? metricLabel(L.pass, p.best) : '–')}</b><span class="eyebrow">Bestwert</span></div>
-      <div><b class="num">${p.attempts || 0}</b><span class="eyebrow">Versuche</span></div>
-      <div><b class="num">${stars}/3</b><span class="eyebrow">Sterne</span></div>
+      <div><b class="num">${esc(p.best != null ? metricLabel(L.pass, p.best) : '–')}</b><span class="eyebrow">${t('w.best')}</span></div>
+      <div><b class="num">${p.attempts || 0}</b><span class="eyebrow">${t('w.tries')}</span></div>
+      <div><b class="num">${stars}/3</b><span class="eyebrow">${t('w.stars')}</span></div>
     </div>
-    <ul class="crit">${[0, 1, 2].map(i => `<li class="${stars > i ? 'got' : ''}"><span class="st">${starSvg(true)}${starSvg(i >= 1)}${starSvg(i >= 2)}</span>${esc(critText(L.pass, i))}${i === 0 ? ' · bestanden' : ''}</li>`).join('')}</ul>
+    <ul class="crit">${[0, 1, 2].map(i => `<li class="${stars > i ? 'got' : ''}"><span class="st">${starSvg(true)}${starSvg(i >= 1)}${starSvg(i >= 2)}</span>${esc(critText(L.pass, i))}${i === 0 ? ` ${t('lvl.pass')}` : ''}</li>`).join('')}</ul>
     ${chanceHtml(n)}
     <div class="tip-card" style="margin-bottom:16px">${icon('info')}<p>${esc(levelTip(n))}</p></div>
     ${isUnlocked(n) && !p.passed && (p.fs || 0) >= BRIDGE_FS ? bridgeCard(n) : ''}
     <div class="stack">
-      ${isUnlocked(n) ? `<button class="btn primary" data-act="startLevel" data-arg="${n}">${icon('play')}${p.passed ? 'Nochmal spielen' : 'Starten'}</button>`
+      ${isUnlocked(n) ? `<button class="btn primary" data-act="startLevel" data-arg="${n}">${icon('play')}${p.passed ? t('lvl.replay') : t('w.start')}</button>`
         : `<p class="lock-note">${icon('lock')}${esc(t('path.locked', { n: currentLevel() }))}</p>`}
-      <button class="btn ghost" data-act="closeSheet">Schließen</button>
+      <button class="btn ghost" data-act="closeSheet">${t('close')}</button>
     </div>`;
 }
 function openLevel(n) {
   n = +n;
   if (!isUnlocked(n)) return;
-  openSheet(levelSheetHtml(n), 'Level ' + n);
+  openSheet(levelSheetHtml(n), `${t('w.level')} ` + n);
 }
 /* Gesperrtes Level: Vorschau statt nur Hinweis (UX-19) */
 function previewLevel(n) {
@@ -437,21 +460,21 @@ function previewLevel(n) {
    TRAINING-HUB & SETUP
    ========================================================= */
 const TRAIN = [
-  { id: 'mp', cat: 'match', name: 'Multiplayer', desc: '2–8 Spieler an einem Handy, auch mit Bots', icon: 'users', best: () => '' },
-  { id: 'bot', cat: 'match', name: 'Gegen Bot', desc: 'Stärke Ø 20–110 oder auf deinem Level', icon: 'cpu', best: () => botBest() },
-  { id: 'x01', cat: 'scoring', name: '501-Training', desc: 'Double-Out, mit Checkout-Hilfe', icon: 'target', best: () => recVal('best501Avg', v => fmt(v), 'Bester Ø') },
-  { id: 'doubles', cat: 'finish', name: 'Doppel-Training', desc: 'Alle Doppel D1–D20 + Bull', icon: 'ring', best: () => recVal('atcDarts', v => v + ' D', 'Bestzeit') },
-  { id: 'bobs', cat: 'finish', name: "Bob's 27", desc: 'Start 27 Punkte, Doppel 1 bis Bull', icon: 'trophy', best: () => recVal('bobs27', v => fmtI(v), 'Highscore') },
-  { id: 'checkout', cat: 'finish', name: 'Checkout-Trainer', desc: '121-Leiter oder zufällige Reste', icon: 'bolt', best: () => recVal('ladder121', v => fmtI(v), '121-Leiter') },
-  { id: 'score100', cat: 'scoring', name: 'Scoring-Drill', desc: 'Aufnahmen auf die 20 oder 19', icon: 'chart', best: () => recVal('score100_20', v => fmt(v), 'Bester Ø') },
-  { id: 'quiz', cat: 'finish', name: 'Checkout-Quiz', desc: 'Wege kennen ohne Werfen', icon: 'brain', best: () => recVal('quiz', v => v + '/10', 'Bestwert') },
-  { id: 'warmup', cat: 'scoring', name: 'Aufwärmen', desc: '5 Minuten: 20, 19, Doppel, Bull', icon: 'flame', best: () => '' },
-  { id: 'placement', cat: 'scoring', name: 'Einstufungstest', desc: '2 Legs 501 + 15 Darts auf dein Lieblingsdoppel', icon: 'scale', best: () => S.profile.placement ? `<span>Lvl ${S.profile.placement.start}</span><em>Empfehlung</em>` : '' }
+  { id: 'mp', cat: 'match', get name() { return t('w.mp'); }, get desc() { return t('tr.mp.d'); }, icon: 'users', best: () => '' },
+  { id: 'bot', cat: 'match', get name() { return t('play.bot'); }, get desc() { return t('tr.bot.d'); }, icon: 'cpu', best: () => botBest() },
+  { id: 'x01', cat: 'scoring', get name() { return t('st.x01'); }, get desc() { return t('tr.x01.d'); }, icon: 'target', best: () => recVal('best501Avg', v => fmt(v), t('w.bestAvg')) },
+  { id: 'doubles', cat: 'finish', get name() { return t('tr.doubles'); }, get desc() { return t('tr.doubles.d'); }, icon: 'ring', best: () => recVal('atcDarts', v => t('u.dshort', { n: v }), t('w.fewest')) },
+  { id: 'bobs', cat: 'finish', get name() { return t('st.bobs'); }, get desc() { return t('tr.bobs.d'); }, icon: 'trophy', best: () => recVal('bobs27', v => fmtI(v), t('w.highscore')) },
+  { id: 'checkout', cat: 'finish', get name() { return t('tr.co'); }, get desc() { return t('tr.co.d'); }, icon: 'bolt', best: () => recVal('ladder121', v => fmtI(v), t('st.ladder')) },
+  { id: 'score100', cat: 'scoring', get name() { return t('st.score'); }, get desc() { return t('tr.score.d'); }, icon: 'chart', best: () => recVal('score100_20', v => fmt(v), t('w.bestAvg')) },
+  { id: 'quiz', cat: 'finish', get name() { return t('st.quiz'); }, get desc() { return t('tr.quiz.d'); }, icon: 'brain', best: () => recVal('quiz', v => v + '/10', t('w.best')) },
+  { id: 'warmup', cat: 'scoring', get name() { return t('st.warmup'); }, get desc() { return t('tr.wu.d'); }, icon: 'flame', best: () => '' },
+  { id: 'placement', cat: 'scoring', get name() { return t('st.place'); }, get desc() { return t('tr.pl.d'); }, icon: 'scale', best: () => S.profile.placement ? `<span>${t('tr.pl.lvl', { n: S.profile.placement.start })}</span><em>${t('tr.pl.rec')}</em>` : '' }
 ];
 function botBest() {
   let w = 0, l = 0;
   for (const k in S.vs.bots) { w += S.vs.bots[k].w; l += S.vs.bots[k].l; }
-  return w + l ? `<span>${w}:${l}</span><em>Bilanz</em>` : '';
+  return w + l ? `<span>${w}:${l}</span><em>${t('w.record')}</em>` : '';
 }
 function recVal(key, f, lbl) { const r = S.records[key]; return r ? `<span>${esc(f(r.v))}</span><em>${lbl}</em>` : ''; }
 /* Training (UX-04): Level-Pfad oben, darunter die Drills in drei Abschnitten */
@@ -497,7 +520,7 @@ function openSetup(id) {
     quiz: { range: '2-170' }, warmup: {}, placement: { target: favDouble() }
   };
   SETUP = { id, ...defaults[id] };
-  openSheet(setupHtml(), 'Training einrichten');
+  openSheet(setupHtml(), t('setup.aria'));
 }
 function segOpt(key, options) {
   return `<div class="seg ${options.length === 3 ? 'three' : options.length === 4 ? 'four' : ''} big" role="group">${options.map(([v, l]) => `<button aria-pressed="${String(SETUP[key]) === String(v)}" data-act="setOpt" data-arg="${key}=${v}">${l}</button>`).join('')}</div>`;
@@ -507,43 +530,43 @@ function setupHtml() {
   let title = '', desc = '', fields = '';
   switch (s.id) {
     case 'x01':
-      title = '501-Training'; desc = 'Double-Out. Bei Rest ≤ 170 zeigt die App den Standard-Weg. War in einer Aufnahme ein Doppel möglich, fragt die App, wie viele Darts wirklich aufs Doppel gingen – so stimmt die Doppelquote.';
-      fields = `<div class="field"><span class="eyebrow">Startwert</span>${segOpt('start', [[501, '501'], [301, '301']])}</div>
-        <div class="field"><span class="eyebrow">Eingabe</span>${segOpt('input', [['visit', 'Summe'], ['dart', 'Dart für Dart']])}</div>`;
+      title = t('st.x01'); desc = t('setup.x01.d');
+      fields = `<div class="field"><span class="eyebrow">${t('setup.start')}</span>${segOpt('start', [[501, '501'], [301, '301']])}</div>
+        <div class="field"><span class="eyebrow">${t('setup.input')}</span>${segOpt('input', [['visit', t('w.sum')], ['dart', t('w.dartbydart')]])}</div>`;
       break;
     case 'doubles':
-      title = 'Doppel-Training'; desc = s.mode === 'atc' ? 'D1 bis D20 und Bull der Reihe nach. Treffer → nächstes Doppel. Gewertet werden die benötigten Darts.' : 'Ein Doppel, feste Anzahl Darts. Gewertet wird die Trefferquote. Vorausgewählt ist dein schwächstes Doppel.';
-      fields = `<div class="field"><span class="eyebrow">Modus</span>${segOpt('mode', [['atc', 'Doppel-Runde'], ['drill', 'Ein Doppel']])}</div>
-        ${s.mode === 'drill' ? `<div class="field"><span class="eyebrow">Doppel</span><div class="dbl-grid">${ALL_DOUBLES.map(d => `<button aria-pressed="${s.target === d}" data-act="setOpt" data-arg="target=${d}">${d === 'BULL' ? 'Bull' : d.slice(1)}</button>`).join('')}</div></div>
-        <div class="field"><span class="eyebrow">Darts</span>${segOpt('darts', [[15, '15'], [30, '30'], [60, '60']])}</div>` : ''}`;
+      title = t('tr.doubles'); desc = s.mode === 'atc' ? t('setup.atc.d') : t('setup.drill.d');
+      fields = `<div class="field"><span class="eyebrow">${t('setup.mode')}</span>${segOpt('mode', [['atc', t('st.atc')], ['drill', t('setup.one')]])}</div>
+        ${s.mode === 'drill' ? `<div class="field"><span class="eyebrow">${t('w.dbl')}</span><div class="dbl-grid">${ALL_DOUBLES.map(d => `<button aria-pressed="${s.target === d}" data-act="setOpt" data-arg="target=${d}">${d === 'BULL' ? 'Bull' : d.slice(1)}</button>`).join('')}</div></div>
+        <div class="field"><span class="eyebrow">${t('w.darts')}</span>${segOpt('darts', [[15, '15'], [30, '30'], [60, '60']])}</div>` : ''}`;
       break;
     case 'bobs':
-      title = "Bob's 27"; desc = 'Start mit 27 Punkten. Pro Doppel (D1 bis Bull) 3 Darts: jeder Treffer gibt den Doppelwert, kein Treffer zieht ihn ab. Bei 0 oder weniger ist Schluss.';
+      title = t('st.bobs'); desc = t('setup.bobs.d');
       break;
     case 'checkout':
-      title = 'Checkout-Trainer'; desc = s.mode === 'ladder' ? '121-Leiter: 9 Darts pro Ziel. Gecheckt → Ziel +1, nicht gecheckt → Ziel −1 (mind. 121). 10 Runden.' : '10 zufällige Reste aus dem Bereich, je 6 Darts. Bust setzt die Aufnahme zurück.';
-      fields = `<div class="field"><span class="eyebrow">Modus</span>${segOpt('mode', [['ladder', '121-Leiter'], ['random', 'Zufällige Reste']])}</div>
-        ${s.mode === 'random' ? `<div class="field"><span class="eyebrow">Bereich</span>${segOpt('range', [['2-40', '2–40'], ['41-80', '41–80'], ['61-100', '61–100'], ['101-170', '101–170']])}</div>` : ''}`;
+      title = t('tr.co'); desc = s.mode === 'ladder' ? t('setup.ladder.d') : t('setup.random.d');
+      fields = `<div class="field"><span class="eyebrow">${t('setup.mode')}</span>${segOpt('mode', [['ladder', t('st.ladder')], ['random', t('setup.random')]])}</div>
+        ${s.mode === 'random' ? `<div class="field"><span class="eyebrow">${t('w.range')}</span>${segOpt('range', [['2-40', '2–40'], ['41-80', '41–80'], ['61-100', '61–100'], ['101-170', '101–170']])}</div>` : ''}`;
       break;
     case 'score100':
-      title = 'Scoring-Drill'; desc = 'Nur Scoring: alle Darts auf ein Feld. Ergebnis ist dein 3-Dart-Schnitt, dazu Ausrutscher (< 26) und 60+/100+.';
-      fields = `<div class="field"><span class="eyebrow">Ziel</span>${segOpt('target', [['20', 'Die 20'], ['19', 'Die 19']])}</div>
-        <div class="field"><span class="eyebrow">Länge</span>${segOpt('visits', [[10, '10 Aufnahmen'], [33, '33 Aufnahmen (99 Darts)']])}</div>`;
+      title = t('st.score'); desc = t('setup.score.d');
+      fields = `<div class="field"><span class="eyebrow">${t('w.target')}</span>${segOpt('target', [['20', t('setup.t20')], ['19', t('setup.t19')]])}</div>
+        <div class="field"><span class="eyebrow">${t('setup.len')}</span>${segOpt('visits', [[10, t('setup.v10')], [33, t('setup.v33')]])}</div>`;
       break;
     case 'quiz':
-      title = 'Checkout-Quiz'; desc = '10 Zahlen. Tippe deinen Weg mit max. 3 Darts. Jeder gültige Weg zählt, der Standard-Weg gibt den Profi-Haken.';
-      fields = `<div class="field"><span class="eyebrow">Bereich</span>${segOpt('range', [['2-60', '2–60'], ['61-110', '61–110'], ['111-170', '111–170'], ['2-170', 'Alle']])}</div>`;
+      title = t('st.quiz'); desc = t('setup.quiz.d');
+      fields = `<div class="field"><span class="eyebrow">${t('w.range')}</span>${segOpt('range', [['2-60', '2–60'], ['61-110', '61–110'], ['111-170', '111–170'], ['2-170', t('setup.all')]])}</div>`;
       break;
     case 'warmup':
-      title = 'Aufwärmen'; desc = '9 Darts auf die 20, 9 auf die 19, je 6 auf D16 und D20, 3 aufs Bull. Kein Bestehen – zählt fürs Tagesziel.';
+      title = t('st.warmup'); desc = t('setup.wu.d');
       break;
     case 'placement':
-      title = 'Einstufungstest'; desc = t('pt.desc');
+      title = t('st.place'); desc = t('pt.desc');
       fields = `<div class="field"><span class="eyebrow">${esc(t('pt.fav'))}</span><div class="dbl-grid">${ALL_DOUBLES.map(d => `<button aria-pressed="${s.target === d}" data-act="setOpt" data-arg="target=${d}">${d === 'BULL' ? 'Bull' : d.slice(1)}</button>`).join('')}</div></div>`;
       break;
   }
-  return `<span class="eyebrow">Training</span><h2>${title}</h2><p class="muted" style="margin-bottom:16px;font-size:15px">${desc}</p>${fields}
-    <div class="stack"><button class="btn primary" data-act="setupGo">${icon('play')}Starten</button><button class="btn ghost" data-act="closeSheet">Abbrechen</button></div>`;
+  return `<span class="eyebrow">${t('train.title')}</span><h2>${title}</h2><p class="muted" style="margin-bottom:16px;font-size:15px">${desc}</p>${fields}
+    <div class="stack"><button class="btn primary" data-act="setupGo">${icon('play')}${t('w.start')}</button><button class="btn ghost" data-act="closeSheet">${t('cancel')}</button></div>`;
 }
 function setupGo() {
   const s = SETUP;
@@ -572,25 +595,25 @@ function viewSettings() {
   const canSkip = pl && pl.start > 1 && !isPassed(pl.start - 1);
   return `
   <header class="topbar">
-    <button class="icon-btn" data-act="nav" data-arg="home" aria-label="Zurück">${icon('back')}</button>
-    <div class="title"><span class="eyebrow">${esc(t('set.eyebrow'))}</span><h1>Einstellungen</h1></div>
+    <button class="icon-btn" data-act="nav" data-arg="home" aria-label="${t('back')}">${icon('back')}</button>
+    <div class="title"><span class="eyebrow">${esc(t('set.eyebrow'))}</span><h1>${t('nav.settings')}</h1></div>
   </header>
   <div class="page settings">
     <div class="set-group-h"><h2>${esc(t('set.g.profile'))}</h2></div>
     <section class="card">
-      <label class="eyebrow" for="nameIn">Name (optional)</label>
-      <input id="nameIn" type="text" maxlength="30" autocomplete="nickname" value="${esc(S.profile.name)}" placeholder="Wie soll dich die App nennen?">
-      <div class="set-rank">${rankBar(S.profile.xp)}<span class="faint num">${fmtI(S.profile.xp)} XP</span></div>
+      <label class="eyebrow" for="nameIn">${t('set.name')}</label>
+      <input id="nameIn" type="text" maxlength="30" autocomplete="nickname" value="${esc(S.profile.name)}" placeholder="${t('set.name.ph')}">
+      <div class="set-rank">${rankBar(S.profile.xp)}<span class="faint num">${t('w.xp', { n: fmtI(S.profile.xp) })}</span></div>
       <div class="set-row"><span>${esc(t('prof.title'))}<small class="set-sub">${esc(hasProfiles() ? t('prof.count', { n: PROF.list.length, name: profName(curProf()) }) : t('prof.none'))}</small></span><button class="btn secondary small" data-act="prof.open">${avatarHtml(curProf(), 'sm')}${esc(t('prof.manage'))}</button></div>
-      <div class="set-row"><span>Speicher${PKEY !== STORE_KEY ? `<small class="set-sub">${esc(t('prof.noCloud'))}</small>` : ''}</span>${syncBadge()}</div>
+      <div class="set-row"><span>${t('set.storage', { n: PKEY !== STORE_KEY ? `<small class="set-sub">${esc(t('prof.noCloud'))}</small>` : '' })}</span>${syncBadge()}</div>
       ${IS_ARTIFACT ? '' : `<div class="set-row"><span>${esc(t('about.storage'))}</span><span class="store-info" id="storeInfo">…</span></div>`}
     </section>
     <section class="card">
-      <span class="eyebrow">Einstufung</span>
-      ${pl ? `<p class="muted" style="font-size:15px;margin-bottom:12px">Test vom ${fmtDate(pl.ts)}: Ø ${fmt(pl.avg)}, ${pl.dbl === 'BULL' ? 'Bull' : pl.dbl || 'D16'} ${plDq(pl) != null ? fmt(plDq(pl), 0) + ' %' : '–'} → empfohlen ab Level ${pl.start}.</p>` : `<p class="muted" style="font-size:15px;margin-bottom:12px">Noch kein Einstufungstest gemacht.</p>`}
+      <span class="eyebrow">${t('w.placement')}</span>
+      ${pl ? `<p class="muted" style="font-size:15px;margin-bottom:12px">${t('set.pl.done', { a: fmtDate(pl.ts), b: fmt(pl.avg), c: pl.dbl === 'BULL' ? 'Bull' : pl.dbl || 'D16', d: plDq(pl) != null ? fmtP(plDq(pl)) : '–', start: pl.start })}</p>` : `<p class="muted" style="font-size:15px;margin-bottom:12px">${t('set.pl.none')}</p>`}
       <div class="stack">
-        ${canSkip ? `<button class="btn secondary small" data-act="skipTo" data-arg="${pl.start}">${icon('skip')}Level 1–${pl.start - 1} überspringen</button>` : ''}
-        <button class="btn ghost" data-act="setup" data-arg="placement">${pl ? 'Test wiederholen' : 'Einstufungstest starten'}</button>
+        ${canSkip ? `<button class="btn secondary small" data-act="skipTo" data-arg="${pl.start}">${icon('skip')}${t('skip.to', { n: pl.start - 1 })}</button>` : ''}
+        <button class="btn ghost" data-act="setup" data-arg="placement">${pl ? t('set.pl.again') : t('set.pl.start')}</button>
       </div>
     </section>
     <section class="card">
@@ -599,25 +622,25 @@ function viewSettings() {
         <button class="btn secondary small" data-act="backupExport">${icon('copy')}${esc(t(IS_ARTIFACT && !DL ? 'data.copyBtn' : 'data.export'))}</button>
         <p class="faint bk-last">${esc(S.profile.lastBackupAt ? t('data.lastBackup', { date: fmtDate(S.profile.lastBackupAt) }) : t('data.noBackup'))}</p>
         <div class="btn-row">${IS_ARTIFACT ? '' : `<button class="btn secondary small" data-act="backupFile">${esc(t('data.import.file'))}</button>`}<button class="btn secondary small" data-act="importToggle" aria-pressed="${importOpen}">${esc(t('data.import.paste'))}</button></div>
-        ${importOpen ? `<textarea id="importTa" aria-label="Daten zum Importieren" placeholder="Exportierten Text hier einfügen"></textarea><button class="btn primary small" data-act="doImport">${esc(t('data.importAsk.ok'))}</button>` : ''}
+        ${importOpen ? `<textarea id="importTa" aria-label="${t('data.import.aria')}" placeholder="${t('data.import.ph')}"></textarea><button class="btn primary small" data-act="doImport">${esc(t('data.importAsk.ok'))}</button>` : ''}
         <button class="btn ghost small" data-act="exportToggle" aria-pressed="${exportOpen}">${esc(t('data.copyText'))}</button>
-        ${exportOpen ? `<textarea id="exportTa" readonly aria-label="Exportierte Daten">${esc(JSON.stringify(S))}</textarea><button class="btn primary small" data-act="copyExport">Kopieren</button>` : ''}
+        ${exportOpen ? `<textarea id="exportTa" readonly aria-label="${t('data.export.aria')}">${esc(JSON.stringify(S))}</textarea><button class="btn primary small" data-act="copyExport">${t('w.copy')}</button>` : ''}
         <button class="btn danger small" data-act="resetData">${esc(t('data.reset'))}</button>
       </div>
     </section>
     <div class="set-group-h"><h2>${esc(t('set.game'))}</h2></div>
     <section class="card set-card">
-      <div class="set-row"><span>${esc(t('set.input'))}</span>${segS('defaultInput', [['visit', 'Summe'], ['dart', 'Dart']])}</div>
+      <div class="set-row"><span>${esc(t('set.input'))}</span>${segS('defaultInput', [['visit', t('w.sum')], ['dart', t('w.dart')]])}</div>
       <div class="set-row"><span>${esc(t('set.autoDart'))}<small class="set-sub">${esc(t('set.autoDart.sub'))}</small></span>${segS('autoDart', [[true, t('set.on')], [false, t('set.off')]])}</div>
       <div class="set-row col"><span>${esc(t('set.dbl'))}<small class="set-sub">${esc(t('set.dbl.sub.' + (st.dblMode || 'exact')))}</small></span>${segS('dblMode', [['exact', t('set.dbl.exact')], ['co', t('set.dbl.co')], ['off', t('set.dbl.off')]])}</div>
       <div class="set-row"><span>${esc(t('set.guests'))}<small class="set-sub">${esc(t('set.guests.sub'))}</small></span>${segS('askGuests', [[true, t('set.on')], [false, t('set.off')]])}</div>
-      <div class="set-row"><span>Checkout-Hilfe</span>${segS('checkoutHint', [[true, 'An'], [false, 'Aus']])}</div>
-      <div class="set-row"><span>Bull im Finish<small class="set-sub">„Vermeiden“ zeigt zuerst den Weg ohne Bull</small></span>${segS('bullFinish', [['normal', 'Normal'], ['avoid', 'Vermeiden']])}</div>
+      <div class="set-row"><span>${t('set.hint')}</span>${segS('checkoutHint', [[true, t('set.on')], [false, t('set.off')]])}</div>
+      <div class="set-row"><span>${t('set.bull')}<small class="set-sub">${t('set.bull.sub')}</small></span>${segS('bullFinish', [['normal', t('set.bull.normal')], ['avoid', t('set.bull.avoid')]])}</div>
     </section>
     <div class="set-group-h"><h2>${esc(t('set.g.sound'))}</h2></div>
     <section class="card set-card">
       ${hasTTS() ? `<div class="set-row col"><span>${esc(t('set.caller'))}<small class="set-sub">${esc(t('set.caller.sub'))}</small></span>${segS('caller', [['off', t('set.caller.off')], ['score', t('set.caller.score')], ['rest', t('set.caller.rest')]])}</div>
-      ${st.caller !== 'off' ? `<div class="set-row"><span>${esc(t('set.callerLang'))}</span>${segS('callerLang', [['de', 'Deutsch'], ['en', 'English']])}</div>
+      ${st.caller !== 'off' ? `<div class="set-row"><span>${esc(t('set.callerLang'))}</span>${segS('callerLang', [['auto', t('set.callerLang.auto')], ['de', 'Deutsch'], ['en', 'English']])}</div>
       <div class="set-row voice-row"><label for="callerVoice">${esc(t('set.voice'))}</label><div class="voice-ctl">${voiceSelect(st)}<button class="btn secondary small" data-act="caller.test">${icon('play')}${esc(t('set.test'))}</button></div></div>` : ''}`
       : `<div class="set-row"><span>${esc(t('set.caller'))}<small class="set-sub">${esc(t('set.caller.na'))}</small></span></div>`}
       ${REC.on ? `<div class="set-row"><span>${esc(t('set.rec'))}<small class="set-sub">${esc(t('set.rec.sub', { n: REC.keys.size }))}</small></span><button class="btn secondary small" data-act="rec.open">${icon('mic')}${esc(t('rec.title'))}</button></div>` : ''}
@@ -628,9 +651,10 @@ function viewSettings() {
     </section>
     <div class="set-group-h"><h2>${esc(t('set.look'))}</h2></div>
     <section class="card set-card">
-      <div class="set-row"><span>Darstellung</span>${segS('theme', [['system', 'System'], ['light', 'Hell'], ['dark', 'Dunkel']])}</div>
+      <div class="set-row col"><span>${esc(t('set.lang'))}<small class="set-sub">${esc(t('set.lang.sub'))}</small></span>${langSeg()}</div>
+      <div class="set-row"><span>${t('set.theme')}</span>${segS('theme', [['system', t('set.theme.sys')], ['light', t('set.theme.light')], ['dark', t('set.theme.dark')]])}</div>
       <div class="set-row"><span>${esc(t('set.cb'))}<small class="set-sub">${esc(t('set.cb.sub'))}</small></span>${segS('cb', [[true, t('set.on')], [false, t('set.off')]])}</div>
-      <div class="set-row"><span>Tagesziel (Darts)</span>${segS('dailyGoal', [[100, '100'], [150, '150'], [250, '250']])}</div>
+      <div class="set-row"><span>${t('set.goal')}</span>${segS('dailyGoal', [[100, '100'], [150, '150'], [250, '250']])}</div>
     </section>
     <div class="set-group-h"><h2>${esc(t('set.g.help'))}</h2></div>
     <section class="card help-card">
@@ -642,14 +666,14 @@ function viewSettings() {
         ${errLog().length ? `<button class="btn ghost small" data-act="copyErrlog">${esc(t('err.copy'))}</button>` : ''}
       </div>
     </section>
-    <p class="faint" style="font-size:13px;text-align:center">Oche · persönliches Dart-Training · ${LEVELS.length} Level · ${esc(APP_BUILD)}</p>
+    <p class="faint" style="font-size:13px;text-align:center">${t('set.foot', { length: LEVELS.length, a: esc(APP_BUILD) })}</p>
   </div>`;
 }
 /* Stimmen der gewählten Sprache (speechSynthesis.getVoices); leer → „Automatisch“ */
 function voiceSelect(st) {
   let vs = [];
   try { vs = speechSynthesis.getVoices() || []; } catch (e) { vs = []; }
-  const lang = st.callerLang === 'en' ? 'en' : 'de';
+  const lang = callLang();
   vs = vs.filter(v => (v.lang || '').toLowerCase().startsWith(lang));
   return `<select id="callerVoice"><option value="">${esc(t('set.voice.auto'))}</option>${vs.map(v => `<option value="${esc(v.voiceURI)}" ${v.voiceURI === st.callerVoice ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select>`;
 }
@@ -658,7 +682,7 @@ AFTER.settings = () => {
   const vs = $('#callerVoice');
   if (vs) vs.addEventListener('change', () => { S.profile.settings.callerVoice = vs.value.slice(0, 200); commit(); });
   const n = $('#nameIn');
-  if (n) n.addEventListener('change', () => { S.profile.name = n.value.trim().slice(0, 30); commit(); syncProfName(); toast('Name gespeichert'); });
+  if (n) n.addEventListener('change', () => { S.profile.name = n.value.trim().slice(0, 30); commit(); syncProfName(); toast(t('set.name.saved')); });
 };
 function skipTo(start) {
   start = +start;

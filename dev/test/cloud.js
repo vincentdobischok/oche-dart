@@ -13,7 +13,7 @@ let URL;
   URL = (await require('./env').serve()).url;
   const b = await chromium.launch();
   // 1) Cloud neuer → übernehmen
-  let ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+  let ctx = await b.newContext({ locale: 'de-DE', viewport: { width: 390, height: 844 } });
   let p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.addInitScript(fake('remote'));
   await p.goto(URL); await p.waitForTimeout(900);
@@ -37,7 +37,7 @@ let URL;
   ok('keine Fehler', errs.length === 0, errs.join('|'));
   await ctx.close();
   // 2) Leer lokal + leer Cloud → nichts schreiben
-  ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+  ctx = await b.newContext({ locale: 'de-DE', viewport: { width: 390, height: 844 } });
   p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
   await p.addInitScript(fake('empty'));
   await p.goto(URL); await p.waitForTimeout(150);

@@ -5,7 +5,7 @@ const DAY = 864e5;
 (async () => {
   const srv = await require('./serve')();
   const b = await chromium.launch();
-  const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  const p = await b.newPage({ locale: 'de-DE', viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   await p.addInitScript(() => { const d = sessionStorage.getItem('botDelay'); window.__ocheBotDelay = d ? +d : 5; });
   let errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   const wait = (ms = 120) => p.waitForTimeout(ms);

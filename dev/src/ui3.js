@@ -28,11 +28,11 @@ function lineChart(pts, { h = 200, goal = null, fmtV = v => fmt(v) } = {}) {
   const d = xy.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('');
   const area = pts.length > 1 ? `<path d="${d}L${xy[xy.length - 1][0].toFixed(1)} ${h - pb}L${xy[0][0].toFixed(1)} ${h - pb}Z" fill="url(#${id})"/>` : '';
   const last = xy[xy.length - 1];
-  const goalLine = goal != null ? `<line class="goal-line" x1="${pl}" x2="${W - pr}" y1="${Y(goal)}" y2="${Y(goal)}"/><text class="ax" x="${W - pr + 4}" y="${Y(goal) + 4}">Ziel ${goal}</text>` : '';
+  const goalLine = goal != null ? `<line class="goal-line" x1="${pl}" x2="${W - pr}" y1="${Y(goal)}" y2="${Y(goal)}"/><text class="ax" x="${W - pr + 4}" y="${Y(goal) + 4}">${t('stat.goal', { n: goal })}</text>` : '';
   const lab = p => p.lbl || fmtDayShort(p.k);
   const xl = `<text class="ax" x="${pl}" y="${h - 6}">${esc(lab(pts[0]))}</text>${pts.length > 1 ? `<text class="ax" x="${W - pr}" y="${h - 6}" text-anchor="end">${esc(lab(pts[pts.length - 1]))}</text>` : ''}`;
   const data = esc(JSON.stringify(pts.map((p, i) => [xy[i][0], xy[i][1], lab(p), fmtV(p.v)])));
-  return `<div class="chart-wrap"><svg viewBox="0 0 ${W} ${h}" height="${h}" role="img" aria-label="Verlauf 3-Dart-Schnitt" data-line="${data}">
+  return `<div class="chart-wrap"><svg viewBox="0 0 ${W} ${h}" height="${h}" role="img" aria-label="${t('stat.trend.aria')}" data-line="${data}">
     <defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--brass)" stop-opacity=".18"/><stop offset="1" stop-color="var(--brass)" stop-opacity="0"/></linearGradient></defs>
     ${grid}${goalLine}${area}${pts.length > 1 ? `<path class="ln" d="${d}"/>` : ''}
     <circle class="dot" cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="4"/><text class="lbl" x="${(last[0] + 8).toFixed(1)}" y="${(last[1] + 4).toFixed(1)}">${fmtV(pts[pts.length - 1].v)}</text>
@@ -75,8 +75,8 @@ function viewStats() {
   const dp = dblPct(sm), dpp = prev ? dblPct(prev) : null;
   const lvls = S.sessions.filter(s => s.mode === 'level' && s.res && s.res.passed && (!from || dayKey(s.ts) >= from)).length + (from ? 0 : 0);
   const hasData = sm.d > 0;
-  const seg = `<div class="seg three" role="group" aria-label="Zeitraum">${[['7', '7 T'], ['30', '30 T'], ['all', 'Alles']].map(([k, l]) => `<button aria-pressed="${statsPeriod === k}" data-act="statsPeriod" data-arg="${k}">${l}</button>`).join('')}</div>`;
-  const head = `<header class="topbar"><div class="title"><span class="eyebrow">Deine Zahlen</span><h1>Statistik</h1></div></header>
+  const seg = `<div class="seg three" role="group" aria-label="${t('stat.period')}">${[['7', t('stat.7')], ['30', t('stat.30')], ['all', t('stat.all')]].map(([k, l]) => `<button aria-pressed="${statsPeriod === k}" data-act="statsPeriod" data-arg="${k}">${l}</button>`).join('')}</div>`;
+  const head = `<header class="topbar"><div class="title"><span class="eyebrow">${t('stat.eyebrow')}</span><h1>${t('nav.stats')}</h1></div></header>
     <div class="pad-x">${statsTabs()}</div>`;
   if (statsTab === 'modes') return head + viewStatsModes();
   if (statsTab === 'games') return head + viewStatsGames();
@@ -92,56 +92,56 @@ function viewStats() {
     .sort((a, b) => a.k < b.k ? -1 : a.k > b.k ? 1 : 0);
   const a = avgOf(sm);
   const goal = Math.round(levelAvg(currentLevel()));
-  const table = showAvgTable ? `<table class="tbl"><thead><tr><th>Tag</th><th>Darts</th><th>Ø</th></tr></thead><tbody>${pts.slice().reverse().map(q => `<tr><td>${esc(q.lbl || fmtDayShort(q.k))}</td><td>${fmtI(q.n)}</td><td>${fmt(q.v)}</td></tr>`).join('')}</tbody></table>` : '';
+  const table = showAvgTable ? `<table class="tbl"><thead><tr><th>${t('stat.day')}</th><th>${t('w.darts')}</th><th>${t('u.o')}</th></tr></thead><tbody>${pts.slice().reverse().map(q => `<tr><td>${esc(q.lbl || fmtDayShort(q.k))}</td><td>${fmtI(q.n)}</td><td>${fmt(q.v)}</td></tr>`).join('')}</tbody></table>` : '';
   // Checkout-% pro Woche
   const weeks = [];
   const nW = N === 7 ? 4 : N === 30 ? 8 : 12;
   for (let w = nW - 1; w >= 0; w--) {
     const to = addDays(today, -7 * w), fr = addDays(to, -6);
     const s = periodSm(fr, to);
-    weeks.push({ l: fmtDayShort(fr), v: s.coD ? s.coL / s.coD * 100 : 0, tip: `Woche ab ${fmtDayShort(fr)}: ${s.coD ? fmt(s.coL / s.coD * 100, 0) + ' % (' + s.coL + '/' + s.coD + ')' : 'keine Doppel-Darts'}` });
+    weeks.push({ l: fmtDayShort(fr), v: s.coD ? s.coL / s.coD * 100 : 0, tip: t('stat.weekFrom', { a: fmtDayShort(fr), b: s.coD ? fmt(s.coL / s.coD * 100, 0) + ' % (' + s.coL + '/' + s.coD + ')' : t('stat.noDbl') }) });
   }
   // Darts pro Tag (30 Tage)
   const vol = [];
   for (let i = 29; i >= 0; i--) { const k = addDays(today, -i); vol.push({ l: fmtDayShort(k), v: (dm[k] && dm[k].d) || 0 }); }
   // Verteilung
-  const buckets = BUCKETS.map((b, i) => ({ l: b[2].replace('–', '-'), v: sm.b[i], tip: `${b[2]}: ${sm.b[i]} Aufnahmen` }));
+  const buckets = BUCKETS.map((b, i) => ({ l: b[2].replace('–', '-'), v: sm.b[i], tip: t('stat.bucket', { a: b[2], b: sm.b[i] }) }));
   const cs = coStat(sm), pHf = prev ? prev.hf : null;
   return `${head}<div class="page">
     ${seg}
     <section class="card chart-card">
-      <div class="card-h"><span class="eyebrow">Verlauf 3-Dart-Ø pro Tag</span><button class="link-btn" data-act="avgTable" aria-pressed="${showAvgTable}">${icon('table')}${showAvgTable ? 'Chart' : 'Tabelle'}</button></div>
+      <div class="card-h"><span class="eyebrow">${t('stat.trend')}</span><button class="link-btn" data-act="avgTable" aria-pressed="${showAvgTable}">${icon('table')}${showAvgTable ? t('stat.chart') : t('stat.table')}</button></div>
       ${pts.length ? (showAvgTable ? table : lineChart(pts, { goal })) : `<p class="empty-note">${esc(t('empty.chart'))}</p>`}
-      <p class="faint" style="font-size:13px;margin-top:8px">Gestrichelt: Ziel-Ø deines aktuellen Levels (${goal}). Ausrutscher (&lt; 26): <b class="muted">${sm.sv ? fmt(sm.lo / sm.sv * 100, 0) + ' %' : '–'}</b> · 26er-Quote: <b class="muted">${sm.sv ? fmt(sm.n26 / sm.sv * 100, 0) + ' %' : '–'}</b> · Höchste: <b class="muted">${sm.hv || '–'}</b></p>
+      <p class="faint" style="font-size:13px;margin-top:8px">${t('stat.trend.note', { goal, lo: sm.sv ? fmtP(sm.lo / sm.sv * 100) : '–', q26: sm.sv ? fmtP(sm.n26 / sm.sv * 100) : '–', hv: sm.hv || '–' })}</p>
     </section>
     <div class="kpis main">
-      ${kpi('3-Dart-Ø', fmt(a), dd(avgOf), true, 1, '', 'avg', 'k-avg')}
-      ${kpi('Doppelquote', dp ? fmt(dp.p, 0) : '–', dp && dpp ? dp.p - dpp.p : null, true, 0, dp ? '%' : '', 'dq', 'k-dq')}
-      ${kpi('180er', fmtI(sm.h180), prev ? sm.h180 - prev.h180 : null, true, 0, '', 'h180', 'k-180')}
-      ${kpi('Höchstes Finish', sm.hf || '–', pHf && sm.hf ? sm.hf - pHf : null, true, 0, '', 'hf', 'k-hf')}
+      ${kpi(t('w.avg3'), fmt(a), dd(avgOf), true, 1, '', 'avg', 'k-avg')}
+      ${kpi(t('gl.dq'), dp ? fmt(dp.p, 0) : '–', dp && dpp ? dp.p - dpp.p : null, true, 0, dp ? '%' : '', 'dq', 'k-dq')}
+      ${kpi(t('stat.180s'), fmtI(sm.h180), prev ? sm.h180 - prev.h180 : null, true, 0, '', 'h180', 'k-180')}
+      ${kpi(t('w.hf'), sm.hf || '–', pHf && sm.hf ? sm.hf - pHf : null, true, 0, '', 'hf', 'k-hf')}
     </div>
     <div class="kpis small">
-      ${kpi('First-9-Ø', fmt(f9Of(sm)), dd(f9Of), true, 1, '', 'f9')}
-      ${kpi(cs.ch ? t('stat.chance') + '*' : 'Checkout-Quote', cs.v != null ? fmt(cs.v, 0) : '–', dd(cs.ch ? chancePct : coPct), true, 0, cs.v != null ? '%' : '', cs.ch ? 'chance' : 'co')}
+      ${kpi(t('stat.f9'), fmt(f9Of(sm)), dd(f9Of), true, 1, '', 'f9')}
+      ${kpi(cs.ch ? t('stat.chance') + '*' : t('gl.co'), cs.v != null ? fmt(cs.v, 0) : '–', dd(cs.ch ? chancePct : coPct), true, 0, cs.v != null ? '%' : '', cs.ch ? 'chance' : 'co')}
       ${kpi('100+', fmtI(sm.h100), null)}
       ${kpi('140+', fmtI(sm.h140), null)}
-      ${kpi('Level geschafft', fmtI(N ? lvls : passedCount()), null)}
+      ${kpi(t('stat.levels'), fmtI(N ? lvls : passedCount()), null)}
       <button class="tile wk-tile" data-act="wk.open">${icon('calendar')}<span><b>${esc(t('wk.btn'))}</b><small>${esc(t('wk.btn.sub'))}</small></span></button>
     </div>
     ${chanceNote()}
     ${compCard()}
     <section class="card chart-card">
-      <div class="card-h"><span class="eyebrow">Doppel-Heatmap</span>${heatSeg()}</div>
-      <svg class="heat-board" id="heat-board" role="img" aria-label="Doppel-Trefferquote auf dem Board"></svg>
-      <div class="legend">0 %${['#4A3A22', '#6E5020', '#A0701F', '#D69A2A', '#F5C451'].map((c, i) => `<i style="background:${isLight() ? HEAT_LIGHT[i] : c}"></i>`).join('')}100 %<i class="nod"></i>&lt; 10 Würfe</div>
-      <div class="heat-info" id="heat-info" aria-live="polite">Tippe auf ein Doppel</div>
+      <div class="card-h"><span class="eyebrow">${t('stat.heat')}</span>${heatSeg()}</div>
+      <svg class="heat-board" id="heat-board" role="img" aria-label="${t('stat.heat.aria')}"></svg>
+      <div class="legend">${fmtP(0)}${['#4A3A22', '#6E5020', '#A0701F', '#D69A2A', '#F5C451'].map((c, i) => `<i style="background:${isLight() ? HEAT_LIGHT[i] : c}"></i>`).join('')}${fmtP(100)}<i class="nod"></i>${t('stat.lt10')}</div>
+      <div class="heat-info" id="heat-info" aria-live="polite">${t('stat.tapDbl')}</div>
       ${dblListsHtml(statsHeat === 'train' ? { dbl: routeTrainSm(sm) } : sm)}
       ${trainNote(sm)}
     </section>
     ${calendarCard()}
-    <section class="card chart-card"><span class="eyebrow">Checkout-Quote pro Woche (%)</span>${barChart(weeks, { fmtV: v => fmt(v, 0), labelEvery: nW > 8 ? 3 : 2 })}</section>
-    <section class="card chart-card"><span class="eyebrow">Verteilung Aufnahmen (Scoring-Phase)</span>${barChart(buckets, { showVals: true, alt: d => d.l === '0-25' })}</section>
-    <section class="card chart-card"><span class="eyebrow">Darts pro Tag · 30 Tage</span>${barChart(vol, { labelEvery: 7 })}</section>
+    <section class="card chart-card"><span class="eyebrow">${t('stat.coWeek')}</span>${barChart(weeks, { fmtV: v => fmt(v, 0), labelEvery: nW > 8 ? 3 : 2 })}</section>
+    <section class="card chart-card"><span class="eyebrow">${t('stat.dist')}</span>${barChart(buckets, { showVals: true, alt: d => d.l === '0-25' })}</section>
+    <section class="card chart-card"><span class="eyebrow">${t('stat.vol')}</span>${barChart(vol, { labelEvery: 7 })}</section>
     ${careerCard()}
     ${levelStarsCard()}
     ${recordsCard()}
@@ -155,20 +155,20 @@ function heatData(sm) {
 }
 function dblListsHtml(sm) {
   const arr = ALL_DOUBLES.filter(t => sm.dbl[t] && sm.dbl[t][0] >= 10).map(t => ({ t, p: sm.dbl[t][1] / sm.dbl[t][0] * 100, a: sm.dbl[t][0] })).sort((x, y) => y.p - x.p);
-  if (!arr.length) return '<p class="empty-note" style="text-align:center;margin-top:8px">Ab 10 Würfen pro Doppel erscheint es hier farbig.</p>';
-  const li = x => `<li><span>${x.t === 'BULL' ? 'Bull' : x.t}</span><span>${fmt(x.p, 0)} % <span class="faint">(${x.a})</span></span></li>`;
+  if (!arr.length) return `<p class="empty-note" style="text-align:center;margin-top:8px">${t('stat.dbl.min')}</p>`;
+  const li = x => `<li><span>${x.t === 'BULL' ? 'Bull' : x.t}</span><span>${fmtP(x.p)} <span class="faint">(${x.a})</span></span></li>`;
   const k = Math.min(3, Math.ceil(arr.length / 2));
   const best = arr.slice(0, k), worst = arr.slice(k).slice(-3).reverse();
-  return `<div class="dbl-lists"><div><span class="eyebrow">Beste Doppel</span><ol>${best.map(li).join('')}</ol></div><div><span class="eyebrow">Schwächste</span><ol>${worst.length ? worst.map(li).join('') : '<li class="faint">mehr Daten nötig</li>'}</ol></div></div>`;
+  return `<div class="dbl-lists"><div><span class="eyebrow">${t('stat.dbl.best')}</span><ol>${best.map(li).join('')}</ol></div><div><span class="eyebrow">${t('stat.dbl.worst')}</span><ol>${worst.length ? worst.map(li).join('') : `<li class="faint">${t('stat.dbl.more')}</li>`}</ol></div></div>`;
 }
 function levelStarsCard() {
   const data = [];
-  for (let b = 0; b < 30; b++) { let s = 0; for (let n = b * 10 + 1; n <= b * 10 + 10; n++) s += (S.levels[n] && S.levels[n].stars) || 0; data.push({ l: String(b * 10 + 1), v: s, tip: `Level ${b * 10 + 1}–${b * 10 + 10}: ${s}/30 Sterne` }); }
-  return `<section class="card chart-card"><div class="card-h"><span class="eyebrow">Sterne pro Zehnerblock</span><span class="pill brass">${totalStars()}/900</span></div>${barChart(data, { labelEvery: 5, h: 130 })}</section>`;
+  for (let b = 0; b < 30; b++) { let s = 0; for (let n = b * 10 + 1; n <= b * 10 + 10; n++) s += (S.levels[n] && S.levels[n].stars) || 0; data.push({ l: String(b * 10 + 1), v: s, tip: t('stat.stars.tip', { a: b * 10 + 1, b: b * 10 + 10, c: s }) }); }
+  return `<section class="card chart-card"><div class="card-h"><span class="eyebrow">${t('stat.stars')}</span><span class="pill brass">${totalStars()}/900</span></div>${barChart(data, { labelEvery: 5, h: 130 })}</section>`;
 }
 function recordsCard() {
   const keys = Object.keys(RECORDS).filter(k => S.records[k]);
-  return `<section class="card"><span class="eyebrow">Rekorde</span>${keys.length ? `<div class="rec-list">${keys.map(k => `<div>${icon('trophy')}<span>${RECORDS[k].label}</span><div style="border:0;padding:0;display:block;text-align:right"><b>${esc(RECORDS[k].f(S.records[k].v))}</b><small>${fmtDate(S.records[k].ts)}</small></div></div>`).join('')}</div>` : '<p class="empty-note">Noch keine Rekorde – die kommen mit den ersten Legs und Drills.</p>'}</section>`;
+  return `<section class="card"><span class="eyebrow">${t('stat.records')}</span>${keys.length ? `<div class="rec-list">${keys.map(k => `<div>${icon('trophy')}<span>${RECORDS[k].label}</span><div style="border:0;padding:0;display:block;text-align:right"><b>${esc(RECORDS[k].f(S.records[k].v))}</b><small>${fmtDate(S.records[k].ts)}</small></div></div>`).join('')}</div>` : `<p class="empty-note">${t('stat.records.none')}</p>`}</section>`;
 }
 AFTER.stats = () => {
   pHeatAfter();
@@ -194,7 +194,7 @@ AFTER.stats = () => {
       onSelect: id => {
         const t = /^[SDT]\d+$/.test(id) ? 'D' + id.slice(1) : (id === 'OB' || id === 'BULL') ? 'BULL' : id;
         const a = sm.dbl[t];
-        $('#heat-info').textContent = `${t === 'BULL' ? 'Bull' : t}: ${a ? `${fmt(a[1] / a[0] * 100, 0)} % (${a[1]}/${a[0]})` : 'keine Würfe'}${a && a[0] < 10 ? ' · erst ab 10 Würfen farbig' : ''}`;
+        $('#heat-info').textContent = `${t === 'BULL' ? 'Bull' : t}: ${a ? `${fmtP(a[1] / a[0] * 100)} (${a[1]}/${a[0]})` : tx('stat.heat.none')}${a && a[0] < 10 ? ` ${tx('stat.heat.few')}` : ''}`;
       }
     });
   }
@@ -284,66 +284,147 @@ function parseDartsDE(text) {
   }
   return out;
 }
+/* ---------- Englisch ---------- */
+const EN_UNITS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 };
+const EN_TEENS = { ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19 };
+const EN_TENS = { twenty: 20, thirty: 30, forty: 40, fourty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+const EN_SOUND = { won: 1, to: 2, too: 2, tree: 3, for: 4, fore: 4, sex: 6, ate: 8, tenth: 10 };   // häufige Verhörer der Erkennung
+const enWords = str => String(str).toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
+/* Rest unter 100 ganz verbrauchen: „twenty six“, „sixteen“, „oh five“, „26“ */
+function enBelow100(w) {
+  if (w.length === 1) {
+    const x = w[0], v = /^\d{1,2}$/.test(x) ? +x : EN_TEENS[x] ?? EN_TENS[x] ?? EN_UNITS[x] ?? EN_SOUND[x];
+    return v ?? null;
+  }
+  if (w.length !== 2) return null;
+  const u = EN_UNITS[w[1]] ?? EN_SOUND[w[1]] ?? (/^[1-9]$/.test(w[1]) ? +w[1] : null);
+  if (u == null) return null;
+  if (w[0] === 'oh' || w[0] === 'o') return u;
+  const z = EN_TENS[w[0]] ?? (/^[2-9]0$/.test(w[0]) ? +w[0] : null);
+  return z == null ? null : z + u;
+}
+/* Englische Aufnahme → Zahl ("one hundred and forty", "ton forty", "one eighty", "twenty-six", "no score", "140") */
+function parseNumEN(str) {
+  let w = enWords(str).filter(x => !/^(and|plus|points?|scored?|a|thats|is|just|only)$/.test(x) || x === 'score');
+  const all = w.join(' ');
+  if (/^(no score|zero|nil|nothing|none|nought|naught|no)$/.test(all)) return 0;
+  if (/^(maximum|the maximum)$/.test(all)) return 180;
+  w = w.filter(x => x !== 'score');
+  if (!w.length) return null;
+  if (w.length === 1 && /^\d+$/.test(w[0])) return +w[0];
+  const rest = (base, r) => { if (!r.length) return base; const v = enBelow100(r); return v == null ? null : base + v; };
+  const i = w.findIndex(x => /^(hundred|ton|tonne|100)$/.test(x));
+  if (i === 0) return rest(100, w.slice(1));
+  if (i === 1 && w[1] === 'hundred') { const h = EN_UNITS[w[0]] ?? EN_SOUND[w[0]] ?? (/^[1-9]$/.test(w[0]) ? +w[0] : null); return h == null ? null : rest(h * 100, w.slice(2)); }
+  if (i >= 0) return null;
+  const v = enBelow100(w);
+  if (v != null) return v;
+  // „one eighty“, „one twenty six“, „one oh five“
+  if (/^(one|won|1)$/.test(w[0]) && w.length > 1) { const r = enBelow100(w.slice(1)); return r != null && (r >= 10 || w[1] === 'oh' || w[1] === 'o') ? 100 + r : null; }
+  return null;
+}
+/* Englisch → Dart-Tokens ("treble twenty", "double sixteen", "tops", "outer bull", "bullseye", "miss") */
+function parseDartsEN(text) {
+  const w = enWords(enWords(text).join(' ').replace(/\b(outer|single|green|half) (bullseye|bulls eye|bull)\b/g, 'outer').replace(/\b(inner|red|double) (bullseye|bulls eye|bull)\b/g, 'bull')
+    .replace(/\bbulls eye\b/g, 'bull').replace(/\bdouble top\b/g, 'tops').replace(/\bno score\b/g, 'miss').replace(/\btwenty five\b/g, '25'));
+  const out = [];
+  let mult = '';
+  for (const x of w) {
+    const short = /^([sdt])(\d{1,2})$/.exec(x);
+    if (short) { const n = +short[2]; if (n >= 1 && n <= 20) out.push(short[1].toUpperCase() + n); mult = ''; continue; }
+    if (/^(treble|trebles|triple|triples|tripple|trouble)$/.test(x)) { mult = 'T'; continue; }
+    if (/^(double|doubles)$/.test(x)) { mult = 'D'; continue; }
+    if (/^(single|singles|big|fat)$/.test(x)) { mult = 'S'; continue; }
+    if (/^(tops|top)$/.test(x)) { out.push('D20'); mult = ''; continue; }
+    if (x === 'madhouse') { out.push('D1'); mult = ''; continue; }
+    if (/^(bull|bulls|bullseye)$/.test(x)) { out.push('BULL'); mult = ''; continue; }
+    if (x === 'outer') { out.push('25'); mult = ''; continue; }
+    if (/^(miss|missed|misses|nothing|zero|nil|outside|wide|0)$/.test(x)) { out.push('MISS'); mult = ''; continue; }
+    if (/^(20){2,3}$/.test(x)) { for (let i = 0; i < x.length; i += 2) out.push((i ? 'S' : mult || 'S') + '20'); mult = ''; continue; }
+    const n = /^\d{1,2}$/.test(x) ? +x : EN_TEENS[x] ?? EN_TENS[x] ?? EN_UNITS[x] ?? (mult ? EN_SOUND[x] : null);
+    if (n == null) continue;
+    if (n === 25) out.push(mult === 'D' ? 'BULL' : '25');
+    else if (n === 50) out.push('BULL');
+    else if (n >= 1 && n <= 20) out.push((mult || 'S') + n);
+    mult = '';
+  }
+  return out;
+}
+/* Parser und Treffer-Wörter der App-Sprache */
+const parseNum = s => LANG === 'en' ? parseNumEN(s) : parseNumDE(s);
+const parseDarts = s => LANG === 'en' ? parseDartsEN(s) : parseDartsDE(s);
+const HIT_WORDS = {
+  de: { none: /^(kein|keiner|daneben)$/, miss: /^(daneben|miss|vorbei|nein|null|nix)$/, hit: /^(treffer|hit|ja|drin|getroffen)$/, bull: /^(bull|bullseye)$/, outer: /^(25|fünfundzwanzig|fuenfundzwanzig|single)$/,
+    m: { single: 'S', einfach: 'S', double: 'D', doppel: 'D', triple: 'T', treble: 'T', dreifach: 'T' }, words: s => String(s).toLowerCase().replace(/ß/g, 'ss').split(/[\s,.;!?]+/).filter(Boolean) },
+  en: { none: /^(no|none|nil|miss|missed|nothing)$/, miss: /^(miss|missed|no|nope|zero|nil|nothing|outside|wide)$/, hit: /^(hit|yes|yeah|yep|in|got|good)$/, bull: /^(bull|bulls|bullseye)$/, outer: /^(25|outer|single)$/,
+    m: { single: 'S', double: 'D', triple: 'T', treble: 'T', trouble: 'T' },
+    words: s => enWords(enWords(s).join(' ').replace(/\b(outer|single|green) (bullseye|bulls eye|bull)\b/g, 'outer').replace(/\bbulls eye\b/g, 'bull').replace(/\btwenty five\b/g, '25')) }
+};
 function onSpeech(text) {
   if (route !== 'game' || !G || !text) return;
   const a = active(G.st, G.cfg), kind = inputOf(a.c, a.st);
   if (kind === 'visit') {
-    const n = parseNumDE(text);
-    if (n == null || n > 180) { toast(`Nicht verstanden: „${esc(text)}“`); return; }
+    const n = parseNum(text);
+    if (n == null || n > 180) { toast(t('mic.unknown', { n: esc(text) })); return; }
     G.ui.entry = String(n);
     const before = G.events.length;
     submitVisit(n).then(() => {
-      if (G && G.events.length > before) toast(`Erkannt: ${n}`, { label: 'Rückgängig', fn: undo });
+      if (G && G.events.length > before) toast(t('mic.heard', { n }), { label: t('w.undo'), fn: undo });
     });
     return;
   }
   if (kind === 'hit_miss' || kind === 'hit_sdt' || kind === 'hit_bull' || kind === 'hpr') {
-    const words = String(text).toLowerCase().replace(/ß/g, 'ss').split(/[\s,.;!?]+/).filter(Boolean);
+    const H = HIT_WORDS[LANG], words = H.words(text);
     const evs = [];
     for (const w of words) {
-      if (kind === 'hpr') { const n = parseNumDE(w); if (n != null && n >= 0 && n <= 3) evs.push({ k: 'hpr', h: n }); else if (/^(kein|keiner|daneben)$/.test(w)) evs.push({ k: 'hpr', h: 0 }); continue; }
-      if (/^(daneben|miss|vorbei|nein|null|nix)$/.test(w)) { evs.push({ k: 'hit', v: 'MISS' }); continue; }
-      if (kind === 'hit_miss' && /^(treffer|hit|ja|drin|getroffen)$/.test(w)) { evs.push({ k: 'hit', v: 'HIT' }); continue; }
-      if (kind === 'hit_sdt') { const m = { single: 'S', einfach: 'S', double: 'D', doppel: 'D', triple: 'T', treble: 'T', dreifach: 'T' }[w]; if (m) evs.push({ k: 'hit', v: m }); continue; }
-      if (kind === 'hit_bull') { if (/^(bull|bullseye)$/.test(w)) evs.push({ k: 'hit', v: 'BULL' }); else if (/^(25|fünfundzwanzig|fuenfundzwanzig|single)$/.test(w)) evs.push({ k: 'hit', v: '25' }); }
+      if (kind === 'hpr') { const n = parseNum(w); if (n != null && n >= 0 && n <= 3) evs.push({ k: 'hpr', h: n }); else if (H.none.test(w)) evs.push({ k: 'hpr', h: 0 }); continue; }
+      if (H.miss.test(w)) { evs.push({ k: 'hit', v: 'MISS' }); continue; }
+      if (kind === 'hit_miss' && H.hit.test(w)) { evs.push({ k: 'hit', v: 'HIT' }); continue; }
+      if (kind === 'hit_sdt') { const m = H.m[w]; if (m) evs.push({ k: 'hit', v: m }); continue; }
+      if (kind === 'hit_bull') { if (H.bull.test(w)) evs.push({ k: 'hit', v: 'BULL' }); else if (H.outer.test(w)) evs.push({ k: 'hit', v: '25' }); }
     }
-    if (!evs.length) { toast(`Nicht verstanden: „${esc(text)}“`); return; }
+    if (!evs.length) { toast(t('mic.unknown', { n: esc(text) })); return; }
     const n = Math.min(3, evs.length);
     for (const ev of evs.slice(0, n)) dispatch(ev);
-    toast(`Erkannt: ${n} Eingabe${n > 1 ? 'n' : ''}`, { label: 'Rückgängig', fn: () => { for (let i = 0; i < n; i++) undo(); } });
+    toast(t('mic.n', { n }), { label: t('w.undo'), fn: () => { for (let i = 0; i < n; i++) undo(); } });
     return;
   }
   if (kind === 'dart' || kind === 'quiz') {
-    const toks = parseDartsDE(text);
-    if (!toks.length) { toast(`Nicht verstanden: „${esc(text)}“`); return; }
+    const toks = parseDarts(text);
+    if (!toks.length) { toast(t('mic.unknown', { n: esc(text) })); return; }
     // nacheinander: beendet ein Dart die Aufnahme mit Doppel-Frage, warten die übrigen auf die Antwort; „Zurück“ stoppt
     const tk = toks.slice(0, 3);
     (async () => {
       let n = 0;
       for (const t of tk) { if (!(await dartToken(t))) break; n++; }
-      if (n) toast(`Erkannt: ${esc(tk.slice(0, n).map(t => t === 'BULL' ? 'Bull' : t === 'MISS' ? 'Miss' : t).join(' · '))}`, { label: 'Rückgängig', fn: () => { for (let i = 0; i < n; i++) undo(); } });
+      if (n) toast(t('mic.heard', { n: esc(tk.slice(0, n).map(t => t === 'BULL' ? 'Bull' : t === 'MISS' ? tx('w.miss') : t).join(' · ')) }), { label: t('w.undo'), fn: () => { for (let i = 0; i < n; i++) undo(); } });
     })();
   }
 }
 /*<pwa>*/
 /* PWA (E5): Spracherkennung des Browsers, wenn die Plattform-Diktierfunktion fehlt. Gleiche Schnittstelle wie DICT.
    iOS/Safari kennt nur webkitSpeechRecognition und braucht dafür Siri/Diktat; meldet der Dienst „nicht erlaubt“, verschwindet die Taste. */
+const MIC_MAX_MS = 20000, MIC_END_MS = 3000;   // Sicherheits-Timeout: längste Aufnahme bzw. Wartezeit auf das Ende nach Ergebnis/Stopp
 function webDictation() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (typeof SR !== 'function') return;
-  let rec = null;
+  let rec = null, guard = null, arm = () => {};
   const set = on => { dictOn = on; const b = $('.mic-btn'); if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); } };
   DICT = {
     start() {
       if (rec) return;
       try { window.speechSynthesis?.cancel(); } catch (e) { /* Caller stumm, damit er nicht mitgehört wird */ }
       const r = rec = new SR();
-      r.lang = 'de-DE'; r.continuous = false; r.interimResults = false; r.maxAlternatives = 4;
-      const end = () => { if (rec === r) { rec = null; set(false); } };
+      r.lang = LANG === 'de' ? 'de-DE' : /^en-[A-Z]{2}$/i.test(deviceTag()) ? deviceTag() : 'en-GB'; r.continuous = false; r.interimResults = false; r.maxAlternatives = 4;
+      const end = () => { if (rec === r) { clearTimeout(guard); rec = null; set(false); } };
+      // Manche Browser melden das Ende nie: Aufnahme abbrechen und die Taste in jedem Fall freigeben
+      arm = ms => { clearTimeout(guard); guard = setTimeout(() => { if (rec !== r) return; end(); try { r.abort(); } catch (e) { /* schon beendet */ } }, ms); };
       r.onresult = e => {
         const x = e.results && e.results[e.results.length - 1], alt = [];
         for (let i = 0; x && i < x.length; i++) if (x[i] && x[i].transcript) alt.push(x[i].transcript);
-        if (rec === r && alt.length) onSpeech(alt.find(speechOk) || alt[0]);
+        if (rec !== r) return;
+        arm(MIC_END_MS);
+        if (alt.length) onSpeech(alt.find(speechOk) || alt[0]);
       };
       r.onerror = e => {
         const k = e && e.error;
@@ -353,9 +434,10 @@ function webDictation() {
         if (k === 'service-not-allowed' || k === 'language-not-supported') { DICT = null; if (route === 'game') render(); }
       };
       r.onend = end;
+      arm(MIC_MAX_MS);
       try { r.start(); } catch (e) { end(); throw e; }
     },
-    stop() { try { rec && rec.stop(); } catch (e) { /* schon beendet */ } }
+    stop() { if (!rec) return; arm(MIC_END_MS); try { rec.stop(); } catch (e) { /* schon beendet */ } }
   };
   if (route === 'game') render();
 }
@@ -363,8 +445,8 @@ function webDictation() {
 function speechOk(text) {
   if (!G) return false;
   const a = active(G.st, G.cfg), k = inputOf(a.c, a.st);
-  if (k === 'visit') { const n = parseNumDE(text); return n != null && n <= 180; }
-  return k === 'dart' || k === 'quiz' ? parseDartsDE(text).length > 0 : true;
+  if (k === 'visit') { const n = parseNum(text); return n != null && n <= 180; }
+  return k === 'dart' || k === 'quiz' ? parseDarts(text).length > 0 : true;
 }
 /*</pwa>*/
 async function initDictation() {
@@ -390,8 +472,8 @@ function micClick() {
     const p = DICT.start();   // direkt im Click-Handler, nichts davor awaiten
     dictOn = true;
     const b = $('.mic-btn'); if (b) b.classList.add('on');
-    p?.catch?.(() => { dictOn = false; toast('Spracheingabe nicht verfügbar'); const bb = $('.mic-btn'); if (bb) bb.classList.remove('on'); });
-  } catch (e) { toast('Spracheingabe nicht verfügbar'); }
+    p?.catch?.(() => { dictOn = false; toast(t('mic.fail')); const bb = $('.mic-btn'); if (bb) bb.classList.remove('on'); });
+  } catch (e) { toast(t('mic.fail')); }
 }
 
 /* =========================================================
@@ -425,24 +507,24 @@ const ACT = {
   importToggle: () => { importOpen = !importOpen; render(); },
   copyExport: () => {
     const ta = $('#exportTa'), txt = ta ? ta.value : JSON.stringify(S);
-    const fallback = () => { if (ta) { ta.focus(); ta.select(); } toast('Text markiert – jetzt kopieren'); };
+    const fallback = () => { if (ta) { ta.focus(); ta.select(); } toast(t('data.copyFail')); };
     try {
       const p = navigator.clipboard?.writeText(txt);
-      if (p) p.then(() => toast('In die Zwischenablage kopiert'), fallback); else fallback();
+      if (p) p.then(() => toast(t('data.clip')), fallback); else fallback();
     } catch (e) { fallback(); }
   },
-  doImport: () => { const ta = $('#importTa'); if (!ta || !ta.value.trim()) { toast('Erst Text einfügen'); return; } importText(ta.value); },
+  doImport: () => { const ta = $('#importTa'); if (!ta || !ta.value.trim()) { toast(t('data.pasteFirst')); return; } importText(ta.value); },
   resetData: () => resetAll(),
   // Spiel
   'g.digit': d => { if (G.ui.entry.length >= 3) return; G.ui.entry = (G.ui.entry === '0' ? '' : G.ui.entry) + d; G.ui.err = ''; vib(8); render(); },
   'g.del': () => undo(),
-  'g.ok': () => { if (G.ui.entry === '') { entryError('Erst Punkte eintippen'); return; } submitVisit(parseInt(G.ui.entry, 10)); },
+  'g.ok': () => { if (G.ui.entry === '') { entryError(t('err.points')); return; } submitVisit(parseInt(G.ui.entry, 10)); },
   'g.chip': v => { G.ui.entry = ''; submitVisit(+v); },
   'g.bust': () => { G.ui.entry = ''; submitVisit(0, true); },
   'g.mode': m => {
     if (G.ui.ask || (m !== 'visit' && m !== 'dart')) return;
     const a = active(G.st, G.cfg);
-    if (m === 'visit' && (a.st.pend && a.st.pend.length || a.st.vd > 0)) { toast('Erst die angefangene Aufnahme fertig eintragen oder Undo'); return; }
+    if (m === 'visit' && (a.st.pend && a.st.pend.length || a.st.vd > 0)) { toast(t('err.pending')); return; }
     // Wahl pro Spieler merken (UX-10); der eigene Standard folgt nur der eigenen Wahl
     G.ui.pm[modeKey()] = m; G.ui.mode = m; G.ui.manual = true; G.ui.entry = '';
     const me = !isMatch() || G.cfg.players[G.st.cur].k === 'me';
@@ -460,6 +542,7 @@ const ACT = {
   'g.undo': () => undo(),
   'g.close': () => askAbort(),
   'g.mic': () => micClick(),
+  'set.lang': l => chooseLang(l),
   'g.qcheck': () => quizCheck(),
   'g.qnext': () => quizNext(),
   'res.again': () => { const c = RES.cfg; startGame(c.br ? bridgeCfg(c.br.n) : c.mode === 'placement' ? freeCfg('placement', { target: c.params.target }) : c.src === 'level' ? levelCfg(c.n) : freeCfg(c.mode, c.mode === 'random' ? { range: c.params.range } : c.mode === 'quiz' ? { range: c.params.range } : c.mode === 'drill' ? { target: c.params.target, darts: c.params.darts } : c.mode === 'score100' ? { target: c.params.target, visits: c.params.visits } : c.mode === 'x01' ? { start: c.params.start } : {})); },
@@ -606,7 +689,7 @@ function start(hotData) {
   } else render();
   if (restored) {
     if (isDone(G.st, G.cfg) && G.cfg.type !== 'quiz') finishGame(false);
-    else toast('Laufendes Spiel fortgesetzt');
+    else toast(t('g.resumed'));
   } else if (snap && restoreFailed) {
     clearGame();
     toast(t('game.restoreFail'));

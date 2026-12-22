@@ -54,6 +54,7 @@ function viewWelcome() {
   let body = '';
   if (s === 0) {
     body = `<div class="ob-hero">${chalkBoard()}<h1>${esc(t('ob.hello'))}</h1><p>${esc(t('ob.hello.sub'))}</p></div>
+      <div class="ob-lang">${langSeg()}</div>
       <h2 class="ob-q">${esc(t('ob.q1'))}</h2>
       <div class="ob-opts">
         ${obOpt('ob.goal', 'train', OB.goal, 'path', t('ob.goal.train'), t('ob.goal.train.sub'))}
@@ -72,7 +73,7 @@ function viewWelcome() {
       ${OB.lvl ? `<section class="card ob-detail">
         ${rec > 1 ? `<span class="eyebrow">${esc(t('ob.start'))}</span>${obSeg('start', [['rec', t('ob.start.rec', { n: rec })], ['one', t('ob.start.one')], ['test', t('ob.start.test')]])}
           <p class="faint ob-note">${esc(OB.start === 'rec' ? t('ob.start.rec.sub', { n: rec }) : OB.start === 'test' ? t('ob.start.test.sub') : t('ob.start.one.sub'))}</p>` : `<p class="muted ob-note">${esc(t('ob.start.beg'))}</p>`}
-        <div class="set-row"><span>${esc(t('ob.bot'))}</span><b>${esc(botPresetName(bot) || '')} · Ø ${bot}</b></div>
+        <div class="set-row"><span>${esc(t('ob.bot'))}</span><b>${esc(botPresetName(bot) || '')} · ${avgT(bot)}</b></div>
         <span class="eyebrow" style="margin-top:12px">${esc(t('set.dbl'))}</span>
         ${obSeg('dbl', [['exact', t('set.dbl.exact')], ['co', t('set.dbl.co')], ['off', t('set.dbl.off')]])}
         <p class="faint ob-note">${esc(t('set.dbl.sub.' + OB.dbl))}</p>
@@ -143,12 +144,13 @@ function coachTour() {
 /* „Was ist neu“ (einmal für bestehende Nutzer) */
 function newsHtml(prev) {
   const it = (ic, k) => `<li>${icon(ic)}<span><b>${esc(t('news.' + k))}</b>${esc(t('news.' + k + '.sub'))}</span></li>`;
-  // Phase E immer; Phase D und C nur für alle, die sie noch nicht gesehen haben (news < 4 bzw. < 3)
-  const e = it('scale', 'calib') + it('target', 'comp') + it('crown', 'master');
+  // Phase F immer; E, D und C nur für alle, die sie noch nicht gesehen haben (news < 5, < 4 bzw. < 3)
+  const f = it('info', 'lang');
+  const e = (prev || 0) < 5 ? it('scale', 'calib') + it('target', 'comp') + it('crown', 'master') : '';
   const d = (prev || 0) < 4 ? it('grid', 'modes') + it('swap', 'train') + it('ladder', 'lad') : '';
   const c = (prev || 0) < 3 ? it('home', 'nav') + it('calendar', 'plan') + it('users', 'prof') + it('chart', 'stats') + it('flag', 'goal') + it('sun', 'look') : '';
   return `<span class="eyebrow">${esc(t('news.eyebrow'))}</span><h2>${esc(t('news.title'))}</h2>
-    <ul class="news-list">${e}${d}${c}</ul>
+    <ul class="news-list">${f}${e}${d}${c}</ul>
     <div class="stack"><button class="btn primary" data-act="closeSheet">${esc(t('news.ok'))}</button></div>`;
 }
 /* Nach dem Zeichnen des Start-Screens: höchstens ein Sheet (Neuigkeiten vor Wochenreport) */
@@ -175,7 +177,7 @@ function rankBar(xp, small) {
 }
 const GLOSS = ['avg', 'f9', 'dq', 'co', 'chance', 'h180', 'hf', 'ton', 'mpr', 'streak', 'stars', 'today', 'xp'];
 function glossItem(k) {
-  return `<div class="gloss-item"><h3>${esc(t('gl.' + k))}</h3><p>${esc(t('gl.' + k + '.d'))}</p>${I18N.de['gl.' + k + '.r'] ? `<p class="faint gl-r">${icon('info')}${esc(t('gl.' + k + '.r'))}</p>` : ''}</div>`;
+  return `<div class="gloss-item"><h3>${esc(t('gl.' + k))}</h3><p>${esc(t('gl.' + k + '.d'))}</p>${('gl.' + k + '.r') in I18N.de ? `<p class="faint gl-r">${icon('info')}${esc(t('gl.' + k + '.r'))}</p>` : ''}</div>`;
 }
 function infoHtml(k) {
   const si = streakInfo(), ts = todaySm(), goal = S.profile.settings.dailyGoal;
@@ -185,14 +187,14 @@ function infoHtml(k) {
   if (k === 'stars') extra = `<div class="info3"><div><b class="num">${totalStars()}</b><span class="eyebrow">${esc(t('info.stars'))}</span></div><div><b class="num">${passedCount()}</b><span class="eyebrow">${esc(t('info.passed'))}</span></div><div><b class="num">${LEVELS.length * 3}</b><span class="eyebrow">${esc(t('info.max'))}</span></div></div>`;
   if (k === 'xp') extra = rankBar(S.profile.xp);
   return `<span class="eyebrow">${esc(t('info.eyebrow'))}</span><h2>${esc(t('gl.' + k))}</h2>${extra}
-    <p class="info-p">${esc(t('gl.' + k + '.d'))}</p>${I18N.de['gl.' + k + '.r'] ? `<p class="faint gl-r">${icon('info')}${esc(t('gl.' + k + '.r'))}</p>` : ''}
+    <p class="info-p">${esc(t('gl.' + k + '.d'))}</p>${('gl.' + k + '.r') in I18N.de ? `<p class="faint gl-r">${icon('info')}${esc(t('gl.' + k + '.r'))}</p>` : ''}
     ${k === 'today' ? `<button class="btn secondary small" data-act="nav" data-arg="settings">${icon('settings')}${esc(t('info.changeGoal'))}</button>` : ''}
     <div class="stack" style="margin-top:12px"><button class="btn ghost" data-act="closeSheet">${esc(t('close'))}</button></div>`;
 }
 function helpHtml(k) {
   if (k === 'gloss') return `<span class="eyebrow">${esc(t('help.eyebrow'))}</span><h2>${esc(t('help.gloss'))}</h2><div class="gloss">${GLOSS.map(glossItem).join('')}</div>
     <div class="stack"><button class="btn ghost" data-act="closeSheet">${esc(t('close'))}</button></div>`;
-  const paras = (I18N.de['help.' + k + '.p'] || '').split('\n').filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('');
+  const paras = (('help.' + k + '.p') in I18N.de ? t('help.' + k + '.p') : '').split('\n').filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('');
   return `<span class="eyebrow">${esc(t('help.eyebrow'))}</span><h2>${esc(t('help.' + k))}</h2><div class="help-text">${paras}</div>
     <div class="stack"><button class="btn ghost" data-act="closeSheet">${esc(t('close'))}</button></div>`;
 }
@@ -253,7 +255,7 @@ function planDone(p) {
 }
 function planLabel(b) {
   switch (b.m) {
-    case 'level': { const n = currentLevel(), L = lvl(n); return { ic: 'path', t: t('plan.level', { n, name: L.type === 'boss' ? L.title : TYPE_NAMES[L.type] }), s: t('plan.level.sub') }; }
+    case 'level': { const n = currentLevel(), L = lvl(n); return { ic: 'path', t: t('plan.level', { n, name: L.type === 'boss' ? loc(L.title) : TYPE_NAMES[L.type] }), s: t('plan.level.sub') }; }
     case 'warmup': return { ic: 'flame', t: t('plan.warmup'), s: t('plan.warmup.sub') };
     case 'drill': return { ic: 'ring', t: t('plan.drill', { d: b.t === 'BULL' ? 'Bull' : b.t, n: b.n }), s: t('plan.why.' + (b.why || 'dbl')) };
     case 'score100': return { ic: 'chart', t: t('plan.score', { tg: b.tg, n: b.n }), s: t('plan.why.' + (b.why || 'scoring')) };
@@ -330,7 +332,7 @@ function tipFollowUp() {
     if (done || !m || now - ts < 14 * 864e5 || now - ts > 21 * 864e5) continue;   // 14 Tage nach dem Tipp, eine Woche lang
     const cur = m.f(periodSm(addDays(dayKey(), -13)));
     if (cur == null || !isFinite(cur)) continue;
-    const f = x => m.pct ? fmt(x, 0) + ' %' : fmt(x);
+    const f = x => m.pct ? fmtP(x) : fmt(x);
     const better = m.down ? cur < v - 0.5 : cur > v + 0.5;
     const worse = m.down ? cur > v + 0.5 : cur < v - 0.5;
     const days = Math.round((now - ts) / 864e5);
@@ -347,7 +349,7 @@ function homeTipInfo() {
   const r = coachRules();
   if (r.length) return r[0];
   const d = Math.floor(Date.now() / 864e5);
-  return { id: 'fact', text: FACTS[d % FACTS.length] };
+  return { id: 'fact', text: t('fact.' + (d % FACT_N + 1)) };
 }
 
 /* =========================================================
@@ -361,7 +363,7 @@ function tgtValue(k, sm) {
   if (k === 'co') return sm.coD >= 5 ? coPct(sm) : null;
   const d = dblPct(sm); return d && d.a >= 10 ? d.p : null;
 }
-const tgtFmt = (k, v) => v == null ? '–' : k === 'lvl' ? String(Math.round(v)) : k === 'avg' ? fmt(v) : fmt(v, 0) + ' %';
+const tgtFmt = (k, v) => v == null ? '–' : k === 'lvl' ? String(Math.round(v)) : k === 'avg' ? fmt(v) : fmtP(v);
 /* Prognose: lineare Regression der Wochenwerte (letzte 6 Wochen) bzw. Level pro Woche (letzte 4 Wochen) */
 function tgtForecast(tg) {
   const cur = tgtValue(tg.k, tgtSm());
@@ -493,7 +495,7 @@ function calendarCard() {
     if (n > 0 && !fut) { days++; darts += n; }
     cells += `<i class="l${fut ? 'f' : CAL_LV(n)}${k === today ? ' now' : ''}" style="grid-column:${w + 2};grid-row:${d + 1}" data-k="${k}"></i>`;
   }
-  const lbl = ['Mo', '', 'Mi', '', 'Fr', '', 'So'].map((l, i) => `<em style="grid-row:${i + 1}">${l}</em>`).join('');
+  const lbl = ['mo', '', 'we', '', 'fr', '', 'su'].map(k => k && t('wd.' + k)).map((l, i) => `<em style="grid-row:${i + 1}">${l}</em>`).join('');
   return `<section class="card chart-card cal-card"><div class="card-h"><span class="eyebrow">${icon('calendar')}${esc(t('cal.title'))}</span><span class="pill">${esc(t('cal.sum', { n: days }))}</span></div>
     <div class="cal" id="cal" role="img" aria-label="${esc(t('cal.aria', { d: days, n: fmtI(darts) }))}">${lbl}${cells}</div>
     <div class="cal-legend" aria-hidden="true">${esc(t('cal.less'))}<i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i>${esc(t('cal.more'))}</div>
@@ -547,16 +549,16 @@ function coachLineHtml(cl) {
 function shareText(kind) {
   if (kind === 'week') {
     const A = weekData(WEEK || weekStart(dayKey())), cs = coStat(A.sm);
-    return t('share.week', { range: fmtDayShort(A.mon) + '–' + fmtDayShort(A.sun), d: fmtI(A.sm.d), days: A.days, avg: fmt(avgOf(A.sm)), co: cs.v != null ? fmt(cs.v, 0) + ' %' : '–' });
+    return t('share.week', { range: fmtDayShort(A.mon) + '–' + fmtDayShort(A.sun), d: fmtI(A.sm.d), days: A.days, avg: fmt(avgOf(A.sm)), co: cs.v != null ? fmtP(cs.v) : '–' });
   }
   const R = RES;
   if (!R) return '';
   if (R.cfg.type === 'match') {
     const ms = R.match || [];
-    return t('share.match', { title: R.cfg.title, fmt: formatText(R.cfg.params), line: ms.map(m => `${m.nm}${m.w ? ' ★' : ''} Ø ${fmt(m.avg)} · ${m.legs}`).join(' | ') });
+    return t('share.match', { title: loc(R.cfg.title), fmt: formatText(R.cfg.params), line: ms.map(m => `${pn(m)}${m.w ? ' ★' : ''} ${avgT(fmt(m.avg))} · ${m.legs}`).join(' | ') });
   }
   const a = avgOf(R.sm);
-  return t('share.solo', { title: R.cfg.src === 'level' ? `Level ${R.cfg.n} · ${R.cfg.title}` : R.cfg.title, res: R.label || '', avg: a != null ? ' · Ø ' + fmt(a) : '', d: R.sm.d });
+  return t('share.solo', { title: R.cfg.src === 'level' ? t('lvl.eb', { a: R.cfg.n, b: loc(R.cfg.title) }) : loc(R.cfg.title), res: loc(R.label) || '', avg: a != null ? ' · ' + avgT(fmt(a)) : '', d: R.sm.d });
 }
 async function copyShareText(kind) {
   const txt = shareText(kind) + '\n' + t('share.tag');
@@ -585,19 +587,19 @@ function shareCanvas(kind) {
   if (kind === 'week') {
     const A = weekData(WEEK || weekStart(dayKey())), cs = coStat(A.sm), dp = dblPct(A.sm);
     title = t('wk.title'); big = fmt(avgOf(A.sm)); bigL = t('gl.avg');
-    lines.push([t('wk.darts'), fmtI(A.sm.d)], [t('wk.days'), String(A.days)], [cs.l, cs.v != null ? fmt(cs.v, 0) + ' %' : '–'], [t('wk.dq'), dp ? fmt(dp.p, 0) + ' %' : '–']);
+    lines.push([t('wk.darts'), fmtI(A.sm.d)], [t('wk.days'), String(A.days)], [cs.l, cs.v != null ? fmtP(cs.v) : '–'], [t('wk.dq'), dp ? fmtP(dp.p) : '–']);
   } else if (R && R.cfg.type === 'match') {
-    title = R.cfg.title; const me = (R.match || []).find(m => m.k === 'me') || (R.match || [])[0] || {};
-    big = R.aborted ? '–' : R.label || ''; bigL = formatText(R.cfg.params);
-    for (const m of (R.match || []).slice(0, 4)) lines.push([m.nm + (m.w ? ' ★' : ''), `Ø ${fmt(m.avg)} · ${m.legs}`]);
+    title = loc(R.cfg.title); const me = (R.match || []).find(m => m.k === 'me') || (R.match || [])[0] || {};
+    big = R.aborted ? '–' : loc(R.label) || ''; bigL = formatText(R.cfg.params);
+    for (const m of (R.match || []).slice(0, 4)) lines.push([pn(m) + (m.w ? ' ★' : ''), `${avgT(fmt(m.avg))} · ${m.legs}`]);
     if (me.hf) lines.push([t('gl.hf'), String(me.hf)]);
   } else if (R) {
-    title = R.cfg.src === 'level' ? `Level ${R.cfg.n} · ${R.cfg.title}` : R.cfg.title;
-    big = R.label || '–'; bigL = R.cfg.src === 'level' ? '★'.repeat(R.stars || 0) : '';
+    title = R.cfg.src === 'level' ? t('lvl.eb', { a: R.cfg.n, b: loc(R.cfg.title) }) : loc(R.cfg.title);
+    big = loc(R.label) || '–'; bigL = R.cfg.src === 'level' ? '★'.repeat(R.stars || 0) : '';
     const sm = R.sm, a = avgOf(sm), dp = dblPct(sm);
     lines.push([t('info.darts'), fmtI(sm.d)]);
     if (a != null) lines.push([t('gl.avg'), fmt(a)]);
-    if (dp) lines.push([t('gl.dq'), fmt(dp.p, 0) + ' %']);
+    if (dp) lines.push([t('gl.dq'), fmtP(dp.p)]);
     if (sm.hf) lines.push([t('gl.hf'), String(sm.hf)]);
   }
   g.fillStyle = '#EEE9DD'; g.font = F(700, 60);
@@ -635,7 +637,7 @@ function reminderRow() {
   return `<div class="set-row"><span>${esc(t('ics.row'))}<small class="set-sub">${esc(t('ics.row.sub'))}</small></span><button class="btn secondary small" data-act="ics.open">${icon('calendar')}${esc(t('ics.btn'))}</button></div>`;
 }
 function icsSheetHtml() {
-  const D = [['MO', 'Mo'], ['TU', 'Di'], ['WE', 'Mi'], ['TH', 'Do'], ['FR', 'Fr'], ['SA', 'Sa'], ['SU', 'So']];
+  const D = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'].map(k => [k, t('wd.' + k.toLowerCase())]);
   return `<span class="eyebrow">${esc(t('ics.eyebrow'))}</span><h2>${esc(t('ics.title'))}</h2><p class="muted sheet-intro">${esc(t('ics.intro'))}</p>
     <div class="field"><span class="eyebrow">${esc(t('ics.days'))}</span><div class="day-pick" role="group">${D.map(([k, l]) => `<button aria-pressed="${ICS.days.includes(k)}" data-act="ics.day" data-arg="${k}">${l}</button>`).join('')}</div></div>
     <div class="field"><label class="eyebrow" for="icsTime">${esc(t('ics.time'))}</label><input id="icsTime" type="time" value="${esc(ICS.time)}"></div>

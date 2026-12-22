@@ -56,7 +56,7 @@ const OLD = JSON.parse(fs.readFileSync(path.join(DEV, 'test/fixtures/levels_phas
   const URL = await testHtml(EXTRA);
   const b = await chromium.launch();
   const newPage = async (opts = {}, url = URL, init) => {
-    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, ...opts });
+    const ctx = await b.newContext({ locale: 'de-DE', viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, ...opts });
     const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') p.errs.push(m.text()); });
     await p.addInitScript(() => { window.__ocheBotDelay = 5; });
     if (init) await p.addInitScript(init);

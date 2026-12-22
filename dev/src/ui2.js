@@ -116,10 +116,10 @@ function inputOf(ac, as) {
   return i || 'visit';
 }
 function eyebrowOf(c) {
-  if (c.src === 'level') return c.boss ? `Level ${c.n} · Boss` : `Level ${c.n} · ${isMaster(c.n) ? t('master.name') : `Kapitel ${chapterOf(c.n) + 1}`}`;
+  if (c.src === 'level') return c.boss ? t('lvl.eb.boss', { n: c.n }) : t('lvl.eb', { a: c.n, b: isMaster(c.n) ? t('master.name') : t('lvl.chapter', { n: chapterOf(c.n) + 1 }) });
   if (c.br) return t('br.eyebrow', { n: c.br.n, goal: bridgeGoal(c) });
-  if (c.mode === 'x01') return `${c.params.start} · Leg ${todayLegs() + 1}`;
-  return 'Training';
+  if (c.mode === 'x01') return t('g.x01.eb', { start: c.params.start, a: todayLegs() + 1 });
+  return t('train.title');
 }
 function todayLegs() {
   const t = dayKey();
@@ -153,8 +153,8 @@ function viewGame() {
   G.ui.mode = kind === 'dart' ? 'dart' : kind === 'visit' ? 'visit' : G.ui.mode;
   autoDartHint(ac, as);
   if (G.ui.big && (ac.type === 'leg' || ac.type === 'checkout')) return bigView(c, a);
-  const title = c.src === 'level' ? (c.boss ? c.title : TYPE_NAMES[c.ltype]) : c.title;
-  const mic = DICT ? `<button class="icon-btn mic-btn ${dictOn ? 'on' : ''}" data-act="g.mic" aria-label="Spracheingabe" aria-pressed="${dictOn}">${icon('mic')}</button>` : '';
+  const title = c.src === 'level' && !c.boss ? TYPE_NAMES[c.ltype] : loc(c.title);
+  const mic = DICT ? `<button class="icon-btn mic-btn ${dictOn ? 'on' : ''}" data-act="g.mic" aria-label="${t('g.mic')}" aria-pressed="${dictOn}">${icon('mic')}</button>` : '';
   let zone = '';
   if (ac.type === 'leg') zone = zoneX01(as, ac, c, kind);
   else if (ac.type === 'checkout') zone = zoneCheckout(as, ac, kind);
@@ -165,7 +165,7 @@ function viewGame() {
   const showTask = !(c.mode === 'x01');
   const html = `
   <header class="topbar ${modeCls(cfgMode(c))}">
-    <button class="icon-btn" data-act="g.close" aria-label="Spiel abbrechen">${icon('close')}</button>
+    <button class="icon-btn" data-act="g.close" aria-label="${t('g.quit')}">${icon('close')}</button>
     <div class="title"><span class="eyebrow ${c.boss ? 'boss' : ''}">${esc(eyebrowOf(c))}</span><h1>${esc(title)}</h1></div>
     ${mic}
   </header>
@@ -225,127 +225,127 @@ function taskCard(c, a) {
   const ac = a.c, as = a.st, p = ac.params, pass = ac.pass, s1 = pass ? pass.stars[0] : null;
   let txt = '', gl = '', gv = '', cells = [], ml = '', mr = '', bar = '';
   const lpv = c.src === 'level' ? lp(c.n) : null;
-  const bestR = lpv && lpv.best != null && !c.boss ? `Bestwert <b>${esc(metricLabel(c.pass, lpv.best))}</b>` : '';
+  const bestR = lpv && lpv.best != null && !c.boss ? t('task.best', { n: esc(metricLabel(c.pass, lpv.best)) }) : '';
   switch (ac.type) {
     case 'score_total': {
       const cur = sum(as.visits);
-      txt = `<b>${s1} Punkte</b> mit ${p.visits * 3} Darts auf die 20.`;
-      gl = 'Punkte'; gv = `${cur}<small> / ${s1}</small>`;
+      txt = t('task.score', { s1, a: p.visits * 3 });
+      gl = t('w.points'); gv = `${cur}<small> / ${s1}</small>`;
       for (let i = 0; i < p.visits; i++) cells.push(i < as.visits.length ? (as.visits[i] >= s1 / p.visits ? 'ok' : 'bad') : i === as.visits.length ? 'now' : '');
-      ml = `Aufnahme <b>${Math.min(as.visits.length + 1, p.visits)}</b> von ${p.visits}`; mr = bestR || `Noch <b>${Math.max(0, s1 - cur)}</b>`;
+      ml = t('task.visitOf', { a: Math.min(as.visits.length + 1, p.visits), visits: p.visits }); mr = bestR || t('task.left', { n: Math.max(0, s1 - cur) });
       if (pass && pass.stars.length === 3) bar = ptsBar(cur, pass.stars);
       break;
     }
     case 'score_streak': {
       const r = runs(as.visits, p.min);
-      txt = `<b>${p.run}× in Folge</b> mindestens ${p.min} Punkte werfen.`;
-      gl = 'Ziel'; gv = `≥ ${p.min}`;
+      txt = t('task.streak', { run: p.run, min: p.min });
+      gl = t('w.target'); gv = `≥ ${p.min}`;
       for (let i = 0; i < p.maxVisits; i++) cells.push(i < as.visits.length ? (as.visits[i] >= p.min ? 'ok' : 'bad') : i === as.visits.length ? 'now' : '');
-      ml = `Serie <b>${r.cur}</b> / ${p.run}${r.best > r.cur ? ` · beste ${r.best}` : ''}`; mr = `Aufnahmen übrig <b>${p.maxVisits - as.visits.length}</b>`;
+      ml = t('task.run', { cur: r.cur, run: p.run, a: r.best > r.cur ? ` ${t('task.run.best', { n: r.best })}` : '' }); mr = t('task.visitsLeft', { n: p.maxVisits - as.visits.length });
       break;
     }
     case 'konstanz_count': {
       const cnt = as.visits.filter(s => s >= p.min).length;
-      txt = `<b>${s1} von ${p.visits}</b> Aufnahmen mit mind. ${p.min} Punkten.`;
-      gl = 'Treffer'; gv = `${cnt}<small> / ${s1}</small>`;
+      txt = t('task.konst', { s1, visits: p.visits, min: p.min });
+      gl = t('w.hits'); gv = `${cnt}<small> / ${s1}</small>`;
       for (let i = 0; i < p.visits; i++) cells.push(i < as.visits.length ? (as.visits[i] >= p.min ? 'ok' : 'bad') : i === as.visits.length ? 'now' : '');
-      ml = `Aufnahme <b>${Math.min(as.visits.length + 1, p.visits)}</b> von ${p.visits}`; mr = `Ziel <b>≥ ${p.min}</b>`;
+      ml = t('task.visitOf', { a: Math.min(as.visits.length + 1, p.visits), visits: p.visits }); mr = t('task.min', { n: p.min });
       break;
     }
     case 'score100': {
       const avg = as.visits.length ? sum(as.visits) / as.visits.length : null;
-      txt = `<b>${p.visits} Aufnahmen</b> auf die ${p.target}. Jede Aufnahme eintragen.`;
-      gl = 'Ø'; gv = fmt(avg);
+      txt = t('task.s100', { visits: p.visits, target: p.target });
+      gl = t('u.o'); gv = fmt(avg);
       for (let i = 0; i < p.visits; i++) cells.push(i < as.visits.length ? (as.visits[i] >= 26 ? 'ok' : 'bad') : i === as.visits.length ? 'now' : '');
-      ml = `Aufnahme <b>${Math.min(as.visits.length + 1, p.visits)}</b> von ${p.visits}`;
+      ml = t('task.visitOf', { a: Math.min(as.visits.length + 1, p.visits), visits: p.visits });
       mr = `60+ <b>${as.visits.filter(s => s >= 60).length}</b> · &lt;26 <b>${as.visits.filter(s => s < 26).length}</b>`;
       break;
     }
     case 'target_hits': {
       const m = metricOf(as, ac), tl = p.target === 'BULL' ? 'Bull' : p.target;
-      if (p.scoring === 'hits') txt = `Triff <b>${s1 != null ? `mind. ${s1}× ` : ''}${tl}</b> mit ${p.darts} Darts. Nur Triple zählt.`;
-      else txt = s1 != null ? `<b>${s1} Marks</b> mit ${p.darts} Darts auf ${p.target === 'BULL' ? 'das Bull' : 'die ' + tl}.` : `<b>${p.darts} Darts</b> auf ${p.target === 'BULL' ? 'das Bull' : 'die ' + tl}.`;
-      gl = p.scoring === 'hits' ? 'Treffer' : 'Marks'; gv = s1 != null ? `${m}<small> / ${s1}</small>` : `${m}`;
+      if (p.scoring === 'hits') txt = t(s1 != null ? 'task.hits.min' : 'task.hits', { s1, tl, darts: p.darts });
+      else txt = s1 != null ? t('task.marks', { s1, darts: p.darts, a: onTarget(p.target) }) : t('task.at', { darts: p.darts, a: onTarget(p.target) });
+      gl = p.scoring === 'hits' ? t('w.hits') : t('w.marks'); gv = s1 != null ? `${m}<small> / ${s1}</small>` : `${m}`;
       cells = perVisitCells(as.throws, p.darts, ch => ch.some(v => markVal(v, p) > 0));
-      ml = `Dart <b>${Math.min(as.throws.length + 1, p.darts)}</b> von ${p.darts}`; mr = bestR;
+      ml = t('task.dartOf', { a: Math.min(as.throws.length + 1, p.darts), darts: p.darts }); mr = bestR;
       break;
     }
     case 'doubles_atc': {
       const seq = p.sequence, cur = seq[Math.min(as.prog, seq.length - 1)];
       if (c.free) {
-        txt = `Alle Doppel <b>D1 bis Bull</b> der Reihe nach – so wenige Darts wie möglich.`;
-        gl = 'Doppel'; gv = `${as.prog}<small> / ${seq.length}</small>`;
+        txt = t('task.atc.free');
+        gl = t('w.dbl'); gv = `${as.prog}<small> / ${seq.length}</small>`;
         cells = seq.map((_, i) => i < as.prog ? 'ok' : i === as.prog ? 'now' : '');
-        ml = `Darts <b>${as.n}</b>`; mr = `Ziel <b>${cur === 'BULL' ? 'Bull' : cur}</b>`;
+        ml = t('task.darts', { n: as.n }); mr = t('task.target', { n: cur === 'BULL' ? 'Bull' : cur });
       } else {
-        txt = `Ab D1 der Reihe nach – <b>mind. ${s1} Doppel</b> in ${p.darts} Darts.`;
-        gl = 'Doppel'; gv = `${as.prog}<small> / ${s1}</small>`;
+        txt = t('task.atc', { s1, darts: p.darts });
+        gl = t('w.dbl'); gv = `${as.prog}<small> / ${s1}</small>`;
         cells = perVisitCells(as.throws, p.darts, ch => ch.some(Boolean));
-        ml = `Dart <b>${Math.min(as.n + 1, p.darts)}</b> von ${p.darts}`; mr = `Ziel <b>${cur === 'BULL' ? 'Bull' : cur}</b>`;
+        ml = t('task.dartOf', { a: Math.min(as.n + 1, p.darts), darts: p.darts }); mr = t('task.target', { n: cur === 'BULL' ? 'Bull' : cur });
       }
       break;
     }
     case 'double_hits': {
       const h = sum(as.throws);
-      txt = s1 != null && !c.free ? `Triff <b>mind. ${s1}× ${p.target}</b> mit ${p.darts} Darts.` : `<b>${p.darts} Darts</b> auf ${p.target}. Gewertet wird die Quote.`;
-      gl = 'Treffer'; gv = s1 != null && !c.free ? `${h}<small> / ${s1}</small>` : `${h}`;
+      txt = s1 != null && !c.free ? t('task.dbl', { s1, target: p.target, darts: p.darts }) : t('task.dbl.free', { darts: p.darts, target: p.target });
+      gl = t('w.hits'); gv = s1 != null && !c.free ? `${h}<small> / ${s1}</small>` : `${h}`;
       cells = perVisitCells(as.throws, p.darts, ch => ch.some(Boolean));
-      ml = `Dart <b>${Math.min(as.throws.length + 1, p.darts)}</b> von ${p.darts}`;
-      mr = as.throws.length ? `Quote <b>${fmt(h / as.throws.length * 100, 0)} %</b>` : bestR;
+      ml = t('task.dartOf', { a: Math.min(as.throws.length + 1, p.darts), darts: p.darts });
+      mr = as.throws.length ? t('task.rate', { n: fmt(h / as.throws.length * 100, 0) }) : bestR;
       break;
     }
     case 'checkout': {
       const okN = as.res.filter(r => r.ok).length;
       if (p.ladder) {
-        txt = `Geschafft → <b>Ziel +1</b>, nicht geschafft → Ziel −1. ${p.rounds} Runden à ${p.dartsEach} Darts.`;
-        gl = 'Ziel'; gv = `${as.starts[Math.min(as.i, as.starts.length - 1)]}`;
+        txt = t('task.ladder', { rounds: p.rounds, dartsEach: p.dartsEach });
+        gl = t('w.target'); gv = `${as.starts[Math.min(as.i, as.starts.length - 1)]}`;
         for (let i = 0; i < p.rounds; i++) cells.push(i < as.res.length ? (as.res[i].ok ? 'ok' : 'bad') : i === as.res.length ? 'now' : '');
-        ml = `Runde <b>${Math.min(as.i + 1, p.rounds)}</b> von ${p.rounds}`;
+        ml = t('task.roundOf', { a: Math.min(as.i + 1, p.rounds), rounds: p.rounds });
       } else {
-        txt = c.src === 'level' || c.boss ? `Checke <b>${p.starts.join(', ')}</b> Double-Out. Je ${p.dartsEach} Darts.` : `<b>${p.starts.length} Reste</b> von ${p.range[0]} bis ${p.range[1]}. Je ${p.dartsEach} Darts.`;
-        gl = 'Gecheckt'; gv = `${okN}<small> / ${s1 != null && !c.free ? s1 : p.starts.length}</small>`;
+        txt = c.src === 'level' || c.boss ? t('task.co', { a: p.starts.join(', '), dartsEach: p.dartsEach }) : t('task.random', { length: p.starts.length, a: p.range[0], b: p.range[1], dartsEach: p.dartsEach });
+        gl = t('w.checked'); gv = `${okN}<small> / ${s1 != null && !c.free ? s1 : p.starts.length}</small>`;
         for (let i = 0; i < p.starts.length; i++) cells.push(i < as.res.length ? (as.res[i].ok ? 'ok' : 'bad') : i === as.res.length ? 'now' : '');
-        ml = `Zahl <b>${Math.min(as.i + 1, p.starts.length)}</b> von ${p.starts.length}`;
+        ml = t('task.numOf', { a: Math.min(as.i + 1, p.starts.length), length: p.starts.length });
       }
-      mr = `Darts <b>${as.used}</b> / ${p.dartsEach}`;
+      mr = t('task.dartsUsed', { used: as.used, dartsEach: p.dartsEach });
       break;
     }
     case 'leg': {
       if (p.maxDarts > 0) {
-        txt = `<b>${p.start}</b> Double-Out in <b>max. ${p.maxDarts} Darts</b>.`;
-        gl = 'Darts'; gv = `${as.darts}<small> / ${p.maxDarts}</small>`;
+        txt = t('task.leg', { start: p.start, maxDarts: p.maxDarts });
+        gl = t('w.darts'); gv = `${as.darts}<small> / ${p.maxDarts}</small>`;
         const nv = Math.ceil(p.maxDarts / 3);
         for (let i = 0; i < nv; i++) cells.push(i < as.visits.length ? (as.visits[i].b ? 'bad' : 'ok') : i === as.visits.length ? 'now' : '');
-        ml = `Aufnahme <b>${as.visits.length + 1}</b>`; mr = `Übrig <b>${Math.max(0, p.maxDarts - as.darts)}</b> Darts`;
+        ml = t('task.visit', { n: as.visits.length + 1 }); mr = t('task.dartsLeft', { n: Math.max(0, p.maxDarts - as.darts) });
       } else {
-        txt = `Ein Leg <b>${p.start}</b> Double-Out – spiel ganz normal.`;
-        gl = 'Ø'; gv = as.darts ? fmt((p.start - as.rem) / as.darts * 3) : '–';
-        ml = `Darts <b>${as.darts}</b>`; mr = '';
+        txt = t('task.leg.free', { n: p.start });
+        gl = t('u.o'); gv = as.darts ? fmt((p.start - as.rem) / as.darts * 3) : '–';
+        ml = t('task.darts', { n: as.darts }); mr = '';
       }
       break;
     }
     case 'bobs27': {
       const L = p.doubles.length, d = p.doubles[Math.min(as.r, L - 1)];
-      txt = `Start 27. Pro Doppel 3 Darts: Treffer <b>+Wert</b>, kein Treffer <b>−Wert</b>.${pass ? ` Ziel: <b>${critText(pass, 0)}</b>.` : ''}`;
-      gl = 'Score'; gv = `${as.score}`;
+      txt = t('task.bobs', { n: pass ? ` ${t('task.bobs.goal', { n: critText(pass, 0) })}` : '' });
+      gl = t('w.score'); gv = `${as.score}`;
       for (let i = 0; i < L; i++) cells.push(i < as.hist.length ? (as.hist[i] > 0 ? 'ok' : 'bad') : i === as.hist.length ? 'now' : '');
-      ml = `Runde <b>${Math.min(as.r + 1, L)}</b> von ${L}`; mr = `Aktuell <b>${d === 'BULL' ? 'Bull' : d}</b>`;
+      ml = t('task.roundOf2', { a: Math.min(as.r + 1, L), b: L }); mr = t('task.cur', { n: d === 'BULL' ? 'Bull' : d });
       break;
     }
     case 'quiz': {
       const okN = as.answers.filter(x => x.ok).length;
-      txt = `Wie checkst du diese Zahl? <b>Tippe deinen Weg</b> (max. 3 Darts).`;
-      gl = 'Richtig'; gv = `${okN}<small> / ${as.answers.length}</small>`;
+      txt = t('task.quiz');
+      gl = t('w.correct'); gv = `${okN}<small> / ${as.answers.length}</small>`;
       cells = p.nums.map((_, i) => i < as.answers.length ? (as.answers[i].ok ? 'ok' : 'bad') : i === as.answers.length ? 'now' : '');
-      ml = `Frage <b>${Math.min(as.answers.length + 1, p.nums.length)}</b> von ${p.nums.length}`;
-      mr = `Profi-Wege <b>${as.answers.filter(x => x.pro).length}</b>`;
+      ml = t('task.qOf', { a: Math.min(as.answers.length + 1, p.nums.length), length: p.nums.length });
+      mr = t('task.pro', { n: as.answers.filter(x => x.pro).length });
       break;
     }
   }
   let stageLine = '';
   if (c.type === 'multi') {
     const n = c.params.stages.length;
-    stageLine = `<div class="turns-meta" style="margin:0 0 8px"><span>${c.boss ? 'Stufe' : 'Schritt'} <b>${a.stage + 1}</b> von ${n} · ${esc(ac.title)}</span><span>${G.st.stg.map(s => s.stars == null ? icon('check') : '★'.repeat(s.stars)).join(' ')}</span></div>`;
+    stageLine = `<div class="turns-meta" style="margin:0 0 8px"><span>${t('task.stage', { a: c.boss ? t('w.stage') : t('w.step'), b: a.stage + 1, c: n, d: esc(loc(ac.title)) })}</span><span>${G.st.stg.map(s => s.stars == null ? icon('check') : '★'.repeat(s.stars)).join(' ')}</span></div>`;
   }
   return `<section class="task">${stageLine}
     <div class="row"><p>${txt}</p><div class="goal"><span class="eyebrow">${gl}</span><span class="num">${gv}</span></div></div>
@@ -368,7 +368,7 @@ function visitThreshold(ac) {
   return null;
 }
 function slotsHtml(pend, last) {
-  let h = '<div class="darts" aria-label="Darts dieser Aufnahme">';
+  let h = `<div class="darts" aria-label="${t('g.darts.aria')}">`;
   for (let i = 0; i < 3; i++) {
     const t = pend[i];
     if (t) h += segHtml(t);
@@ -388,23 +388,23 @@ function zoneVisit(as, ac, kind) {
     const tally = prev.map(s => {
       const cls = thr == null ? 'neutral' : s >= thr ? 'ok' : 'bad';
       return `<li class="${cls}"><span class="num">${s}</span>${icon(cls === 'bad' ? 'close' : 'check')}</li>`;
-    }).join('') + `<li class="now"><span class="num">${G.ui.entry || '–'}</span><span class="lbl">jetzt</span></li>`;
-    return `<div class="visit sumv ${G.ui.err ? 'err' : ''}">${entryHtml()}<ol class="tally" aria-label="Bisherige Aufnahmen">${tally}</ol>
-      ${G.ui.err ? `<div class="hint bad">${esc(G.ui.err)}</div>` : `<div class="hint">${icon('info')}Summe der Aufnahme eintippen oder Schnelltaste</div>`}</div>`;
+    }).join('') + `<li class="now"><span class="num">${G.ui.entry || '–'}</span><span class="lbl">${esc(t('co.now'))}</span></li>`;
+    return `<div class="visit sumv ${G.ui.err ? 'err' : ''}">${entryHtml()}<ol class="tally" aria-label="${t('g.visits.aria')}">${tally}</ol>
+      ${G.ui.err ? `<div class="hint bad">${esc(G.ui.err)}</div>` : `<div class="hint">${icon('info')}${t('g.hint.sum')}</div>`}</div>`;
   }
   const pend = as.pend;
   let total = sum(pend.map(segVal)), dim = false, lastNote = '';
-  if (!pend.length && as.last) { total = as.last.s; dim = true; lastNote = `Letzte Aufnahme: ${as.last.s}`; }
-  return `<div class="visit"><div class="total num flashable ${dim ? 'dim' : ''} ${fl}">${total}<small>PKT</small></div>
+  if (!pend.length && as.last) { total = as.last.s; dim = true; lastNote = t('g.lastVisit', { n: as.last.s }); }
+  return `<div class="visit"><div class="total num flashable ${dim ? 'dim' : ''} ${fl}">${total}<small>${t('g.pts')}</small></div>
     ${slotsHtml(pend)}
-    <div class="hint">${icon('info')}${lastNote ? esc(lastNote) + ' · ' : ''}Lange halten auf einer Zahl = Triple</div></div>`;
+    <div class="hint">${icon('info')}${t('g.hint.hold', { n: lastNote ? esc(lastNote) + ' · ' : '' })}</div></div>`;
 }
 /* Großanzeige (UX-09): nur Rest + Checkout-Weg in 40-px-Chips, Tastatur fährt ein; ein Tipp irgendwo holt sie zurück.
    Der Profi-Weg behält die Markierung „jetzt“/„nächste Aufnahme“. */
 function bigView(c, a) {
   const as = a.st, ac = a.c;
   const sug = ac.type === 'checkout' || S.profile.settings.checkoutHint ? suggestion(as.rem, 3 - as.vd) : null;
-  return bigHtml({ title: c.src === 'level' ? (c.boss ? c.title : TYPE_NAMES[c.ltype]) : c.title, eyebrow: eyebrowOf(c), rem: as.rem, sug });
+  return bigHtml({ title: c.src === 'level' && !c.boss ? TYPE_NAMES[c.ltype] : loc(c.title), eyebrow: eyebrowOf(c), rem: as.rem, sug });
 }
 function bigHtml(o) {
   const sug = o.sug;
@@ -415,14 +415,14 @@ function bigHtml(o) {
   } else if (sug && sug.note) co = `<span class="co-chips bv-co"><span class="note">${esc(sug.note)}</span></span>`;
   return `
   <header class="topbar">
-    <button class="icon-btn" data-act="g.close" aria-label="${isMatch() ? 'Match abbrechen' : 'Spiel abbrechen'}">${icon('close')}</button>
+    <button class="icon-btn" data-act="g.close" aria-label="${isMatch() ? t('g.quitMatch') : t('g.quit')}">${icon('close')}</button>
     <div class="title"><span class="eyebrow">${esc(o.eyebrow)}</span><h1>${esc(o.title)}</h1></div>
   </header>
   <button class="bigview" data-act="g.big" aria-label="${esc(aria + '. ' + t('big.close'))}">
     ${o.name ? `<span class="bv-name"><span class="eyebrow">${esc(t('big.throws'))}</span><b>${esc(o.name)}</b></span>` : ''}
     <span class="bv-rest num">${o.rem}</span>
     ${co}
-    ${o.opp ? `<span class="bv-opp"><span>${esc(o.opp.nm)}</span><b class="num">${o.opp.rem}</b></span>` : ''}
+    ${o.opp ? `<span class="bv-opp"><span>${esc(pn(o.opp))}</span><b class="num">${o.opp.rem}</b></span>` : ''}
     <span class="bv-hint">${icon('info')}${esc(t('big.hint'))}</span>
   </button>`;
 }
@@ -446,23 +446,23 @@ function zoneX01(as, ac, c, kind) {
   const pts = p.start - (as.vd ? as.vStart : as.rem);
   const avg = as.darts - as.vd > 0 ? pts / (as.darts - as.vd) * 3 : null;
   const hi = as.visits.reduce((m, v) => Math.max(m, v.s), 0);
-  const list = as.visits.map((v, i) => `<div class="${i === as.visits.length - 1 ? 'last' : ''}"><span>#${i + 1} · <b class="${v.b ? 'b' : v.co ? 'c' : ''}">${v.b ? 'Überworfen' : v.s}</b>${v.g ? ' · ' + esc(v.g.map(t => t === 'BULL' ? 'Bull' : t === 'MISS' ? '0' : t[0] === 'S' ? t.slice(1) : t).join(' ')) : ''}</span><span>Rest ${v.b ? v.pre : v.co ? 0 : v.pre - v.s}</span></div>`).reverse().join('');
+  const list = as.visits.map((v, i) => `<div class="${i === as.visits.length - 1 ? 'last' : ''}"><span>#${i + 1} · <b class="${v.b ? 'b' : v.co ? 'c' : ''}">${v.b ? t('w.bust') : v.s}</b>${v.g ? ' · ' + esc(v.g.map(t => t === 'BULL' ? 'Bull' : t === 'MISS' ? '0' : t[0] === 'S' ? t.slice(1) : t).join(' ')) : ''}</span><span>${t('g.rest', { n: v.b ? v.pre : v.co ? 0 : v.pre - v.s })}</span></div>`).reverse().join('');
   const mid = kind === 'visit' ? entryHtml(true) : slotsHtml(as.cur);
   return `<div class="x01 ${compact ? 'compact' : ''} ${kind === 'dart' ? 'dart' : ''}">
     <div class="rest-wrap${tfAttr(0)}">${restBtn(as.rem, G.ui.flash ? 'flash-' + G.ui.flash : '')}${tflashHtml(0)}</div>
     ${coHtml(sug)}
     ${mid}
     ${G.ui.err ? `<div class="hint bad">${esc(G.ui.err)}</div>` : ''}
-    ${compact ? '' : `<div class="live"><div><b>${fmt(avg)}</b><span class="eyebrow">Ø 3-Dart</span></div><div><b>${as.darts}</b><span class="eyebrow">Darts</span></div><div><b>${hi || '–'}</b><span class="eyebrow">Höchste</span></div></div>`}
-    <div class="vlist" aria-label="Aufnahmen">${list}</div>
+    ${compact ? '' : `<div class="live"><div><b>${fmt(avg)}</b><span class="eyebrow">${t('g.avg3')}</span></div><div><b>${as.darts}</b><span class="eyebrow">${t('w.darts')}</span></div><div><b>${hi || '–'}</b><span class="eyebrow">${t('g.high')}</span></div></div>`}
+    <div class="vlist" aria-label="${t('w.visits')}">${list}</div>
   </div>`;
 }
 function zoneCheckout(as, ac, kind) {
   const dartsLeft = 3 - as.vd;
   const sug = suggestion(as.rem, dartsLeft);
-  const last = !as.vd && as.last ? `<div class="hint ${as.last.b ? 'bad' : ''}">${icon('info')}${as.last.b ? `Überworfen – zurück auf ${as.rem}` : as.last.co ? 'Gecheckt!' : 'Letzte Aufnahme: ' + esc(as.last.g.join(' '))}</div>` : `<div class="hint">${icon('info')}Bust setzt auf den Stand vor der Aufnahme zurück</div>`;
+  const last = !as.vd && as.last ? `<div class="hint ${as.last.b ? 'bad' : ''}">${icon('info')}${as.last.b ? t('g.bustBack', { n: as.rem }) : as.last.co ? t('g.checked') : `${t('g.lastVisit2')} ` + esc(as.last.g.join(' '))}</div>` : `<div class="hint">${icon('info')}${t('g.hint.bust')}</div>`;
   return `<div class="x01 compact">
-    <span class="eyebrow" style="margin-top:6px">Rest</span>
+    <span class="eyebrow" style="margin-top:6px">${t('g.remaining')}</span>
     ${restBtn(as.rem, '')}
     ${coHtml(sug)}
     ${slotsHtml(as.cur)}
@@ -474,15 +474,15 @@ function zoneQuiz(as, ac) {
   const fb = G.ui.fb;
   if (fb) {
     const rec = CHECKOUTS[fb.n];
-    return `<div class="visit"><span class="eyebrow">Zahl</span><div class="total num">${fb.n}</div>
+    return `<div class="visit"><span class="eyebrow">${t('w.number')}</span><div class="total num">${fb.n}</div>
       <div class="darts">${[0, 1, 2].map(i => fb.path[i] ? segHtml(fb.path[i]) : '').join('')}</div>
-      <div class="quiz-fb ${fb.ok ? 'ok' : 'bad'}"><b>${fb.ok ? (fb.pro ? 'Profi-Weg!' : 'Richtig') : 'Leider falsch'}</b>
-      <span class="muted">${fb.ok ? (fb.pro ? 'Genau der Standard-Weg.' : esc(fb.note || 'Gültiger Weg.')) : `Deine Summe: ${fb.total}${fb.path.length && !isDbl(fb.path[fb.path.length - 1]) ? ', letzter Dart muss ein Doppel sein' : ''}.`}</span>
-      <span class="co-chips">${rec && !fb.pro ? `<span class="note">Standard:</span>${routeChips(rec.split(' '))}` : ''}</span></div></div>`;
+      <div class="quiz-fb ${fb.ok ? 'ok' : 'bad'}"><b>${fb.ok ? (fb.pro ? t('quiz.pro') : t('w.correct')) : t('quiz.wrong')}</b>
+      <span class="muted">${fb.ok ? (fb.pro ? t('quiz.std') : esc(fb.note || t('quiz.valid'))) : t('quiz.sum', { total: fb.total, a: fb.path.length && !isDbl(fb.path[fb.path.length - 1]) ? t('quiz.dbl') : '' })}</span>
+      <span class="co-chips">${rec && !fb.pro ? `<span class="note">${t('quiz.stdIs')}</span>${routeChips(rec.split(' '))}` : ''}</span></div></div>`;
   }
-  return `<div class="visit"><span class="eyebrow">Checke</span><div class="total num flashable">${n}</div>
+  return `<div class="visit"><span class="eyebrow">${t('quiz.check')}</span><div class="total num flashable">${n}</div>
     ${slotsHtml(G.ui.qpath)}
-    <div class="hint">${icon('info')}Rest nach deinem Weg: ${n - sum(G.ui.qpath.map(segVal))}</div></div>`;
+    <div class="hint">${icon('info')}${t('quiz.left', { n: n - sum(G.ui.qpath.map(segVal)) })}</div></div>`;
 }
 function zoneTarget(as, ac) {
   const p = ac.params;
@@ -494,19 +494,19 @@ function zoneTarget(as, ac) {
   const lab = ac.type === 'target_hits' ? as.throws : (ac.type === 'doubles_atc' ? as.throws : as.throws);
   const chips = lab.slice(-12).map((v, i, arr) => {
     const cls = throws[throws.length - arr.length + i];
-    const txt = typeof v === 'number' ? (v ? 'Hit' : '–') : (v === 'MISS' ? '–' : v === 'HIT' ? 'Hit' : v);
+    const txt = typeof v === 'number' ? (v ? t('w.hit') : '–') : (v === 'MISS' ? '–' : v === 'HIT' ? t('w.hit') : v);
     return `<span class="${cls}">${esc(txt)}</span>`;
   }).join('');
   return `<div class="visit"><div class="target-zone"><svg class="mini-board" id="mini-board" aria-hidden="true"></svg>
-    <div class="tz-info"><span class="eyebrow">Ziel</span><div class="tz-big num flashable">${bigHtml}</div></div></div>
-    <div class="last-throws" aria-label="Letzte Würfe">${chips}</div></div>`;
+    <div class="tz-info"><span class="eyebrow">${t('w.target')}</span><div class="tz-big num flashable">${bigHtml}</div></div></div>
+    <div class="last-throws" aria-label="${t('g.throws.aria')}">${chips}</div></div>`;
 }
 function zoneBobs(as, ac) {
   const d = ac.params.doubles[Math.min(as.r, ac.params.doubles.length - 1)];
   return `<div class="visit"><div class="target-zone"><svg class="mini-board" id="mini-board" aria-hidden="true"></svg>
-    <div class="tz-info"><span class="eyebrow">Score</span><div class="tz-big num flashable ${G.ui.flash ? 'flash-' + G.ui.flash : ''}">${as.score}</div>
-    <span class="muted">${d === 'BULL' ? 'Bull' : d} · Wert ${dblValue(d)}</span></div></div>
-    <div class="hint">${icon('info')}Treffer dieser Runde eintippen (3 Darts)</div></div>`;
+    <div class="tz-info"><span class="eyebrow">${t('w.score')}</span><div class="tz-big num flashable ${G.ui.flash ? 'flash-' + G.ui.flash : ''}">${as.score}</div>
+    <span class="muted">${t('g.bobs.val', { a: d === 'BULL' ? 'Bull' : d, b: dblValue(d) })}</span></div></div>
+    <div class="hint">${icon('info')}${t('g.hint.bobs')}</div></div>`;
 }
 
 /* Eingabe-Deck */
@@ -599,45 +599,45 @@ function deckHtml(kind, ac, as) {
   const q = G.ui.ask, lock = !!q && (kind === 'visit' || kind === 'dart');
   const dis = lock ? ' disabled' : '';
   const toggle = ac.params.input === 'visit'
-    ? `<div class="seg" role="group" aria-label="Eingabemodus"><button aria-pressed="${kind === 'visit'}" data-act="g.mode" data-arg="visit"${dis}>Summe</button><button aria-pressed="${kind === 'dart'}" data-act="g.mode" data-arg="dart"${dis}>Dart für Dart</button></div>` : '';
-  const undoKey = `<button class="key ghost wide" data-act="g.undo" aria-label="Rückgängig">${icon('undo')} Undo</button>`;
+    ? `<div class="seg" role="group" aria-label="${t('g.mode.aria')}"><button aria-pressed="${kind === 'visit'}" data-act="g.mode" data-arg="visit"${dis}>${t('w.sum')}</button><button aria-pressed="${kind === 'dart'}" data-act="g.mode" data-arg="dart"${dis}>${t('w.dartbydart')}</button></div>` : '';
+  const undoKey = `<button class="key ghost wide" data-act="g.undo" aria-label="${t('w.undo')}">${icon('undo')} ${t('w.undo.key')}</button>`;
   const backKey = cls => `<button class="key ghost back ${cls}" data-act="g.undo" data-back aria-label="${esc(t('dq.back.aria'))}" aria-keyshortcuts="Backspace">${icon('undo')}<span class="ul">${esc(t('dq.back'))}</span></button>`;
   const lockHint = lock ? `<div class="lock-hint" aria-hidden="true">${icon('lock')}${esc(t('dq.locked'))}</div>` : '';
   if (kind === 'visit') {
     const x01 = ac.type === 'leg';
-    const chips = quickChips(ac, as, x01 ? 9 : 10).map(c => `<button class="${c.cls}${c.sub ? ' sub' : ''}" data-act="g.chip" data-arg="${c.v}" aria-label="${esc(c.cls === 'co' ? t('chip.check.aria', { n: c.v }) : c.sub ? t('chip.setup.aria', { n: c.v, leave: c.sub }) : String(c.v))}">${c.v}${c.sub ? `<small>${esc(c.sub)}</small>` : ''}</button>`).join('') + (x01 ? `<button class="bust" data-act="g.bust">Bust</button>` : '');
+    const chips = quickChips(ac, as, x01 ? 9 : 10).map(c => `<button class="${c.cls}${c.sub ? ' sub' : ''}" data-act="g.chip" data-arg="${c.v}" aria-label="${esc(c.cls === 'co' ? t('chip.check.aria', { n: c.v }) : c.sub ? t('chip.setup.aria', { n: c.v, leave: c.sub }) : String(c.v))}">${c.v}${c.sub ? `<small>${esc(c.sub)}</small>` : ''}</button>`).join('') + (x01 ? `<button class="bust" data-act="g.bust">${t('tf.bust')}</button>` : '');
     const last = lastOwnEvent(), ll = evLabel(last);
     const del = lock ? backKey('')
-      : G.ui.entry ? `<button class="key ghost del" data-act="g.del" aria-label="Ziffer löschen" aria-keyshortcuts="Backspace">${icon('backspace')}</button>`
-      : `<button class="key ghost del" data-act="g.del" aria-label="${esc(ll ? t('undo.aria', { what: ll }) : 'Rückgängig')}" aria-keyshortcuts="Backspace">${icon('undo')}${ll ? `<span class="ul">${esc(ll)}</span>` : ''}</button>`;
-    return `<div class="deck${lock ? ' asking' : ''}">${toggle}${lock ? askRowHtml(q) : `<div class="chips" aria-label="Schnelltasten">${chips}</div>`}
+      : G.ui.entry ? `<button class="key ghost del" data-act="g.del" aria-label="${t('g.del')}" aria-keyshortcuts="Backspace">${icon('backspace')}</button>`
+      : `<button class="key ghost del" data-act="g.del" aria-label="${esc(ll ? t('undo.aria', { what: ll }) : t('w.undo'))}" aria-keyshortcuts="Backspace">${icon('undo')}${ll ? `<span class="ul">${esc(ll)}</span>` : ''}</button>`;
+    return `<div class="deck${lock ? ' asking' : ''}">${toggle}${lock ? askRowHtml(q) : `<div class="chips" aria-label="${t('g.chips')}">${chips}</div>`}
       <div class="pad${lock ? ' locked' : ''}">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button class="key n" data-act="g.digit" data-arg="${d}" aria-keyshortcuts="${d}"${dis}>${d}</button>`).join('')}
       ${del}
       <button class="key n" data-act="g.digit" data-arg="0" aria-keyshortcuts="0"${dis}>0</button>
-      <button class="key ok" data-act="g.ok" aria-label="Aufnahme bestätigen" aria-keyshortcuts="Enter"${dis}>${icon('check')}</button>${lockHint}</div></div>`;
+      <button class="key ok" data-act="g.ok" aria-label="${t('g.ok')}" aria-keyshortcuts="Enter"${dis}>${icon('check')}</button>${lockHint}</div></div>`;
   }
   if (kind === 'dart' || kind === 'quiz') {
     const m = G.ui.mult, fav = kind === 'quiz' || lock ? [] : favNums(ac, as);
     const lt = G.ui.lpT && G.ui.lpT.until > performance.now() ? G.ui.lpT.n : 0;   // Long-Press-Feedback übersteht Neuzeichnen
     const keys = Array.from({ length: 20 }, (_, i) => i + 1).map(n => `<button class="key n ${fav.includes(n) ? 'fav' : ''}${n === lt ? ' lp-t" data-lp="T' + n : ''}" data-act="g.num" data-arg="${n}"${dis}>${n}</button>`).join('');
     const last = kind === 'quiz'
-      ? (G.ui.fb ? `<button class="key ghost" data-act="g.undo" aria-label="Rückgängig">${icon('undo')}</button><button class="key ok" style="grid-column:span 4" data-act="g.qnext">${as.answers.length >= ac.params.nums.length ? 'Ergebnis' : 'Weiter'}</button>`
-        : `<button class="key" data-act="g.tok" data-arg="25">25</button><button class="key" data-act="g.tok" data-arg="BULL">Bull</button><button class="key ghost" data-act="g.undo" aria-label="Rückgängig">${icon('undo')}</button><button class="key ok wide" data-act="g.qcheck">Prüfen</button>`)
-      : `<button class="key" data-act="g.tok" data-arg="25"${dis}>25</button><button class="key" data-act="g.tok" data-arg="BULL"${dis}>Bull</button><button class="key ghost miss" data-act="g.tok" data-arg="MISS"${dis}>Miss</button>${lock ? backKey('wide') : undoKey}`;
-    const multRow = `<div class="mult-row" role="group" aria-label="Multiplikator">
-        <button class="s" aria-pressed="${m === 'S'}" data-act="g.mult" data-arg="S" aria-keyshortcuts="S">Single</button>
-        <button class="d" aria-pressed="${m === 'D'}" data-act="g.mult" data-arg="D" aria-keyshortcuts="D">Double</button>
-        <button class="t" aria-pressed="${m === 'T'}" data-act="g.mult" data-arg="T" aria-keyshortcuts="T">Triple</button>
+      ? (G.ui.fb ? `<button class="key ghost" data-act="g.undo" aria-label="${t('w.undo')}">${icon('undo')}</button><button class="key ok" style="grid-column:span 4" data-act="g.qnext">${as.answers.length >= ac.params.nums.length ? t('w.result') : t('w.next')}</button>`
+        : `<button class="key" data-act="g.tok" data-arg="25">25</button><button class="key" data-act="g.tok" data-arg="BULL">Bull</button><button class="key ghost" data-act="g.undo" aria-label="${t('w.undo')}">${icon('undo')}</button><button class="key ok wide" data-act="g.qcheck">${t('quiz.go')}</button>`)
+      : `<button class="key" data-act="g.tok" data-arg="25"${dis}>25</button><button class="key" data-act="g.tok" data-arg="BULL"${dis}>Bull</button><button class="key ghost miss" data-act="g.tok" data-arg="MISS"${dis}>${t('w.miss')}</button>${lock ? backKey('wide') : undoKey}`;
+    const multRow = `<div class="mult-row" role="group" aria-label="${t('g.mult')}">
+        <button class="s" aria-pressed="${m === 'S'}" data-act="g.mult" data-arg="S" aria-keyshortcuts="S">${t('w.single')}</button>
+        <button class="d" aria-pressed="${m === 'D'}" data-act="g.mult" data-arg="D" aria-keyshortcuts="D">${t('w.double')}</button>
+        <button class="t" aria-pressed="${m === 'T'}" data-act="g.mult" data-arg="T" aria-keyshortcuts="T">${t('w.triple')}</button>
       </div>`;
     return `<div class="deck${lock ? ' asking' : ''}">${toggle}
       ${lock ? askRowHtml(q) : multRow}
       <div class="keys${lock ? ' locked' : ''}" data-mult="${m}">${keys}${last}${lockHint}</div></div>`;
   }
   const big = (cols, btns) => `<div class="deck"><div class="big-keys" style="--cols:${cols}">${btns}</div><div class="undo-row">${undoKey.replace(' wide', '')}</div></div>`;
-  if (kind === 'hit_sdt') return big(4, `<button class="key k-miss" data-act="g.hit" data-arg="MISS">0<small>Daneben</small></button><button class="key" data-act="g.hit" data-arg="S">S<small>Single</small></button><button class="key k-d" data-act="g.hit" data-arg="D">D<small>Double</small></button><button class="key k-t" data-act="g.hit" data-arg="T">T<small>Triple</small></button>`);
-  if (kind === 'hit_bull') return big(3, `<button class="key k-miss" data-act="g.hit" data-arg="MISS">0<small>Daneben</small></button><button class="key" data-act="g.hit" data-arg="25">25<small>Single Bull</small></button><button class="key k-hit" data-act="g.hit" data-arg="BULL">50<small>Bull</small></button>`);
-  if (kind === 'hit_miss') return big(2, `<button class="key k-miss" data-act="g.hit" data-arg="MISS">${icon('close')}<small>Daneben</small></button><button class="key k-hit" data-act="g.hit" data-arg="HIT">${icon('check')}<small>Treffer</small></button>`);
-  if (kind === 'hpr') return big(4, [0, 1, 2, 3].map(h => `<button class="key ${h ? 'k-hit' : 'k-miss'}" data-act="g.hpr" data-arg="${h}">${h}<small>Treffer</small></button>`).join(''));
+  if (kind === 'hit_sdt') return big(4, `<button class="key k-miss" data-act="g.hit" data-arg="MISS">0<small>${t('w.missed')}</small></button><button class="key" data-act="g.hit" data-arg="S">S<small>${t('w.single')}</small></button><button class="key k-d" data-act="g.hit" data-arg="D">D<small>${t('w.double')}</small></button><button class="key k-t" data-act="g.hit" data-arg="T">T<small>${t('w.triple')}</small></button>`);
+  if (kind === 'hit_bull') return big(3, `<button class="key k-miss" data-act="g.hit" data-arg="MISS">0<small>${t('w.missed')}</small></button><button class="key" data-act="g.hit" data-arg="25">25<small>${t('w.outer')}</small></button><button class="key k-hit" data-act="g.hit" data-arg="BULL">50<small>Bull</small></button>`);
+  if (kind === 'hit_miss') return big(2, `<button class="key k-miss" data-act="g.hit" data-arg="MISS">${icon('close')}<small>${t('w.missed')}</small></button><button class="key k-hit" data-act="g.hit" data-arg="HIT">${icon('check')}<small>${t('w.hits')}</small></button>`);
+  if (kind === 'hpr') return big(4, [0, 1, 2, 3].map(h => `<button class="key ${h ? 'k-hit' : 'k-miss'}" data-act="g.hpr" data-arg="${h}">${h}<small>${t('w.hits')}</small></button>`).join(''));
   return '';
 }
 
@@ -669,7 +669,7 @@ function dispatch(ev) {
   saveGame();
   if (before != null && G.st.si !== before && !isDone(G.st, G.cfg)) {
     const s = G.st.stg[G.st.stg.length - 1];
-    toast(`${G.cfg.boss ? 'Stufe' : 'Schritt'} ${before + 1} geschafft${s.stars != null ? ' · ' + '★'.repeat(s.stars) : ''}`);
+    toast(t(G.cfg.boss ? 'toast.stage' : 'toast.step', { n: before + 1 }) + (s.stars != null ? ' · ' + '★'.repeat(s.stars) : ''));
   }
   if (isDone(G.st, G.cfg) && G.cfg.type !== 'quiz') {
     render();
@@ -683,7 +683,7 @@ function onVisitDone(v, pi, ev) {
   const c = G.cfg, mt = c.type === 'match', ac = active(G.st, c).c;
   const legType = mt || (ac && (ac.type === 'leg'));
   const p = mt ? c.players[pi] : { k: 'me', nm: '' };
-  const mk = p.k !== 'bot' && !ev.bot ? moment(v, legType, mt ? p.nm : '') : null;
+  const mk = p.k !== 'bot' && !ev.bot ? moment(v, legType, mt ? pn(p) : '') : null;
   // Wert einblenden – außer ein Moment (180, Ton+, High Finish) zeigt ihn schon
   if (legType) G.ui.tf = mk ? null : { pi: mt ? pi : 0, t: performance.now(), txt: v.b ? t('tf.bust') : v.co ? t('tf.check') : (v.s ? '−' + v.s : '0'), cls: v.b ? 'b' : v.co ? 'c' : v.s >= 100 ? 'hi' : '' };
   callVisit(v, pi, legType);
@@ -697,7 +697,7 @@ function undo() {
   if (G.finishing) { clearTimeout(G.finishing); G.finishing = null; }
   if (G.cfg.type === 'quiz' && !G.ui.fb && G.ui.qpath.length) { G.ui.qpath.pop(); render(); return; }
   if (G.ui.entry) { G.ui.entry = G.ui.entry.slice(0, -1); render(); return; }
-  if (!G.events.length) { toast('Nichts zum Rückgängigmachen'); return; }
+  if (!G.events.length) { toast(t('g.nothing')); return; }
   const ev = G.events.pop();
   if (ev.k === 'ans') G.ui.fb = null;
   replay(); saveGame(); vib(10);
@@ -786,7 +786,7 @@ function runPlan(ev, back) {
   const { ev: e2, q } = planDbl(ev);
   if (!q) {
     if (e2.k === 'visit') G.ui.entry = '';
-    if (e2.k === 'visit' && e2.b) toast(`Überworfen – Rest bleibt ${active(G.st, G.cfg).st.rem}`);
+    if (e2.k === 'visit' && e2.b) toast(t('g.bustRest', { n: active(G.st, G.cfg).st.rem }));
     dispatch(e2);
     return Promise.resolve(true);
   }
@@ -849,14 +849,14 @@ function submitVisit(s, bustFlag = false) {
   if (!G || G.finishing) return Promise.resolve(false);
   if (G.ui.ask) { toast(esc(t('dq.first'))); return Promise.resolve(false); }
   const entry0 = G.ui.entry;
-  if (!bustFlag && (isNaN(s) || G.ui.entry === '' && s == null)) { entryError('Zahl eingeben'); return Promise.resolve(false); }
-  if (s > 180 || IMPOSSIBLE_VISITS.includes(s)) { entryError(`${s} ist mit 3 Darts nicht möglich`); return Promise.resolve(false); }
+  if (!bustFlag && (isNaN(s) || G.ui.entry === '' && s == null)) { entryError(t('err.num')); return Promise.resolve(false); }
+  if (s > 180 || IMPOSSIBLE_VISITS.includes(s)) { entryError(t('err.imp', { n: s })); return Promise.resolve(false); }
   const a = active(G.st, G.cfg);
   if (a.c.type !== 'leg') { G.ui.entry = ''; dispatch({ k: 'visit', s }); return Promise.resolve(true); }
   const pre = a.st.rem, opened = a.st.opened !== false, dOut = a.c.params.doubleOut !== false;
   const ev = { k: 'visit', s };
   if (bustFlag || s > pre || (dOut && pre - s === 1)) { ev.b = true; ev.s = 0; }
-  else if (dOut && s === pre && !(CHECKOUTS[pre] && opened && coDartOptions(pre).length)) { entryError(`${pre} ist nicht checkbar`); return Promise.resolve(false); }
+  else if (dOut && s === pre && !(CHECKOUTS[pre] && opened && coDartOptions(pre).length)) { entryError(t('err.noco', { n: pre })); return Promise.resolve(false); }
   return runPlan(ev, { entry: entry0 });
 }
 function dartToken(tok, prevMult) {
@@ -866,7 +866,7 @@ function dartToken(tok, prevMult) {
   if (a.c.type === 'quiz') {
     if (G.ui.fb) return Promise.resolve(false);
     if (tok === 'MISS') return Promise.resolve(false);
-    if (G.ui.qpath.length >= 3) { toast('Maximal 3 Darts'); return Promise.resolve(false); }
+    if (G.ui.qpath.length >= 3) { toast(t('err.max3')); return Promise.resolve(false); }
     G.ui.qpath.push(tok); vib(10); render(); return Promise.resolve(true);
   }
   if (a.c.type === 'leg' && !a.st.checked) {
@@ -884,7 +884,7 @@ function pressNum(n, forceMult) {
   return dartToken(m + n, prev);
 }
 function quizCheck() {
-  if (!G.ui.qpath.length) { toast('Erst einen Weg eintippen'); return; }
+  if (!G.ui.qpath.length) { toast(t('err.route')); return; }
   const path = G.ui.qpath.slice();
   G.ui.qpath = [];
   G.events.push({ k: 'ans', path });
@@ -904,13 +904,13 @@ async function askAbort() {
   const lvlGame = G.cfg.src === 'level', mt = G.cfg.type === 'match' || (G.cfg.type === 'party' && G.cfg.players.length > 1);
   const has = G.events.length > 0;
   const r = await ask(mt ? {
-    title: 'Match abbrechen?',
-    text: has ? 'Das Match wird ohne Sieger beendet. Deine eigenen Würfe zählen trotzdem für die Statistik.' : 'Es wurde noch nichts geworfen.',
-    buttons: [{ label: 'Weiterspielen', value: false, kind: 'primary' }, { label: 'Match beenden', value: true, kind: 'danger' }]
+    title: t('ab.match'),
+    text: has ? t('ab.match.t') : t('ab.none'),
+    buttons: [{ label: t('ab.keep'), value: false, kind: 'primary' }, { label: t('ab.match.ok'), value: true, kind: 'danger' }]
   } : {
-    title: lvlGame ? 'Level abbrechen?' : 'Training beenden?',
-    text: lvlGame ? (has ? 'Der Versuch zählt als nicht bestanden. Deine geworfenen Darts zählen trotzdem fürs Tagesziel.' : 'Du hast noch nichts eingetragen – es wird nichts gezählt.') : (has ? 'Deine bisherigen Würfe werden gespeichert und fließen in die Statistik ein.' : 'Es wurde noch nichts eingetragen.'),
-    buttons: [{ label: 'Weiterspielen', value: false, kind: 'primary' }, { label: lvlGame ? 'Abbrechen' : (has ? 'Beenden & speichern' : 'Beenden'), value: true, kind: 'danger' }]
+    title: lvlGame ? t('ab.level') : t('ab.train'),
+    text: lvlGame ? (has ? t('ab.level.t') : t('ab.level.none')) : (has ? t('ab.train.t') : t('ab.train.none')),
+    buttons: [{ label: t('ab.keep'), value: false, kind: 'primary' }, { label: lvlGame ? t('cancel') : (has ? t('ab.save') : t('ab.end')), value: true, kind: 'danger' }]
   });
   if (r) finishGame(true);
 }
@@ -920,25 +920,25 @@ async function askAbort() {
    ========================================================= */
 const clockRuleName = r => { const [v, m] = r.split('_'); return `${t('ck.r.' + v)}, ${t('ck.r.' + m)}`; };
 const RECORDS = {
-  highVisit: { label: 'Höchste Aufnahme', f: v => fmtI(v) },
-  best501Avg: { label: 'Bester Ø (501-Leg)', f: v => fmt(v) },
-  bestF9: { label: 'Bester First-9-Ø', f: v => fmt(v) },
-  fewest501: { label: 'Kürzestes 501-Leg', f: v => v + ' Darts', min: true },
-  highFinish: { label: 'Höchstes Finish', f: v => fmtI(v) },
-  most180: { label: 'Meiste 180er pro Session', f: v => fmtI(v) },
-  bobs27: { label: "Bob's 27 Highscore", f: v => fmtI(v) },
-  atcDarts: { label: 'Doppel-Runde (wenigste Darts)', f: v => v + ' Darts', min: true },
-  ladder121: { label: '121-Leiter: höchstes Ziel', f: v => fmtI(v) },
-  score100_20: { label: 'Scoring-Drill 20 (Ø)', f: v => fmt(v) },
-  score100_19: { label: 'Scoring-Drill 19 (Ø)', f: v => fmt(v) },
-  quiz: { label: 'Checkout-Quiz', f: v => v + '/10' },
-  longestStreak: { label: 'Längster Streak', f: v => v + ' Tage' },
+  highVisit: { get label() { return t('rec.hv'); }, f: v => fmtI(v) },
+  best501Avg: { get label() { return t('rec.avg'); }, f: v => fmt(v) },
+  bestF9: { get label() { return t('rec.f9'); }, f: v => fmt(v) },
+  fewest501: { get label() { return t('rec.few'); }, f: v => t('u.darts', { n: v }), min: true },
+  highFinish: { get label() { return t('w.hf'); }, f: v => fmtI(v) },
+  most180: { get label() { return t('rec.180'); }, f: v => fmtI(v) },
+  bobs27: { get label() { return t('rec.bobs'); }, f: v => fmtI(v) },
+  atcDarts: { get label() { return t('rec.atc'); }, f: v => t('u.darts', { n: v }), min: true },
+  ladder121: { get label() { return t('rec.ladder'); }, f: v => fmtI(v) },
+  score100_20: { get label() { return t('rec.s20'); }, f: v => fmt(v) },
+  score100_19: { get label() { return t('rec.s19'); }, f: v => fmt(v) },
+  quiz: { get label() { return t('st.quiz'); }, f: v => v + '/10' },
+  longestStreak: { get label() { return t('rec.streak'); }, f: v => t('u.days', { n: v }) },
   // Phase D
   // clk_a … clk_t: Bestwerte aus Phase D (mit/ohne Bull gemischt) – bleiben stehen; neue Werte je Regel-Satz unter clk_<Regel>
-  ...Object.fromEntries(['a', 's', 'd', 't'].map(v => ['clk_' + v, { get label() { return t('rec.clk.old', { v: t('ck.r.' + v) }); }, f: x => x + ' Darts', min: true }])),
-  ...Object.fromEntries(CLOCK_RULES.map(r => ['clk_' + r, { get label() { return t('rec.clk', { v: clockRuleName(r) }); }, f: x => x + ' Darts', min: true }])),
-  crMpr: { label: 'Cricket: beste MPR', f: v => fmt(v, 2) },
-  halveit: { label: 'Halve-It Highscore', f: v => fmtI(v) }
+  ...Object.fromEntries(['a', 's', 'd', 't'].map(v => ['clk_' + v, { get label() { return t('rec.clk.old', { v: t('ck.r.' + v) }); }, f: x => t('u.darts', { n: x }), min: true }])),
+  ...Object.fromEntries(CLOCK_RULES.map(r => ['clk_' + r, { get label() { return t('rec.clk', { v: clockRuleName(r) }); }, f: x => t('u.darts', { n: x }), min: true }])),
+  crMpr: { get label() { return t('rec.mpr'); }, f: v => fmt(v, 2) },
+  halveit: { get label() { return t('rec.halve'); }, f: v => fmtI(v) }
 };
 function setRecord(R, key, v) {
   if (v == null || !isFinite(v) || v <= 0) return;
@@ -955,7 +955,7 @@ function finishGame(aborted) {
   const c = G.cfg, st = G.st, log = st.log;
   if (aborted && (G.events.length === 0 || ((c.type === 'match' || c.type === 'party') && log.darts === 0 && !st.hist.length))) { clearGame(); G = null; go(c.src === 'level' ? 'path' : 'train'); return; }
   // Stand aus einem anderen Tab vor der Sicherung einmischen, sonst ginge er bei „Letzte Eingabe korrigieren“ verloren
-  if (otherTab) { S = mergeStates(S, otherTab); otherTab = null; }
+  if (otherTab) { S = mergeStates(S, otherTab); otherTab = null; applyLang(); }
   const snapshot = JSON.stringify(S);
   const value = aborted ? null : metricOf(st, c);
   const now = Date.now();
@@ -1003,7 +1003,7 @@ function finishGame(aborted) {
   }
   xp += 25 * R.newRecords.length;
   S.profile.xp = (S.profile.xp || 0) + xp; R.xp = xp;
-  const label = resultLabel(c, st, value, aborted);
+  const label = stored(() => resultLabel(c, st, value, aborted));
   R.label = label;
   const sess = { id: uid(), ts: now, mode: c.src === 'level' ? 'level' : c.mode, n: c.n || null, t: c.title, sm,
     v: log.sv.map(v => { const o = { s: v.s, d: v.d }; if (v.r != null) o.r = v.r; if (v.b) o.b = 1; if (v.g) o.g = v.g; return o; }),
@@ -1015,7 +1015,7 @@ function finishGame(aborted) {
     const me = R.match.find(m => m.k === 'me');
     sess.res.value = aborted || !me ? null : me.avg;
     sess.res.passed = passed;
-    sess.mf = formatText(c.params).slice(0, 40);
+    sess.mf = stored(() => formatText(c.params)).slice(0, 40);
     sess.mp = R.match.map((m, i) => {
       const o = { nm: m.nm, k: m.k, w: m.w ? 1 : 0, legs: m.legs, sets: m.sets, h100: m.h100, h140: m.h140, h180: m.h180, hf: m.hf, da: m.da, dh: m.dh, d: m.d, v: m.v };
       for (const k of ['avg', 'f9', 'dq']) if (m[k] != null) o[k] = Math.round(m[k] * 100) / 100;
@@ -1050,31 +1050,31 @@ function finishGame(aborted) {
   go('result');
 }
 function resultLabel(c, st, v, aborted) {
-  if (c.src === 'level') return aborted ? 'abgebrochen' : metricLabel(c.pass, v);
+  if (c.src === 'level') return aborted ? t('pl.ab') : metricLabel(c.pass, v);
   if (c.type === 'match') return matchLabel(c, st, aborted);
   if (c.type === 'party') return partyLabelFor(c, st, c.players.findIndex(p => p.k === 'me'), aborted);
   const log = st.log;
   switch (c.mode) {
-    case 'x01': { const s = summarize(log); return avgOf(s) != null ? fmt(avgOf(s)) + ' Ø' : '–'; }
-    case 'atc': return v != null ? v + ' Darts' : st.prog + ' Doppel';
-    case 'drill': return v != null ? fmt(v, 0) + ' %' : '–';
-    case 'bobs': return fmtI(v ?? st.score) + ' Pkt';
-    case 'ladder': return v ? 'bis ' + v : '–';
+    case 'x01': { const s = summarize(log); return avgOf(s) != null ? t('u.avg', { n: fmt(avgOf(s)) }) : '–'; }
+    case 'atc': return v != null ? t('u.darts', { n: v }) : t('u.progress', { n: st.prog });
+    case 'drill': return v != null ? fmtP(v) : '–';
+    case 'bobs': return t('u.pts', { n: fmtI(v ?? st.score) });
+    case 'ladder': return v ? t('u.upto', { n: v }) : '–';
     case 'random': return (v ?? st.res.filter(r => r.ok).length) + '/' + c.params.starts.length;
-    case 'score100': return v != null ? fmt(v) + ' Ø' : '–';
+    case 'score100': return v != null ? t('u.avg', { n: fmt(v) }) : '–';
     case 'quiz': return (v ?? st.answers.filter(a => a.ok).length) + '/10';
-    case 'warmup': return log.darts + ' Darts';
-    case 'placement': return S.profile.placement ? 'Level ' + S.profile.placement.start : '–';
+    case 'warmup': return t('u.darts', { n: log.darts });
+    case 'placement': return S.profile.placement ? t('cp.lvl', { n: S.profile.placement.start }) : '–';
   }
   return '';
 }
 function roundStat(R) {
   const sm = R.sm;
   const a = avgOf(sm);
-  if (a != null) return { v: fmt(a), l: 'Ø dieser Runde' };
+  if (a != null) return { v: fmt(a), l: t('res.avg') };
   const dp = dblPct(sm);
-  if (dp) return { v: fmt(dp.p, 0) + '<small>%</small>', l: 'Doppel-Quote' };
-  return { v: fmtI(sm.d), l: 'Darts' };
+  if (dp) return { v: fmt(dp.p, 0) + '<small>%</small>', l: t('w.dq2') };
+  return { v: fmtI(sm.d), l: t('w.darts') };
 }
 function tile(l, v, pill = '') { return `<div class="tile"><span class="eyebrow">${l}${pill}</span><span class="v num">${v}</span></div>`; }
 function resultTiles(R) {
@@ -1082,38 +1082,38 @@ function resultTiles(R) {
   if (c.src === 'level') {
     const rs = roundStat(R);
     const goal = c.pass.metric === 'allStages' ? '1 ★' : (c.pass.op === '<=' ? '≤ ' : '≥ ') + c.pass.stars[0];
-    return tile('Dein Wert', esc(R.aborted ? '–' : metricLabel(c.pass, R.value))) + tile('Ziel', esc(goal)) + tile(rs.l, rs.v) +
-      tile('Bestwert', esc(R.best != null ? metricLabel(c.pass, R.best) : '–'), R.newBest ? '<span class="pill brass">Neu</span>' : '');
+    return tile(t('res.val'), esc(R.aborted ? '–' : metricLabel(c.pass, R.value))) + tile(t('w.target'), esc(goal)) + tile(rs.l, rs.v) +
+      tile(t('w.best'), esc(R.best != null ? metricLabel(c.pass, R.best) : '–'), R.newBest ? `<span class="pill brass">${t('res.new')}</span>` : '');
   }
   const dp = dblPct(sm);
   const rec = k => S.records[k] ? RECORDS[k].f(S.records[k].v) : '–';
   switch (c.mode) {
     case 'x01': {
       const L = st.checked;
-      return tile('Darts', st.darts) + tile('3-Dart-Ø', fmt(avgOf(sm))) + tile('First 9', st.nv >= 3 ? fmt(st.f9 / 3) : '–') + (cs => tile(cs.l, cs.v != null ? fmt(cs.v, 0) + '<small>%</small>' : (L ? '–' : 'offen')))(coStat(sm));
+      return tile(t('w.darts'), st.darts) + tile(t('w.avg3'), fmt(avgOf(sm))) + tile(t('gl.f9'), st.nv >= 3 ? fmt(st.f9 / 3) : '–') + (cs => tile(cs.l, cs.v != null ? fmt(cs.v, 0) + '<small>%</small>' : (L ? '–' : t('res.open'))))(coStat(sm));
     }
-    case 'atc': return tile('Darts', st.n) + tile('Doppel', `${st.prog}<small>/21</small>`) + tile('Quote', dp ? fmt(dp.p, 0) + '<small>%</small>' : '–') + tile('Bestwert', esc(rec('atcDarts')));
-    case 'drill': return tile('Treffer', `${sum(st.throws)}<small>/${st.throws.length}</small>`) + tile('Quote', R.value != null ? fmt(R.value, 0) + '<small>%</small>' : '–') + tile('Doppel', esc(c.params.target)) + tile('Gesamt-Quote', esc(dblTotal(c.params.target)));
-    case 'bobs': return tile('Endscore', fmtI(st.out ? 0 : st.score)) + tile('Runden', `${st.rounds}<small>/21</small>`) + tile('Doppel-Quote', dp ? fmt(dp.p, 0) + '<small>%</small>' : '–') + tile('Highscore', esc(rec('bobs27')));
-    case 'ladder': return tile('Höchstes Ziel', R.value || '–') + tile('Gecheckt', `${st.res.filter(r => r.ok).length}<small>/${st.res.length}</small>`) + tile('Doppel-Quote', dp ? fmt(dp.p, 0) + '<small>%</small>' : '–') + tile('Rekord', esc(rec('ladder121')));
-    case 'random': return tile('Gecheckt', `${st.res.filter(r => r.ok).length}<small>/${st.res.length}</small>`) + tile('Darts', st.log.darts) + tile('Doppel-Quote', dp ? fmt(dp.p, 0) + '<small>%</small>' : '–') + tile('Bereich', `${c.params.range[0]}–${c.params.range[1]}`);
+    case 'atc': return tile(t('w.darts'), st.n) + tile(t('w.dbl'), `${st.prog}<small>/21</small>`) + tile(t('w.rate'), dp ? fmt(dp.p, 0) + '<small>%</small>' : '–') + tile(t('w.best'), esc(rec('atcDarts')));
+    case 'drill': return tile(t('w.hits'), `${sum(st.throws)}<small>/${st.throws.length}</small>`) + tile(t('w.rate'), R.value != null ? fmt(R.value, 0) + '<small>%</small>' : '–') + tile(t('w.dbl'), esc(c.params.target)) + tile(t('res.total'), esc(dblTotal(c.params.target)));
+    case 'bobs': return tile(t('res.end'), fmtI(st.out ? 0 : st.score)) + tile(t('w.rounds'), `${st.rounds}<small>/21</small>`) + tile(t('w.dq2'), dp ? fmt(dp.p, 0) + '<small>%</small>' : '–') + tile(t('w.highscore'), esc(rec('bobs27')));
+    case 'ladder': return tile(t('w.highTarget'), R.value || '–') + tile(t('w.checked'), `${st.res.filter(r => r.ok).length}<small>/${st.res.length}</small>`) + tile(t('w.dq2'), dp ? fmt(dp.p, 0) + '<small>%</small>' : '–') + tile(t('w.rec'), esc(rec('ladder121')));
+    case 'random': return tile(t('w.checked'), `${st.res.filter(r => r.ok).length}<small>/${st.res.length}</small>`) + tile(t('w.darts'), st.log.darts) + tile(t('w.dq2'), dp ? fmt(dp.p, 0) + '<small>%</small>' : '–') + tile(t('w.range'), `${c.params.range[0]}–${c.params.range[1]}`);
     case 'score100': {
       const v = st.visits;
-      return tile('3-Dart-Ø', fmt(R.value)) + tile('60+', v.filter(s => s >= 60).length) + tile('100+', v.filter(s => s >= 100).length) + tile('Ausrutscher &lt;26', v.filter(s => s < 26).length);
+      return tile(t('w.avg3'), fmt(R.value)) + tile('60+', v.filter(s => s >= 60).length) + tile('100+', v.filter(s => s >= 100).length) + tile(t('res.low'), v.filter(s => s < 26).length);
     }
-    case 'quiz': return tile('Richtig', `${st.answers.filter(a => a.ok).length}<small>/${st.answers.length}</small>`) + tile('Profi-Wege', st.answers.filter(a => a.pro).length) + tile('Bereich', `${c.params.range[0]}–${c.params.range[1]}`) + tile('Rekord', esc(rec('quiz')));
+    case 'quiz': return tile(t('w.correct'), `${st.answers.filter(a => a.ok).length}<small>/${st.answers.length}</small>`) + tile(t('w.proRoutes'), st.answers.filter(a => a.pro).length) + tile(t('w.range'), `${c.params.range[0]}–${c.params.range[1]}`) + tile(t('w.rec'), esc(rec('quiz')));
     case 'warmup': {
       const m = i => st.stg[i] ? st.stg[i].v : '–';
-      return tile('Marks 20', m(0)) + tile('Marks 19', m(1)) + tile('D16 / D20', `${m(2)}<small> / </small>${m(3)}`) + tile('Bull-Marks', m(4));
+      return tile(t('res.m20'), m(0)) + tile(t('res.m19'), m(1)) + tile('D16 / D20', `${m(2)}<small> / </small>${m(3)}`) + tile(t('res.mb'), m(4));
     }
     case 'placement': {
       const p = R.placement;
-      return p ? tile('3-Dart-Ø', fmt(p.avg)) + tile((p.dbl === 'BULL' ? 'Bull' : p.dbl || 'D16') + '-Quote', plDq(p) != null ? fmt(plDq(p), 0) + '<small>%</small>' : '–') + tile('Startlevel', p.start) + tile('Darts', log.darts) : tile('Darts', log.darts);
+      return p ? tile(t('w.avg3'), fmt(p.avg)) + tile(t('res.rateOf', { d: p.dbl === 'BULL' ? 'Bull' : p.dbl || 'D16' }), plDq(p) != null ? fmt(plDq(p), 0) + '<small>%</small>' : '–') + tile(t('res.start'), p.start) + tile(t('w.darts'), log.darts) : tile(t('w.darts'), log.darts);
     }
   }
-  return tile('Darts', log.darts);
+  return tile(t('w.darts'), log.darts);
 }
-function dblTotal(t) { const a = periodSm(null).dbl[t]; return a && a[0] ? `${fmt(a[1] / a[0] * 100, 0)} % (${a[0]})` : '–'; }
+function dblTotal(t) { const a = periodSm(null).dbl[t]; return a && a[0] ? `${fmtP(a[1] / a[0] * 100)} (${a[0]})` : '–'; }
 /* Finish-Karte im Ergebnis: „Checkout 121 · T20 T11 D14 · 3 Darts“ (Darts nur bei Dart-für-Dart bekannt) */
 function finishCard(v, who) {
   if (!v || !v.co) return '';
@@ -1127,27 +1127,27 @@ function viewResult() {
   if (RES.cfg.type === 'match') return viewMatchResult();
   if (RES.cfg.type === 'party') return viewPartyResult();
   const R = RES, c = R.cfg, level = c.src === 'level';
-  let ic = 'check', cls = '', h = 'Fertig!', sub = esc(c.title);
+  let ic = 'check', cls = '', h = t('res.done'), sub = esc(loc(c.title));
   if (level) {
-    if (R.passed) { h = R.wasPassed ? 'Wieder geschafft!' : 'Geschafft!'; }
-    else { ic = 'close'; cls = 'bad'; h = R.aborted ? 'Abgebrochen' : 'Knapp daneben'; }
-    sub = `Level ${c.n} · ${esc(c.title)}`;
-  } else { cls = 'neutral'; ic = R.aborted ? 'close' : 'trophy'; h = R.aborted ? 'Beendet' : 'Fertig!'; }
-  const recs = R.newRecords.map(r => `<div>${icon('trophy')}<span>${RECORDS[r.key].label}</span><div style="border:0;padding:0;display:block;text-align:right"><b>${esc(RECORDS[r.key].f(r.v))}</b><small>vorher ${esc(RECORDS[r.key].f(r.prev))}</small></div></div>`).join('');
-  const tips = R.tips.map(x => `<section class="card tip-card coach">${icon('info')}<div><span class="t">Coach</span><p>${esc(x.text)}</p>${tipBtn(x.id)}</div></section>`).join('');
+    if (R.passed) { h = R.wasPassed ? t('res.again') : t('res.passed'); }
+    else { ic = 'close'; cls = 'bad'; h = R.aborted ? t('res.aborted') : t('res.close'); }
+    sub = t('lvl.eb', { a: c.n, b: esc(loc(c.title)) });
+  } else { cls = 'neutral'; ic = R.aborted ? 'close' : 'trophy'; h = R.aborted ? t('res.ended') : t('res.done'); }
+  const recs = R.newRecords.map(r => `<div>${icon('trophy')}<span>${RECORDS[r.key].label}</span><div style="border:0;padding:0;display:block;text-align:right"><b>${esc(RECORDS[r.key].f(r.v))}</b><small>${t('res.prev', { n: esc(RECORDS[r.key].f(r.prev)) })}</small></div></div>`).join('');
+  const tips = R.tips.map(x => `<section class="card tip-card coach">${icon('info')}<div><span class="t">${t('res.coach')}</span><p>${esc(x.text)}</p>${tipBtn(x.id)}</div></section>`).join('');
   const next = level && R.passed && c.n < LEVEL_MAX;
   const pl = R.placement;
-  const plCard = pl ? `<section class="card"><span class="eyebrow">Einstufung</span><p style="font-size:15px;margin-bottom:12px">Mit Ø ${fmt(pl.avg)} passt dein Niveau zu <b>Level ${pl.start}</b>. Der Pfad startet trotzdem bei 1 – du kannst die leichteren Level überspringen.</p>
-    ${pl.start > 1 ? `<button class="btn secondary small" data-act="skipToRes" data-arg="${pl.start}">${icon('skip')}Level 1–${pl.start - 1} überspringen</button>` : '<p class="muted" style="font-size:14px">Starte am besten bei Level 1.</p>'}</section>` : '';
+  const plCard = pl ? `<section class="card"><span class="eyebrow">${t('w.placement')}</span><p style="font-size:15px;margin-bottom:12px">${t('res.pl', { a: fmt(pl.avg), start: pl.start })}</p>
+    ${pl.start > 1 ? `<button class="btn secondary small" data-act="skipToRes" data-arg="${pl.start}">${icon('skip')}${t('skip.to', { n: pl.start - 1 })}</button>` : `<p class="muted" style="font-size:14px">${t('res.pl.one')}</p>`}</section>` : '';
   let actions;
   if (level) {
     actions = R.passed
-      ? `<div class="btn-row"><button class="btn secondary" data-act="res.again">${icon('refresh')}Nochmal</button>${next ? `<button class="btn primary" data-act="res.next">Weiter${icon('chev')}</button>` : `<button class="btn primary" data-act="nav" data-arg="path">Zum Pfad</button>`}</div>`
-      : `<div class="btn-row"><button class="btn secondary" data-act="nav" data-arg="path">Zum Pfad</button><button class="btn primary" data-act="res.again">${icon('refresh')}Nochmal</button></div>`;
+      ? `<div class="btn-row"><button class="btn secondary" data-act="res.again">${icon('refresh')}${t('res.retry')}</button>${next ? `<button class="btn primary" data-act="res.next">${t('res.next', { n: icon('chev') })}</button>` : `<button class="btn primary" data-act="nav" data-arg="path">${t('res.path')}</button>`}</div>`
+      : `<div class="btn-row"><button class="btn secondary" data-act="nav" data-arg="path">${t('res.path')}</button><button class="btn primary" data-act="res.again">${icon('refresh')}${t('res.retry')}</button></div>`;
   } else {
-    actions = `<div class="btn-row"><button class="btn secondary" data-act="nav" data-arg="${c.mode === 'placement' ? 'home' : 'train'}">Fertig</button><button class="btn primary" data-act="res.again">${icon('refresh')}${c.mode === 'x01' ? 'Nächstes Leg' : 'Nochmal'}</button></div>`;
+    actions = `<div class="btn-row"><button class="btn secondary" data-act="nav" data-arg="${c.mode === 'placement' ? 'home' : 'train'}">${t('rec.done')}</button><button class="btn primary" data-act="res.again">${icon('refresh')}${c.mode === 'x01' ? t('res.nextLeg') : t('res.retry')}</button></div>`;
   }
-  const fix = !R.aborted && R.game && R.game.events.length ? `<button class="btn ghost" data-act="res.fix">${icon('undo')}Letzte Eingabe korrigieren</button>` : '';
+  const fix = !R.aborted && R.game && R.game.events.length ? `<button class="btn ghost" data-act="res.fix">${icon('undo')}${t('res.fix')}</button>` : '';
   const vals = R.st && R.st.log && Array.isArray(R.st.log.sv) ? R.st.log.sv.map(v => v.b ? -1 : v.s) : [];
   const showV = !R.aborted && vals.length >= 3 && (c.type === 'leg' || c.type === 'score_total');
   const share = R.aborted ? '' : (typeof shareBtn === 'function' ? shareBtn('res') : `<button class="btn ghost" data-act="share.copy" data-arg="res">${icon('copy')}${esc(t('share.copy'))}</button>`);
@@ -1155,13 +1155,13 @@ function viewResult() {
     <div class="res-head">
       <div class="res-icon ${cls}">${icon(ic)}</div>
       <h1>${h}</h1><p>${sub}</p>
-      ${level ? `<div class="big-stars" aria-label="${R.stars} von 3 Sternen">${starSvg(R.stars >= 1)}${starSvg(R.stars >= 2)}${starSvg(R.stars >= 3)}</div>` : ''}
-      <button class="pill brass" data-act="info" data-arg="xp">+${fmtI(R.xp)} XP · ${esc(rankInfo(S.profile.xp).name)}</button>
+      ${level ? `<div class="big-stars" aria-label="${t('res.stars', { n: R.stars })}">${starSvg(R.stars >= 1)}${starSvg(R.stars >= 2)}${starSvg(R.stars >= 3)}</div>` : ''}
+      <button class="pill brass" data-act="info" data-arg="xp">${t('res.xp', { a: fmtI(R.xp), b: esc(rankInfo(S.profile.xp).name) })}</button>
     </div>
     <div class="tiles">${resultTiles(R)}</div>
     ${showV ? visitBars(vals) + coachLineHtml(coachLine(vals, c.type === 'leg')) : ''}
     ${c.mode === 'x01' || c.type === 'leg' ? finishCard(R.st && R.st.checked ? R.st.last : null) : ''}
-    ${recs ? `<section class="card"><span class="eyebrow">Neuer Rekord</span><div class="rec-list">${recs}</div></section>` : ''}
+    ${recs ? `<section class="card"><span class="eyebrow">${t('res.rec')}</span><div class="rec-list">${recs}</div></section>` : ''}
     ${plCard}
     ${phaseEResult(R)}
     ${tips}
@@ -1185,7 +1185,7 @@ function resultFix() {
   replay(); saveGame();
   RES = null;
   go('game');
-  toast('Letzte Eingabe entfernt');
+  toast(t('res.fixed'));
 }
 
 /* =========================================================
@@ -1203,32 +1203,32 @@ function coachRules() {
   const share = n => darts20.length ? darts20.filter(t => segNum(t) === n).length / darts20.length : 0;
   // t_26
   if ((scoring.length >= 50 && scoring.filter(v => v.s === 26).length / scoring.length >= 0.06) || (darts20.length >= 90 && share(1) + share(5) >= 0.35)) {
-    out.push({ id: 't_26', text: 'Viele Darts landen auf 1 und 5. Das ist normal – die 20 ist schmal. Teste eine Session auf die 19 (Nachbarn 7 und 3 kosten weniger). Wenn dein 19er-Schnitt mindestens so gut ist, nimm die 19 als Ausweich-Ziel.' });
+    out.push({ id: 't_26', text: t('coach.26') });
   }
   if (darts20.length >= 90) {
     const s1 = share(1), s5 = share(5);
-    if (s5 >= 0.08 && s5 >= 2 * s1) out.push({ id: 't_left_right', text: `Du streust deutlich nach links (5: ${fmt(s5 * 100, 0)} %, 1: ${fmt(s1 * 100, 0)} %). Prüf deine Stand-Position und ob der Ellbogen gerade nach vorn geht.` });
-    else if (s1 >= 0.08 && s1 >= 2 * s5) out.push({ id: 't_left_right', text: `Du streust deutlich nach rechts (1: ${fmt(s1 * 100, 0)} %, 5: ${fmt(s5 * 100, 0)} %). Prüf deine Stand-Position und ob der Ellbogen gerade nach vorn geht.` });
+    if (s5 >= 0.08 && s5 >= 2 * s1) out.push({ id: 't_left_right', text: t('coach.left', { a: fmt(s5 * 100, 0), b: fmt(s1 * 100, 0) }) });
+    else if (s1 >= 0.08 && s1 >= 2 * s5) out.push({ id: 't_left_right', text: t('coach.right', { a: fmt(s1 * 100, 0), b: fmt(s5 * 100, 0) }) });
   }
   // t_switch19
   const s100 = t => sess.filter(s => s.mode === 'score100' && s.tg === t && s.res && s.res.value != null).map(s => s.res.value);
   const a19 = s100('19'), a20 = s100('20');
   if (a19.length >= 2 && a20.length >= 2) {
     const d = sum(a19) / a19.length - sum(a20) / a20.length;
-    if (d > 3) out.push({ id: 't_switch19', text: `Auf die 19 scorst du im Schnitt ${fmt(d)} Punkte mehr als auf die 20. Probier sie im Match.` });
+    if (d > 3) out.push({ id: 't_switch19', text: t('coach.19', { n: fmt(d) }) });
   }
   // t_fav_double
   const dbls = Object.entries(all.dbl).filter(([, a]) => a[0] >= 20).map(([t, a]) => ({ t, p: a[1] / a[0] * 100 })).sort((x, y) => y.p - x.p);
   if (dbls.length >= 3) {
     const b = dbls[0], w = dbls[dbls.length - 1];
-    out.push({ id: 't_fav_double', text: `Dein bestes Doppel ist ${b.t} (${fmt(b.p, 0)} %). Plane Checkouts so, dass du dort landest. Schwächstes Doppel: ${w.t} (${fmt(w.p, 0)} %) – dafür lohnt sich ein Doppel-Drill.` });
+    out.push({ id: 't_fav_double', text: t('coach.fav', { a: b.t, b: fmt(b.p, 0), c: w.t, d: fmt(w.p, 0) }) });
   }
   const avg = avgOf(all), co = coPct(all);
-  if (avg != null && co != null && all.coD >= 30 && co < avg / 2) out.push({ id: 't_double_weak', text: `Deine Doppel bremsen dich mehr als dein Scoring (Checkout ${fmt(co, 0)} % bei Ø ${fmt(avg)}). Mach heute Bob's 27 statt Scoring.` });
-  if (avg != null && co != null && all.coD >= 30 && all.pd >= 150 && co >= 30 && avg < 45) out.push({ id: 't_scoring_weak', text: 'Deine Doppel sind solide – mehr Punkte bringt jetzt Scoring: der Scoring-Drill auf die 20.' });
+  if (avg != null && co != null && all.coD >= 30 && co < avg / 2) out.push({ id: 't_double_weak', text: t('coach.dblweak', { a: fmt(co, 0), b: fmt(avg) }) });
+  if (avg != null && co != null && all.coD >= 30 && all.pd >= 150 && co >= 30 && avg < 45) out.push({ id: 't_scoring_weak', text: t('coach.scweak') });
   // t_first9_drop
   const f9 = f9Of(all);
-  if (all.f9n >= 5 && f9 != null && avg != null && f9 - avg >= 12) out.push({ id: 't_first9_drop', text: `Start stark (First 9: ${fmt(f9)}), dann Einbruch (Ø ${fmt(avg)}). Achte im Leg auf die gleiche Routine pro Aufnahme: atmen, gleicher Stand.` });
+  if (all.f9n >= 5 && f9 != null && avg != null && f9 - avg >= 12) out.push({ id: 't_first9_drop', text: t('coach.f9', { a: fmt(f9), b: fmt(avg) }) });
   // t_odd_left (dart-Eingabe, Checkout-Situationen)
   let sit = 0, odd = 0;
   for (const v of allVisits) {
@@ -1238,16 +1238,16 @@ function coachRules() {
     for (let i = 0; i < v.g.length - 1; i++) { r -= segVal(v.g[i]); if (r > 0 && r <= 40 && r % 2 === 1) isOdd = true; }
     if (isOdd) odd++;
   }
-  if (sit >= 20 && odd / sit >= 0.3) out.push({ id: 't_odd_left', text: 'Du lässt oft ungerade Reste stehen. Wähle den Setup-Dart so, dass ein gerades Doppel bleibt (z. B. 32, 40, 16).' });
+  if (sit >= 20 && odd / sit >= 0.3) out.push({ id: 't_odd_left', text: t('coach.odd') });
   // t_bogey
   const legSess = sess.filter(s => s.mode === 'x01' || s.lt === 'leg').slice(-10);
   const bog = legSess.flatMap(s => s.v || []).filter(v => v.r != null && !v.b && BOGEYS.includes(v.r - v.s)).length;
-  if (bog >= 3) out.push({ id: 't_bogey', text: '159, 162, 163, 165, 166, 168 und 169 sind nicht checkbar. Spiel im 170er-Bereich vorher auf einen checkbaren Rest (z. B. 19 statt 20).' });
+  if (bog >= 3) out.push({ id: 't_bogey', text: t('coach.bogey') });
   // t_bust
   const near = allVisits.filter(v => v.r != null && v.r <= 40);
-  if (near.length >= 15 && near.filter(v => v.b).length / near.length >= 0.2) out.push({ id: 't_bust', text: 'Viele Busts im Finish: Bei ungeradem Rest erst mit einem Single auf ein Doppel stellen, nicht direkt aufs Doppel gehen.' });
+  if (near.length >= 15 && near.filter(v => v.b).length / near.length >= 0.2) out.push({ id: 't_bust', text: t('coach.bust') });
   // t_consistency
-  if (all.sv >= 50 && all.lo / all.sv >= 0.25) out.push({ id: 't_consistency', text: 'Jede vierte Aufnahme liegt unter 26. Ziel: weniger Tiefschläge statt mehr 100er – Konstanz-Level wiederholen.' });
+  if (all.sv >= 50 && all.lo / all.sv >= 0.25) out.push({ id: 't_consistency', text: t('coach.lo') });
   return out;
 }
 function pickTips(c, R, sess) {
@@ -1257,7 +1257,7 @@ function pickTips(c, R, sess) {
   // Kontext dieser Runde: viele 26er / 1-5
   const vs = (sess.v || []).filter(v => v.d === 3 && !v.b && (v.r == null || v.r > 100));
   if (vs.length >= 3 && vs.filter(v => v.s === 26 || (v.g && v.g.some(t => segNum(t) === 1 || segNum(t) === 5))).length / vs.length >= 0.4) {
-    res.push({ id: 'ctx26', text: 'Die 20 ist nur ca. 3 cm breit – 1 und 5 sind normal. Halte die Wurfhand ruhig und zähl die 26 als solide Aufnahme.' });
+    res.push({ id: 'ctx26', text: t('coach.ctx26') });
   }
   for (const r of coachRules()) {
     if (res.length >= 2) break;
@@ -1272,9 +1272,9 @@ function pickTips(c, R, sess) {
 }
 function homeTip() {
   const la = lastActiveDays();
-  if (la != null && la >= 3 && S.records.longestStreak && S.records.longestStreak.v >= 5) return 'Kurz-Session reicht: 5 Minuten Aufwärm-Routine halten den Rhythmus.';
+  if (la != null && la >= 3 && S.records.longestStreak && S.records.longestStreak.v >= 5) return t('tip.comeback');
   const r = coachRules();
   if (r.length) return r[0].text;
   const d = Math.floor(Date.now() / 864e5);
-  return FACTS[d % FACTS.length];
+  return t('fact.' + (d % FACT_N + 1));
 }

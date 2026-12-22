@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'); const { testHtml } = require('./harness');
 (async () => {
   const URL = await testHtml(['partyCfg', 'PARTY_MODES']);
-  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await ctx.newPage();
+  const b = await chromium.launch(); const ctx = await b.newContext({ locale: 'de-DE', viewport: { width: 390, height: 844 } }); const p = await ctx.newPage();
   await p.addInitScript(() => { let x = 123456789; Math.random = () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296; }; });   // deterministischer Zufall
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(URL); await p.waitForTimeout(400);

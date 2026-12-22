@@ -22,7 +22,7 @@ const wait = (p, ms = 160) => p.waitForTimeout(ms);
   const URL = await testHtml([]);
   const b = await chromium.launch();
   const page = async (w = 390, h = 844, touch = false) => {
-    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: touch, isMobile: touch });
+    const ctx = await b.newContext({ locale: 'de-DE', viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: touch, isMobile: touch });
     const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
     await p.addInitScript(() => { window.__ocheBotDelay = 5; });
     await p.goto(URL); await wait(p, 400);

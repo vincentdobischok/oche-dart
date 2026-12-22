@@ -13,7 +13,7 @@ function errLog() { try { const a = JSON.parse(localStorage.getItem(ERR_KEY) || 
 function logError(msg, stack) {
   try {
     const a = errLog();
-    a.push({ m: String(msg || 'Fehler').slice(0, 300), s: String(stack || '').split('\n').slice(0, 4).join('\n').slice(0, 600), r: route, v: APP_BUILD, ts: Date.now() });
+    a.push({ m: String(msg || t('w.error')).slice(0, 300), s: String(stack || '').split('\n').slice(0, 4).join('\n').slice(0, 600), r: route, v: APP_BUILD, ts: Date.now() });
     localStorage.setItem(ERR_KEY, JSON.stringify(a.slice(-20)));
   } catch (e) { /* Speicher voll: Fehler nicht protokollierbar */ }
 }
@@ -173,7 +173,7 @@ async function exportBackup() {
     try { await DL.save({ filename: name, data: txt }); backupDone(t('data.saved')); return; }
     catch (e) { toast(esc(t('data.dlFail'))); return; }   // abgelehnt oder fehlgeschlagen: nichts gesichert
   }
-  const r = await saveFile(name, txt, 'Oche-Backup');
+  const r = await saveFile(name, txt, t('data.backupTitle'));
   if (r === 'abort') return;
   if (r === 'shared') { backupDone(t('data.shared')); return; }
   if (r === 'saved') { backupDone(t('data.saved')); return; }
@@ -229,7 +229,7 @@ async function resetAll() {
   const ok = await ask({ title: t('data.reset.title'), text: hasCloud() ? t('data.reset.text.cloud') : t('data.reset.text'), buttons: [{ label: t('cancel'), value: false, kind: 'primary' }, { label: t('data.reset.ok'), value: true, kind: 'danger' }] });
   if (!ok) return;
   stashBackup();
-  S = freshState(); S.profile.ob = 1; S.resetAt = Date.now(); commit(); clearGame(); G = null; applyTheme(); go('home');
+  S = keepLang(freshState()); S.profile.ob = 1; S.resetAt = Date.now(); commit(); clearGame(); G = null; applyTheme(); go('home');
   undoToast(t('data.resetDone'));
 }
 /* Erinnerung (nur PWA ohne Cloud): > 14 Tage und ≥ 10 Sessions seit dem letzten Backup */

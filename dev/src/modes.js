@@ -474,5 +474,5 @@ function partyParams(mode, P, n) {
 }
 function partyCfg(mode, players, P) {
   const params = partyParams(mode, P, players.length);
-  return { src: 'free', mode, type: 'party', free: true, title: partyTitle(mode, params), players, params };
+  return { src: 'free', mode, type: 'party', free: true, title: stored(() => partyTitle(mode, params)), players, params };
 }

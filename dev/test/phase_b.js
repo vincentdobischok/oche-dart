@@ -35,7 +35,7 @@ const MOCKS = () => {
   const PWA = await testHtml(EXTRA, path.join(__dirname, '..', 'dist', 'pwa-src.html'));
   const b = await chromium.launch();
   const newPage = async (opts = {}, init, url = URL) => {
-    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, ...opts });
+    const ctx = await b.newContext({ locale: 'de-DE', viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, ...opts });
     const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') p.errs.push(m.text()); });
     await p.addInitScript(MOCKS);
     await p.addInitScript(() => { window.__ocheBotDelay = 5; });

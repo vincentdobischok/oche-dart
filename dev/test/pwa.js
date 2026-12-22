@@ -22,7 +22,7 @@ const pngSize = f => { const b = fs.readFileSync(f); return [b.readUInt32BE(16),
   let slow = 0;
   const srv = await serveDir(ROOT, { delay: u => (slow && (u === '/' || u === '/index.html') ? slow : 0) });
   const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  const ctx = await b.newContext({ locale: 'de-DE', viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(srv.url); await p.waitForTimeout(400);
   await p.evaluate(() => navigator.serviceWorker.ready);

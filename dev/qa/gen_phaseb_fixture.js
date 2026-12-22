@@ -6,7 +6,7 @@ const { chromium } = require('playwright'); const { testHtml } = require('./harn
 (async () => {
   const OLD = path.resolve(process.argv[2] || '');
   if (!fs.existsSync(OLD)) { console.log('Pfad zum alten Build fehlt'); process.exit(2); }
-  const b = await chromium.launch(); const p = await b.newPage();
+  const b = await chromium.launch(); const p = await b.newPage({ locale: 'de-DE' });
   await p.goto(await testHtml(['dispatch', 'finishGame', 'clearBotTimers', 'saveGame', 'clearGame'], OLD)); await p.waitForTimeout(400);
   const res = await p.evaluate(() => {
     const T = window.T, R = T.mulberry32(7), ri = n => Math.floor(R() * n);

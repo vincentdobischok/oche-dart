@@ -3,7 +3,7 @@
 const { chromium } = require('playwright'); const { testHtml } = require('./harness');
 (async () => {
   const URL = await testHtml();
-  const b = await chromium.launch(); const p = await b.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  const b = await chromium.launch(); const p = await b.newPage({ locale: 'de-DE' }); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(URL); await p.waitForTimeout(300);
   const cfg = { mode: 'mp', players: [{ nm: 'Du', k: 'me' }, { nm: 'Anna', k: 'guest' }], params: { start: 301, dOut: true, fmt: 'bo', legs: 3, sets: 0, first: 0 } };
   const events = [{ k: 'visit', s: 100 }, { k: 'visit', s: 0 }, { k: 'visit', s: 100 }, { k: 'visit', s: 0 }, { k: 'visit', s: 61 }, { k: 'visit', s: 0 }, { k: 'dart', seg: 'S20' }, { k: 'dart', seg: 'S10' }, { k: 'dart', seg: 'S5', dd: 0 }];

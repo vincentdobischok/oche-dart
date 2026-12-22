@@ -298,8 +298,8 @@ function judgeQuiz(n, path) {
   let note = '';
   if (ok && !pro) {
     const r = coRoute(n);
-    if (r && toks.length > r.length) note = 'Geht auch mit weniger Darts.';
-    else if (!COMMON_DOUBLES.includes(toks[toks.length - 1])) note = 'Gängiger ist ein Rest auf D16, D20 oder D8.';
+    if (r && toks.length > r.length) note = t('quiz.fewer');
+    else if (!COMMON_DOUBLES.includes(toks[toks.length - 1])) note = t('quiz.common');
   }
   return { n, path: toks, ok, pro, total, note };
 }
@@ -421,50 +421,52 @@ function randCheckouts(lo, hi, count) {
   return out;
 }
 const FREE_META = {
-  x01: { name: '501-Training', icon: 'target' },
-  atc: { name: 'Doppel-Runde', icon: 'ring' },
-  drill: { name: 'Doppel-Drill', icon: 'ring' },
-  bobs: { name: "Bob's 27", icon: 'trophy' },
-  ladder: { name: '121-Leiter', icon: 'bolt' },
-  random: { name: 'Zufalls-Checkouts', icon: 'bolt' },
-  score100: { name: 'Scoring-Drill', icon: 'chart' },
-  quiz: { name: 'Checkout-Quiz', icon: 'brain' },
-  warmup: { name: 'Aufwärmen', icon: 'flame' },
-  placement: { name: 'Einstufungstest', icon: 'scale' }
+  x01: { get name() { return t('st.x01'); }, icon: 'target' },
+  atc: { get name() { return t('st.atc'); }, icon: 'ring' },
+  drill: { get name() { return t('st.drill'); }, icon: 'ring' },
+  bobs: { get name() { return t('st.bobs'); }, icon: 'trophy' },
+  ladder: { get name() { return t('st.ladder'); }, icon: 'bolt' },
+  random: { get name() { return t('st.random'); }, icon: 'bolt' },
+  score100: { get name() { return t('st.score'); }, icon: 'chart' },
+  quiz: { get name() { return t('st.quiz'); }, icon: 'brain' },
+  warmup: { get name() { return t('st.warmup'); }, icon: 'flame' },
+  placement: { get name() { return t('st.place'); }, icon: 'scale' }
 };
-function freeCfg(mode, o = {}) {
+/* Titel stehen auch in Verlauf und laufendem Spiel: immer in der kanonischen Fassung (stored), Anzeige über loc() */
+function freeCfg(mode, o = {}) { return stored(() => freeCfgOf(mode, o)); }
+function freeCfgOf(mode, o) {
   const base = { src: 'free', mode, free: true, title: FREE_META[mode].name };
   switch (mode) {
     case 'x01': return { ...base, type: 'leg', title: String(o.start || 501), params: { start: o.start || 501, maxDarts: 0, doubleOut: true, input: 'visit' } };
-    case 'atc': return { ...base, type: 'doubles_atc', title: 'Doppel-Runde D1–Bull', params: { darts: 0, sequence: ALL_DOUBLES.slice(), input: 'hit_miss' } };
-    case 'drill': return { ...base, type: 'double_hits', title: `Doppel-Drill ${o.target || 'D16'}`, params: { target: o.target || 'D16', darts: o.darts || 30, input: 'hit_miss' } };
-    case 'bobs': return { ...base, type: 'bobs27', title: "Bob's 27", params: { doubles: ALL_DOUBLES.slice(), start: 27, input: 'hits_per_round' } };
-    case 'ladder': return { ...base, type: 'checkout', title: '121-Leiter', params: { starts: [121], start: 121, dartsEach: 9, rounds: 10, ladder: true, input: 'dart' } };
+    case 'atc': return { ...base, type: 'doubles_atc', title: t('st.atc.t'), params: { darts: 0, sequence: ALL_DOUBLES.slice(), input: 'hit_miss' } };
+    case 'drill': return { ...base, type: 'double_hits', title: t('st.drill.t', { n: o.target || 'D16' }), params: { target: o.target || 'D16', darts: o.darts || 30, input: 'hit_miss' } };
+    case 'bobs': return { ...base, type: 'bobs27', title: t('st.bobs'), params: { doubles: ALL_DOUBLES.slice(), start: 27, input: 'hits_per_round' } };
+    case 'ladder': return { ...base, type: 'checkout', title: t('st.ladder'), params: { starts: [121], start: 121, dartsEach: 9, rounds: 10, ladder: true, input: 'dart' } };
     case 'random': {
       const [lo, hi] = o.range || [61, 100];
-      return { ...base, type: 'checkout', title: `Checkouts ${lo}–${hi}`, params: { starts: randCheckouts(lo, hi, 10), dartsEach: 6, range: [lo, hi], input: 'dart' } };
+      return { ...base, type: 'checkout', title: t('st.random.t', { lo, hi }), params: { starts: randCheckouts(lo, hi, 10), dartsEach: 6, range: [lo, hi], input: 'dart' } };
     }
     case 'score100': {
       const t = o.target || '20', v = o.visits || 33;
-      return { ...base, type: 'score100', title: `${v * 3} Darts auf die ${t}`, params: { target: t, visits: v, input: 'visit' } };
+      return { ...base, type: 'score100', title: tx('st.score.t', { a: v * 3, b: t }), params: { target: t, visits: v, input: 'visit' } };
     }
     case 'quiz': {
       const [lo, hi] = o.range || [2, 170];
-      return { ...base, type: 'quiz', title: `Checkout-Quiz ${lo}–${hi}`, params: { nums: randCheckouts(lo, hi, 10), range: [lo, hi], input: 'dart' } };
+      return { ...base, type: 'quiz', title: t('st.quiz.t', { lo, hi }), params: { nums: randCheckouts(lo, hi, 10), range: [lo, hi], input: 'dart' } };
     }
-    case 'warmup': return { ...base, type: 'multi', title: 'Aufwärmen', params: { stages: [
-      { type: 'target_hits', title: '9 Darts auf die 20', params: { target: '20', darts: 9, scoring: 'marks', input: 'hit_sdt' } },
-      { type: 'target_hits', title: '9 Darts auf die 19', params: { target: '19', darts: 9, scoring: 'marks', input: 'hit_sdt' } },
-      { type: 'double_hits', title: '6 Darts auf D16', params: { target: 'D16', darts: 6, input: 'hit_miss' } },
-      { type: 'double_hits', title: '6 Darts auf D20', params: { target: 'D20', darts: 6, input: 'hit_miss' } },
-      { type: 'target_hits', title: '3 Darts aufs Bull', params: { target: 'BULL', darts: 3, scoring: 'marks', input: 'hit_bull' } }
+    case 'warmup': return { ...base, type: 'multi', title: t('st.warmup'), params: { stages: [
+      { type: 'target_hits', title: t('st.wu.20'), params: { target: '20', darts: 9, scoring: 'marks', input: 'hit_sdt' } },
+      { type: 'target_hits', title: t('st.wu.19'), params: { target: '19', darts: 9, scoring: 'marks', input: 'hit_sdt' } },
+      { type: 'double_hits', title: t('st.wu.d16'), params: { target: 'D16', darts: 6, input: 'hit_miss' } },
+      { type: 'double_hits', title: t('st.wu.d20'), params: { target: 'D20', darts: 6, input: 'hit_miss' } },
+      { type: 'target_hits', title: t('st.wu.bull'), params: { target: 'BULL', darts: 3, scoring: 'marks', input: 'hit_bull' } }
     ] } };
     case 'placement': {
       const leg = title => ({ type: 'leg', title, params: { start: 501, maxDarts: 0, doubleOut: true, input: 'visit' } });
       // legacy: laufender Test aus älteren Versionen (1 Leg + 10 Darts auf D16) wird unverändert zu Ende gespielt
-      if (o.legacy) return { ...base, type: 'multi', title: 'Einstufungstest', params: { stages: [leg('501 – ein Leg'), { type: 'double_hits', title: '10 Darts auf D16', params: { target: 'D16', darts: 10, input: 'hit_miss' } }] } };
+      if (o.legacy) return { ...base, type: 'multi', title: t('st.place'), params: { stages: [leg(t('st.leg1')), { type: 'double_hits', title: t('st.d16'), params: { target: 'D16', darts: 10, input: 'hit_miss' } }] } };
       const d = ALL_DOUBLES.includes(o.target) ? o.target : 'D16', dn = d === 'BULL' ? 'Bull' : d;
-      return { ...base, type: 'multi', title: 'Einstufungstest', params: { target: d, stages: [leg(t('pt.leg', { i: 1 })), leg(t('pt.leg', { i: 2 })),
+      return { ...base, type: 'multi', title: t('st.place'), params: { target: d, stages: [leg(t('pt.leg', { i: 1 })), leg(t('pt.leg', { i: 2 })),
         { type: 'double_hits', title: t('pt.dbl', { d: dn }), params: { target: d, darts: 15, input: 'hit_miss' } }] } };
     }
   }

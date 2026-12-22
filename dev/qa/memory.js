@@ -1,7 +1,7 @@
 // Speicherwachstum: 200 simulierte Sessions (Worst-Case: Dart-für-Dart, 33 Aufnahmen) → State < 400 KB
 const { chromium } = require('playwright');
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage();
+  const b = await chromium.launch(); const p = await b.newPage({ locale: 'de-DE' });
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(await require('./harness').testHtml()); await p.waitForTimeout(400);
   const r = await p.evaluate(() => {

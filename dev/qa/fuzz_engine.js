@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 const { testHtml } = require('./harness');
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage();
+  const b = await chromium.launch(); const p = await b.newPage({ locale: 'de-DE' });
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(await testHtml(['x01DartPreview', 'partyCfg', 'partyAccepts', 'PR', 'PARTY_MODES', 'PM_MIN', 'pmMax'])); await p.waitForTimeout(300);
   const SEEDS = process.argv[2] ? [+process.argv[2]] : [1, 2, 3], STEPS = +(process.argv[3] || 10000);

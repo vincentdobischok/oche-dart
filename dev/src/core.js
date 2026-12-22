@@ -5,7 +5,7 @@ const STORE_KEY = 'oche.v1';
 const GAME_KEY = 'oche.v1.game';
 /* Phase C: Schlüssel des aktiven Profils (C3). Hauptprofil = STORE_KEY, weitere Profile = STORE_KEY + '.p.' + id */
 let PKEY = STORE_KEY;
-const NEWS_VER = 5;                // „Was ist neu“: Version der zuletzt gezeigten Neuigkeiten (3 = Phase C, 4 = Phase D, 5 = Phase E)
+const NEWS_VER = 6;                // „Was ist neu“: Version der zuletzt gezeigten Neuigkeiten (3 = Phase C, 4 = Phase D, 5 = Phase E, 6 = Phase F)
 const BOGEYS = [159, 162, 163, 165, 166, 168, 169];
 const IMPOSSIBLE_VISITS = [163, 166, 169, 172, 173, 175, 176, 178, 179];
 const SUM_CHIPS = [26, 40, 41, 45, 60, 81, 85, 100, 140, 180];   // 2 Reihen à 5
@@ -15,40 +15,34 @@ const KEEP_SESSIONS = 60;
 const BOT_MIN_AVG = 20, BOT_MAX_AVG = 110;          // Rohdaten nur für die letzten ~60 Sessions
 const MAX_DOC_BYTES = 400 * 1024;  // Zielgröße Cloud-Dokument
 const CHAPTERS = [
-  { name: 'Am Oche', sub: 'Grundlagen & die Zone um die 20' },
-  { name: 'Triple-Jagd', sub: 'Gruppierung und erste Triples' },
-  { name: 'Doppel-Druck', sub: 'Doppel treffen, wenn es zählt' },
-  { name: 'Checkout-Schule', sub: 'Wege kennen und ausspielen' },
-  { name: 'Konstanz', sub: 'Weniger Tiefschläge, stabiler Schnitt' },
-  { name: 'Bühnenreif', sub: 'Legs wie im Ligaspiel' }
+  { get name() { return t('chap.1'); }, get sub() { return t('chap.1.s'); } },
+  { get name() { return t('chap.2'); }, get sub() { return t('chap.2.s'); } },
+  { get name() { return t('chap.3'); }, get sub() { return t('chap.3.s'); } },
+  { get name() { return t('chap.4'); }, get sub() { return t('chap.4.s'); } },
+  { get name() { return t('w.konst'); }, get sub() { return t('chap.5.s'); } },
+  { get name() { return t('chap.6'); }, get sub() { return t('chap.6.s'); } }
 ];
 /* Ziel-3-Dart-Schnitt je Level [≈] */
+const LANGS = ['auto', 'de', 'en'];   // Einstellung „Sprache“; auto = Gerätesprache
 const LEVEL_MAX = 3000;   // technische Obergrenze des Meister-Modus (ab Level 301)
 const levelAvg = n => n <= 300 ? 26 + 47 * (n - 1) / 299 : Math.min(95, 73 + 0.1 * (n - 300));
 const TYPE_NAMES = {
-  score_total: 'Scoring', target_hits: 'Präzision', doubles_atc: 'Doppel-Runde', double_hits: 'Doppel',
-  score_streak: 'Serie', konstanz_count: 'Konstanz', checkout: 'Checkout', leg: 'Leg', bobs27: "Bob's 27", boss: 'Boss'
+  get score_total() { return t('w.scoring'); }, get target_hits() { return t('type.prec'); }, get doubles_atc() { return t('st.atc'); }, get double_hits() { return t('w.dbl'); },
+  get score_streak() { return t('type.streak'); }, get konstanz_count() { return t('w.konst'); }, get checkout() { return t('w.co'); }, get leg() { return t('w.leg'); }, get bobs27() { return t('st.bobs'); }, get boss() { return t('w.boss'); }
 };
 const TYPE_TIPS = {
-  score_total: 'Ziel nicht wechseln – Gruppierung zählt. Eine 26 (20-5-1) ist bis Ø 50 eine völlig normale Aufnahme.',
-  target_hits: 'Gleicher Stand, gleicher Rhythmus. Korrigiere erst nach drei Darts, nicht nach jedem einzelnen.',
-  doubles_atc: 'Bleib auf einem Doppel, statt nach jedem Fehlwurf zu wechseln – gleicher Rhythmus wie beim Scoring.',
-  double_hits: 'Bleib auf einem Doppel, statt nach jedem Fehlwurf zu wechseln – gleicher Rhythmus wie beim Scoring.',
-  score_streak: 'Konstanz schlägt Spitzen: lieber sicher ins dicke Feld der 20 als riskant aufs Triple.',
-  konstanz_count: 'Weniger Tiefschläge statt mehr 100er. Eine ruhige Routine pro Aufnahme hilft am meisten.',
-  checkout: 'Den Weg vorher im Kopf haben – der Vorschlag steht live über dem Rest. Nach einem Fehlwurf neu rechnen.',
-  leg: 'Ab 170 Rest auf einen checkbaren Rest spielen und Bogeys (159, 162, 163, 165, 166, 168, 169) vermeiden.',
-  bobs27: 'Bei niedrigem Score vorsichtig: ein Treffer pro Runde reicht zum Überleben.',
-  boss: 'Alle Stufen am Stück. Zwischen den Stufen kurz durchatmen – die schwächste Stufe zählt für die Sterne.'
+  get score_total() { return t('tip.score_total'); },
+  get target_hits() { return t('tip.target_hits'); },
+  get doubles_atc() { return t('tip.doubles'); },
+  get double_hits() { return t('tip.doubles'); },
+  get score_streak() { return t('tip.score_streak'); },
+  get konstanz_count() { return t('tip.konst'); },
+  get checkout() { return t('tip.checkout'); },
+  get leg() { return t('tip.leg'); },
+  get bobs27() { return t('tip.bobs'); },
+  get boss() { return t('tip.boss'); }
 };
-const FACTS = [
-  'Ab Ø 50 landet die 60 öfter als die 26 – bis dahin ist die 26 normal. Bleib auf der 20 und arbeite an der Gruppierung.',
-  'Die 20 ist schmal, daneben liegen 1 und 5. Wer viel nach links streut, sollte die 19 testen: Nachbarn 7 und 3 kosten weniger.',
-  'Doppel sind für die meisten Amateure der größte Hebel. 10 Minuten Doppel am Tag bringen mehr als eine Stunde Scoring.',
-  'Lass dir zwei Darts fürs Doppel: Bei 2 Darts Rest lieber 32 oder 40 stellen als direkt aufs Doppel zu gehen.',
-  'Gleiche Routine bei jedem Wurf: Stand, Atmen, Zielen. Routine macht dich auch unter Druck konstant.',
-  'Bogeys merken: 159, 162, 163, 165, 166, 168, 169 sind mit drei Darts nicht checkbar.'
-];
+const FACT_N = 6;   // Texte: fact.1 … fact.6
 
 /* =========================================================
    HELFER
@@ -71,7 +65,7 @@ function dayKey(ts = Date.now()) {
 function keyToDate(k) { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); }
 function addDays(k, n) { const d = keyToDate(k); d.setDate(d.getDate() + n); return dayKey(d.getTime()); }
 const fmtDate = (ts) => new Date(ts).toLocaleDateString(LOCALE, { day: '2-digit', month: '2-digit', year: '2-digit' });
-const fmtDayShort = (k) => { const d = keyToDate(k); return d.getDate() + '.' + (d.getMonth() + 1) + '.'; };
+const fmtDayShort = (k) => { const d = keyToDate(k); if (LANG !== 'de') return d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' }); return d.getDate() + '.' + (d.getMonth() + 1) + '.'; };
 const fmtMonth = (mk) => mk.slice(5, 7) + '/' + mk.slice(0, 4);
 function vib(p) { try { if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; navigator.vibrate?.(p); } catch (e) { /* ignorieren */ } }
 
@@ -95,7 +89,7 @@ function validToken(t) {
 }
 function segHtml(t, cls = 'dart-slot') {
   if (!t) return `<div class="${cls} empty">–</div>`;
-  if (t === 'MISS') return `<div class="${cls} m">Miss</div>`;
+  if (t === 'MISS') return `<div class="${cls} m">${tx('w.miss')}</div>`;
   if (t === '25') return `<div class="${cls}">25</div>`;
   if (t === 'BULL') return `<div class="${cls} d"><span class="mult">D</span>Bull</div>`;
   const m = t[0], n = t.slice(1);
@@ -154,7 +148,7 @@ function freshState() {
     v: 1, updatedAt: 0, resetAt: 0,   // resetAt: Zeitpunkt von Reset/Import – ältere Stände werden beim Zusammenführen verworfen
     profile: { name: '', xp: 0, settings: { dailyGoal: 150, defaultInput: 'visit', theme: 'system', checkoutHint: true, bullFinish: 'normal', wake: true,
       // Phase B: Doppel-Abfrage, Finish-Automatik, Ton & Caller, Darstellung
-      dblMode: 'exact', askGuests: true, autoDart: true, caller: 'off', callerLang: 'de', callerVoice: '', moments: true, sfx: false, cb: false },
+      dblMode: 'exact', askGuests: true, autoDart: true, caller: 'off', callerLang: 'auto', lang: 'auto', langTs: 0, callerVoice: '', moments: true, sfx: false, cb: false },
       placement: null, lastBackupAt: 0, backupN: 0, backupSnooze: 0, hintInstall: 0, hintAutoDart: 0,
       // Phase C: Onboarding (ob 0 = noch offen), Neuigkeiten, Ziel aus dem Onboarding, Spielstärke, Bot-Vorgabe, Coach-Hinweise im ersten Spiel,
       // Tagesplan (F05), eigenes Ziel (F14), zuletzt gezeigter Wochenreport (F06), letztes Match („Wie letztes Mal“, UX-11)
@@ -316,7 +310,10 @@ function migrate(d) {
   if (['exact', 'co', 'off'].includes(ps.dblMode)) set.dblMode = ps.dblMode;
   for (const k of ['askGuests', 'autoDart', 'moments', 'sfx', 'cb']) if (typeof ps[k] === 'boolean') set[k] = ps[k];
   if (['off', 'score', 'rest'].includes(ps.caller)) set.caller = ps.caller;
-  if (ps.callerLang === 'de' || ps.callerLang === 'en') set.callerLang = ps.callerLang;
+  if (LANGS.includes(ps.lang)) set.lang = ps.lang;
+  set.langTs = Math.max(0, num(ps.langTs));
+  // Vor Phase F war 'de' die Voreinstellung der Ansage: ohne lang-Feld gilt sie als „wie App“; Englisch war immer eine Wahl
+  if (ps.callerLang === 'en' || (ps.callerLang === 'de' && LANGS.includes(ps.lang))) set.callerLang = ps.callerLang;
   set.callerVoice = str(ps.callerVoice, 200);
   out.profile.hintAutoDart = Math.max(0, num(p.hintAutoDart));
   out.profile.lastBackupAt = Math.max(0, num(p.lastBackupAt));
@@ -445,7 +442,7 @@ function setStoreState(st) {
 function commit() {
   S.updatedAt = Date.now();
   dirty = true;
-  if (otherTab) { S = mergeStates(S, otherTab); otherTab = null; }
+  if (otherTab) { S = mergeStates(S, otherTab); otherTab = null; applyLang(); }
   compact();
   saveLocal();
   schedulePush();
@@ -470,7 +467,7 @@ function setSync(st) {
   $$('[data-sync]').forEach(el => { el.outerHTML = syncBadge(); });
 }
 function syncBadge() {
-  const m = { synced: ['ok', 'Synchronisiert'], pending: ['pending', 'Wird synchronisiert …'], local: ['', 'Nur lokal'], error: ['', 'Nur lokal (Sync-Fehler)'] }[cloud.state] || ['', 'Nur lokal'];
+  const m = { synced: ['ok', t('sync.ok')], pending: ['pending', t('sync.pending')], local: ['', t('sync.local')], error: ['', t('sync.error')] }[cloud.state] || ['', t('sync.local')];
   return `<span class="sync ${m[0]}" data-sync><i></i>${m[1]}</span>`;
 }
 function withTimeout(p, ms) {
@@ -509,7 +506,8 @@ async function initCloud() {
     if (rs) compact(rs);
     if (rs && !hadLocal && !dirty) {
       // Neues Gerät / leerer lokaler Stand: Cloud übernehmen, nichts hochladen
-      S = rs; hadLocal = true;
+      const pre = S; S = rs; hadLocal = true;
+      if (pre.profile.settings.langTs > S.profile.settings.langTs) keepLang(S, pre);   // im Onboarding schon gewählt
       try { writeState(); } catch (e) { /* egal */ }
       setSync('synced');
       if (route === 'welcome' && S.profile.ob) route = 'home';   // Cloud-Stand vorhanden: kein Onboarding
@@ -523,7 +521,7 @@ async function initCloud() {
       S = m;
       // Ergebnis offen: auch dessen Sicherung ergänzen, sonst verwirft „Letzte Eingabe korrigieren“ die Cloud-Daten
       if (route === 'result' && RES && RES.snapshot) RES.snapshot = JSON.stringify(mergeStates(migrate(JSON.parse(RES.snapshot)), rs));
-      if (changedLocal) { try { writeState(); hadLocal = true; } catch (e) { /* egal */ } if (route === 'welcome' && S.profile.ob) route = 'home'; if (route !== 'game') render(); }
+      if (changedLocal) { try { writeState(); hadLocal = true; } catch (e) { /* egal */ } if (route === 'welcome' && S.profile.ob) route = 'home'; applyLang(); if (route !== 'game') render(); }
       if (changedRemote) { S.updatedAt = Math.max(S.updatedAt, Date.now()); setSync('pending'); await pushCloud(); }
       else setSync('synced');
     } else if (hadLocal || dirty) {
@@ -562,6 +560,9 @@ function mergeStates(A, B) {
   o.profile.ladU = lu ? lu.slice() : null;
   o.profile.reAt = Math.max(A.profile.reAt || 0, B.profile.reAt || 0);
   o.profile.lastBackupAt = Math.max(A.profile.lastBackupAt || 0, B.profile.lastBackupAt || 0);
+  // Sprache: die zuletzt getroffene Wahl gilt (auch wenn der andere Stand insgesamt neuer ist)
+  const sA = A.profile.settings, sB = B.profile.settings, sl = (sB.langTs || 0) > (sA.langTs || 0) ? sB : (sB.langTs || 0) < (sA.langTs || 0) ? sA : null;
+  if (sl) { o.profile.settings.lang = sl.lang; o.profile.settings.langTs = sl.langTs; }
   // Einstufung: der neuere Test gilt
   if (od.profile.placement && (!o.profile.placement || od.profile.placement.ts > o.profile.placement.ts)) o.profile.placement = { ...od.profile.placement };
   // Phase C: Onboarding/Neuigkeiten gelten als erledigt, sobald eine Seite sie erledigt hat
@@ -721,7 +722,7 @@ const chancePct = sm => sm.coC >= 1 ? ((sm.coL || 0) + (sm.coU || 0)) / sm.coC *
 /* Doppelquote „Genau“? Sonst zeigt die Statistik statt der Checkout-Quote die Chancen-Quote (gekennzeichnet). */
 const dblExact = () => (S.profile.settings.dblMode || 'exact') === 'exact';
 /* Checkout-Kennzahl: bei Doppelquote „Genau“ Treffer pro Doppel-Dart, sonst gekennzeichnete Chancen-Quote */
-const coStat = sm => dblExact() ? { l: 'Checkout', v: coPct(sm), ch: false } : { l: t('stat.chance.short') + '*', v: chancePct(sm), ch: true };
+const coStat = sm => dblExact() ? { l: t('w.co'), v: coPct(sm), ch: false } : { l: t('stat.chance.short') + '*', v: chancePct(sm), ch: true };
 const chanceNote = () => dblExact() ? '' : `<p class="faint chance-note">* ${esc(t('stat.chance.note', { mode: t('set.dbl.' + S.profile.settings.dblMode) }))}</p>`;
 function dblPct(sm) {
   let a = 0, h = 0;
@@ -826,14 +827,13 @@ function streakInfo() {
 }
 const rank = xp => Math.floor(Math.sqrt((xp || 0) / 100));
 /* Benannte Ränge (UX-12): Start bei Rang 1 „Kneipe I“, Fortschritt bis zum nächsten Rang */
-const RANKS = [[0, 'Kneipe I'], [150, 'Kneipe II'], [400, 'Kneipe III'], [800, 'Verein I'], [1400, 'Verein II'], [2200, 'Verein III'], [3200, 'Liga I'], [4500, 'Liga II'],
-  [6000, 'Liga III'], [8000, 'Oberliga I'], [10500, 'Oberliga II'], [13500, 'Oberliga III'], [17000, 'Bühne I'], [21000, 'Bühne II'], [26000, 'Bühne III']];
+const RANKS = [0, 150, 400, 800, 1400, 2200, 3200, 4500, 6000, 8000, 10500, 13500, 17000, 21000, 26000];   // Namen: rank.1 … rank.15
 function rankInfo(xp) {
   xp = Math.max(0, xp || 0);
   let i = 0;
-  while (i + 1 < RANKS.length && xp >= RANKS[i + 1][0]) i++;
-  const nx = RANKS[i + 1] || null, from = RANKS[i][0];
-  return { no: i + 1, name: RANKS[i][1], next: nx ? nx[1] : null, xp, have: xp - from, need: nx ? nx[0] - from : 0, p: nx ? (xp - from) / (nx[0] - from) : 1 };
+  while (i + 1 < RANKS.length && xp >= RANKS[i + 1]) i++;
+  const nx = RANKS[i + 1] || null, from = RANKS[i];
+  return { no: i + 1, name: t('rank.' + (i + 1)), next: nx ? t('rank.' + (i + 2)) : null, xp, have: xp - from, need: nx ? nx - from : 0, p: nx ? (xp - from) / (nx - from) : 1 };
 }
 function todaySm() { return dayMap()[dayKey()] || emptySm(); }
 function lastActiveDays() {
@@ -858,7 +858,7 @@ function masterLevel(n) {
     m = end - 59 + (n - end - 1) % 60;
     if (n % 10 === 0) { const mile = end - end % 50; if (n % 50 === 0) m = mile; else if (m % 50 === 0) m -= 10; }
   }
-  const L = genLevel(n, MASTER_K[m - off - 1]);
+  const L = stored(() => genLevel(n, MASTER_K[m - off - 1]));
   masterCache.set(n, L);
   return L;
 }

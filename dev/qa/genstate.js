@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'); const { testHtml } = require('./harness'); const fs = require('fs'); const { out } = require('../test/env');
 (async () => {
   const DAYS = +(process.argv[2] || 730);
-  const b = await chromium.launch(); const p = await b.newPage(); await p.goto(await testHtml()); await p.waitForTimeout(300);
+  const b = await chromium.launch(); const p = await b.newPage({ locale: 'de-DE' }); await p.goto(await testHtml()); await p.waitForTimeout(300);
   const res = await p.evaluate((DAYS) => {
     const T = window.T, R = T.mulberry32(42), ri = n => Math.floor(R() * n);
     const S = T.freshState(); T.setS(S); S.profile.name = 'Test';

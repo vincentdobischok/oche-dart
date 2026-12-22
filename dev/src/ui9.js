@@ -149,7 +149,7 @@ function cleanBridge(b, cfg) {
 }
 const brUnit = c => c.mode === 'drill' ? 'br.hits' : c.mode === 'random' ? 'br.co' : 'br.avg';
 const bridgeGoal = c => '≥ ' + t(brUnit(c), { n: c.br.goal });
-const bridgeName = c => c.mode === 'drill' ? `${c.params.darts} Darts auf ${tokBull(c.params.target)}` : c.mode === 'random' ? `10 ${c.title}` : c.title;
+const bridgeName = c => c.mode === 'drill' ? t('st.br.drill', { darts: c.params.darts, a: tokBull(c.params.target) }) : c.mode === 'random' ? `10 ${loc(c.title)}` : loc(c.title);
 let bridgePend = null;   // gezeigte Übung: gestartet wird genau die, die auf der Karte steht
 function bridgeCard(n) {
   const c = bridgePend && bridgePend.br.n === n && bridgePend.pk === PKEY ? bridgePend : (bridgePend = { ...bridgeCfg(n), pk: PKEY });

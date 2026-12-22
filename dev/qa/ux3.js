@@ -6,7 +6,7 @@ const R = []; const ok = (n, c, x = '') => R.push((c ? 'PASS ' : 'FAIL ') + n + 
 async function run(url, w, h, theme, tag) {
   const b = await chromium.launch();
   const mobile = w < 800;
-  const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: mobile, isMobile: mobile, colorScheme: theme === 'system' ? 'light' : 'dark' });
+  const ctx = await b.newContext({ locale: 'de-DE', viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: mobile, isMobile: mobile, colorScheme: theme === 'system' ? 'light' : 'dark' });
   const p = await ctx.newPage();
   await p.addInitScript(th => { window.__ocheBotDelay = 5; if (!localStorage.getItem('oche.v1')) localStorage.setItem('oche.v1', JSON.stringify({ v: 1, profile: { name: 'WWWWWWWWWWWWWWWWWWWW', settings: { theme: th } } })); }, theme);
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });

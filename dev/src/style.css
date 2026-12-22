@@ -1309,6 +1309,7 @@ input[type="date"], input[type="time"]{ min-height:48px; }
 .ob-dots i.on{ background:var(--brass); }
 .page.ob{ gap:var(--s3); padding-bottom:calc(var(--s8) + var(--safe-b)); }
 .ob-hero{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; padding:var(--s2) 0 var(--s3); }
+.ob-lang{ max-width:340px; margin:0 auto var(--s2); }
 .ob-hero .chalk-board{ width:110px; height:110px; }
 .ob-hero h1{ font:800 36px/1 var(--f-display); text-transform:uppercase; letter-spacing:.02em; }
 .ob-hero p{ color:var(--chalk-2); }

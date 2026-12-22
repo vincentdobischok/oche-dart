@@ -13,7 +13,7 @@ SRC, DATA = DEV / 'src', DEV / 'data'
 
 # Reihenfolge der Quelldateien. Wichtig: ui3.js kommt zuletzt, weil es ACT aus
 # MP_ACT (ui4.js) und STATS_ACT (ui5.js) zusammensetzt und danach start() aufruft.
-JS_ORDER = ['i18n.js', 'core.js', 'engine.js', 'bot.js', 'levelgen.js', 'modes.js', 'profiles.js', 'ui1.js', 'ui2.js', 'ui4.js', 'ui5.js', 'ui6.js', 'audio.js', 'ui7.js', 'ui8.js', 'ui9.js', 'ui3.js']
+JS_ORDER = ['i18n.js', 'i18n_en.js', 'core.js', 'engine.js', 'bot.js', 'levelgen.js', 'modes.js', 'profiles.js', 'ui1.js', 'ui2.js', 'ui4.js', 'ui5.js', 'ui6.js', 'audio.js', 'ui7.js', 'ui8.js', 'ui9.js', 'ui3.js']
 PWA_RE = re.compile(r'/\*<pwa>\*/.*?/\*</pwa>\*/', re.S)
 
 

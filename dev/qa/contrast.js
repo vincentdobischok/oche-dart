@@ -21,7 +21,7 @@ const measure = () => {
   const srv = await require('./serve')();
   const b = await chromium.launch(); let fails = 0;
   for (const th of ['dark', 'light']) {
-    const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+    const p = await b.newPage({ locale: 'de-DE', viewport: { width: 390, height: 844 } });
     await p.goto(srv.url); await p.waitForTimeout(400);
     await p.evaluate(th => document.documentElement.setAttribute('data-theme', th), th);
     const screens = [[], ['nav','train'], ['nav','stats'], ['nav','home'], ['nav','path'], ['openLevel'], ['startLevel']];   // Phase C: Pfad über den Start-Screen
@@ -37,7 +37,7 @@ const measure = () => {
   const DEMO = require('./demo');
   const URL_I = await testHtml(['NEWS_VER'], undefined, { intro: true });
   for (const th of ['dark', 'light']) for (const cb of [false, true]) {
-    const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+    const p = await b.newPage({ locale: 'de-DE', viewport: { width: 390, height: 844 } });
     await p.goto(URL_I); await p.waitForTimeout(400);
     await p.evaluate(th => document.documentElement.setAttribute('data-theme', th), th);
     const tag = th + (cb ? '+cb' : '');

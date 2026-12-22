@@ -87,7 +87,7 @@ function createProfile(nm, c) {
   if (PROF.list.length >= PROF_MAX) { toast(esc(t('prof.max', { n: PROF_MAX }))); return false; }
   if (PROF.list.some(p => profName(p).toLowerCase() === nm.toLowerCase())) { toast(esc(t('prof.exists'))); return false; }
   const id = newProfileId();
-  const st = freshState();
+  const st = keepLang(freshState());
   st.profile.name = nm; st.profile.ob = 0; st.updatedAt = Date.now();
   try { localStorage.setItem(profKey(id), JSON.stringify(st)); } catch (e) { toast(esc(t('prof.saveFail'))); return false; }
   // Hauptprofil bekommt seinen Namen in die Liste, damit der Wechsel ihn zeigt
@@ -149,10 +149,10 @@ function recordProfileMatch(R, i) {
   if (!T2) { T2 = freshState(); T2.profile.name = cleanName(p.nm); T2.profile.ob = 0; }
   const ms = R.match, m = ms[i], log = st.logs[i], now = Date.now(), won = st.winner === i;
   const sm = summarize(log);
-  const label = matchLabelFor(c, st, i);
+  const label = stored(() => matchLabelFor(c, st, i));
   const sess = { id: uid(), ts: now, mode: c.mode, n: null, t: c.title, sm,
     v: log.sv.map(v => { const o = { s: v.s, d: v.d }; if (v.r != null) o.r = v.r; if (v.b) o.b = 1; if (v.g) o.g = v.g; return o; }),
-    res: { value: m.avg != null ? Math.round(m.avg * 100) / 100 : null, stars: null, passed: won, label, ab: 0 }, mf: formatText(c.params).slice(0, 40),
+    res: { value: m.avg != null ? Math.round(m.avg * 100) / 100 : null, stars: null, passed: won, label, ab: 0 }, mf: stored(() => formatText(c.params)).slice(0, 40),
     mp: ms.map((x, j) => {
       const o = { nm: x.nm, k: j === i ? 'me' : x.k === 'me' ? 'prof' : x.k, w: x.w ? 1 : 0, legs: x.legs, sets: x.sets, h100: x.h100, h140: x.h140, h180: x.h180, hf: x.hf, da: x.da, dh: x.dh, d: x.d, v: x.v };
       for (const k of ['avg', 'f9', 'dq']) if (x[k] != null) o[k] = Math.round(x[k] * 100) / 100;
@@ -180,7 +180,7 @@ function recordProfileMatch(R, i) {
   catch (e) {
     // Speicher voll: wie saveLocal stärker verdichten (Kennzahlen bleiben in den Aggregaten) und erneut versuchen
     try { compact(T2, { keep: 15 }); localStorage.setItem(key, JSON.stringify(T2)); return true; }
-    catch (e2) { toast(esc(t('prof.recordFail', { name: p.nm }))); return false; }
+    catch (e2) { toast(esc(t('prof.recordFail', { name: pn(p) }))); return false; }
   }
 }
 

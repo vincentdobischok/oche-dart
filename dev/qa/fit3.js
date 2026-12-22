@@ -3,7 +3,7 @@ const { chromium } = require('playwright'); const serve = require('./serve'); co
 const R = []; const ok = (n, c, x = '') => R.push((c ? 'PASS ' : 'FAIL ') + n + (x !== '' ? ' – ' + x : ''));
 (async () => { const srv = await serve(); const b = await chromium.launch();
   for (const [w, h] of [[375, 667], [360, 640], [360, 740], [390, 664], [390, 844], [430, 932]]) {
-    const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 }); const p = await ctx.newPage();
+    const ctx = await b.newContext({ locale: 'de-DE', viewport: { width: w, height: h }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 }); const p = await ctx.newPage();
     await p.addInitScript(() => { window.__ocheBotDelay = 5; if (!localStorage.getItem('oche.v1')) localStorage.setItem('oche.v1', JSON.stringify({ v: 1, profile: { name: 'WWWWWWWWWWWWWWWWWWWW', settings: { theme: 'dark' } } })); });
     await p.goto(srv.url); await p.waitForTimeout(500);
     const a = async (x, y) => {

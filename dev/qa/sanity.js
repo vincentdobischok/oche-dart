@@ -1,7 +1,7 @@
 // Engine-Robustheit: rohe Events, die die UI nie schickt, dürfen weder werfen noch den Rest verfälschen.
 const { chromium } = require('playwright'); const { testHtml } = require('./harness');
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage(); await p.goto(await testHtml()); await p.waitForTimeout(300);
+  const b = await chromium.launch(); const p = await b.newPage({ locale: 'de-DE' }); await p.goto(await testHtml()); await p.waitForTimeout(300);
   const out = await p.evaluate(() => { const T = window.T, out = [];
     const c = T.freeCfg('x01', { start: 501 });
     for (const ev of [{ k: 'visit', s: 200 }, { k: 'visit', s: -20 }, { k: 'visit', s: 179 }, { k: 'visit', s: 'abc' }, { k: 'dart', seg: 'T25' }, { k: 'visit', s: 1e9 }]) {

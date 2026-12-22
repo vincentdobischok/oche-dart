@@ -6,7 +6,7 @@ const results = [];
 const ok = (name, cond, extra='') => { results.push((cond ? 'PASS ' : 'FAIL ') + name + (extra ? ' – ' + extra : '')); };
 async function run(w, h, tag) {
   const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+  const ctx = await b.newContext({ locale: 'de-DE', viewport: { width: w, height: h }, deviceScaleFactor: 1 });
   const p = await ctx.newPage();
   const errs = [];
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });

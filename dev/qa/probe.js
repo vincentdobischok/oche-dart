@@ -1,6 +1,6 @@
 const { chromium } = require('playwright');
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage();
+  const b = await chromium.launch(); const p = await b.newPage({ locale: 'de-DE' });
   await p.goto((await require('./serve')()).url); await p.waitForTimeout(500);
   const r = await p.evaluate(() => {
     const out = {};

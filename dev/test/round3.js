@@ -18,7 +18,7 @@ function round2Save(theme) {
 }
 async function run(w, h, theme, tag) {
   const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
+  const ctx = await b.newContext({ locale: 'de-DE', viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
   const p = await ctx.newPage();
   await p.addInitScript(({ save }) => { window.__ocheBotDelay = 5; if (!localStorage.getItem('oche.v1')) localStorage.setItem('oche.v1', JSON.stringify(save)); }, { save: round2Save(theme) });
   const errs = [];

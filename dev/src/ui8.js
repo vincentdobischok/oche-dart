@@ -71,8 +71,8 @@ function partyTitle(mode, P) {
   switch (mode) {
     case 'cricket': return `${n} · ${t(P.v === 'ct' ? 'cr.ct' : 'cr.std')}`;
     case 'clock': return `${n} · ${t('ck.' + P.v)}`;
-    case 'shanghai': return `${n} · ${P.rounds} ${t('sh.rounds')}`;
-    case 'konter': return `${n} · ${P.fmt === 'ft' ? t('ko.ft') + ' ' + P.n : P.n + ' ' + t('ko.rounds')}`;
+    case 'shanghai': return `${n} · ${t('u.roundsSurvived', { n: P.rounds })}`;
+    case 'konter': return `${n} · ${P.fmt === 'ft' ? t('ko.ftN', { n: P.n }) : t('u.roundsSurvived', { n: P.n })}`;
     case 'droute': return `${n} · ${P.routes.map(r => r.map(tokLabel).join('→')).join(' / ')}`.slice(0, 80);
   }
   return n;
@@ -80,11 +80,11 @@ function partyTitle(mode, P) {
 function partyVariant(c) {
   const P = c.params;
   switch (c.mode) {
-    case 'cricket': return t(P.v === 'ct' ? 'cr.ct' : 'cr.std') + (P.rounds ? ` · ${P.rounds} ${t('sh.rounds')}` : '');
+    case 'cricket': return t(P.v === 'ct' ? 'cr.ct' : 'cr.std') + (P.rounds ? ` · ${t('u.roundsSurvived', { n: P.rounds })}` : '');
     case 'clock': return [t('ck.' + P.v), t('ck.' + P.order), P.bull ? 'Bull' : '', P.skip ? t('ck.skip') : ''].filter(Boolean).join(' · ');
-    case 'shanghai': return `${P.rounds} ${t('sh.rounds')}`;
+    case 'shanghai': return t('u.roundsSurvived', { n: P.rounds });
     case 'killer': return t('p.lives', { n: P.lives });
-    case 'konter': return `${P.fmt === 'ft' ? t('ko.ft') + ' ' + P.n : P.n + ' ' + t('ko.rounds')} · max. ${P.maxD} Darts`;
+    case 'konter': return t('ko.sum', { a: P.fmt === 'ft' ? t('ko.ftN', { n: P.n }) : t('u.roundsSurvived', { n: P.n }), maxD: P.maxD });
     case 'droute': return P.routes.map(r => r.map(tokLabel).join('→')).join(' / ');
   }
   return '';
@@ -147,7 +147,7 @@ function partyOptsCard() {
   const st = n > 1 ? `<div class="field"><span class="eyebrow">${esc(t('st.start'))}</span>${mpSeg('startMode', [['rnd', t('mp.st.rndShort')], ['fix', t('mp.st.fixShort')], ['bull', t('mp.st.bullShort')]])}</div>` : '';
   return `<section class="card ${pmCls(gm)} po-card"><div class="card-h"><span class="eyebrow">${icon(PARTY_META[gm].icon)}${esc(t('pm.opts'))}</span><button class="link-btn" data-act="help" data-arg="${gm}">${icon('info')}${esc(t('help.eyebrow'))}</button></div>${f}${st}</section>`;
 }
-const halveLabel = x => x === 'D' ? 'Doppel' : x === 'T' ? 'Triple' : x === 'B' ? 'Bull' : x;
+const halveLabel = x => x === 'D' ? t('w.dbl') : x === 'T' ? t('w.triple') : x === 'B' ? 'Bull' : x;
 function partyWhy() {
   const gm = MPS.gm, n = MPS.players.length, mn = PM_MIN[gm], mx = pmMax(gm);
   if (n < mn || n > mx) return mx >= 8 ? t('pm.needMin', { name: pmName(gm), min: mn }) : t('pm.need', { name: pmName(gm), min: mn, max: mx });
@@ -157,7 +157,7 @@ function partyWhy() {
 function partyFoot() {
   const why = partyWhy(), n = MPS.players.length;
   return `<div class="play-foot">
-    <p class="pf-sum">${esc([pmName(MPS.gm), partyVariant({ mode: MPS.gm, params: partyParams(MPS.gm, poToParams(), Math.max(1, n)) })].filter(Boolean).join(' · '))}<br><span class="faint">${n === 1 ? esc(t('pm.solo')) : esc(n + ' Spieler')}</span></p>
+    <p class="pf-sum">${esc([pmName(MPS.gm), partyVariant({ mode: MPS.gm, params: partyParams(MPS.gm, poToParams(), Math.max(1, n)) })].filter(Boolean).join(' · '))}<br><span class="faint">${n === 1 ? esc(t('pm.solo')) : esc(t('st.nplayers', { n }))}</span></p>
     <button class="btn primary ${pmCls(MPS.gm)}" data-act="mp.start" ${why ? 'disabled aria-describedby="pfWhy"' : ''}>${icon('play')}${esc(n === 1 ? t('pm.solo') : t('pm.start'))}</button>
     ${why ? `<p class="pf-why" id="pfWhy">${esc(why)}</p>` : ''}
   </div>`;
@@ -213,7 +213,7 @@ function ladderCard() {
     const beaten = i < lad, next = i === lad, locked = i > lad;
     return `<li class="lad-row ${beaten ? 'beaten' : next ? 'next' : 'locked'}">
       <span class="lad-n num">${i + 1}</span>
-      <span class="lad-b"><b>${esc(b.nm)}</b><small>Ø ${b.avg} · Doppel ${b.dq} % · ${esc(t('lad.s' + (i + 1)))}</small></span>
+      <span class="lad-b"><b>${esc(b.nm)}</b><small>${esc(t('lad.info', { avg: b.avg, dq: b.dq, a: t('lad.s' + (i + 1)) }))}</small></span>
       ${locked ? `<span class="lad-st">${icon('lock')}<span class="sr">${esc(t('lad.locked'))}</span></span>`
         : `<button class="btn ${next ? 'primary' : 'secondary'} small" data-act="lad.go" data-arg="${i}" aria-label="${esc((next ? t('lad.go') : t('lad.again')) + ': ' + b.nm)}">${beaten ? icon('check') : icon('play')}${esc(next ? t('lad.go') : t('lad.again'))}</button>`}
     </li>`;
@@ -227,7 +227,7 @@ function startLadder(i) {
   if (!b || i > (S.profile.lad || 0)) return;
   const cb = calibrateBot(b.avg, b.dq);
   const players = [{ nm: meName(), k: 'me' }, { nm: b.nm, k: 'bot', avg: b.avg, dq: b.dq, my: false, sig: cb.sig, sigD: cb.sigD }];
-  startGame({ src: 'free', mode: 'bot', type: 'match', free: true, lad: i, title: t('lad.stage', { n: i + 1 }), players,
+  startGame({ src: 'free', mode: 'bot', type: 'match', free: true, lad: i, title: tS('lad.stage', { n: i + 1 }), players,
     params: { start: 501, dOut: true, dIn: false, fmt: 'bo', legs: 5, sets: 0, first: Math.floor(Math.random() * 2), input: 'visit' } });
 }
 function ladResultHtml(R) {
@@ -267,7 +267,7 @@ function pEyebrow(c, st) {
     case 'cricket': return P.rounds ? t('p.roundOf', { r: Math.min(st.rnd, P.rounds), n: P.rounds }) : t('p.round', { r: st.rnd });
     case 'halveit': return t('p.roundOf', { r: Math.min(st.rnd, 9), n: 9 });
     case 'shanghai': return t('p.roundOf', { r: Math.min(st.rnd, P.rounds), n: P.rounds });
-    case 'konter': return P.fmt === 'ft' ? `${t('p.round', { r: st.rnd })} · ${t('ko.ft')} ${P.n}` : t('p.roundOf', { r: Math.min(st.rnd, P.n), n: P.n });
+    case 'konter': return P.fmt === 'ft' ? `${t('p.round', { r: st.rnd })} · ${t('ko.ftN', { n: P.n })}` : t('p.roundOf', { r: Math.min(st.rnd, P.n), n: P.n });
     case 'droute': return t('p.roundOf', { r: Math.min(st.rnd, P.rounds), n: P.rounds });
   }
   return partyVariant(c);
@@ -277,8 +277,8 @@ function pCard(c, st, i) {
   const P = c.params;
   switch (c.mode) {
     case 'cricket': return { main: st.pts[i], sub: `${t('p.closed', { n: CR_T.filter(x => st.mk[i][x] >= 3).length })} · ${t('p.mpr')} ${fmt(PR.cricket.value(st, c, i), 2)}` };
-    case 'clock': { const t0 = P.seq[Math.min(st.prog[i], P.seq.length - 1)]; return { main: st.prog[i] >= P.seq.length ? icon('check') : esc(ckLabel(P.v, t0)), sub: `${st.prog[i]}/${P.seq.length} · ${st.pd[i]} Darts` }; }
-    case 'halveit': case 'shanghai': case 'droute': return { main: st.sc[i], sub: `${st.pd[i]} Darts` };
+    case 'clock': { const t0 = P.seq[Math.min(st.prog[i], P.seq.length - 1)]; return { main: st.prog[i] >= P.seq.length ? icon('check') : esc(ckLabel(P.v, t0)), sub: t('ck.prog', { a: st.prog[i], length: P.seq.length, b: st.pd[i] }) }; }
+    case 'halveit': case 'shanghai': case 'droute': return { main: st.sc[i], sub: t('u.darts', { n: st.pd[i] }) };
     case 'killer': return { main: P.nums[i], sub: st.out[i] ? t('p.out') : `${st.kil[i] ? t('p.killer') + ' · ' : ''}${t('p.lives', { n: st.lv[i] })}` };
     case 'konter': {
       const sub = st.ph === 'check' ? (st.ok[i] != null ? t('p.ko.checked', { n: st.ok[i] }) : `${t('p.ko.check', { n: st.rem[i] })}`) : (st.hist.some(h => h.pi === i && h.rnd === st.rnd && h.ph === 'score') ? `${st.ss[i]}` : '–');
@@ -288,7 +288,7 @@ function pCard(c, st, i) {
   return { main: '', sub: '' };
 }
 function pSlots(n, vis, marks) {
-  let h = `<div class="darts p-slots" style="--n:${n}" aria-label="Darts dieser Aufnahme">`;
+  let h = `<div class="darts p-slots" style="--n:${n}" aria-label="${t('g.darts.aria')}">`;
   for (let i = 0; i < n; i++) {
     const tk = vis[i];
     if (tk) h += segHtml(tk, 'dart-slot' + (marks && marks[i] ? ' ' + marks[i] : ''));
@@ -307,10 +307,10 @@ function pPanel(c, st, cur) {
   const P = c.params, pcs = playerColors(c.players);
   switch (c.mode) {
     case 'cricket': {
-      const head = c.players.map((p, i) => `<th scope="col" class="pc${pcs[i]} ${i === cur ? 'on' : ''}"><i class="pdot-s" aria-hidden="true"></i><span>${esc(p.nm)}</span></th>`).join('');
+      const head = c.players.map((p, i) => `<th scope="col" class="pc${pcs[i]} ${i === cur ? 'on' : ''}"><i class="pdot-s" aria-hidden="true"></i><span>${esc(pn(p))}</span></th>`).join('');
       const rows = CR_T.map(tg => {
         const dead = c.players.every((p, i) => st.mk[i][tg] >= 3);
-        return `<tr class="${dead ? 'dead' : ''}"><th scope="row" class="num">${tg === 25 ? 'Bull' : tg}</th>${c.players.map((p, i) => { const m = st.mk[i][tg]; return `<td class="m${m} ${i === cur ? 'on' : ''}" aria-label="${esc(p.nm)} ${tg === 25 ? 'Bull' : tg}: ${esc(m ? t('p.mark' + m) : '0')}">${crMarkSvg(m)}</td>`; }).join('')}</tr>`;
+        return `<tr class="${dead ? 'dead' : ''}"><th scope="row" class="num">${tg === 25 ? 'Bull' : tg}</th>${c.players.map((p, i) => { const m = st.mk[i][tg]; return `<td class="m${m} ${i === cur ? 'on' : ''}" aria-label="${esc(pn(p))} ${tg === 25 ? 'Bull' : tg}: ${esc(m ? t('p.mark' + m) : '0')}">${crMarkSvg(m)}</td>`; }).join('')}</tr>`;
       }).join('');
       return `<div class="cr-wrap"><table class="cr-tbl ${c.players.length > 3 ? 'many' : ''}"><thead><tr><th></th>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
     }
@@ -332,13 +332,13 @@ function pPanel(c, st, cur) {
     case 'konter': {
       if (st.ph === 'score') {
         const prev = c.players[(cur - 1 + c.players.length) % c.players.length];
-        return `<div class="p-target ko"><span class="eyebrow">${esc(t('p.ko.score'))}</span><small>${esc(t('p.ko.scoreSub', { name: prev.nm }))}</small></div>`;
+        return `<div class="p-target ko"><span class="eyebrow">${esc(t('p.ko.score'))}</span><small>${esc(t('p.ko.scoreSub', { name: pn(prev) }))}</small></div>`;
       }
       const from = c.players[(cur + 1) % c.players.length], rem = st.rem[cur];
       const left = Math.min(3 - st.vis.length, P.maxD - st.cd[cur]);
       const sug = S.profile.settings.checkoutHint ? suggestion(rem, Math.max(1, left)) : null;
       const capped = st.ss[(cur + 1) % c.players.length] !== st.tg[cur] ? ` · ${t('p.ko.capped', { s: st.ss[(cur + 1) % c.players.length], n: st.tg[cur] })}` : '';
-      return `<div class="p-target ko"><span class="eyebrow">${esc(t('p.ko.check', { n: st.tg[cur] }))} · ${esc(t('p.ko.from', { name: from.nm }))}${esc(capped)}</span><b class="num rest-n">${rem}</b><small>${esc(t('p.ko.dartsLeft', { n: P.maxD - st.cd[cur] }))}</small></div>${coHtml(sug)}`;
+      return `<div class="p-target ko"><span class="eyebrow">${esc(t('p.ko.check', { n: st.tg[cur] }))} · ${esc(t('p.ko.from', { name: pn(from) }))}${esc(capped)}</span><b class="num rest-n">${rem}</b><small>${esc(t('p.ko.dartsLeft', { n: P.maxD - st.cd[cur] }))}</small></div>${coHtml(sug)}`;
     }
     case 'droute': {
       const r = PR.droute.route(st, c), ri = (st.rnd - 1) % P.routes.length;
@@ -372,49 +372,49 @@ function pTargetNum(c, st, cur) {
 }
 function pDeck(c, st, cur) {
   const kind = pDeckKind(c, st, cur), dpv = PR[c.mode].dpv(st, c, cur), left = dpv - st.vis.length;
-  const undo = `<button class="key ghost" data-act="g.undo" aria-label="Rückgängig" aria-keyshortcuts="Backspace">${icon('undo')} Undo</button>`;
+  const undo = `<button class="key ghost" data-act="g.undo" aria-label="${t('w.undo')}" aria-keyshortcuts="Backspace">${icon('undo')} ${t('w.undo.key')}</button>`;
   const restMiss = `<button class="key ghost" data-act="p.miss" aria-label="${esc(t('p.restMiss.aria'))}" ${left > 0 && left < dpv ? '' : 'disabled'}>${esc(t('p.restMiss'))}</button>`;
   const row2 = `<div class="p-row2">${undo}${restMiss}</div>`;
   const big = (cols, btns) => `<div class="deck p-deck ${pmCls(c.mode)}"><div class="big-keys" style="--cols:${cols}">${btns}</div>${row2}</div>`;
   const sk = (tok, cls, main, sub) => `<button class="key ${cls}" data-act="p.seg" data-arg="${tok}">${main}<small>${esc(sub)}</small></button>`;
   const inpSeg = c.mode === 'konter' && st.ph === 'score' && st.vis.length === 0
-    ? `<div class="seg" role="group" aria-label="Eingabemodus"><button aria-pressed="${G.ui.pv === 'visit'}" data-act="p.inp" data-arg="visit">${esc(t('p.sum'))}</button><button aria-pressed="${G.ui.pv !== 'visit'}" data-act="p.inp" data-arg="dart">${esc(t('p.dart'))}</button></div>` : '';
+    ? `<div class="seg" role="group" aria-label="${t('g.mode.aria')}"><button aria-pressed="${G.ui.pv === 'visit'}" data-act="p.inp" data-arg="visit">${esc(t('p.sum'))}</button><button aria-pressed="${G.ui.pv !== 'visit'}" data-act="p.inp" data-arg="dart">${esc(t('p.dart'))}</button></div>` : '';
   if (kind === 'sdt' || kind === 'route') {
     const n = pTargetNum(c, st, cur);
-    if (n === 25) return big(3, sk('MISS', 'k-miss', '0', t('p.miss')) + sk('25', '', '25', 'Single-Bull') + sk('BULL', 'k-hit', 'Bull', '50'));
+    if (n === 25) return big(3, sk('MISS', 'k-miss', '0', t('p.miss')) + sk('25', '', '25', t('w.outer2')) + sk('BULL', 'k-hit', 'Bull', '50'));
     if (kind === 'route') return big(3, sk('MISS', 'k-miss', icon('close'), t('p.miss')) + sk('S' + n, '', n, t('p.single')) + sk('D' + n, 'k-hit', 'D' + n, t('p.dbl')));
-    return big(4, sk('MISS', 'k-miss', '0', t('p.miss')) + sk('S' + n, '', 'S' + n, 'Single') + sk('D' + n, 'k-d', 'D' + n, 'Double') + sk('T' + n, 'k-t', 'T' + n, 'Triple'));
+    return big(4, sk('MISS', 'k-miss', '0', t('p.miss')) + sk('S' + n, '', 'S' + n, t('w.single')) + sk('D' + n, 'k-d', 'D' + n, t('w.double')) + sk('T' + n, 'k-t', 'T' + n, t('w.triple')));
   }
   if (kind === 'killer') {
     const P = c.params, pcs = playerColors(c.players);
-    const keys = c.players.map((p, i) => `<button class="key kl-key pc${pcs[i]} ${st.out[i] ? 'out' : ''}" data-act="p.seg" data-arg="D${P.nums[i]}" ${st.out[i] ? 'disabled' : ''} aria-label="D${P.nums[i]} – ${esc(p.nm)}">D${P.nums[i]}<small>${esc(p.nm)}</small></button>`).join('');
+    const keys = c.players.map((p, i) => `<button class="key kl-key pc${pcs[i]} ${st.out[i] ? 'out' : ''}" data-act="p.seg" data-arg="D${P.nums[i]}" ${st.out[i] ? 'disabled' : ''} aria-label="D${P.nums[i]} – ${esc(pn(p))}">D${P.nums[i]}<small>${esc(pn(p))}</small></button>`).join('');
     return `<div class="deck p-deck ${pmCls(c.mode)}"><div class="big-keys kl-keys" style="--cols:${c.players.length > 4 ? 3 : 2}">${keys}<button class="key k-miss" data-act="p.seg" data-arg="MISS">0<small>${esc(t('p.other'))}</small></button></div>${row2}</div>`;
   }
   if (kind === 'cricket') {
     const m = G.ui.mult, lt = G.ui.lpT && G.ui.lpT.until > performance.now() ? G.ui.lpT.n : 0;
     const nums = [20, 19, 18, 17, 16, 15].map(n => `<button class="key n${n === lt ? ' lp-t" data-lp="T' + n : ''}" data-act="g.num" data-arg="${n}">${n}</button>`).join('');
-    return `<div class="deck p-deck ${pmCls(c.mode)}"><div class="mult-row" role="group" aria-label="Multiplikator">
-        <button class="s" aria-pressed="${m === 'S'}" data-act="g.mult" data-arg="S" aria-keyshortcuts="S">Single</button>
-        <button class="d" aria-pressed="${m === 'D'}" data-act="g.mult" data-arg="D" aria-keyshortcuts="D">Double</button>
-        <button class="t" aria-pressed="${m === 'T'}" data-act="g.mult" data-arg="T" aria-keyshortcuts="T">Triple</button></div>
+    return `<div class="deck p-deck ${pmCls(c.mode)}"><div class="mult-row" role="group" aria-label="${t('g.mult')}">
+        <button class="s" aria-pressed="${m === 'S'}" data-act="g.mult" data-arg="S" aria-keyshortcuts="S">${t('w.single')}</button>
+        <button class="d" aria-pressed="${m === 'D'}" data-act="g.mult" data-arg="D" aria-keyshortcuts="D">${t('w.double')}</button>
+        <button class="t" aria-pressed="${m === 'T'}" data-act="g.mult" data-arg="T" aria-keyshortcuts="T">${t('w.triple')}</button></div>
       <div class="keys cr-keys" data-mult="${m}">${nums}<button class="key" data-act="g.tok" data-arg="25">25</button><button class="key" data-act="g.tok" data-arg="BULL">Bull</button><button class="key ghost miss wide" data-act="g.tok" data-arg="MISS">${esc(t('p.other'))}</button></div>${row2}</div>`;
   }
   if (kind === 'visit') {
     const e = G.ui.entry;
-    const del = e ? `<button class="key ghost del" data-act="g.del" aria-label="Ziffer löschen" aria-keyshortcuts="Backspace">${icon('backspace')}</button>` : `<button class="key ghost del" data-act="g.undo" aria-label="Rückgängig" aria-keyshortcuts="Backspace">${icon('undo')}</button>`;
+    const del = e ? `<button class="key ghost del" data-act="g.del" aria-label="${t('g.del')}" aria-keyshortcuts="Backspace">${icon('backspace')}</button>` : `<button class="key ghost del" data-act="g.undo" aria-label="${t('w.undo')}" aria-keyshortcuts="Backspace">${icon('undo')}</button>`;
     return `<div class="deck p-deck ${pmCls(c.mode)}">${inpSeg}<div class="p-entry ${G.ui.err ? 'shake' : ''}" aria-live="polite"><span class="eyebrow">${esc(t('p.ko.score'))}</span><span class="num ${e ? '' : 'ph'}">${e || '0'}</span>${G.ui.err ? `<span class="hint bad">${esc(G.ui.err)}</span>` : ''}</div>
       <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button class="key n" data-act="g.digit" data-arg="${d}" aria-keyshortcuts="${d}">${d}</button>`).join('')}${del}
-      <button class="key n" data-act="g.digit" data-arg="0" aria-keyshortcuts="0">0</button><button class="key ok" data-act="g.ok" aria-label="Aufnahme bestätigen" aria-keyshortcuts="Enter">${icon('check')}</button></div></div>`;
+      <button class="key n" data-act="g.digit" data-arg="0" aria-keyshortcuts="0">0</button><button class="key ok" data-act="g.ok" aria-label="${t('g.ok')}" aria-keyshortcuts="Enter">${icon('check')}</button></div></div>`;
   }
   // Volle Tastatur (S/D/T + 1–20 + 25/Bull/Miss), lang drücken = Triple
   const m = G.ui.mult, lt = G.ui.lpT && G.ui.lpT.until > performance.now() ? G.ui.lpT.n : 0;
   const fav = c.mode === 'konter' && st.ph === 'check' ? (() => { const s = suggestion(st.rem[cur], Math.max(1, Math.min(3 - st.vis.length, c.params.maxD - st.cd[cur]))); return s.route ? s.route.slice(0, s.now).map(segNum).filter(Boolean) : []; })() : [];
   const keys = Array.from({ length: 20 }, (_, i) => i + 1).map(n => `<button class="key n ${fav.includes(n) ? 'fav' : ''}${n === lt ? ' lp-t" data-lp="T' + n : ''}" data-act="g.num" data-arg="${n}">${n}</button>`).join('');
-  return `<div class="deck p-deck ${pmCls(c.mode)}">${inpSeg}<div class="mult-row" role="group" aria-label="Multiplikator">
-      <button class="s" aria-pressed="${m === 'S'}" data-act="g.mult" data-arg="S" aria-keyshortcuts="S">Single</button>
-      <button class="d" aria-pressed="${m === 'D'}" data-act="g.mult" data-arg="D" aria-keyshortcuts="D">Double</button>
-      <button class="t" aria-pressed="${m === 'T'}" data-act="g.mult" data-arg="T" aria-keyshortcuts="T">Triple</button></div>
-    <div class="keys" data-mult="${m}">${keys}<button class="key" data-act="g.tok" data-arg="25">25</button><button class="key" data-act="g.tok" data-arg="BULL">Bull</button><button class="key ghost miss" data-act="g.tok" data-arg="MISS">Miss</button>${undo.replace('class="key ghost"', 'class="key ghost wide"')}</div></div>`;
+  return `<div class="deck p-deck ${pmCls(c.mode)}">${inpSeg}<div class="mult-row" role="group" aria-label="${t('g.mult')}">
+      <button class="s" aria-pressed="${m === 'S'}" data-act="g.mult" data-arg="S" aria-keyshortcuts="S">${t('w.single')}</button>
+      <button class="d" aria-pressed="${m === 'D'}" data-act="g.mult" data-arg="D" aria-keyshortcuts="D">${t('w.double')}</button>
+      <button class="t" aria-pressed="${m === 'T'}" data-act="g.mult" data-arg="T" aria-keyshortcuts="T">${t('w.triple')}</button></div>
+    <div class="keys" data-mult="${m}">${keys}<button class="key" data-act="g.tok" data-arg="25">25</button><button class="key" data-act="g.tok" data-arg="BULL">Bull</button><button class="key ghost miss" data-act="g.tok" data-arg="MISS">${t('w.miss')}</button>${undo.replace('class="key ghost"', 'class="key ghost wide"')}</div></div>`;
 }
 function pLastLine(c, st) {
   const h = st.lastV;
@@ -425,7 +425,7 @@ function pLastLine(c, st) {
   if (c.mode === 'konter' && h.ph === 'score' && h.g.length) extra = ` · ${h.s}`;
   if (c.mode === 'konter' && h.ph === 'check') extra = h.ok ? ` · ${t('tf.check')}` : ` · ${h.rem}`;
   const darts = h.g.length ? h.g.map(tokLabel).join(' ') : String(h.s);
-  return `<div class="last-visit">${esc(p.nm)}: <b>${esc(darts)}</b>${esc(extra)}</div>`;
+  return `<div class="last-visit">${esc(pn(p))}: <b>${esc(darts)}</b>${esc(extra)}</div>`;
 }
 function viewParty() {
   const c = G.cfg, st = G.st, hold = G.ui.hold;
@@ -436,7 +436,7 @@ function viewParty() {
   const cards = c.players.map((p, i) => {
     const k = pCard(c, st, i), on = i === cur && !st.done;
     return `<div class="pcard pc${pcs[i]} ${on ? 'on' : ''} ${p.k} ${st.out[i] ? 'out' : ''} ${st.win && st.win.includes(i) ? 'win' : ''}" ${on ? 'aria-current="true"' : ''}>
-      <span class="pn">${p.k === 'bot' ? icon('cpu') : ''}<span class="pn-t">${esc(p.nm)}</span></span>
+      <span class="pn">${p.k === 'bot' ? icon('cpu') : ''}<span class="pn-t">${esc(pn(p))}</span></span>
       <span class="pr num">${k.main}</span><span class="pm">${esc(k.sub)}</span></div>`;
   }).join('');
   const turnKey = cur + '|' + st.rnd + '|' + (hold ? 'h' : '');
@@ -449,28 +449,28 @@ function viewParty() {
     const marks = matchMarks(hold ? hold.g.length : st.vis.length);
     const status = hold ? (hold.g.length ? hold.g.map(tokLabel).join(' · ') : String(hold.s)) : (G.ui.aim ? t('p.botAim', { t: tokLabel(G.ui.aim) }) : t('p.botReady'));
     zone = `<div class="pzone bot ${turnIn ? 'turn-in' : ''}">
-      <div class="now-throw pc${pcs[cur]}"><span class="eyebrow">${esc(t('p.turn'))}</span><b>${esc(pl.nm)}</b></div>
-      <div class="botzone"><svg class="mini-board" id="mini-board" data-marks='${JSON.stringify(marks)}' aria-label="Treffer des Bots"></svg>
+      <div class="now-throw pc${pcs[cur]}"><span class="eyebrow">${esc(t('p.turn'))}</span><b>${esc(pn(pl))}</b></div>
+      <div class="botzone"><svg class="mini-board" id="mini-board" data-marks='${JSON.stringify(marks)}' aria-label="${t('g.botHits')}"></svg>
         <div class="bz-info">${pSlots(Math.max(dpv, g.length), g)}<span class="hint" aria-live="polite">${esc(status)}</span></div></div>
       ${pLastLine(c, st)}</div>`;
   } else {
     zone = `<div class="pzone ${turnIn ? 'turn-in' : ''} ${pmCls(c.mode)} pz-${c.mode}">
-      ${n > 1 ? `<div class="now-throw pc${pcs[cur]}"><span class="eyebrow">${esc(t('p.turn'))}</span><b>${esc(pl.nm)}</b></div>` : ''}
+      ${n > 1 ? `<div class="now-throw pc${pcs[cur]}"><span class="eyebrow">${esc(t('p.turn'))}</span><b>${esc(pn(pl))}</b></div>` : ''}
       ${pPanel(c, st, cur)}
       ${pDeckKind(c, st, cur) === 'visit' ? '' : pSlots(dpv, st.vis)}
       ${pLastLine(c, st)}</div>`;
   }
   const deck = botTurn
-    ? `<div class="deck"><div class="bot-deck"><button class="key ghost" data-act="g.undo" aria-label="Rückgängig">${icon('undo')} Undo</button><button class="key ok" data-act="mp.fast">${icon('fast')}${hold ? 'Weiter' : 'Schnell'}</button></div></div>`
+    ? `<div class="deck"><div class="bot-deck"><button class="key ghost" data-act="g.undo" aria-label="${t('w.undo')}">${icon('undo')} ${t('w.undo.key')}</button><button class="key ok" data-act="mp.fast">${icon('fast')}${hold ? t('w.next') : t('g.fast')}</button></div></div>`
     : (st.done ? '<div class="deck"></div>' : pDeck(c, st, cur));
   G.ui.flash = null;
   return `
   <header class="topbar ${pmCls(c.mode)}">
-    <button class="icon-btn" data-act="g.close" aria-label="Spiel abbrechen">${icon('close')}</button>
+    <button class="icon-btn" data-act="g.close" aria-label="${t('g.quit')}">${icon('close')}</button>
     <div class="title"><span class="eyebrow">${esc(pEyebrow(c, st))}</span><h1>${esc(pmName(c.mode))}</h1></div>
     <button class="icon-btn" data-act="help" data-arg="${c.mode}" aria-label="${esc(t('help.' + c.mode))}">${icon('info')}</button>
   </header>
-  <div class="pstrip ${n > 2 ? 'many' : n === 1 ? 'solo' : 'duo'} p-strip" aria-label="Spielstand">${cards}</div>
+  <div class="pstrip ${n > 2 ? 'many' : n === 1 ? 'solo' : 'duo'} p-strip" aria-label="${t('g.score.aria')}">${cards}</div>
   ${zone}
   ${deck}`;
 }
@@ -512,7 +512,7 @@ function srAnnounceParty() {
   const el = $('#sr-live'); if (!el || !G) return;
   const c = G.cfg, st = G.st, h = st.lastV;
   if (!h) return;
-  el.textContent = `${c.players[h.pi].nm}: ${h.g.length ? h.g.map(tokLabel).join(' ') : h.s}. ${st.done ? '' : t('sr.turn', { name: c.players[st.cur].nm })}`;
+  el.textContent = `${pn(c.players[h.pi])}: ${h.g.length ? h.g.map(tokLabel).join(' ') : h.s}. ${st.done ? '' : t('sr.turn', { name: pn(c.players[st.cur]) })}`;
 }
 function pUndo() {
   clearBotTimers();
@@ -522,7 +522,7 @@ function pUndo() {
   const popped = [];
   while (G.events.length && G.events[G.events.length - 1].bot) popped.unshift(G.events.pop());
   if (G.events.length) popped.unshift(G.events.pop());
-  else if (!popped.length) { toast('Nichts zum Rückgängigmachen'); return; }
+  else if (!popped.length) { toast(t('g.nothing')); return; }
   replay(); saveGame(); vib(10);
   render();
   redoToast(popped);
@@ -587,13 +587,13 @@ function partyLabelFor(c, st, i, aborted) {
   if (aborted) return t('pl.ab');
   const n = c.players.length, R = PR[c.mode], v = R.value(st, c, i);
   if (n === 1) {
-    if (c.mode === 'clock') return v != null ? v + ' Darts' : '–';
-    if (c.mode === 'cricket') return 'MPR ' + fmt(v, 2);
-    return fmtI(v || 0) + ' Pkt';
+    if (c.mode === 'clock') return v != null ? t('u.darts', { n: v }) : '–';
+    if (c.mode === 'cricket') return t('u.mpr', { n: fmt(v, 2) });
+    return t('u.pts', { n: fmtI(v || 0) });
   }
   if (!st.win || !st.win.length) return t('pl.draw');
   if (st.win.length > 1) return st.win.includes(i) ? t('pl.draw') : t('pl.loseN', { name: st.win.map(j => c.players[j].nm).join(' & ') });
-  return st.win[0] === i ? `${t('pl.win')} (${n} Spieler)` : t('pl.lose', { name: c.players[st.win[0]].nm });
+  return st.win[0] === i ? t('st.r.winN', { n }) : t('pl.lose', { name: c.players[st.win[0]].nm });
 }
 const P_PREFIX = { cricket: 'cr', clock: 'ck', halveit: 'hv', shanghai: 'sh', killer: 'kl', konter: 'ko', droute: 'rt' };
 function partyQP(st, c, i, aborted) {
@@ -604,19 +604,19 @@ function partyQP(st, c, i, aborted) {
   return o;
 }
 function partyPg(c, st, i, aborted) {
-  return { v: partyVariant(c).slice(0, 40), dr: !aborted && st.win && st.win.length > 1 ? 1 : 0,
-    pl: c.players.map((p, j) => ({ nm: p.nm, k: j === i ? 'me' : p.k === 'me' ? 'prof' : p.k, w: !aborted && st.win && st.win.length === 1 && st.win[0] === j ? 1 : 0, v: PR[c.mode].value(st, c, j), d: st.pd[j], l: pMainLabel(c, st, j) })) };
+  return { v: stored(() => partyVariant(c)).slice(0, 40), dr: !aborted && st.win && st.win.length > 1 ? 1 : 0,
+    pl: c.players.map((p, j) => ({ nm: p.nm, k: j === i ? 'me' : p.k === 'me' ? 'prof' : p.k, w: !aborted && st.win && st.win.length === 1 && st.win[0] === j ? 1 : 0, v: PR[c.mode].value(st, c, j), d: st.pd[j], l: stored(() => pMainLabel(c, st, j)) })) };
 }
 function pMainLabel(c, st, i) {
   const v = PR[c.mode].value(st, c, i);
   switch (c.mode) {
-    case 'cricket': return `${st.pts[i]} Pkt · MPR ${fmt(v, 2)}`;
-    case 'clock': return v != null ? `${v} Darts` : `${st.prog[i]}/${c.params.seq.length}`;
+    case 'cricket': return t('st.r.mpr', { a: st.pts[i], b: fmt(v, 2) });
+    case 'clock': return v != null ? t('u.darts', { n: v }) : `${st.prog[i]}/${c.params.seq.length}`;
     case 'killer': return st.out[i] ? t('p.out') : t('p.lives', { n: st.lv[i] });
-    case 'konter': return `${st.pts[i]} Pkt`;
+    case 'konter': return t('u.pts', { n: st.pts[i] });
     case 'droute': return `${st.sc[i]}/${st.pd[i]}`;
   }
-  return `${fmtI(v || 0)} Pkt`;
+  return t('u.pts', { n: fmtI(v || 0) });
 }
 /* Aufruf aus finishGame: Sieger, Profile, Rekorde */
 function finishParty(R, aborted) {
@@ -644,7 +644,7 @@ function recordProfileParty(R, i) {
   const log = st.logs[i], now = Date.now(), won = st.win && st.win.length === 1 && st.win[0] === i;
   const sm = summarize(log);
   sm.q = partyQP(st, c, i, false);
-  const label = partyLabelFor(c, st, i, false);
+  const label = stored(() => partyLabelFor(c, st, i, false));
   T2.sessions.push({ id: uid(), ts: now, mode: c.mode, n: null, t: c.title.slice(0, 80), sm, v: [],
     res: { value: PR[c.mode].value(st, c, i), stars: null, passed: c.players.length > 1 && st.win && st.win.length === 1 ? won : null, label, ab: 0 }, pg: partyPg(c, st, i, false) });
   T2.profile.xp = (T2.profile.xp || 0) + log.darts + (won && c.players.length > 1 ? 25 : 0);
@@ -654,7 +654,7 @@ function recordProfileParty(R, i) {
   try { localStorage.setItem(key, JSON.stringify(T2)); return true; }
   catch (e) {
     try { compact(T2, { keep: 15 }); localStorage.setItem(key, JSON.stringify(T2)); return true; }
-    catch (e2) { toast(esc(t('prof.recordFail', { name: p.nm }))); return false; }
+    catch (e2) { toast(esc(t('prof.recordFail', { name: pn(p) }))); return false; }
   }
 }
 function pResTiles(R) {
@@ -662,19 +662,19 @@ function pResTiles(R) {
   if (i < 0) return '';
   const P = c.params, pct0 = (h, a) => a ? fmt(h / a * 100, 0) + '<small>%</small>' : '–';
   switch (c.mode) {
-    case 'cricket': return tile('MPR', fmt(PR.cricket.value(st, c, i), 2)) + tile('Marks', st.eff[i]) + tile('Runden', st.nv[i]) + tile(t('p.score'), st.pts[i]);
+    case 'cricket': return tile('MPR', fmt(PR.cricket.value(st, c, i), 2)) + tile(t('w.marks'), st.eff[i]) + tile(t('w.rounds'), st.nv[i]) + tile(t('p.score'), st.pts[i]);
     case 'clock': {
       let a = 0, h = 0; for (const k in st.ta[i]) { a += st.ta[i][k][0]; h += st.ta[i][k][1]; }
-      return tile('Darts', st.pd[i]) + tile('Fortschritt', `${st.prog[i]}<small>/${P.seq.length}</small>`) + tile('Trefferquote', pct0(h, a)) + tile('Bestwert', esc(S.records['clk_' + clockRule(P)] ? S.records['clk_' + clockRule(P)].v + ' Darts' : '–'));
+      return tile(t('w.darts'), st.pd[i]) + tile(t('pr.prog'), `${st.prog[i]}<small>/${P.seq.length}</small>`) + tile(t('pl.rate'), pct0(h, a)) + tile(t('w.best'), esc(S.records['clk_' + clockRule(P)] ? t('u.darts', { n: S.records['clk_' + clockRule(P)].v }) : '–'));
     }
-    case 'halveit': { const hr = st.hr[i]; let a = 0, h = 0; for (const k in hr) { a += hr[k][0]; h += hr[k][1]; } return tile(t('p.score'), st.sc[i]) + tile('Treffer-Runden', `${h}<small>/${a}</small>`) + tile('Darts', st.pd[i]) + tile('Bestwert', esc(S.records.halveit ? fmtI(S.records.halveit.v) : '–')); }
-    case 'shanghai': return tile(t('p.score'), st.sc[i]) + tile('Treffer', `${st.ht[i]}<small>/${st.pd[i]}</small>`) + tile('Quote', pct0(st.ht[i], st.pd[i])) + tile('Shanghai', st.sh[i]);
-    case 'killer': return tile('Leben', st.lv[i]) + tile('Leben genommen', st.kills[i]) + tile('Killer nach', st.kd[i] != null ? st.kd[i] + '<small> Darts</small>' : '–') + tile('Eigentreffer', st.self[i]);
+    case 'halveit': { const hr = st.hr[i]; let a = 0, h = 0; for (const k in hr) { a += hr[k][0]; h += hr[k][1]; } return tile(t('p.score'), st.sc[i]) + tile(t('pr.hitRounds'), `${h}<small>/${a}</small>`) + tile(t('w.darts'), st.pd[i]) + tile(t('w.best'), esc(S.records.halveit ? fmtI(S.records.halveit.v) : '–')); }
+    case 'shanghai': return tile(t('p.score'), st.sc[i]) + tile(t('w.hits'), `${st.ht[i]}<small>/${st.pd[i]}</small>`) + tile(t('w.rate'), pct0(st.ht[i], st.pd[i])) + tile(t('pm.shanghai'), st.sh[i]);
+    case 'killer': return tile(t('kl.lives'), st.lv[i]) + tile(t('pr.taken'), st.kills[i]) + tile(t('pr.killAfter'), st.kd[i] != null ? st.kd[i] + `<small> ${t('w.darts')}</small>` : '–') + tile(t('pr.own'), st.self[i]);
     case 'konter': {
       const sv = st.hist.filter(h => h.pi === i && h.ph === 'score'), cc = sum(st.ch[i]), ca = sum(st.ca[i]);
-      return tile(t('p.score'), st.pts[i]) + tile('Ø 1. Aufnahme', sv.length ? fmt(sum(sv.map(h => h.s)) / sv.length) : '–') + tile('Checkouts', `${cc}<small>/${ca}</small>`) + tile('Darts/Checkout', cc ? fmt(st.cdS[i] / cc) : '–');
+      return tile(t('p.score'), st.pts[i]) + tile(t('pr.first'), sv.length ? fmt(sum(sv.map(h => h.s)) / sv.length) : '–') + tile(t('pr.co'), `${cc}<small>/${ca}</small>`) + tile(t('pr.dpc'), cc ? fmt(st.cdS[i] / cc) : '–');
     }
-    case 'droute': { let a = 0, h = 0; for (const k in st.ta[i]) { a += st.ta[i][k][0]; h += st.ta[i][k][1]; } return tile('Treffer', `${h}<small>/${a}</small>`) + tile('Quote', pct0(h, a)) + tile('Runden', Math.min(st.rnd, P.rounds)) + tile('Route', esc(P.routes.length > 1 ? 'A/B' : P.routes[0].map(tokLabel).join('→'))); }
+    case 'droute': { let a = 0, h = 0; for (const k in st.ta[i]) { a += st.ta[i][k][0]; h += st.ta[i][k][1]; } return tile(t('w.hits'), `${h}<small>/${a}</small>`) + tile(t('w.rate'), pct0(h, a)) + tile(t('w.rounds'), Math.min(st.rnd, P.rounds)) + tile('Route', esc(P.routes.length > 1 ? 'A/B' : P.routes[0].map(tokLabel).join('→'))); }
   }
   return '';
 }
@@ -685,26 +685,26 @@ function viewPartyResult() {
   let h, ic = 'crown', cls = '';
   if (R.aborted) { h = t('pr.ab'); ic = 'close'; cls = 'neutral'; }
   else if (n === 1) { h = t('pr.done'); ic = 'trophy'; cls = 'neutral'; }
-  else if (win.length > 1) { h = win.includes(meI) || meI < 0 ? t('pr.draw') : t('pr.share', { name: win.map(j => c.players[j].nm).join(' & ') }); cls = 'neutral'; }
+  else if (win.length > 1) { h = win.includes(meI) || meI < 0 ? t('pr.draw') : t('pr.share', { name: win.map(j => pn(c.players[j])).join(' & ') }); cls = 'neutral'; }
   else if (win[0] === meI) h = t('pr.won');
-  else { h = t('pr.wins', { name: c.players[win[0]].nm }); cls = 'neutral'; }
+  else { h = t('pr.wins', { name: pn(c.players[win[0]]) }); cls = 'neutral'; }
   const val = i => PR[c.mode].value(st, c, i);
   const order = c.players.map((p, i) => i).sort((a, b) => ((win.includes(b) ? 1 : 0) - (win.includes(a) ? 1 : 0)) || (c.mode === 'killer' ? (st.lv[b] - st.lv[a]) : c.mode === 'clock' ? (st.prog[b] - st.prog[a]) || ((val(a) ?? 1e9) - (val(b) ?? 1e9)) : c.mode === 'cricket' ? (c.params.v === 'ct' ? st.pts[a] - st.pts[b] : st.pts[b] - st.pts[a]) : ((val(b) || 0) - (val(a) || 0))));
-  const rows = order.map((i, r) => `<tr class="${win.includes(i) && !R.aborted ? 'win' : ''} ${c.players[i].k} pc${pcs[i]}"><th scope="row"><span class="mt-nm"><i class="pdot-s" aria-hidden="true"></i>${win.includes(i) && !R.aborted && n > 1 ? icon('crown') : ''}<span class="nm-t">${esc(c.players[i].nm)}</span></span></th><td>${esc(pMainLabel(c, st, i))}</td><td>${st.pd[i]}</td></tr>`).join('');
-  const recs = R.newRecords.map(r => `<div>${icon('trophy')}<span>${RECORDS[r.key].label}</span><div style="border:0;padding:0;display:block;text-align:right"><b>${esc(RECORDS[r.key].f(r.v))}</b><small>vorher ${esc(RECORDS[r.key].f(r.prev))}</small></div></div>`).join('');
+  const rows = order.map((i, r) => `<tr class="${win.includes(i) && !R.aborted ? 'win' : ''} ${c.players[i].k} pc${pcs[i]}"><th scope="row"><span class="mt-nm"><i class="pdot-s" aria-hidden="true"></i>${win.includes(i) && !R.aborted && n > 1 ? icon('crown') : ''}<span class="nm-t">${esc(pn(c.players[i]))}</span></span></th><td>${esc(pMainLabel(c, st, i))}</td><td>${st.pd[i]}</td></tr>`).join('');
+  const recs = R.newRecords.map(r => `<div>${icon('trophy')}<span>${RECORDS[r.key].label}</span><div style="border:0;padding:0;display:block;text-align:right"><b>${esc(RECORDS[r.key].f(r.v))}</b><small>${t('res.prev', { n: esc(RECORDS[r.key].f(r.prev)) })}</small></div></div>`).join('');
   return `<div class="result ${pmCls(c.mode)}">
     <div class="res-head">
       <div class="res-icon ${cls}">${icon(ic)}</div>
       <h1>${esc(h)}</h1><p>${esc([pmName(c.mode), partyVariant(c)].filter(Boolean).join(' · '))}</p>
-      <button class="pill brass" data-act="info" data-arg="xp">+${fmtI(R.xp)} XP · ${esc(rankInfo(S.profile.xp).name)}</button>
+      <button class="pill brass" data-act="info" data-arg="xp">${t('res.xp', { a: fmtI(R.xp), b: esc(rankInfo(S.profile.xp).name) })}</button>
     </div>
     <div class="tiles">${pResTiles(R)}</div>
-    ${n > 1 ? `<section class="card mtable-card"><span class="eyebrow">${esc(t('pr.table'))}</span><div class="mtable-wrap"><table class="tbl mtable p-tbl"><thead><tr><th>Spieler</th><th>Ergebnis</th><th>Darts</th></tr></thead><tbody>${rows}</tbody></table></div></section>` : ''}
-    ${recs ? `<section class="card"><span class="eyebrow">Neuer Rekord</span><div class="rec-list">${recs}</div></section>` : ''}
+    ${n > 1 ? `<section class="card mtable-card"><span class="eyebrow">${esc(t('pr.table'))}</span><div class="mtable-wrap"><table class="tbl mtable p-tbl"><thead><tr><th>${esc(t('name.player'))}</th><th>${t('w.result')}</th><th>${t('w.darts')}</th></tr></thead><tbody>${rows}</tbody></table></div></section>` : ''}
+    ${recs ? `<section class="card"><span class="eyebrow">${t('res.rec')}</span><div class="rec-list">${recs}</div></section>` : ''}
     <p class="faint pr-note">${esc(t('pr.note'))}</p>
     <div class="res-actions"><div class="btn-row"><button class="btn secondary" data-act="p.new">${icon('users')}${esc(t('pr.new'))}</button><button class="btn primary" data-act="p.again">${icon('refresh')}${esc(n > 1 ? t('pr.rematch') : t('pr.again'))}</button></div>
     ${R.aborted ? '' : (typeof shareBtn === 'function' ? shareBtn('res') : '')}
-    ${!R.aborted && R.game && R.game.events.length ? `<button class="btn ghost" data-act="res.fix">${icon('undo')}Letzte Eingabe korrigieren</button>` : ''}
+    ${!R.aborted && R.game && R.game.events.length ? `<button class="btn ghost" data-act="res.fix">${icon('undo')}${t('res.fix')}</button>` : ''}
     <button class="btn ghost" data-act="nav" data-arg="home">${esc(t('pr.home'))}</button></div>
   </div>`;
 }
@@ -716,25 +716,24 @@ const pq = (h, a) => a ? fmt(h / a * 100, 0) + '<small>%</small>' : '–';
 function pGroups() {
   return [
     { id: 'cricket', name: pmName('cricket'), modes: ['cricket'], tiles: d => { const q = d.sm.q || {};
-      return [['Spiele', fmtI(qv(q, 'cr_n'))], ['Siege', fmtI(qv(q, 'cr_w'))], ['Siegquote', pq(qv(q, 'cr_w'), qv(q, 'cr_n'))],
-        ['MPR Standard', qv(q, 'cr_rd_std') ? fmt(qv(q, 'cr_mk_std') / qv(q, 'cr_rd_std'), 2) : '–'], ['MPR Cut-Throat', qv(q, 'cr_rd_ct') ? fmt(qv(q, 'cr_mk_ct') / qv(q, 'cr_rd_ct'), 2) : '–'],
-        ['Beste MPR', S.records.crMpr ? fmt(S.records.crMpr.v, 2) : '–']]; } },
+      return [[t('stat.games'), fmtI(qv(q, 'cr_n'))], [t('car.wins'), fmtI(qv(q, 'cr_w'))], [t('pl.winRate'), pq(qv(q, 'cr_w'), qv(q, 'cr_n'))],
+        [t('pr.mprStd'), qv(q, 'cr_rd_std') ? fmt(qv(q, 'cr_mk_std') / qv(q, 'cr_rd_std'), 2) : '–'], [t('pr.mprCt'), qv(q, 'cr_rd_ct') ? fmt(qv(q, 'cr_mk_ct') / qv(q, 'cr_rd_ct'), 2) : '–'],
+        [t('pr.mprBest'), S.records.crMpr ? fmt(S.records.crMpr.v, 2) : '–']]; } },
     { id: 'clock', name: pmName('clock'), modes: ['clock'], tiles: d => { const q = d.sm.q || {}, r = clockStatRule(), f = qv(q, 'ck_f_' + r), rec = S.records['clk_' + r];
-      return [['Spiele', fmtI(qv(q, 'ck_n_' + r))], ['Durchgespielt', fmtI(f)], ['Ø Darts bis Ende', f ? fmt(qv(q, 'ck_fd_' + r) / f, 0) : '–'], ['Bestwert', rec ? rec.v + '<small>Darts</small>' : '–'],
-        ['Siege', fmtI(qv(q, 'ck_w'))], ['Darts gesamt', fmtI(qv(q, 'ck_d'))]]; }, extra: d => clockExtra(d) },
+      return [[t('stat.games'), fmtI(qv(q, 'ck_n_' + r))], [t('pr.finished'), fmtI(f)], [t('pr.toEnd'), f ? fmt(qv(q, 'ck_fd_' + r) / f, 0) : '–'], [t('w.best'), rec ? rec.v + `<small>${t('w.darts')}</small>` : '–'],
+        [t('car.wins'), fmtI(qv(q, 'ck_w'))], [t('pr.dartsTot'), fmtI(qv(q, 'ck_d'))]]; }, extra: d => clockExtra(d) },
     { id: 'halveit', name: pmName('halveit'), modes: ['halveit'], tiles: d => { const q = d.sm.q || {};
-      return [['Spiele', fmtI(qv(q, 'hv_n'))], ['Siege', fmtI(qv(q, 'hv_w'))], ['Ø Score', qv(q, 'hv_n') ? fmt(qv(q, 'hv_sc') / qv(q, 'hv_n'), 0) : '–'], ['Bestwert', S.records.halveit ? fmtI(S.records.halveit.v) : '–']]; }, extra: d => halveExtra(d) },
+      return [[t('stat.games'), fmtI(qv(q, 'hv_n'))], [t('car.wins'), fmtI(qv(q, 'hv_w'))], [t('car.avgScore'), qv(q, 'hv_n') ? fmt(qv(q, 'hv_sc') / qv(q, 'hv_n'), 0) : '–'], [t('w.best'), S.records.halveit ? fmtI(S.records.halveit.v) : '–']]; }, extra: d => halveExtra(d) },
     { id: 'shanghai', name: pmName('shanghai'), modes: ['shanghai'], tiles: d => { const q = d.sm.q || {}, r = statsVar.shanghai;
-      return [['Spiele', fmtI(qv(q, 'sh_n'))], ['Siege', fmtI(qv(q, 'sh_w'))], [`Ø Score (1–${r})`, '–'], ['Trefferquote', pq(qv(q, 'sh_ht_' + r), qv(q, 'sh_da_' + r))], ['Shanghais', fmtI(qv(q, 'sh_sh'))]]
-        .map(x => x[0].startsWith('Ø Score') ? [x[0], shAvg(d, r)] : x); }, extra: () => varChips('shanghai', [['7', '1–7'], ['10', '1–10'], ['20', '1–20']]) },
+      return [[t('stat.games'), fmtI(qv(q, 'sh_n'))], [t('car.wins'), fmtI(qv(q, 'sh_w'))], [t('pr.avgR', { n: r }), shAvg(d, r)], [t('pl.rate'), pq(qv(q, 'sh_ht_' + r), qv(q, 'sh_da_' + r))], [t('pr.shang'), fmtI(qv(q, 'sh_sh'))]]; }, extra: () => varChips('shanghai', [['7', '1–7'], ['10', '1–10'], ['20', '1–20']]) },
     { id: 'killer', name: pmName('killer'), modes: ['killer'], tiles: d => { const q = d.sm.q || {};
-      return [['Spiele', fmtI(qv(q, 'kl_n'))], ['Siege', fmtI(qv(q, 'kl_w'))], ['Siegquote', pq(qv(q, 'kl_w'), qv(q, 'kl_n'))], ['Leben genommen', fmtI(qv(q, 'kl_kl'))],
-        ['Ø Darts bis Killer', qv(q, 'kl_kn') ? fmt(qv(q, 'kl_kd') / qv(q, 'kl_kn'), 1) : '–'], ['Eigentreffer', fmtI(qv(q, 'kl_sf'))]]; } },
+      return [[t('stat.games'), fmtI(qv(q, 'kl_n'))], [t('car.wins'), fmtI(qv(q, 'kl_w'))], [t('pl.winRate'), pq(qv(q, 'kl_w'), qv(q, 'kl_n'))], [t('pr.taken'), fmtI(qv(q, 'kl_kl'))],
+        [t('pr.toKiller'), qv(q, 'kl_kn') ? fmt(qv(q, 'kl_kd') / qv(q, 'kl_kn'), 1) : '–'], [t('pr.own'), fmtI(qv(q, 'kl_sf'))]]; } },
     { id: 'konter', name: pmName('konter'), modes: ['konter'], tiles: d => { const q = d.sm.q || {}, h = [0, 1, 2, 3].reduce((a, b) => a + qv(q, 'ko_h' + b), 0), a = [0, 1, 2, 3].reduce((x, b) => x + qv(q, 'ko_a' + b), 0);
-      return [['Spiele', fmtI(qv(q, 'ko_n'))], ['Siege', fmtI(qv(q, 'ko_w'))], ['Ø 1. Aufnahme', qv(q, 'ko_s1n') ? fmt(qv(q, 'ko_s1s') / qv(q, 'ko_s1n')) : '–'], ['Darts pro Checkout', h ? fmt(qv(q, 'ko_cds') / h) : '–'],
-        ['Checkout-Quote', pq(h, a)], ['Punkte gesamt', fmtI(qv(q, 'ko_pt'))]]; }, extra: d => konterExtra(d) },
+      return [[t('stat.games'), fmtI(qv(q, 'ko_n'))], [t('car.wins'), fmtI(qv(q, 'ko_w'))], [t('pr.first'), qv(q, 'ko_s1n') ? fmt(qv(q, 'ko_s1s') / qv(q, 'ko_s1n')) : '–'], [t('pr.dpc2'), h ? fmt(qv(q, 'ko_cds') / h) : '–'],
+        [t('gl.co'), pq(h, a)], [t('pr.ptsTot'), fmtI(qv(q, 'ko_pt'))]]; }, extra: d => konterExtra(d) },
     { id: 'droute', name: pmName('droute'), modes: ['droute'], tiles: d => { const q = d.sm.q || {}; let a = 0, h = 0, s = 0; for (const k in q) { if (/^rt_.*_a$/.test(k)) a += q[k]; if (/^rt_.*_h$/.test(k)) h += q[k]; if (/^rt_.*_s$/.test(k)) s += q[k]; }
-      return [['Spiele', fmtI(qv(q, 'rt_n'))], ['Trefferquote', pq(h, a)], ['Darts', fmtI(a)], ['Single (knapp)', pq(s, a)]]; }, extra: d => routeExtra(d) }
+      return [[t('stat.games'), fmtI(qv(q, 'rt_n'))], [t('pl.rate'), pq(h, a)], [t('w.darts'), fmtI(a)], [t('pr.near'), pq(s, a)]]; }, extra: d => routeExtra(d) }
   ];
 }
 function shAvg(d, r) {
@@ -746,7 +745,7 @@ function varChips(id, opts, cur = statsVar[id]) {
   return `<div class="mode-chips var-chips" role="group" aria-label="${esc(t('st.var'))}">${opts.map(([k, l]) => `<button aria-pressed="${cur === k}" data-act="st.var" data-arg="${id}=${k}">${esc(l)}</button>`).join('')}</div>`;
 }
 function rateRows(list) {
-  return `<ul class="rate-list">${list.map(x => `<li><span>${esc(x.l)}</span><span class="rate-bar"><i style="width:${x.a ? Math.round(x.h / x.a * 100) : 0}%"></i></span><b class="num">${x.a ? fmt(x.h / x.a * 100, 0) + ' %' : '–'}</b><small>${x.a}</small></li>`).join('')}</ul>`;
+  return `<ul class="rate-list">${list.map(x => `<li><span>${esc(x.l)}</span><span class="rate-bar"><i style="width:${x.a ? Math.round(x.h / x.a * 100) : 0}%"></i></span><b class="num">${x.a ? fmtP(x.h / x.a * 100) : '–'}</b><small>${x.a}</small></li>`).join('')}</ul>`;
 }
 /* Gewählter Regel-Satz (ck_…_a_b usw.); Überspringen gibt es nur bei „Einzel“ */
 const clockStatRule = () => { const v = statsVar.clock, r = statsVar.clockR; return v + '_' + (v === 'a' ? r : r[0]); };
@@ -755,7 +754,7 @@ function clockOldNote(q, v) {
   const rs = CLOCK_RULES.filter(r => r[0] === v), rest = p => qv(q, p + v) - sum(rs.map(r => qv(q, p + r)));
   const f = rest('ck_f_'), fd = rest('ck_fd_'), rec = S.records['clk_' + v];
   if (f <= 0 && !rec) return '';
-  return `<p class="faint st-note">${esc(t('st.ck.old', { avg: f > 0 ? fmt(fd / f, 0) + ' Darts (' + f + '×)' : '–', best: rec ? rec.v + ' Darts' : '–' }))}</p>`;
+  return `<p class="faint st-note">${esc(t('st.ck.old', { avg: f > 0 ? t('u.darts', { n: fmt(fd / f, 0) }) + ' (' + f + '×)' : '–', best: rec ? t('u.darts', { n: rec.v }) : '–' }))}</p>`;
 }
 function clockExtra(d) {
   const q = d.sm.q || {}, v = statsVar.clock;
@@ -806,23 +805,23 @@ function routeTrainSm(sm) {
   return dbl;
 }
 function heatSeg() {
-  return `<div class="seg heat-seg" role="group" aria-label="Datenquelle"><button aria-pressed="${statsHeat === 'match'}" data-act="st.heat" data-arg="match">${esc(t('st.heat.match'))}</button><button aria-pressed="${statsHeat === 'train'}" data-act="st.heat" data-arg="train">${esc(t('st.heat.train'))}</button></div>`;
+  return `<div class="seg heat-seg" role="group" aria-label="${t('stat.source')}"><button aria-pressed="${statsHeat === 'match'}" data-act="st.heat" data-arg="match">${esc(t('st.heat.match'))}</button><button aria-pressed="${statsHeat === 'train'}" data-act="st.heat" data-arg="train">${esc(t('st.heat.train'))}</button></div>`;
 }
 function trainNote(sm) {
   const d = routeTrainSm(sm);
   let a = 0, h = 0; for (const k in d) { a += d[k][0]; h += d[k][1]; }
-  return a ? `<p class="faint heat-train">${esc(t('st.heat.trainNote', { v: `${fmt(h / a * 100, 0)} % (${h}/${a})` }))}</p>` : '';
+  return a ? `<p class="faint heat-train">${esc(t('st.heat.trainNote', { v: `${fmtP(h / a * 100)} (${h}/${a})` }))}</p>` : '';
 }
 function partyDetailHtml(s) {
   const pg = s.pg, q = s.sm.q || {};
   void q;
-  const rows = pg.pl.map(p => `<tr class="${p.w ? 'win' : ''}"><th scope="row"><span class="mt-nm">${p.w ? icon('crown') : ''}${esc(p.nm)}</span></th><td>${esc(p.l || (p.v != null ? fmt(p.v, 0) : '–'))}</td><td>${p.d != null ? p.d : '–'}</td></tr>`).join('');
-  return `<span class="eyebrow">${esc(MODE_NAMES[s.mode] || 'Spiel')} · ${fmtDate(s.ts)}</span>
-    <h2>${esc(s.t || MODE_NAMES[s.mode] || 'Spiel')}</h2>
-    <div class="tiles">${tile('Ergebnis', esc(s.res.label || '–'))}${tile('Darts', fmtI(s.sm.d))}</div>
-    <p class="faint" style="font-size:13px">${esc(pg.v)}</p>
-    ${pg.pl.length > 1 ? `<div class="mtable-wrap"><table class="tbl mtable p-tbl"><thead><tr><th>Spieler</th><th>Ergebnis</th><th>Darts</th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}
-    <div class="stack" style="margin-top:16px"><button class="btn ghost" data-act="closeSheet">Schließen</button></div>`;
+  const rows = pg.pl.map(p => `<tr class="${p.w ? 'win' : ''}"><th scope="row"><span class="mt-nm">${p.w ? icon('crown') : ''}${esc(pn(p))}</span></th><td>${esc(loc(p.l) || (p.v != null ? fmt(p.v, 0) : '–'))}</td><td>${p.d != null ? p.d : '–'}</td></tr>`).join('');
+  return `<span class="eyebrow">${esc(MODE_NAMES[s.mode] || t('car.game'))} · ${fmtDate(s.ts)}</span>
+    <h2>${esc(loc(s.t) || MODE_NAMES[s.mode] || t('car.game'))}</h2>
+    <div class="tiles">${tile(t('w.result'), esc(loc(s.res.label) || '–'))}${tile(t('w.darts'), fmtI(s.sm.d))}</div>
+    <p class="faint" style="font-size:13px">${esc(loc(pg.v))}</p>
+    ${pg.pl.length > 1 ? `<div class="mtable-wrap"><table class="tbl mtable p-tbl"><thead><tr><th>${esc(t('name.player'))}</th><th>${t('w.result')}</th><th>${t('w.darts')}</th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}
+    <div class="stack" style="margin-top:16px"><button class="btn ghost" data-act="closeSheet">${t('close')}</button></div>`;
 }
 
 /* ---------- Training: Solo-Modi ---------- */
@@ -830,7 +829,7 @@ const P_TRAIN = [['clock', 'pm.clock.sub'], ['droute', 'pm.droute.sub'], ['shang
 function partyTrainHtml() {
   return `<div class="section-h"><h2>${esc(t('train.g.modes'))}</h2></div><div class="train-list">${P_TRAIN.map(([m, sub]) => `<button class="train-item ${pmCls(m)}" data-act="p.solo" data-arg="${m}">
       <span class="ti-icon">${icon(PARTY_META[m].icon)}</span><span class="ti-body"><b>${esc(pmName(m))}</b><small>${esc(t(sub))}</small></span>
-      <span class="ti-best"><span style="display:block">${S.lastTrain[m] ? `<span>${esc(S.lastTrain[m])}</span><em>${esc(t('home.last', { v: '' }).replace(/[:\s]+$/, ''))}</em>` : ''}</span>${icon('chev')}</span></button>`).join('')}</div>`;
+      <span class="ti-best"><span style="display:block">${S.lastTrain[m] ? `<span>${esc(loc(S.lastTrain[m]))}</span><em>${esc(t('home.last', { v: '' }).replace(/[:\s]+$/, ''))}</em>` : ''}</span>${icon('chev')}</span></button>`).join('')}</div>`;
 }
 
 const D_ACT = {
