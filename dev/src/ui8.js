@@ -28,7 +28,7 @@ Object.assign(I18N.de, {
   'p.botAim': 'zielt auf {t}', 'p.botReady': 'macht sich bereit …', 'p.turn': 'Jetzt wirft', 'p.last': '{name}: {darts}',
   'p.mpr': 'MPR', 'p.closed': '{n}/7 zu', 'p.lives': '{n} Leben', 'p.lives.one': '1 Leben', 'p.lives.other': '{n} Leben', 'p.killer': 'Killer', 'p.out': 'raus',
   'p.own': 'Deine Zahl', 'p.becomeKiller': 'Triff D{n}, um Killer zu werden', 'p.hunt': 'Triff die Doppel der Gegner',
-  'p.ko.score': 'Scoring-Aufnahme', 'p.ko.scoreSub': 'So viele Punkte wie möglich – damit muss {name} kontern',
+  'p.ko.score': 'Scoring-Aufnahme', 'p.ko.scoreSub': 'So viele Punkte wie möglich – damit muss {name} kontern', 'p.ko.scoreSub.me': 'So viele Punkte wie möglich – damit musst du kontern', 'p.ko.from.me': 'Dein Score',
   'p.ko.check': 'Checke {n}', 'p.ko.from': 'Score von {name}', 'p.ko.dartsLeft': 'noch {n} Darts', 'p.ko.dartsLeft.one': 'noch 1 Dart', 'p.ko.dartsLeft.other': 'noch {n} Darts', 'p.ko.checked': '{n} Darts ✓', 'p.ko.checked.one': '1 Dart ✓', 'p.ko.checked.other': '{n} Darts ✓',
   'p.ko.capped': '{s} gekappt auf {n}', 'p.sum': 'Summe', 'p.dart': 'Dart für Dart',
   'p.sh.hint': 'Single + Double + Triple = Shanghai', 'p.hv.half': 'halbiert', 'p.dbl': 'Doppel', 'p.single': 'Single',
@@ -332,13 +332,13 @@ function pPanel(c, st, cur) {
     case 'konter': {
       if (st.ph === 'score') {
         const prev = c.players[(cur - 1 + c.players.length) % c.players.length];
-        return `<div class="p-target ko"><span class="eyebrow">${esc(t('p.ko.score'))}</span><small>${esc(t('p.ko.scoreSub', { name: pn(prev) }))}</small></div>`;
+        return `<div class="p-target ko"><span class="eyebrow">${esc(t('p.ko.score'))}</span><small>${esc(t(isDu(prev) ? 'p.ko.scoreSub.me' : 'p.ko.scoreSub', { name: pn(prev) }))}</small></div>`;
       }
       const from = c.players[(cur + 1) % c.players.length], rem = st.rem[cur];
       const left = Math.min(3 - st.vis.length, P.maxD - st.cd[cur]);
       const sug = S.profile.settings.checkoutHint ? suggestion(rem, Math.max(1, left)) : null;
       const capped = st.ss[(cur + 1) % c.players.length] !== st.tg[cur] ? ` · ${t('p.ko.capped', { s: st.ss[(cur + 1) % c.players.length], n: st.tg[cur] })}` : '';
-      return `<div class="p-target ko"><span class="eyebrow">${esc(t('p.ko.check', { n: st.tg[cur] }))} · ${esc(t('p.ko.from', { name: pn(from) }))}${esc(capped)}</span><b class="num rest-n">${rem}</b><small>${esc(t('p.ko.dartsLeft', { n: P.maxD - st.cd[cur] }))}</small></div>${coHtml(sug)}`;
+      return `<div class="p-target ko"><span class="eyebrow">${esc(t('p.ko.check', { n: st.tg[cur] }))} · ${esc(t(isDu(from) ? 'p.ko.from.me' : 'p.ko.from', { name: pn(from) }))}${esc(capped)}</span><b class="num rest-n">${rem}</b><small>${esc(t('p.ko.dartsLeft', { n: P.maxD - st.cd[cur] }))}</small></div>${coHtml(sug)}`;
     }
     case 'droute': {
       const r = PR.droute.route(st, c), ri = (st.rnd - 1) % P.routes.length;

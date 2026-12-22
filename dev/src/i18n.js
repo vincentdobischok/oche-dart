@@ -334,6 +334,7 @@ const I18N = {
     'mp.st.bullShort': 'Ausbullen',
     'mp.st.rnd': 'Anwurf wird ausgelost',
     'mp.st.fixed': '{name} hat den Anwurf',
+    'mp.st.fixed.me': 'Du hast den Anwurf',
     'mp.st.bull': 'Anwurf wird ausgebullt',
     'mp.more': 'Mehr Optionen',
     'mp.starterNow': 'Hat in diesem Leg den Anwurf',
@@ -460,7 +461,7 @@ const I18N = {
     'help.match': 'Match, Anwurf und Ausbullen',
     'help.match.p': 'First to 3 heißt: Wer zuerst 3 Legs gewinnt, gewinnt das Match. Best of 5 ist dasselbe Match anders gezählt.\nDen Anwurf hat im ersten Leg der Spieler 1, der Zufall oder wer beim Ausbullen am nächsten am Bull war. Danach wechselt er jedes Leg.\nProfile spielen mit echter Statistik, Gäste nur für dieses Match. Bots werfen jeden Dart simuliert.',
     'help.ranks': 'Ränge und XP',
-    'help.ranks.p': 'Du sammelst XP mit jedem Dart (1 XP), mit Sternen (20 XP pro neuem Stern), Bossen (50 XP), Match-Siegen (25 XP) und Rekorden (25 XP).\nDie Ränge: Kneipe I–III, Verein I–III, Liga I–III, Profi I–III, Bühne I–III.',
+    'help.ranks.p': 'Du sammelst XP mit jedem Dart (1 XP), mit Sternen (20 XP pro neuem Stern), Bossen (50 XP), Match-Siegen (25 XP) und Rekorden (25 XP).\nDie Ränge: Kneipe I–III, Verein I–III, Liga I–III, Oberliga I–III, Bühne I–III.',
     'plan.eyebrow': 'Heute · {n} Minuten',
     'plan.title': 'Dein Plan für heute',
     'plan.allDone': 'Plan geschafft!',
@@ -1234,6 +1235,8 @@ function t(key, vars) {
   if (vars && typeof vars.n === 'number') { const pk = key + '.' + PLURAL[LANG].select(vars.n); s = L[pk] ?? L[key] ?? D[pk]; }
   s = s ?? L[key] ?? D[key] ?? key;
   if (vars) s = s.replace(/\{(\w+)\}/g, (m, v) => (v in vars ? String(vars[v]) : m));
+  // Weitere Zahlen neben n (z. B. „0/21 · 1 darts“, „1 levels“): Einzahl im Englischen
+  if (vars && LANG === 'en') s = s.replace(/(^|[ (]|<b>)1(<\/b>)? (dart|visit|level|day|mark|point|double|round)s\b/g, (m, a, z, w) => a + '1' + (z || '') + ' ' + w);
   return s;
 }
 const tx = t;   // für Stellen, an denen t eine lokale Variable ist
@@ -1296,6 +1299,12 @@ function locOf(s) {
     p.vars.forEach((x, i) => { const y = m[i + 1]; v[x] = LOC_NAME[p.k] === x ? (p.k === 'st.f.sets' || p.k === 'ko.sum' ? locOf(y) : y.split(' & ').map(locName).join(' & ')) : x === 'n' && /^\d+$/.test(y) ? +y : locNum(y); });
     return t(p.k, v);
   }
+  // Beim Speichern auf 40 Zeichen gekürzt: „… · Treffer übers“, „Niederlage · Name gewin“
+  if (s.length === 40) {
+    const cut = s.slice(s.lastIndexOf(' · ') + 3), skip = I18N.de['ck.skip'];
+    if (s.startsWith('Niederlage · ')) { const nm = s.slice(13).replace(/ (g|ge|gew\S*)?$/, ''); return t(nm.includes(' & ') ? 'pl.loseN' : 'pl.lose', { name: nm }); }
+    if (cut !== skip && skip.startsWith(cut)) return s.split(' · ').slice(0, -1).map(locOf).concat(t('ck.skip')).join(' · ');
+  }
   if (s.includes(' · ')) return s.split(' · ').map(locOf).join(' · ');
   return /^\d+,\d+$/.test(s) ? locNum(s) : s;
 }
@@ -1306,5 +1315,7 @@ function locName(nm) {
   const x = nm.slice(6), y = locOf(x), m = y === x && /^(.+) (\d+)$/.exec(x);
   return 'Bot · ' + (m ? locOf(m[1]) + ' ' + m[2] : y);
 }
+/* Bin ich das ohne eigenen Namen („Du“)? Dann passt „{name} hat …“ nicht */
+const isDu = p => p.k === 'me' && p.nm === STORED_ME;
 /* Anzeigename eines Mitspielers */
 const pn = p => LANG === 'de' || (p.k === 'guest' && p.nm !== 'Spieler') ? p.nm : locName(p.nm);

@@ -958,6 +958,7 @@ button.rest{ min-height:44px; min-width:44px; }   /* kleine Höhen (360×640, 3+
 .pcard .tflash{ font-size:44px; left:auto; right:10px; top:auto; bottom:4px; transform:none; animation-name:tflashC; }
 .pcard .tflash.b, .pcard .tflash.c{ font-size:24px; }
 .pcard.big .tflash{ font-size:56px; top:22px; bottom:auto; }
+.pcard.big .tflash.c{ font-size:44px; }   /* „Finish“ (EN) passt quer in die schmale Karte */
 @media (max-height: 700px){   /* kleine Höhen: Einblendung bleibt im Spielbereich */
   .tflash{ font-size:64px; }
   .tflash.b, .tflash.c{ font-size:44px; }
@@ -1488,6 +1489,7 @@ details.more[open] summary{ margin-bottom:8px; }
 /* Match: Spielerfarben, aktiver Spieler eindeutig, Anwurf sichtbar */
 .pcard[class*=" pc"]{ border-top:4px solid var(--pc); padding-top:5px; }
 .pcard.big[class*=" pc"]{ padding-top:7px; }
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 800px){ .pcard.big .pn em{ display:none; } }   /* kleines Handy quer: Platz für den Namen, der Rahmen zeigt, wer dran ist */
 @media (max-height: 760px){ .pcard[class*=" pc"]{ padding-top:3px; } .pcard.big[class*=" pc"]{ padding-top:5px; } }
 @media (max-height: 660px){ .pcard.big[class*=" pc"]{ padding-top:4px; } }
 .pcard[class*=" pc"].on{ border-color:var(--pc); background:color-mix(in srgb, var(--pc) 14%, var(--surface-1)); box-shadow:0 0 0 2px var(--pc), 0 6px 18px color-mix(in srgb, var(--pc) 28%, transparent); }
@@ -1870,7 +1872,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 <script>
 {
 'use strict';
-const APP_BUILD = '2d50591fc8';
+const APP_BUILD = '75627af774';
 /* ===== Daten: 300 Level (aus levels.json) ===== */
 const LEVELS = [
 {"n":1,"type":"score_total","title":"26 Punkte mit 3 Darts","desc":"Eine Aufnahme (3 Darts) auf die 20: mind. 26 Punkte.","params":{"visits":1,"input":"visit"},"pass":{"metric":"sum","op":">=","stars":[26,39,56]}},
@@ -2602,6 +2604,7 @@ const I18N = {
     'mp.st.bullShort': 'Ausbullen',
     'mp.st.rnd': 'Anwurf wird ausgelost',
     'mp.st.fixed': '{name} hat den Anwurf',
+    'mp.st.fixed.me': 'Du hast den Anwurf',
     'mp.st.bull': 'Anwurf wird ausgebullt',
     'mp.more': 'Mehr Optionen',
     'mp.starterNow': 'Hat in diesem Leg den Anwurf',
@@ -2728,7 +2731,7 @@ const I18N = {
     'help.match': 'Match, Anwurf und Ausbullen',
     'help.match.p': 'First to 3 heißt: Wer zuerst 3 Legs gewinnt, gewinnt das Match. Best of 5 ist dasselbe Match anders gezählt.\nDen Anwurf hat im ersten Leg der Spieler 1, der Zufall oder wer beim Ausbullen am nächsten am Bull war. Danach wechselt er jedes Leg.\nProfile spielen mit echter Statistik, Gäste nur für dieses Match. Bots werfen jeden Dart simuliert.',
     'help.ranks': 'Ränge und XP',
-    'help.ranks.p': 'Du sammelst XP mit jedem Dart (1 XP), mit Sternen (20 XP pro neuem Stern), Bossen (50 XP), Match-Siegen (25 XP) und Rekorden (25 XP).\nDie Ränge: Kneipe I–III, Verein I–III, Liga I–III, Profi I–III, Bühne I–III.',
+    'help.ranks.p': 'Du sammelst XP mit jedem Dart (1 XP), mit Sternen (20 XP pro neuem Stern), Bossen (50 XP), Match-Siegen (25 XP) und Rekorden (25 XP).\nDie Ränge: Kneipe I–III, Verein I–III, Liga I–III, Oberliga I–III, Bühne I–III.',
     'plan.eyebrow': 'Heute · {n} Minuten',
     'plan.title': 'Dein Plan für heute',
     'plan.allDone': 'Plan geschafft!',
@@ -3502,6 +3505,8 @@ function t(key, vars) {
   if (vars && typeof vars.n === 'number') { const pk = key + '.' + PLURAL[LANG].select(vars.n); s = L[pk] ?? L[key] ?? D[pk]; }
   s = s ?? L[key] ?? D[key] ?? key;
   if (vars) s = s.replace(/\{(\w+)\}/g, (m, v) => (v in vars ? String(vars[v]) : m));
+  // Weitere Zahlen neben n (z. B. „0/21 · 1 darts“, „1 levels“): Einzahl im Englischen
+  if (vars && LANG === 'en') s = s.replace(/(^|[ (]|<b>)1(<\/b>)? (dart|visit|level|day|mark|point|double|round)s\b/g, (m, a, z, w) => a + '1' + (z || '') + ' ' + w);
   return s;
 }
 const tx = t;   // für Stellen, an denen t eine lokale Variable ist
@@ -3564,6 +3569,12 @@ function locOf(s) {
     p.vars.forEach((x, i) => { const y = m[i + 1]; v[x] = LOC_NAME[p.k] === x ? (p.k === 'st.f.sets' || p.k === 'ko.sum' ? locOf(y) : y.split(' & ').map(locName).join(' & ')) : x === 'n' && /^\d+$/.test(y) ? +y : locNum(y); });
     return t(p.k, v);
   }
+  // Beim Speichern auf 40 Zeichen gekürzt: „… · Treffer übers“, „Niederlage · Name gewin“
+  if (s.length === 40) {
+    const cut = s.slice(s.lastIndexOf(' · ') + 3), skip = I18N.de['ck.skip'];
+    if (s.startsWith('Niederlage · ')) { const nm = s.slice(13).replace(/ (g|ge|gew\S*)?$/, ''); return t(nm.includes(' & ') ? 'pl.loseN' : 'pl.lose', { name: nm }); }
+    if (cut !== skip && skip.startsWith(cut)) return s.split(' · ').slice(0, -1).map(locOf).concat(t('ck.skip')).join(' · ');
+  }
   if (s.includes(' · ')) return s.split(' · ').map(locOf).join(' · ');
   return /^\d+,\d+$/.test(s) ? locNum(s) : s;
 }
@@ -3574,6 +3585,8 @@ function locName(nm) {
   const x = nm.slice(6), y = locOf(x), m = y === x && /^(.+) (\d+)$/.exec(x);
   return 'Bot · ' + (m ? locOf(m[1]) + ' ' + m[2] : y);
 }
+/* Bin ich das ohne eigenen Namen („Du“)? Dann passt „{name} hat …“ nicht */
+const isDu = p => p.k === 'me' && p.nm === STORED_ME;
 /* Anzeigename eines Mitspielers */
 const pn = p => LANG === 'de' || (p.k === 'guest' && p.nm !== 'Spieler') ? p.nm : locName(p.nm);
 
@@ -4010,7 +4023,7 @@ Object.assign(I18N.en, {
   'coach.right': 'You\'re drifting to the right (1: {a}%, 5: {b}%). Check your stance and whether your elbow goes straight forward.',
   'coach.19': 'You average {n} points more on the 19 than on the 20. Try it in a match.',
   'coach.fav': 'Your best double is {a} ({b}%). Plan your checkouts to finish there. Weakest double: {c} ({d}%) – worth a doubles drill.',
-  'coach.dblweak': 'Your doubles are holding you back more than your scoring (checkout {a}% on a {b} average). Play Bob\'s 27 today instead of scoring.',
+  'coach.dblweak': 'Your doubles are holding you back more than your scoring (checkout {a}%, 3-dart average {b}). Play Bob\'s 27 today instead of scoring.',
   'coach.scweak': 'Your doubles are solid – more scoring is what gets you further now: try the scoring drill on the 20.',
   'coach.f9': 'Strong start (first 9: {a}), then a drop (average {b}). Keep the same routine for every visit in the leg: breathe, same stance.',
   'coach.odd': 'You often leave an odd number. Pick your set-up dart so you\'re left with a good double (e.g. 32, 40, 16).',
@@ -4374,7 +4387,7 @@ Object.assign(I18N.en, {
   'set.caller.na': 'This browser doesn\'t support speech output',
   'set.caller.off': 'Off',
   'set.caller.score': 'Score',
-  'set.caller.rest': 'Score + left',
+  'set.caller.rest': 'Score + remaining',
   'set.callerLang': 'Caller language',
   'set.voice': 'Voice',
   'set.voice.auto': 'Automatic',
@@ -4559,7 +4572,7 @@ Object.assign(I18N.en, {
   'ob.start.rec': 'From level {n}',
   'ob.start.one': 'Level 1',
   'ob.start.test': 'Test',
-  'ob.start.rec.sub': 'Levels before {n} will be skipped. You can go back for the stars any time.',
+  'ob.start.rec.sub': 'Levels 1–{n} will be skipped. You can go back for the stars any time.',
   'ob.start.one.sub': 'You start at level 1 – the first levels go quickly.',
   'ob.start.test.sub': 'Short placement test: 2 legs of 501 + 15 darts at one double. Then you\'ll know where you stand.',
   'ob.start.beg': 'You start at level 1. The first levels are short and explain everything step by step.',
@@ -4647,7 +4660,7 @@ Object.assign(I18N.en, {
   'help.match': 'Match, first throw and bull-off',
   'help.match.p': 'First to 3 means: whoever wins 3 legs first wins the match. Best of 5 is the same match, counted differently.\nIn the first leg, the first throw goes to player 1, is drawn at random or goes to whoever is closest in the bull-off. After that it alternates every leg.\nProfiles play with real stats, guests are just for this match. Bots simulate every single dart.',
   'help.ranks': 'Ranks and XP',
-  'help.ranks.p': 'You collect XP for every dart (1 XP), for stars (20 XP per new star), bosses (50 XP), match wins (25 XP) and records (25 XP).\nThe ranks: Pub I–III, Club I–III, League I–III, Pro I–III, Stage I–III.',
+  'help.ranks.p': 'You collect XP for every dart (1 XP), for stars (20 XP per new star), bosses (50 XP), match wins (25 XP) and records (25 XP).\nThe ranks: Pub I–III, Club I–III, League I–III, County I–III, Stage I–III.',
   'plan.eyebrow': 'Today · {n} minutes',
   'plan.title': 'Your plan for today',
   'plan.allDone': 'Plan complete!',
@@ -4683,7 +4696,7 @@ Object.assign(I18N.en, {
   'fu.worse': 'You got a tip {days} days ago. {what}: {a} → {b}. Stick with it – or practise it specifically.',
   'fu.same': 'You got a tip {days} days ago. {what} hasn\'t changed ({a} → {b}).',
   'fu.26': 'share of 26s',
-  'fu.lo': 'share of stray visits',
+  'fu.lo': 'share of low visits',
   'fu.co': 'checkout %',
   'fu.avg': '3-dart average',
   'fu.f9': 'drop after first 9',
@@ -4756,7 +4769,7 @@ Object.assign(I18N.en, {
   'cl.lo': '{p}% of your visits were below 26 – a calm throwing arm makes the biggest difference here.',
   'cl.up': '{a} average – well above your 30-day average of {b}.',
   'cl.down': 'Your {a} average is below your 30-day average of {b}. It happens – a short scoring drill brings the rhythm back.',
-  'cl.solid': 'Solid round with a {a} average.',
+  'cl.solid': 'Solid round: {a} average.',
   'share.btn': 'Share',
   'share.copy': 'Copy result',
   'share.copied': 'Result copied',
@@ -4948,9 +4961,9 @@ Object.assign(I18N.en, {
   'pr.home': 'Home',
   'pr.note': 'These figures only count for this mode – your X01 3-dart average and doubles percentage stay untouched.',
   'pl.win': 'Win',
-  'pl.lose': 'Loss · {name} wins',
+  'pl.lose': 'Lost · {name} wins',
   'pl.draw': 'Draw',
-  'pl.loseN': 'Loss · {name} win',
+  'pl.loseN': 'Lost · {name} win',
   'pl.ab': 'abandoned',
   'lad.title': 'Bot ladder',
   'lad.intro': 'Six opponents, each a little stronger. Beat them one by one – best of 5 legs of 501 double out each time.',
@@ -5098,6 +5111,9 @@ Object.assign(I18N.en, {
   'cl.bust.other': '{n} busts in this round – finishes under 40 are worth a go in the checkout trainer.',
   'br.hits.one': '{n} hit',
   'br.hits.other': '{n} hits',
+  'p.ko.scoreSub.me': 'Score as many points as you can – you have to counter it',
+  'p.ko.from.me': 'Your score',
+  'mp.st.fixed.me': 'You throw first',
 });
 
 /* =========================================================
@@ -9556,7 +9572,7 @@ function viewMpSetup() {
   const h2h = s.gm && s.gm !== 'x01' ? '' : bot ? botRecordLine() : guestH2HLine();
   const lm = S.profile.lastMatch;
   const reason = n < 2 ? t('mp.need2') : '';
-  const starter = s.startMode === 'bull' ? t('mp.st.bull') : s.startMode === 'fix' ? t('mp.st.fixed', { name: pn(s.players[0]) }) : t('mp.st.rnd');
+  const starter = s.startMode === 'bull' ? t('mp.st.bull') : s.startMode === 'fix' ? t(isDu(s.players[0]) ? 'mp.st.fixed.me' : 'mp.st.fixed', { name: pn(s.players[0]) }) : t('mp.st.rnd');
   return `
   <header class="topbar m-x01">
     <button class="icon-btn" data-act="nav" data-arg="home" aria-label="${t('back')}">${icon('back')}</button>
@@ -10397,7 +10413,10 @@ async function importText(raw) {
   const ok = await ask({ title: t('data.importAsk.title'), text: t('data.importAsk.text'), buttons: [{ label: t('data.importAsk.ok'), value: true, kind: 'primary' }, { label: t('cancel'), value: false, kind: 'ghost' }] });
   if (!ok) return;
   stashBackup();
-  S = migrate(d); compact(); S.resetAt = Date.now(); importOpen = false; commit(); applyTheme(); render();
+  const pre = S;
+  S = migrate(d);
+  if (pre.profile.settings.langTs > S.profile.settings.langTs) keepLang(S, pre);   // zuletzt gewählte Sprache gilt, wie beim Zusammenführen
+  compact(); S.resetAt = Date.now(); importOpen = false; commit(); applyTheme(); render();
   undoToast(t('data.imported'));
 }
 function pickBackupFile() {
@@ -10916,7 +10935,7 @@ function viewWelcome() {
       </div>
       ${OB.lvl ? `<section class="card ob-detail">
         ${rec > 1 ? `<span class="eyebrow">${esc(t('ob.start'))}</span>${obSeg('start', [['rec', t('ob.start.rec', { n: rec })], ['one', t('ob.start.one')], ['test', t('ob.start.test')]])}
-          <p class="faint ob-note">${esc(OB.start === 'rec' ? t('ob.start.rec.sub', { n: rec }) : OB.start === 'test' ? t('ob.start.test.sub') : t('ob.start.one.sub'))}</p>` : `<p class="muted ob-note">${esc(t('ob.start.beg'))}</p>`}
+          <p class="faint ob-note">${esc(OB.start === 'rec' ? t('ob.start.rec.sub', { n: rec - 1 }) : OB.start === 'test' ? t('ob.start.test.sub') : t('ob.start.one.sub'))}</p>` : `<p class="muted ob-note">${esc(t('ob.start.beg'))}</p>`}
         <div class="set-row"><span>${esc(t('ob.bot'))}</span><b>${esc(botPresetName(bot) || '')} · ${avgT(bot)}</b></div>
         <span class="eyebrow" style="margin-top:12px">${esc(t('set.dbl'))}</span>
         ${obSeg('dbl', [['exact', t('set.dbl.exact')], ['co', t('set.dbl.co')], ['off', t('set.dbl.off')]])}
@@ -11592,7 +11611,7 @@ Object.assign(I18N.de, {
   'p.botAim': 'zielt auf {t}', 'p.botReady': 'macht sich bereit …', 'p.turn': 'Jetzt wirft', 'p.last': '{name}: {darts}',
   'p.mpr': 'MPR', 'p.closed': '{n}/7 zu', 'p.lives': '{n} Leben', 'p.lives.one': '1 Leben', 'p.lives.other': '{n} Leben', 'p.killer': 'Killer', 'p.out': 'raus',
   'p.own': 'Deine Zahl', 'p.becomeKiller': 'Triff D{n}, um Killer zu werden', 'p.hunt': 'Triff die Doppel der Gegner',
-  'p.ko.score': 'Scoring-Aufnahme', 'p.ko.scoreSub': 'So viele Punkte wie möglich – damit muss {name} kontern',
+  'p.ko.score': 'Scoring-Aufnahme', 'p.ko.scoreSub': 'So viele Punkte wie möglich – damit muss {name} kontern', 'p.ko.scoreSub.me': 'So viele Punkte wie möglich – damit musst du kontern', 'p.ko.from.me': 'Dein Score',
   'p.ko.check': 'Checke {n}', 'p.ko.from': 'Score von {name}', 'p.ko.dartsLeft': 'noch {n} Darts', 'p.ko.dartsLeft.one': 'noch 1 Dart', 'p.ko.dartsLeft.other': 'noch {n} Darts', 'p.ko.checked': '{n} Darts ✓', 'p.ko.checked.one': '1 Dart ✓', 'p.ko.checked.other': '{n} Darts ✓',
   'p.ko.capped': '{s} gekappt auf {n}', 'p.sum': 'Summe', 'p.dart': 'Dart für Dart',
   'p.sh.hint': 'Single + Double + Triple = Shanghai', 'p.hv.half': 'halbiert', 'p.dbl': 'Doppel', 'p.single': 'Single',
@@ -11896,13 +11915,13 @@ function pPanel(c, st, cur) {
     case 'konter': {
       if (st.ph === 'score') {
         const prev = c.players[(cur - 1 + c.players.length) % c.players.length];
-        return `<div class="p-target ko"><span class="eyebrow">${esc(t('p.ko.score'))}</span><small>${esc(t('p.ko.scoreSub', { name: pn(prev) }))}</small></div>`;
+        return `<div class="p-target ko"><span class="eyebrow">${esc(t('p.ko.score'))}</span><small>${esc(t(isDu(prev) ? 'p.ko.scoreSub.me' : 'p.ko.scoreSub', { name: pn(prev) }))}</small></div>`;
       }
       const from = c.players[(cur + 1) % c.players.length], rem = st.rem[cur];
       const left = Math.min(3 - st.vis.length, P.maxD - st.cd[cur]);
       const sug = S.profile.settings.checkoutHint ? suggestion(rem, Math.max(1, left)) : null;
       const capped = st.ss[(cur + 1) % c.players.length] !== st.tg[cur] ? ` · ${t('p.ko.capped', { s: st.ss[(cur + 1) % c.players.length], n: st.tg[cur] })}` : '';
-      return `<div class="p-target ko"><span class="eyebrow">${esc(t('p.ko.check', { n: st.tg[cur] }))} · ${esc(t('p.ko.from', { name: pn(from) }))}${esc(capped)}</span><b class="num rest-n">${rem}</b><small>${esc(t('p.ko.dartsLeft', { n: P.maxD - st.cd[cur] }))}</small></div>${coHtml(sug)}`;
+      return `<div class="p-target ko"><span class="eyebrow">${esc(t('p.ko.check', { n: st.tg[cur] }))} · ${esc(t(isDu(from) ? 'p.ko.from.me' : 'p.ko.from', { name: pn(from) }))}${esc(capped)}</span><b class="num rest-n">${rem}</b><small>${esc(t('p.ko.dartsLeft', { n: P.maxD - st.cd[cur] }))}</small></div>${coHtml(sug)}`;
     }
     case 'droute': {
       const r = PR.droute.route(st, c), ri = (st.rnd - 1) % P.routes.length;
@@ -12964,8 +12983,8 @@ function parseNumEN(str) {
 }
 /* Englisch → Dart-Tokens ("treble twenty", "double sixteen", "tops", "outer bull", "bullseye", "miss") */
 function parseDartsEN(text) {
-  const w = enWords(enWords(text).join(' ').replace(/\b(outer|single|green|half) (bullseye|bulls eye|bull)\b/g, 'outer').replace(/\b(inner|red|double) (bullseye|bulls eye|bull)\b/g, 'bull')
-    .replace(/\bbulls eye\b/g, 'bull').replace(/\bdouble top\b/g, 'tops').replace(/\bno score\b/g, 'miss').replace(/\btwenty five\b/g, '25'));
+  const w = enWords(enWords(String(text).replace(/[,;]/g, ' and ')).join(' ').replace(/\b(outer|single|green|half) (bullseye|bulls eye|bull)\b/g, 'outer').replace(/\b(inner|red|double) (bullseye|bulls eye|bull)\b/g, 'bull')
+    .replace(/\bbulls eye\b/g, 'bull').replace(/\bdouble top\b/g, 'tops').replace(/\bno score\b/g, 'miss').replace(/\b((?:treble|triple|tripple|trouble) )?twenty five\b/g, (m, tr) => tr ? m : '25'));   // „treble twenty five“ = T20, 5
   const out = [];
   let mult = '';
   for (const x of w) {

@@ -887,6 +887,7 @@ button.rest{ min-height:44px; min-width:44px; }   /* kleine Höhen (360×640, 3+
 .pcard .tflash{ font-size:44px; left:auto; right:10px; top:auto; bottom:4px; transform:none; animation-name:tflashC; }
 .pcard .tflash.b, .pcard .tflash.c{ font-size:24px; }
 .pcard.big .tflash{ font-size:56px; top:22px; bottom:auto; }
+.pcard.big .tflash.c{ font-size:44px; }   /* „Finish“ (EN) passt quer in die schmale Karte */
 @media (max-height: 700px){   /* kleine Höhen: Einblendung bleibt im Spielbereich */
   .tflash{ font-size:64px; }
   .tflash.b, .tflash.c{ font-size:44px; }
@@ -1417,6 +1418,7 @@ details.more[open] summary{ margin-bottom:8px; }
 /* Match: Spielerfarben, aktiver Spieler eindeutig, Anwurf sichtbar */
 .pcard[class*=" pc"]{ border-top:4px solid var(--pc); padding-top:5px; }
 .pcard.big[class*=" pc"]{ padding-top:7px; }
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 800px){ .pcard.big .pn em{ display:none; } }   /* kleines Handy quer: Platz für den Namen, der Rahmen zeigt, wer dran ist */
 @media (max-height: 760px){ .pcard[class*=" pc"]{ padding-top:3px; } .pcard.big[class*=" pc"]{ padding-top:5px; } }
 @media (max-height: 660px){ .pcard.big[class*=" pc"]{ padding-top:4px; } }
 .pcard[class*=" pc"].on{ border-color:var(--pc); background:color-mix(in srgb, var(--pc) 14%, var(--surface-1)); box-shadow:0 0 0 2px var(--pc), 0 6px 18px color-mix(in srgb, var(--pc) 28%, transparent); }

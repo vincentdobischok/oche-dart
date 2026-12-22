@@ -344,7 +344,7 @@ const DEMO = require('../qa/demo');
     await act(p, 'g.mode', 'visit');
     for (const v of [180, 180]) { await digits(p, v); await answerDq(p); }
     await digits(p, 141); await answerDq(p); await wait(p, 1800);
-    await act(p, 'share.go'); await wait(p, 800);
+    await act(p, 'share.go'); await p.waitForFunction(() => window.__shared.length > 0, null, { timeout: 8000 }).catch(() => {});
     const sh = await p.evaluate(() => window.__shared);
     ok('F07 PWA: Teilen als Bild (PNG)', sh.length === 1 && sh[0].files.length === 1 && sh[0].files[0].t === 'image/png' && sh[0].files[0].s > 5000, JSON.stringify(sh));
     // Kalender-Datei (.ics) teilen

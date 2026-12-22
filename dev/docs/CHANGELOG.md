@@ -284,3 +284,17 @@ Geprüft: Update echter Stände (Phase B und Build der Phase D, dort je ein Leve
 **Fix Mikrofon-Taste (PWA):** Meldet der Browser das Ende der Spracherkennung nie, bricht ein Sicherheits-Timeout die Aufnahme ab und gibt die Taste frei (20 s nach dem Start, 3 s nach Ergebnis oder Stopp).
 
 **Tests:** `dev/test/phase_f.js` (Schlüssel und Platzhalter, Quellcode-Suche nach festen Texten über `src_texts.js`, Rundgang `tour.js` durch alle Ansichten auf Englisch, Umschalten im Spiel, Parser-Tabellen, Ansage, Mikrofon). Alle übrigen Suiten laufen fest mit `de-DE`.
+
+## QA Phase F
+
+Geprüft: Bestand aus dem Build vor Phase F → Update: Stand auf DE und EN identisch; Bestand aus Phase B → Update → Spielen auf Englisch mit laufendem Umschalten und Neuladen: Sterne, XP, Rekorde, Verlauf, Statistik und Modus-Filter identisch zu denselben Eingaben auf Deutsch; alle Titelarten; Namen wie „Doppel“, „Bull“, „Einstufung“; Cloud-Merge, Import, Umschalten im Bot-Zug und im Cricket; eigene Tabelle für englische Zahlen und Darts; alle englischen Texte gegengelesen; Englisch in 667×375, 844×390, 768×1024, 1024×768.
+
+**Behoben**
+- Beim Speichern auf 40 Zeichen gekürzte Texte (Around the Clock mit „Treffer überspringen“, „Niederlage · langer Name“) blieben auf Englisch halb deutsch.
+- Import eines Backups stellte eine später gewählte Sprache zurück; jetzt gilt wie beim Cloud-Merge die zuletzt getroffene Wahl.
+- Englische Dart-Eingabe: „treble twenty five“ verlor die T20, „twenty, five, one“ wurde zu 25 und 1.
+- Englisch: „1 darts“/„1 levels“/„1 days“ bei mehreren Zahlen im Text; „a 81.2 average“; „Loss“/„Lost“ und „stray visits“/„low visits“ vereinheitlicht; Konter-Check „You has to counter it“.
+- Deutsch: Onboarding „Level 1 bis 101 werden übersprungen“ bei Start ab 101 (jetzt bis 100); Rang-Hilfe nennt Oberliga statt Profi; „Du hat den Anwurf“, „damit muss Du kontern“.
+- Kleines Handy quer: Name des Werfers war im Match zu zweit bis auf den ersten Buchstaben gekürzt; „Finish“-Einblendung ragte aus der Karte.
+
+**Tests:** `dev/test/qa_phase_f.js`.

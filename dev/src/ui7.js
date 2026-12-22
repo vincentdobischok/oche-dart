@@ -72,7 +72,7 @@ function viewWelcome() {
       </div>
       ${OB.lvl ? `<section class="card ob-detail">
         ${rec > 1 ? `<span class="eyebrow">${esc(t('ob.start'))}</span>${obSeg('start', [['rec', t('ob.start.rec', { n: rec })], ['one', t('ob.start.one')], ['test', t('ob.start.test')]])}
-          <p class="faint ob-note">${esc(OB.start === 'rec' ? t('ob.start.rec.sub', { n: rec }) : OB.start === 'test' ? t('ob.start.test.sub') : t('ob.start.one.sub'))}</p>` : `<p class="muted ob-note">${esc(t('ob.start.beg'))}</p>`}
+          <p class="faint ob-note">${esc(OB.start === 'rec' ? t('ob.start.rec.sub', { n: rec - 1 }) : OB.start === 'test' ? t('ob.start.test.sub') : t('ob.start.one.sub'))}</p>` : `<p class="muted ob-note">${esc(t('ob.start.beg'))}</p>`}
         <div class="set-row"><span>${esc(t('ob.bot'))}</span><b>${esc(botPresetName(bot) || '')} · ${avgT(bot)}</b></div>
         <span class="eyebrow" style="margin-top:12px">${esc(t('set.dbl'))}</span>
         ${obSeg('dbl', [['exact', t('set.dbl.exact')], ['co', t('set.dbl.co')], ['off', t('set.dbl.off')]])}

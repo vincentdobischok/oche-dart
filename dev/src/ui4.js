@@ -123,7 +123,7 @@ function viewMpSetup() {
   const h2h = s.gm && s.gm !== 'x01' ? '' : bot ? botRecordLine() : guestH2HLine();
   const lm = S.profile.lastMatch;
   const reason = n < 2 ? t('mp.need2') : '';
-  const starter = s.startMode === 'bull' ? t('mp.st.bull') : s.startMode === 'fix' ? t('mp.st.fixed', { name: pn(s.players[0]) }) : t('mp.st.rnd');
+  const starter = s.startMode === 'bull' ? t('mp.st.bull') : s.startMode === 'fix' ? t(isDu(s.players[0]) ? 'mp.st.fixed.me' : 'mp.st.fixed', { name: pn(s.players[0]) }) : t('mp.st.rnd');
   return `
   <header class="topbar m-x01">
     <button class="icon-btn" data-act="nav" data-arg="home" aria-label="${t('back')}">${icon('back')}</button>

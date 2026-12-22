@@ -207,7 +207,10 @@ async function importText(raw) {
   const ok = await ask({ title: t('data.importAsk.title'), text: t('data.importAsk.text'), buttons: [{ label: t('data.importAsk.ok'), value: true, kind: 'primary' }, { label: t('cancel'), value: false, kind: 'ghost' }] });
   if (!ok) return;
   stashBackup();
-  S = migrate(d); compact(); S.resetAt = Date.now(); importOpen = false; commit(); applyTheme(); render();
+  const pre = S;
+  S = migrate(d);
+  if (pre.profile.settings.langTs > S.profile.settings.langTs) keepLang(S, pre);   // zuletzt gewählte Sprache gilt, wie beim Zusammenführen
+  compact(); S.resetAt = Date.now(); importOpen = false; commit(); applyTheme(); render();
   undoToast(t('data.imported'));
 }
 function pickBackupFile() {

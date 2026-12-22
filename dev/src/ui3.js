@@ -325,8 +325,8 @@ function parseNumEN(str) {
 }
 /* Englisch → Dart-Tokens ("treble twenty", "double sixteen", "tops", "outer bull", "bullseye", "miss") */
 function parseDartsEN(text) {
-  const w = enWords(enWords(text).join(' ').replace(/\b(outer|single|green|half) (bullseye|bulls eye|bull)\b/g, 'outer').replace(/\b(inner|red|double) (bullseye|bulls eye|bull)\b/g, 'bull')
-    .replace(/\bbulls eye\b/g, 'bull').replace(/\bdouble top\b/g, 'tops').replace(/\bno score\b/g, 'miss').replace(/\btwenty five\b/g, '25'));
+  const w = enWords(enWords(String(text).replace(/[,;]/g, ' and ')).join(' ').replace(/\b(outer|single|green|half) (bullseye|bulls eye|bull)\b/g, 'outer').replace(/\b(inner|red|double) (bullseye|bulls eye|bull)\b/g, 'bull')
+    .replace(/\bbulls eye\b/g, 'bull').replace(/\bdouble top\b/g, 'tops').replace(/\bno score\b/g, 'miss').replace(/\b((?:treble|triple|tripple|trouble) )?twenty five\b/g, (m, tr) => tr ? m : '25'));   // „treble twenty five“ = T20, 5
   const out = [];
   let mult = '';
   for (const x of w) {
