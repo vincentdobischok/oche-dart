@@ -1553,6 +1553,8 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 .rt-own{ font:700 20px var(--f-display); margin:6px 0 8px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .btn.primary.m-party, .btn.primary.m-konter, .btn.primary.m-route, .btn.primary.m-cricket, .btn.primary.m-atc{ }
 /* Bot-Leiter */
+.lad-card .card-h .eyebrow{ display:inline-flex; align-items:center; gap:6px; }
+.lad-card .card-h .eyebrow .icon{ width:16px; height:16px; }
 .lad-intro{ font-size:15px; margin:4px 0 10px; }
 .lad-list{ list-style:none; margin:0 0 8px; padding:0; display:flex; flex-direction:column; gap:6px; }
 .lad-row{ display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:var(--r-md); background:var(--surface-2); min-height:56px; }
@@ -1566,6 +1568,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 .lad-st{ flex:none; width:44px; display:flex; justify-content:center; color:var(--chalk-3); }
 .lad-row.beaten .lad-n{ color:var(--hit); }
 .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+@media (max-width: 440px){ .lad-row.next{ flex-wrap:wrap; } .lad-row.next .btn.small{ flex:1 1 100%; } }   /* Name und Beschreibung brauchen die volle Breite */
 .lad-res{ display:flex; gap:12px; align-items:flex-start; }
 .lad-res > .icon{ color:var(--m-x01); flex:none; margin-top:2px; }
 .lad-res p{ margin:2px 0 4px; font-size:14px; }
@@ -1573,7 +1576,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 .p-strip .pcard{ border-color:color-mix(in srgb, var(--pc) 35%, var(--line)); }
 .p-strip .pcard.on{ border-color:var(--pc); background:color-mix(in srgb, var(--pc) 14%, var(--surface-1)); box-shadow:0 0 0 3px color-mix(in srgb, var(--pc) 22%, transparent); }
 .p-strip .pcard.on .pn{ color:var(--chalk); }
-.p-strip .pcard .pr{ display:flex; align-items:center; min-height:30px; }
+.p-strip .pcard .pr{ display:flex; align-items:center; min-height:28px; margin:0; }   /* hier kein Tipp-Knopf: ohne die −9px-Ränder der X01-Karte */
 .p-strip .pcard .pr .icon{ width:26px; height:26px; color:var(--hit); }
 .p-strip .pcard.out{ opacity:.5; }
 .p-strip .pcard.out .pr{ text-decoration:line-through; }
@@ -1583,7 +1586,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 .pzone .now-throw b{ color:var(--chalk); }
 .p-target{ display:flex; flex-direction:column; align-items:center; gap:2px; text-align:center; max-width:100%; }
 .p-target .eyebrow{ color:var(--mc); }
-.p-target b{ font:800 76px/0.9 var(--f-display); font-variant-numeric:tabular-nums; }
+.p-target b{ font:800 76px/0.9 var(--f-display); text-transform:uppercase; font-variant-numeric:tabular-nums; }
 .p-target small{ font:500 13px var(--f-ui); color:var(--chalk-3); }
 .p-target.ko b{ font-size:72px; }
 .p-target.ko .eyebrow{ white-space:normal; }
@@ -1620,7 +1623,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 .p-row2 .key:disabled{ opacity:.45; }
 .p-deck .big-keys{ margin-bottom:0; }
 .p-deck .big-keys .key{ height:80px; font-size:28px; }
-.cr-keys .key.wide{ grid-column:span 3; font-size:15px; }
+.cr-keys .key.wide{ grid-column:span 2; font-size:15px; }
 .kl-keys .key{ height:60px !important; font-size:24px !important; border:1.5px solid color-mix(in srgb, var(--pc, var(--line)) 60%, transparent); }
 .kl-keys .key small{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-transform:none; letter-spacing:0; }
 .kl-keys .key.out{ opacity:.4; }
@@ -1656,6 +1659,9 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
   .p-row2 .key{ height:44px; }
   .rt-chips span{ font-size:24px; padding:2px 10px; }
   .pzone{ gap:4px; }
+  .pz-konter{ gap:2px; padding-top:4px; padding-bottom:4px; }
+  .pz-konter .p-target.ko b{ font-size:46px; }
+  .pz-konter .last-visit{ display:none; }              /* Platz für Rest, Weg und Darts – Stand steht in den Karten */
   .pzone:not(.bot) .now-throw{ display:none; }          /* aktive Karte ist hervorgehoben */
   .pzone .botzone .mini-board{ width:110px; height:110px; }
 }

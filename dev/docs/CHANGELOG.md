@@ -215,3 +215,17 @@ Alle neuen Modi laufen über einen gemeinsamen Spieltyp `party` (`dev/src/modes.
 - Der Modus im „Spielen“-Screen wird (wie die übrigen Setup-Optionen) nicht über einen Reload gemerkt; „Wie letztes Mal“ bleibt X01-Matches vorbehalten.
 
 **Tests**: neue Suite `dev/test/phase_d.js` (Engine-Regeln aller Modi inkl. Randfällen, Undo/Replay-Treue über Zufallsspiele, strikte Parameter/Validierung, UI-Flows mit Reload/Undo/Korrektur, Bots in allen Modi, Profile genau einmal, X01-Werte unverändert, Hilfe, Bot-Leiter, Fixture Phase B, UX-Matrix 360×640/390×844/768×1024/844×390 × Dark/Light + Farbenblind, Touch ≥ 44 px, kein Überlauf, Kontrast der neuen Farben). Fuzzer `qa/fuzz_engine.js`, `qa/fuzz_ui.js`, `qa/fuzz_reload.js` spielen die neuen Modi mit (inkl. Bots, ungültiger Summen und Reloads). Angepasst, weil die UI bewusst geändert wurde: `qa/ux2.js` (Modus-Chips im „Spielen“-Screen sind auf dem Handy eine horizontal scrollende Leiste wie die bestehenden Modus-Chips; ab 700 px brechen sie um), `test/phase_c.js` (Start-Screen jetzt 10 Kacheln; „Was ist neu“ zeigt für Bestandsnutzer 3 neue + 6 Punkte aus Phase C).
+
+## QA Phase D
+
+**Behoben**
+- **Cricket Cut-Throat:** Hatte jemand alles geschlossen und wurde durch den Wurf eines anderen Spielers zum Führenden, lief das Spiel weiter. Jetzt endet es sofort (Prüfung nach jedem Treffer für alle Spieler, der Werfer zuerst). Der Bot punktet im Cut-Throat bevorzugt auf Zahlen, die ein besser stehender Gegner noch offen hat.
+- **Around the Clock mit „Treffer überspringen“:** Bots ab Ø 55 zielen auf das Triple (3 Felder weiter) statt immer auf die Single.
+- **Spielstand-Karten** aller neuen Modi: Name, Zahl und Unterzeile überlappten sich (geerbte −9-px-Ränder der X01-Karte).
+- **Aktuelles Ziel** in der Zahlenleiste (Around the Clock) und den Ziel-Chips (Halve-It) war ohne Hintergrund und im hellen Design unsichtbar: Die Modusfarbe fehlte in Spielzone und Tastenfeld.
+- **Konter-Check 360×640:** abgeschnittene Zeile unter dem Tastenfeld entfernt; kurze Anzeige „3 Darts ✓“ statt abgeschnittenem Text.
+- **Cricket-Tastatur** eine Zeile kürzer; **Bot-Leiter** auf schmalen Handys mit lesbarem Namen und Text beim nächsten Gegner.
+- Verständlichere Hinweise unter dem Ziel („Jedes Feld der Zahl zählt“, „Ohne Treffer wird halbiert“); kein loser Trennpunkt mehr hinter „Halve-It“.
+- Endstand Doppel-Route zählt auch Darts einer nicht beendeten Aufnahme.
+
+**Tests:** neue Suite `dev/test/qa_phase_d.js` (eigene Regel-Randfälle, Bot-Simulation in allen Modi, Bot-Sieg mit Korrektur und Reload, Abbruch, Verdichtung, Cloud-Merge, X01-Werte unverändert, Karten-Layout). Mit `SHOTS=1` entstehen Screenshots unter `qa/out/qa_d`.

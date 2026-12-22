@@ -27,9 +27,10 @@ Object.assign(I18N.de, {
   'p.mpr': 'MPR', 'p.closed': '{n}/7 zu', 'p.lives': '{n} Leben', 'p.lives.one': '1 Leben', 'p.lives.other': '{n} Leben', 'p.killer': 'Killer', 'p.out': 'raus',
   'p.own': 'Deine Zahl', 'p.becomeKiller': 'Triff D{n}, um Killer zu werden', 'p.hunt': 'Triff die Doppel der Gegner',
   'p.ko.score': 'Scoring-Aufnahme', 'p.ko.scoreSub': 'So viele Punkte wie möglich – damit muss {name} kontern',
-  'p.ko.check': 'Checke {n}', 'p.ko.from': 'Score von {name}', 'p.ko.dartsLeft': 'noch {n} Darts', 'p.ko.checked': 'gecheckt in {n} Darts',
+  'p.ko.check': 'Checke {n}', 'p.ko.from': 'Score von {name}', 'p.ko.dartsLeft': 'noch {n} Darts', 'p.ko.dartsLeft.one': 'noch 1 Dart', 'p.ko.dartsLeft.other': 'noch {n} Darts', 'p.ko.checked': '{n} Darts ✓', 'p.ko.checked.one': '1 Dart ✓', 'p.ko.checked.other': '{n} Darts ✓',
   'p.ko.capped': '{s} gekappt auf {n}', 'p.sum': 'Summe', 'p.dart': 'Dart für Dart',
   'p.sh.hint': 'Single + Double + Triple = Shanghai', 'p.hv.half': 'halbiert', 'p.dbl': 'Doppel', 'p.single': 'Single',
+  'p.ck.any': 'Jedes Feld der Zahl zählt', 'p.ck.single': 'Nur das Single-Feld zählt', 'p.ck.double': 'Nur das Doppel zählt', 'p.ck.triple': 'Nur das Triple zählt',
   'p.route': 'Route {r}', 'p.mark1': '1 Mark', 'p.mark2': '2 Marks', 'p.mark3': 'geschlossen',
   'news.modes': 'Neue Spielmodi', 'news.modes.sub': ' – Cricket, Around the Clock, Halve-It, Shanghai und Killer, mit Gästen, Profilen und Bots.',
   'news.train': 'Konter-Check & Doppel-Route', 'news.train.sub': ' – Checkouts unter Druck und Doppel-Routen; Trainingswerte bleiben getrennt von deiner Match-Statistik.',
@@ -154,7 +155,7 @@ function partyWhy() {
 function partyFoot() {
   const why = partyWhy(), n = MPS.players.length;
   return `<div class="play-foot">
-    <p class="pf-sum">${esc(pmName(MPS.gm))} · ${esc(partyVariant({ mode: MPS.gm, params: partyParams(MPS.gm, poToParams(), Math.max(1, n)) }))}<br><span class="faint">${n === 1 ? esc(t('pm.solo')) : esc(n + ' Spieler')}</span></p>
+    <p class="pf-sum">${esc([pmName(MPS.gm), partyVariant({ mode: MPS.gm, params: partyParams(MPS.gm, poToParams(), Math.max(1, n)) })].filter(Boolean).join(' · '))}<br><span class="faint">${n === 1 ? esc(t('pm.solo')) : esc(n + ' Spieler')}</span></p>
     <button class="btn primary ${pmCls(MPS.gm)}" data-act="mp.start" ${why ? 'disabled aria-describedby="pfWhy"' : ''}>${icon('play')}${esc(n === 1 ? t('pm.solo') : t('pm.start'))}</button>
     ${why ? `<p class="pf-why" id="pfWhy">${esc(why)}</p>` : ''}
   </div>`;
@@ -314,11 +315,11 @@ function pPanel(c, st, cur) {
     case 'clock': {
       const i0 = Math.min(st.prog[cur], P.seq.length - 1), tg = P.seq[i0];
       const track = P.seq.map((x, k) => `<i class="${k < st.prog[cur] ? 'ok' : k === st.prog[cur] ? 'now' : ''}">${x === 25 ? 'B' : x}</i>`).join('');
-      return `<div class="p-target"><span class="eyebrow">${esc(t('p.target'))}</span><b class="num">${esc(ckLabel(P.v, tg))}</b><small>${esc(t('ck.' + P.v))}</small></div><div class="ck-track" aria-hidden="true">${track}</div>`;
+      return `<div class="p-target"><span class="eyebrow">${esc(t('p.target'))}</span><b class="num">${esc(ckLabel(P.v, tg))}</b><small>${esc(t('p.ck.' + P.v))}</small></div><div class="ck-track" aria-hidden="true">${track}</div>`;
     }
     case 'halveit': {
       const tg = PR.halveit.tgt(st, c);
-      return `<div class="p-target"><span class="eyebrow">${esc(t('p.target'))}</span><b class="num">${esc(halveLabel(tg))}</b><small>${esc(t('help.halveit').replace('Regeln ', ''))}</small></div>
+      return `<div class="p-target"><span class="eyebrow">${esc(t('p.target'))}</span><b class="num">${esc(halveLabel(tg))}</b><small>${esc(t('pm.halveit.sub'))}</small></div>
         <div class="tg-chips">${HALVE_T.map((x, k) => `<span class="${k + 1 < st.rnd ? 'done' : k + 1 === st.rnd ? 'now' : ''}">${esc(halveLabel(x))}</span>`).join('')}</div>`;
     }
     case 'shanghai': return `<div class="p-target"><span class="eyebrow">${esc(t('p.target'))}</span><b class="num">${Math.min(st.rnd, P.rounds)}</b><small>${esc(t('p.sh.hint'))}</small></div>`;
@@ -372,7 +373,7 @@ function pDeck(c, st, cur) {
   const undo = `<button class="key ghost" data-act="g.undo" aria-label="Rückgängig" aria-keyshortcuts="Backspace">${icon('undo')} Undo</button>`;
   const restMiss = `<button class="key ghost" data-act="p.miss" aria-label="${esc(t('p.restMiss.aria'))}" ${left > 0 && left < dpv ? '' : 'disabled'}>${esc(t('p.restMiss'))}</button>`;
   const row2 = `<div class="p-row2">${undo}${restMiss}</div>`;
-  const big = (cols, btns) => `<div class="deck p-deck"><div class="big-keys" style="--cols:${cols}">${btns}</div>${row2}</div>`;
+  const big = (cols, btns) => `<div class="deck p-deck ${pmCls(c.mode)}"><div class="big-keys" style="--cols:${cols}">${btns}</div>${row2}</div>`;
   const sk = (tok, cls, main, sub) => `<button class="key ${cls}" data-act="p.seg" data-arg="${tok}">${main}<small>${esc(sub)}</small></button>`;
   const inpSeg = c.mode === 'konter' && st.ph === 'score' && st.vis.length === 0
     ? `<div class="seg" role="group" aria-label="Eingabemodus"><button aria-pressed="${G.ui.pv === 'visit'}" data-act="p.inp" data-arg="visit">${esc(t('p.sum'))}</button><button aria-pressed="${G.ui.pv !== 'visit'}" data-act="p.inp" data-arg="dart">${esc(t('p.dart'))}</button></div>` : '';
@@ -385,12 +386,12 @@ function pDeck(c, st, cur) {
   if (kind === 'killer') {
     const P = c.params, pcs = playerColors(c.players);
     const keys = c.players.map((p, i) => `<button class="key kl-key pc${pcs[i]} ${st.out[i] ? 'out' : ''}" data-act="p.seg" data-arg="D${P.nums[i]}" ${st.out[i] ? 'disabled' : ''} aria-label="D${P.nums[i]} – ${esc(p.nm)}">D${P.nums[i]}<small>${esc(p.nm)}</small></button>`).join('');
-    return `<div class="deck p-deck"><div class="big-keys kl-keys" style="--cols:${c.players.length > 4 ? 3 : 2}">${keys}<button class="key k-miss" data-act="p.seg" data-arg="MISS">0<small>${esc(t('p.other'))}</small></button></div>${row2}</div>`;
+    return `<div class="deck p-deck ${pmCls(c.mode)}"><div class="big-keys kl-keys" style="--cols:${c.players.length > 4 ? 3 : 2}">${keys}<button class="key k-miss" data-act="p.seg" data-arg="MISS">0<small>${esc(t('p.other'))}</small></button></div>${row2}</div>`;
   }
   if (kind === 'cricket') {
     const m = G.ui.mult, lt = G.ui.lpT && G.ui.lpT.until > performance.now() ? G.ui.lpT.n : 0;
     const nums = [20, 19, 18, 17, 16, 15].map(n => `<button class="key n${n === lt ? ' lp-t" data-lp="T' + n : ''}" data-act="g.num" data-arg="${n}">${n}</button>`).join('');
-    return `<div class="deck p-deck"><div class="mult-row" role="group" aria-label="Multiplikator">
+    return `<div class="deck p-deck ${pmCls(c.mode)}"><div class="mult-row" role="group" aria-label="Multiplikator">
         <button class="s" aria-pressed="${m === 'S'}" data-act="g.mult" data-arg="S" aria-keyshortcuts="S">Single</button>
         <button class="d" aria-pressed="${m === 'D'}" data-act="g.mult" data-arg="D" aria-keyshortcuts="D">Double</button>
         <button class="t" aria-pressed="${m === 'T'}" data-act="g.mult" data-arg="T" aria-keyshortcuts="T">Triple</button></div>
@@ -399,7 +400,7 @@ function pDeck(c, st, cur) {
   if (kind === 'visit') {
     const e = G.ui.entry;
     const del = e ? `<button class="key ghost del" data-act="g.del" aria-label="Ziffer löschen" aria-keyshortcuts="Backspace">${icon('backspace')}</button>` : `<button class="key ghost del" data-act="g.undo" aria-label="Rückgängig" aria-keyshortcuts="Backspace">${icon('undo')}</button>`;
-    return `<div class="deck p-deck">${inpSeg}<div class="p-entry ${G.ui.err ? 'shake' : ''}" aria-live="polite"><span class="eyebrow">${esc(t('p.ko.score'))}</span><span class="num ${e ? '' : 'ph'}">${e || '0'}</span>${G.ui.err ? `<span class="hint bad">${esc(G.ui.err)}</span>` : ''}</div>
+    return `<div class="deck p-deck ${pmCls(c.mode)}">${inpSeg}<div class="p-entry ${G.ui.err ? 'shake' : ''}" aria-live="polite"><span class="eyebrow">${esc(t('p.ko.score'))}</span><span class="num ${e ? '' : 'ph'}">${e || '0'}</span>${G.ui.err ? `<span class="hint bad">${esc(G.ui.err)}</span>` : ''}</div>
       <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button class="key n" data-act="g.digit" data-arg="${d}" aria-keyshortcuts="${d}">${d}</button>`).join('')}${del}
       <button class="key n" data-act="g.digit" data-arg="0" aria-keyshortcuts="0">0</button><button class="key ok" data-act="g.ok" aria-label="Aufnahme bestätigen" aria-keyshortcuts="Enter">${icon('check')}</button></div></div>`;
   }
@@ -407,7 +408,7 @@ function pDeck(c, st, cur) {
   const m = G.ui.mult, lt = G.ui.lpT && G.ui.lpT.until > performance.now() ? G.ui.lpT.n : 0;
   const fav = c.mode === 'konter' && st.ph === 'check' ? (() => { const s = suggestion(st.rem[cur], Math.max(1, Math.min(3 - st.vis.length, c.params.maxD - st.cd[cur]))); return s.route ? s.route.slice(0, s.now).map(segNum).filter(Boolean) : []; })() : [];
   const keys = Array.from({ length: 20 }, (_, i) => i + 1).map(n => `<button class="key n ${fav.includes(n) ? 'fav' : ''}${n === lt ? ' lp-t" data-lp="T' + n : ''}" data-act="g.num" data-arg="${n}">${n}</button>`).join('');
-  return `<div class="deck p-deck">${inpSeg}<div class="mult-row" role="group" aria-label="Multiplikator">
+  return `<div class="deck p-deck ${pmCls(c.mode)}">${inpSeg}<div class="mult-row" role="group" aria-label="Multiplikator">
       <button class="s" aria-pressed="${m === 'S'}" data-act="g.mult" data-arg="S" aria-keyshortcuts="S">Single</button>
       <button class="d" aria-pressed="${m === 'D'}" data-act="g.mult" data-arg="D" aria-keyshortcuts="D">Double</button>
       <button class="t" aria-pressed="${m === 'T'}" data-act="g.mult" data-arg="T" aria-keyshortcuts="T">Triple</button></div>
@@ -451,7 +452,7 @@ function viewParty() {
         <div class="bz-info">${pSlots(Math.max(dpv, g.length), g)}<span class="hint" aria-live="polite">${esc(status)}</span></div></div>
       ${pLastLine(c, st)}</div>`;
   } else {
-    zone = `<div class="pzone ${turnIn ? 'turn-in' : ''} pz-${c.mode}">
+    zone = `<div class="pzone ${turnIn ? 'turn-in' : ''} ${pmCls(c.mode)} pz-${c.mode}">
       ${n > 1 ? `<div class="now-throw pc${pcs[cur]}"><span class="eyebrow">${esc(t('p.turn'))}</span><b>${esc(pl.nm)}</b></div>` : ''}
       ${pPanel(c, st, cur)}
       ${pDeckKind(c, st, cur) === 'visit' ? '' : pSlots(dpv, st.vis)}
@@ -611,7 +612,7 @@ function pMainLabel(c, st, i) {
     case 'clock': return v != null ? `${v} Darts` : `${st.prog[i]}/${c.params.seq.length}`;
     case 'killer': return st.out[i] ? t('p.out') : t('p.lives', { n: st.lv[i] });
     case 'konter': return `${st.pts[i]} Pkt`;
-    case 'droute': return `${st.sc[i]}/${st.hist.filter(h => h.pi === i).reduce((a, h) => a + h.g.length, 0)}`;
+    case 'droute': return `${st.sc[i]}/${st.pd[i]}`;
   }
   return `${fmtI(v || 0)} Pkt`;
 }
@@ -692,7 +693,7 @@ function viewPartyResult() {
   return `<div class="result ${pmCls(c.mode)}">
     <div class="res-head">
       <div class="res-icon ${cls}">${icon(ic)}</div>
-      <h1>${esc(h)}</h1><p>${esc(pmName(c.mode))} · ${esc(partyVariant(c))}</p>
+      <h1>${esc(h)}</h1><p>${esc([pmName(c.mode), partyVariant(c)].filter(Boolean).join(' · '))}</p>
       <button class="pill brass" data-act="info" data-arg="xp">+${fmtI(R.xp)} XP · ${esc(rankInfo(S.profile.xp).name)}</button>
     </div>
     <div class="tiles">${pResTiles(R)}</div>

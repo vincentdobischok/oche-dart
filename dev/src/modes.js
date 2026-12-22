@@ -130,11 +130,15 @@ PR.cricket = {
     }
     return PR.cricket.check(st, c, pi);
   },
+  // Zuerst der Werfer, dann die anderen: Beim Cut-Throat kann ein Wurf auch einen Gegner zum Sieger machen,
+  // der schon alles geschlossen hat (weil jemand anders Punkte bekommt)
   check(st, c, pi) {
-    if (!CR_T.every(t => st.mk[pi][t] >= 3)) return false;
-    const others = st.pts.filter((v, j) => j !== pi);
-    const ok = c.params.v === 'ct' ? others.every(v => st.pts[pi] <= v) : others.every(v => st.pts[pi] >= v);
-    if (ok) { finishWith(st, [pi]); return true; }
+    const ct = c.params.v === 'ct';
+    for (let k = 0; k < st.n; k++) {
+      const i = (pi + k) % st.n;
+      if (!CR_T.every(t => st.mk[i][t] >= 3)) continue;
+      if (st.pts.every((v, j) => j === i || (ct ? st.pts[i] <= v : st.pts[i] >= v))) { finishWith(st, [i]); return true; }
+    }
     return false;
   },
   endRound(st, c) {
@@ -153,7 +157,8 @@ PR.cricket = {
     const tok = t => t === 25 ? 'BULL' : 'T' + t;
     const others = opp.map(j => st.pts[j]);
     const leading = ct ? others.every(v => st.pts[pi] <= v) : others.every(v => st.pts[pi] >= v);
-    const scoreT = CR_T.find(t => me[t] >= 3 && openFor(t));
+    // Cut-Throat: lieber auf Zahlen punkten, die ein Gegner mit weniger Punkten noch offen hat
+    const scoreT = (ct && CR_T.find(t => me[t] >= 3 && opp.some(j => st.mk[j][t] < 3 && st.pts[j] < st.pts[pi]))) || CR_T.find(t => me[t] >= 3 && openFor(t));
     if (!leading && scoreT) return tok(scoreT);
     const close = CR_T.find(t => me[t] < 3 && openFor(t)) || CR_T.find(t => me[t] < 3);
     if (close) return tok(close);
@@ -199,9 +204,10 @@ PR.clock = {
     for (const t in st.ta[i]) { o[`x_${v}_${t}_a`] = st.ta[i][t][0]; o[`x_${v}_${t}_h`] = st.ta[i][t][1]; }
     return o;
   },
-  aim(st, c, pi) {
+  aim(st, c, pi, bot) {
     const v = c.params.v, t = c.params.seq[st.prog[pi]];
     if (t === 25) return 'BULL';
+    if (c.params.skip && v === 'any' && bot && bot.avg >= 55) return 'T' + t;   // Überspringen: Triple bringt 3 Felder, die Single daneben zählt trotzdem
     return (v === 'double' ? 'D' : v === 'triple' ? 'T' : 'S') + t;
   }
 };
