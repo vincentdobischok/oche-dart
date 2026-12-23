@@ -394,3 +394,14 @@ Nur in der PWA und erst sichtbar, wenn `dev/src/config.json` ausgefüllt ist. Bi
 - 320 px: „Anderes Spiel“ ist dort nur ein Symbol, damit mehr vom Setup zu sehen ist. Große Schrift: „Einstufungstest“ ragt nicht mehr aus der Kachel.
 
 **Tests:** `dev/test/qa_phase_i.js`; `dev/test/fixtures/phase_i_cfgs.json` hält die Spiel-Konfigurationen von vor Phase I fest.
+
+## Phase H3 – Matches mit Freunden (nur PWA)
+- **„Freund mit Konto“** im Setup: QR-Bild und 8 Ziffern. Der Freund bestätigt in der eigenen App und steht dann als Mitspieler in der Liste, 12 Stunden lang auch für weitere Matches.
+- **„Bei einem Freund mitspielen“** ganz unten auf „Spielen“ und im Konto. Links aus dem QR-Bild öffnen die Bestätigung direkt.
+- Nach dem Match wartet beim Freund ein **offenes Match** mit Gegner, Ergebnis und Average: übernehmen oder ablehnen. Erst beim Übernehmen zählt es, genau einmal, ohne XP. Offline wird es später nachgeschickt, Korrekturen ersetzen das alte Ergebnis.
+- Neues SQL: `dev/supabase/konten_h3.sql`, Schritt 1b in `konten-setup.md`. Ohne das SQL läuft alles andere normal.
+
+**Behoben**
+- 320 px mit großer Schrift: Die vier Vorlagen der Doppel-Route stehen zwei mal zwei statt zu breit in einer Reihe.
+
+**Tests:** `dev/test/phase_h3.js`, `dev/test/sql_konten_h3.sh` (echtes PostgreSQL). Vorlagen für die QR-Bilder stammen aus einer unabhängigen Bibliothek (`fixtures/h3_qr.json`).

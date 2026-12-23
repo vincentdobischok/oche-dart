@@ -174,7 +174,18 @@ Quellen: docs/review/ux.md (UX-xx), features.md (Fxx), tech.md (Txx). Der Nutzer
   - Bekommt der Spielstand später neue Felder oder Bedeutungen, die ältere App-Versionen beim Hochladen verlieren würden: `v` im Konto-Dokument erhöhen (`acPayload`/`acApply`), dann warten ältere Versionen mit „Bitte aktualisieren“.
   - Rechte: RLS an allen Tabellen, nur Lesen des Eigenen, Schreiben nur über Funktionen, ohne Anmeldung nichts.
   - Abmelden (Daten behalten oder vom Gerät löschen), Konto löschen in der App.
-- **H3 (später):** Freund per QR- oder Zahlencode auf einem fremden Gerät ins Spiel holen; die Partie landet in seinem Konto.
+- **H3 Matches mit Freunden:** Ein Freund mit eigenem Konto spielt auf dem Handy des Gastgebers mit; das Match zählt danach auch in der Statistik des Freundes. Server: `dev/supabase/konten_h3.sql` (nach `konten.sql`). App: `friend.js`, `qr.js`.
+  - **Verbinden:** Der Gastgeber zeigt QR-Bild und 8 Ziffern (10 min, einmal verwendbar). Der Freund tippt den Code ein oder scannt, sieht den Benutzernamen des Gastgebers und bestätigt. Der Zifferncode steht zuerst, weil ein QR-Link auf iOS den Browser statt der installierten App öffnet. Der Code steht im Link nur hinter `#` und wird sofort aus der Adresse entfernt.
+  - **Freigabe:** 12 Stunden, vom Freund jederzeit beendbar. Der Gastgeber bekommt nur den Benutzernamen, nie Zugriff auf Spielstand oder Konto des Freundes. Im Match ist der Freund ein Gast mit `fr` (Freigabe) und `fo` (Angebot); beides steht nie im Spielstand.
+  - **Angebot:** Nach dem Match gehen nur die Würfe des Freundes und das Ergebnis auf den Server (von anderen Name, Art, Legs). Offline wartet es auf dem Gerät. Kennung und Fassung machen doppeltes Senden folgenlos. „Letzte Eingabe korrigieren“ nimmt das Angebot zurück, das neue Ergebnis ersetzt es. Hat der Freund schon übernommen, bleibt seine Fassung; der Gastgeber sieht das. Abgebrochene Matches werden nicht verschickt.
+  - **Übernehmen:** Die App des Freundes rechnet Average, Doppelquote, Finishes und Rekorde selbst aus den Würfen und verwirft Unmögliches. Übernommen wird nur die Fassung, die der Freund gesehen hat. Die Partie hat die feste Kennung `h3-<Angebot>`, deshalb zählt sie auch auf mehreren Geräten genau einmal.
+  - **Was zählt:** Average, Doppelquote, Verlauf, Rekorde, Darts und Tagesziel wie bei einem mitspielenden Profil. Nur X01 zählt in Average und Doppelquote des X01. Keine Level, keine Sterne, keine Siegerbilanz gegen Gäste oder Bots.
+  - **0 XP, bewusst:** Die Zahlen gibt jemand anders ein, zwei Freunde könnten sich also beliebig viele XP zuschieben. Außerdem werden XP beim Abgleich addiert: Nehmen zwei Geräte gleichzeitig an, kämen sie doppelt an.
+  - **Spiele:** alle mit mehreren Spielern (X01 und 13 weitere). Die Bot-Leiter nicht: Dort spielt der Gastgeber allein gegen Bots.
+  - **Grenzen:** 30 Codes pro Stunde, 10 falsche Versuche in 15 min, 60 Angebote je Freigabe, 100 offene je Freund, offene Angebote 30 Tage, 128 KB je Angebot. Aufgeräumt wird nebenbei, ohne Cron.
+  - **Abfragen:** nur bei offenem Code-Dialog im kurzen Takt, sonst beim Öffnen und beim Zurückkehren in die App. Fehlt das SQL, fragt die App 12 Stunden lang nicht von selbst nach.
+  - **Daten:** keine neuen Felder im Spielstand, `v` bleibt 1. Ältere Versionen zeigen übernommene Partien wie jede andere.
+  - **Restrisiko:** Ein Gastgeber kann falsche, aber mögliche Würfe eintragen. Schutz: Der Freund sieht Ergebnis und Average und kann ablehnen.
 - **H4 (später):** Datenschutzerklärung, Impressum, Freigabe für alle.
 
 ## Phase I – Navigation und Übersicht

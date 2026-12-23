@@ -10,6 +10,14 @@ Die Namen im Supabase-Dashboard können sich leicht ändern; gemeint ist immer d
 4. Supabase warnt vielleicht vor „destructive operations“. Das kommt von den Zeilen mit `drop policy`/`drop constraint`; sie ersetzen nur Regeln, keine Daten. Bestätigen.
 5. Am Ende steht „Success“. Das Skript darf jederzeit noch einmal laufen.
 
+### 1b. Matches mit Freunden (Phase H3)
+Damit ein Freund mit eigenem Konto auf deinem Handy mitspielen kann:
+1. **SQL Editor** → **New query**, den ganzen Inhalt von `dev/supabase/konten_h3.sql` einfügen → **Run**. Am Ende steht „Success“.
+2. Das Skript ändert keine vorhandenen Daten und darf jederzeit noch einmal laufen.
+3. **Reihenfolge merken:** Führst du `konten.sql` später noch einmal aus, danach auch `konten_h3.sql` noch einmal. `konten.sql` nimmt allen Funktionen die Rechte weg und gibt sie nur den eigenen zurück.
+
+Ohne diesen Schritt läuft alles andere normal. „Freund mit Konto“ meldet dann nur, dass es noch nicht eingerichtet ist.
+
 ## 2. Anmeldung einstellen
 1. **Authentication → URL Configuration**: Site URL = `https://vincentdobischok.github.io/oche-dart/`
 2. **Authentication → Sign In / Providers → Email**: eingeschaltet lassen, „Confirm email“ an. Neue Anmeldungen („Allow new users to sign up“) müssen erlaubt sein. Code-Länge: 6 Ziffern.
@@ -69,6 +77,8 @@ Im Dashboard unter **Project Settings → API Keys** den **Publishable Key** kop
 1. Anmelden mit einer Adresse, die nicht zum Supabase-Team gehört. Kommt ein Code (kein Link)?
 2. Benutzername setzen, ein Spiel machen, auf einem zweiten Gerät anmelden: gleicher Stand?
 3. Mit einem Testkonto „Konto löschen“ ausprobieren. Im Dashboard unter **Authentication → Users** muss der Nutzer weg sein.
+
+4. Zwei Konten auf zwei Handys: **Spielen → X01 → Freund mit Konto**, auf dem anderen Handy **Spielen → Bei einem Freund mitspielen** (ganz unten) und den Code eingeben. Nach dem Match muss es dort auf „Start“ als offenes Match stehen.
 
 **Meldet die App „Die E-Mail konnte nicht verschickt werden“?** Dann stimmt fast immer etwas an den SMTP-Daten nicht. Der genaue Grund steht im Dashboard unter **Logs → Auth**.
 
