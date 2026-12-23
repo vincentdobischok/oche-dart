@@ -66,7 +66,7 @@ const AUTOPLAY = async () => {
   await Promise.all([0, 1, 2, 3].map(async w => {
     for (const m of GAMES.filter((_, i) => i % 4 === w)) for (const line of m === 'botlad' ? ['x'] : ['solo', 'gast', 'bot', 'gast+bot']) {
       const p = await open(), id = `${m}/${line}`;
-      await tab(p, 'play'); await cl(p, 'mp.gm', m);
+      await tab(p, 'play'); await cl(p, 'mp.gm', m); await wait(p, 320);   // außerhalb des Doppel-Tipp-Schutzes (300 ms): bei „100 Darts“ liegt „Start“ direkt unter der Karte
       if (line === 'bot') await cl(p, 'mp.vs', 'bot');
       if (line.startsWith('gast')) { await guest(p, 'Robin'); if (line === 'gast+bot') { await cl(p, 'mp.botSheet', '-1'); await cl(p, 'mp.botOk'); } }
       if (m === 'x01') await cl(p, 'mp.opt', 'legs=2');

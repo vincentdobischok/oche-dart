@@ -58,6 +58,7 @@ const DRIVE = async ([part, sw]) => {
         if (i < 2) await p.evaluate(TOUR, { parts: [part], seed: 11 + i }); else await p.evaluate(DRIVE, [part, sw]);
         await p.reload(); await wait(p, 300);
       }
+      if (sw) await p.evaluate(() => T.ACT['set.lang']('en'));   // DRIVE schaltet bis zum Ergebnis um: Welche Sprache zuletzt galt, hing sonst vom Takt ab
       const r = await p.evaluate(() => {
         const S = JSON.parse(JSON.stringify(T.getS())), set = S.profile.settings;
         delete S.updatedAt; delete set.lang; delete set.langTs;
