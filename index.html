@@ -2033,7 +2033,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 <script>
 {
 'use strict';
-const APP_BUILD = 'e51a6a8dd6';
+const APP_BUILD = '57f5506803';
 const ACCT_CFG = {"url": "https://xonzuiaqfwdfbkljsale.supabase.co", "key": "sb_publishable_GG_J5BMRRrcMqiq3INbQmQ_xP5ZWd1t"}, ACCT_ON = !!(ACCT_CFG.url && ACCT_CFG.key);
 /* ===== Daten: 300 Level (aus levels.json) ===== */
 const LEVELS = [
@@ -5371,7 +5371,7 @@ Object.assign(I18N.de, {
   'sch.g1': 'Grundlagen', 'sch.g2': 'Sicher werden', 'sch.g3': 'Fortgeschritten', 'sch.stage': 'Stufe {n}',
   'sch.next': 'Als Nächstes', 'sch.done': 'Erledigt', 'sch.mark': 'Als erledigt markieren', 'sch.all': 'Alle Lektionen', 'sch.nextL': 'Weiter: {name}',
   'sch.allDone': 'Alle Lektionen erledigt. Du kannst jede jederzeit wiederholen.',
-  'sch.hand': 'Ich werfe mit', 'sch.hand.r': 'rechts', 'sch.hand.l': 'links', 'sch.fig.r': 'Für Rechtshänder gezeichnet', 'sch.fig.l': 'Für Linkshänder gezeichnet', 'sch.fig.sw': 'Umschalten',
+  'sch.hand': 'Ich werfe mit', 'sch.hand.r': 'rechts', 'sch.hand.l': 'links', 'sch.hand.ra': 'rechte', 'sch.hand.la': 'linke', 'sch.fig.r': 'Für Rechtshänder gezeichnet', 'sch.fig.l': 'Für Linkshänder gezeichnet', 'sch.fig.sw': 'Umschalten',
   'sch.steps': 'So geht’s', 'sch.watch': 'Darauf achten', 'sch.err': 'Häufiger Fehler', 'sch.ex': 'Übung', 'sch.ex.go': 'Übung starten',
   'sch.ex.note': 'Zählt für Tagesziel und XP, nicht für Average, Doppelquote und Rekorde.', 'sch.src': 'Woher wir das wissen',
   'sch.exT': 'Technik: {name}', 'sch.tgt': 'Ziel {d}', 'sch.res.back': 'Zur Lektion', 'sch.res.fault': 'Zur Fehlerhilfe', 'sch.res.cue': 'Worum es ging',
@@ -5570,7 +5570,7 @@ Object.assign(I18N.en, {
   'sch.g1': 'Basics', 'sch.g2': 'Getting consistent', 'sch.g3': 'Advanced', 'sch.stage': 'Stage {n}',
   'sch.next': 'Up next', 'sch.done': 'Done', 'sch.mark': 'Mark as done', 'sch.all': 'All lessons', 'sch.nextL': 'Next: {name}',
   'sch.allDone': 'All lessons done. You can go back to any of them at any time.',
-  'sch.hand': 'I throw with my', 'sch.hand.r': 'right', 'sch.hand.l': 'left', 'sch.fig.r': 'Drawn for right-handers', 'sch.fig.l': 'Drawn for left-handers', 'sch.fig.sw': 'Switch',
+  'sch.hand': 'I throw with my', 'sch.hand.r': 'right', 'sch.hand.l': 'left', 'sch.hand.ra': 'right', 'sch.hand.la': 'left', 'sch.fig.r': 'Drawn for right-handers', 'sch.fig.l': 'Drawn for left-handers', 'sch.fig.sw': 'Switch',
   'sch.steps': 'How to do it', 'sch.watch': 'Look out for', 'sch.err': 'Common mistake', 'sch.ex': 'Drill', 'sch.ex.go': 'Start drill',
   'sch.ex.note': 'Counts towards your daily goal and XP, not your average, double rate or records.', 'sch.src': 'How we know this',
   'sch.exT': 'Technique: {name}', 'sch.tgt': 'Target {d}', 'sch.res.back': 'To the lesson', 'sch.res.fault': 'To fault finder', 'sch.res.cue': 'What this was about',
@@ -5586,7 +5586,7 @@ Object.assign(I18N.en, {
   'sch.setup.p4': 'Soft-tip|On machines with plastic tips, 1.72 or 1.73 m is the usual height. For the distance you will find both 2.37 m and 2.44 m (8 ft). Use the one your league or machine asks for.',
   'sch.setup.w1': 'The 20 is at the top and sits straight.', 'sch.setup.w2': 'The throw line is clearly marked, with tape for example.', 'sch.setup.w3': 'The light does not cast distracting shadows on the board.',
   'sch.setup.e': 'Measuring from the wall. That puts you too close, because the board sticks out a few centimetres.',
-  'sch.setup.x': '9 darts at the 20. After every visit (three darts), check that you are still right behind the line.', 'sch.setup.c': 'Stand right behind the line.',
+  'sch.setup.x': '9 darts at the 20. After every visit (three darts), check that you are still right behind the line.', 'sch.setup.c': 'Stay right behind the line.',
   'sch.setup.q': 'Fixed rule: 1.73 m and 2.37 m are the usual federation measurements for steel-tip. The 2.93 m follows from them. Sources disagree on soft-tip, which is why we show both.',
   'sch.setup.a': 'Side view: a person at the throw line in front of the board. Bull 1.73 m high, 2.37 m along the floor, 2.93 m diagonally.',
 
@@ -15701,15 +15701,15 @@ function schToggle(id) {
 }
 /* Platzhalter für Seitenangaben */
 function schVars(x) {
-  const l = schHand() === 'l', de = LANG === 'de', side = left => t('sch.hand.' + (left ? 'l' : 'r')), adj = left => side(left) + (de ? (left ? 'e' : 'e') : '');
-  const o = { w: side(l), g: side(!l), wa: de ? adj(l).replace('rechtse', 'rechte').replace('linkse', 'linke') : side(l), ga: de ? adj(!l).replace('rechtse', 'rechte').replace('linkse', 'linke') : side(!l) };
+  const l = schHand() === 'l', side = left => t('sch.hand.' + (left ? 'l' : 'r')), adj = left => t('sch.hand.' + (left ? 'la' : 'ra'));
+  const o = { w: side(l), g: side(!l), wa: adj(l), ga: adj(!l) };
   return x === 'left' || x === 'right' ? { ...o, d: side(x === 'left'), o: side(x !== 'left') } : o;
 }
 
 /* ---------- Seiten ---------- */
 let SCH = [], schFrom = 'train';
 const schTop = () => SCH[SCH.length - 1] || null;
-const schDepth = () => (schFrom === 'home' ? 0 : 1) + (SCH.length || 1);   // für die Zurück-Taste (back.js)
+const schDepth = () => (schFrom === 'home' ? 0 : 1) + (SCH.length || 1);   // Tiefe für back.js
 function schShow(y = 0) {
   go('school'); $('#view').scrollTop = y;
   const h = $('#view h1'); if (h) h.focus({ preventScroll: true });   // Vorlesen beginnt auf der neuen Seite

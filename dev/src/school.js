@@ -41,15 +41,15 @@ function schToggle(id) {
 }
 /* Platzhalter für Seitenangaben */
 function schVars(x) {
-  const l = schHand() === 'l', de = LANG === 'de', side = left => t('sch.hand.' + (left ? 'l' : 'r')), adj = left => side(left) + (de ? (left ? 'e' : 'e') : '');
-  const o = { w: side(l), g: side(!l), wa: de ? adj(l).replace('rechtse', 'rechte').replace('linkse', 'linke') : side(l), ga: de ? adj(!l).replace('rechtse', 'rechte').replace('linkse', 'linke') : side(!l) };
+  const l = schHand() === 'l', side = left => t('sch.hand.' + (left ? 'l' : 'r')), adj = left => t('sch.hand.' + (left ? 'la' : 'ra'));
+  const o = { w: side(l), g: side(!l), wa: adj(l), ga: adj(!l) };
   return x === 'left' || x === 'right' ? { ...o, d: side(x === 'left'), o: side(x !== 'left') } : o;
 }
 
 /* ---------- Seiten ---------- */
 let SCH = [], schFrom = 'train';
 const schTop = () => SCH[SCH.length - 1] || null;
-const schDepth = () => (schFrom === 'home' ? 0 : 1) + (SCH.length || 1);   // für die Zurück-Taste (back.js)
+const schDepth = () => (schFrom === 'home' ? 0 : 1) + (SCH.length || 1);   // Tiefe für back.js
 function schShow(y = 0) {
   go('school'); $('#view').scrollTop = y;
   const h = $('#view h1'); if (h) h.focus({ preventScroll: true });   // Vorlesen beginnt auf der neuen Seite
