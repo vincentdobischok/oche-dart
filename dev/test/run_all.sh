@@ -28,7 +28,7 @@ done
 alt=$(python3 qa/alt_check.py); rc=$?
 echo "qa/alt_check.py rc=$rc :: $(echo "$alt" | head -1)"
 [ $rc -ne 0 ] && { fail=1; failed="$failed qa/alt_check.py"; }
-for f in test/sql_konten.sh test/sql_konten_h3.sh; do
+for f in test/sql_konten.sh test/sql_konten_h3.sh test/sql_konten_h4.sh; do
   sql=$(bash $f); rc=$?
   echo "$f rc=$rc :: $(echo "$sql" | tail -1)"
   [ $rc -ne 0 ] && { fail=1; failed="$failed $f"; echo "$sql" | grep FAIL | head -8; }
