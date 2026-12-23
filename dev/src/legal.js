@@ -38,15 +38,18 @@ function lgStart() {
 /* ---------- Alle Daten exportieren ---------- */
 const lgParse = x => { try { return JSON.parse(x); } catch (e) { return x; } };
 const lgNoKeys = v => Array.isArray(v) ? v.map(lgNoKeys) : isObj(v) ? Object.fromEntries(Object.entries(v).filter(([k]) => k !== 's').map(([k, x]) => [k, lgNoKeys(x)])) : v;
+/* Auf einem gemeinsamen Gerät kann jedes Profil ein eigenes Konto haben: Mit in die Datei kommt nur das Konto des aktiven Profils, nicht Adresse, Anmeldungen und Freunde der anderen */
+const lgForeign = k => [AC_BASE, FR_KEY].some(x => k.startsWith(x) && k !== x + PROF.cur);
+const lgOwn = v => isObj(v) && isObj(v.links) ? { ...v, links: own(v.links, PROF.cur) ? { [PROF.cur]: v.links[PROF.cur] } : {} } : v;
 async function lgServer(id) {
   const r = await acRest(id, 'POST', 'rpc/export_account', {});
   if (r.ok && isObj(r.j) && r.j.ok) { delete r.j.ok; return r.j; }
-  if (r.st !== 404) return null;
-  // Server ohne konten_h4.sql: Name und Spielstand einzeln holen; offene Matches kommen aus friend_sync
+  if (r.st !== 404 && r.st !== 403) return null;
+  // Server ohne konten_h4.sql (oder nach einem neuen Lauf von konten.sql gesperrt): Name und Spielstand einzeln holen; offene Matches kommen aus friend_sync
   const u = acLink(id).u, p = await acRest(id, 'GET', 'profiles?select=username&id=eq.' + u), g = await acRest(id, 'GET', 'game_states?select=version,data&version=gt.0');
   if (!p.ok || !g.ok || !Array.isArray(p.j) || !Array.isArray(g.j)) return null;
   const f = await acRest(id, 'POST', 'rpc/friend_sync', {});
-  return { username: p.j[0] || null, progress: g.j[0] || null, friends: f.ok ? f.j : null };
+  return { username: p.j[0] || null, progress: g.j[0] || null, friends: f.ok ? f.j : null, note: acT('lg.old') };
 }
 async function lgCollect() {
   const all = { app: LG_APP, v: 1, created: new Date().toISOString(), build: APP_BUILD, info: acT('lg.file'), profiles: [], device: {}, recordings: null, accounts: [] };
@@ -60,9 +63,9 @@ async function lgCollect() {
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (!k || !k.startsWith('oche.') || keys.has(k)) continue;
+      if (!k || !k.startsWith('oche.') || keys.has(k) || k === FR_CODE || lgForeign(k)) continue;
       const v = lgParse(localStorage.getItem(k));
-      all.device[k] = k === AC_KEY ? lgNoKeys(v) : v;
+      all.device[k] = k === AC_KEY ? lgOwn(lgNoKeys(v)) : v;
     }
   } catch (e) { /* Speicher gesperrt: dann liegt dort auch nichts */ }
   if (REC.on && REC.keys.size) {
@@ -70,12 +73,12 @@ async function lgCollect() {
     for (const id of REC.keys) { const r = await recGet(id); if (r && r.blob) items.push({ id, type: r.blob.type || r.type || '', data: b64(await r.blob.arrayBuffer()) }); }
     all.recordings = { app: 'oche-calls', v: 1, items };
   }
-  let miss = false;
-  const L = ACCT_ON ? acLoad().links : {};
-  for (const id in L) {
-    const sv = L[id].s ? await lgServer(id) : null;
-    if (!sv) miss = true;
-    all.accounts.push({ profile: id, email: L[id].e, username: L[id].n, server: sv, ...(sv ? {} : { error: acT('lg.miss') }) });
+  let miss = '';
+  const id = PROF.cur, l = acLink();
+  if (l) {
+    const sv = l.s ? await lgServer(id) : null;
+    miss = !sv ? 'lg.part' : sv.note ? 'lg.old' : '';
+    all.accounts.push({ profile: id, email: l.e, username: l.n, server: sv, ...(sv ? {} : { error: acT('lg.miss') }) });
   }
   return { all, miss };
 }
@@ -84,11 +87,11 @@ async function lgExport() {
   if (lgBusy) return;
   lgBusy = true;
   try {
-    if (ACCT_ON && Object.values(acLoad().links).some(l => l.s)) toast(esc(acT('lg.load')));
+    if (acOn()) toast(esc(acT('lg.load')));
     const { all, miss } = await lgCollect();
     const r = await saveFile(`oche-alle-daten-${dayKey()}.json`, JSON.stringify(all), acT('lg.all'));
     if (r === 'abort') return;
-    toast(esc(acT(!r ? 'lg.fail' : miss ? 'lg.part' : 'lg.saved')), null, miss ? 8000 : 4000);
+    toast(esc(acT(!r ? 'lg.fail' : miss || 'lg.saved')), null, miss ? 8000 : 4000);
   } catch (e) { logError(e && e.message, e && e.stack); toast(esc(acT('lg.fail'))); }
   finally { lgBusy = false; }
 }
@@ -131,19 +134,34 @@ async function lgRest(a) {
 }
 
 /* ---------- Alles von diesem Gerät löschen ---------- */
+/* Liegt in einem Profil mit Konto noch etwas, das nur dieses Gerät hat? Nicht hochgeladener Stand, nicht verschickte oder nicht eingerechnete Matches mit Freunden */
+function lgOnlyHere(id) {
+  const l = acLink(id);
+  if (!l) return false;
+  const f = frLoad(id);
+  if (f.y.length || Object.values(f.o).some(x => x.s === 'q')) return true;
+  if (id === PROF.cur) return acDirty();
+  let st = null;
+  try { st = lgParse(localStorage.getItem(profKey(id))); } catch (e) { st = null; }
+  if (!isObj(st)) return false;
+  const m = migrate(st), b = acBases(id).b.find(x => x.v === m.sv && x.u === l.u);
+  return acHasData(m) && !(b && b.s.updatedAt === m.updatedAt);
+}
 async function lgWipe() {
   if (lgBusy) return;
   const L = () => ACCT_ON ? Object.values(acLoad().links).filter(l => l.s) : [], no = { label: t('cancel'), value: false, kind: 'primary' };
   if (!await ask({ title: acT('lg.wipe.h'), text: acT(L().length ? 'lg.wipe.acct' : 'lg.wipe.p'), buttons: [no, { label: acT('lg.wipe.go'), value: true, kind: 'danger' }] })) return;
   lgBusy = true;
   try {
-    if (acOn() && acDirty()) {
-      await withTimeout(acSync(), 6000);
-      if (acDirty() && !await ask({ title: acT('lg.wipe.h'), text: acT('out.dirty'), buttons: [no, { label: acT('out.wipe2'), value: true, kind: 'danger' }] })) return;
+    const here = () => PROF.list.some(p => lgOnlyHere(p.id));
+    if (ACCT_ON && here()) {
+      await withTimeout(Promise.all([acSync(), frSend()]), 6000);
+      if (here() && !await ask({ title: acT('lg.wipe.h'), text: acT('out.dirty'), buttons: [no, { label: acT('out.wipe2'), value: true, kind: 'danger' }] })) return;
     }
     clearTimeout(AC.timer);
     await withTimeout(Promise.all(L().map(l => acHttp('POST', '/auth/v1/logout?scope=local', { tok: l.s.a, ms: 3000 }))), 3000);
     if (REC.on) try { await withTimeout(recTx('readwrite', st => { st.clear(); }), 3000); REC.db.close(); indexedDB.deleteDatabase('oche-calls'); } catch (e) { /* Aufnahmen gab es nicht */ }
+    AC.mem = null; AC.bm = {}; FR.mem = {};                                   // auch das, was wegen vollem Speicher nur in der App lag
     for (const st of [localStorage, sessionStorage]) for (const k of Object.keys(st)) if (k.startsWith('oche.')) st.removeItem(k);
     localStorage.setItem(LG_WIPE, '1'); localStorage.removeItem(LG_WIPE);      // andere offene Fenster: neu laden, statt den alten Stand zurückzuschreiben
     sessionStorage.setItem(LG_RET, '{"w":1}');

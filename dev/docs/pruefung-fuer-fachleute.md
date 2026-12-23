@@ -3,7 +3,7 @@
 Stand: 23. Dezember 2026. Für eine juristisch erfahrene Person, ohne technisches Vorwissen. Die Texte sind Entwürfe und wurden noch nicht rechtlich geprüft.
 
 ## Was ist DartPath?
-Eine kostenlose Web-App zum Zählen und Trainieren beim Dart. Sie läuft im Browser und lässt sich auf dem Handy ablegen. Es gibt keine Werbung, keine Käufe und keine Auswertung des Nutzerverhaltens. Der Betreiber ist eine einzelne Person in Sachsen-Anhalt, bisher ohne Gewerbe und ohne Einnahmen. Die App soll jedem offenstehen, auch auf Englisch.
+Eine kostenlose Web-App zum Zählen und Trainieren beim Dart. Sie läuft im Browser und lässt sich auf dem Handy ablegen. Es gibt keine Werbung, keine Käufe und keine Auswertung des Nutzerverhaltens. Der Betreiber ist eine einzelne Person in Deutschland, bisher ohne Gewerbe und ohne Einnahmen. Die App soll jedem offenstehen, auch auf Englisch.
 
 - **Ohne Konto** bleiben alle Spielstände auf dem Gerät.
 - **Mit Konto** (freiwillig, ab 16 Jahren) liegen sie zusätzlich auf einem Server. Angemeldet wird man mit einem Code per E-Mail. Das Alter wird nur als Hinweis genannt, nicht abgefragt.

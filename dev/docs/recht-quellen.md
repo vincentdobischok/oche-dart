@@ -81,7 +81,7 @@ Die Seiten selbst stehen in `dev/pwa/recht/`, die Angaben des Betreibers in `dev
 |---|---|
 | Keine Anfragen an Dritte, keine Cookies, kein Referrer | Netzwerkmitschnitt in `dev/test/phase_h4.js`; die Content-Security-Policy in `index.html` lässt nur die eigene Seite und den Konto-Server zu |
 | Code 10 Minuten, Freigabe 12 Stunden (gelöscht 8 Tage nach Ende), Ergebnisse 30 bzw. 14 Tage | `dev/supabase/konten_h3.sql`; gelöscht wird, wenn das nächste Mal jemand die Funktion nutzt |
-| Nie bestätigte Adressen: frühestens nach 7 Tagen, wenn das nächste Mal jemand einen Benutzernamen speichert | `dev/supabase/konten_h4.sql` |
+| Nie bestätigte Adressen: frühestens 7 Tage nach der letzten Anforderung, wenn das nächste Mal jemand einen Benutzernamen speichert | `dev/supabase/konten_h4.sql` |
 | Konto löschen entfernt alle Zeilen in der Datenbank | `dev/test/sql_konten_h4.sh` durchsucht danach alle Tabellen nach Nutzer-ID und E-Mail |
 
 **Was nach dem Löschen eines Kontos bleiben kann:** der Benutzername in Spielen, die andere gespeichert haben, und bis zu 30 Tage in deren offenen Ergebnissen; Protokolle und Sicherungen von Supabase bis zum Ende ihrer Frist; Kopien der Code-Mails beim Mail-Dienst. Der Zugriffsschlüssel eines noch offenen Fensters kann bis zu einer Stunde gültig sein, findet aber keine Daten mehr und kann keine neuen anlegen.

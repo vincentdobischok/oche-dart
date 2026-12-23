@@ -196,6 +196,7 @@ Quellen: docs/review/ux.md (UX-xx), features.md (Fxx), tech.md (Txx). Der Nutzer
   - Konto ab 16, ohne Ausnahme über die Eltern. Nutzungsbedingungen gelten beim Anlegen des Kontos, die Datenschutzerklärung informiert nur.
   - Rechtsseiten öffnen im selben Fenster; `oche.ret` (sessionStorage) merkt sich den Rückweg.
   - SQL: `konten_h4.sql` hängt Bremsen vor die vorhandenen Funktionen. Reihenfolge `konten.sql` → `konten_h3.sql` → `konten_h4.sql`. HTTP 429 heißt für die App immer „später noch einmal“, nie „verwerfen“.
+  - QA: Update-Prüfung immer mit den ausgelieferten Dateien aus dem Repo-Root (`qa_phase_h4.js`), Server mit `sql_qa_h4.sh`. Auf gemeinsamen Geräten gehört in den Export nur das Konto des aktiven Profils. In Server-Funktionen `limits` immer zuerst sperren, dann den Rest (sonst Verklemmung).
   - Offen: `dev/docs/veroeffentlichung.md` (Betreiber), CAPTCHA gegen Massen-Anmeldungen, Prüfung auf echten Geräten.
 
 ## Phase I – Navigation und Übersicht

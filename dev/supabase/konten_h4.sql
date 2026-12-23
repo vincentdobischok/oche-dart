@@ -11,7 +11,7 @@
 --   * Bremse und strengere Regeln für Benutzernamen (Ausprobieren, Vortäuschen von „Admin“/„Support“). Bestehende Namen bleiben gültig.
 --   * export_account(): alles, was auf dem Server zum eigenen Konto liegt.
 --   * delete_account(): löscht zusätzlich die Einträge im Anmelde-Protokoll der Datenbank.
---   * E-Mail-Adressen, deren Code nie eingegeben wurde, werden nach 7 Tagen gelöscht (nebenbei, sobald jemand einen Benutzernamen speichert).
+--   * E-Mail-Adressen, deren Code nie eingegeben wurde, werden 7 Tage nach der letzten Anforderung gelöscht (nebenbei, sobald jemand einen Benutzernamen speichert).
 --
 -- Ohne dieses Skript läuft die App unverändert weiter.
 -- =====================================================================
@@ -99,18 +99,41 @@ returns boolean language sql immutable set search_path = '' as $$
   ] as l) r;
 $$;
 
+-- Einträge dieser Nutzer im Anmelde-Protokoll der Datenbank löschen (gibt es nur, wenn „Write audit logs to the database“ eingeschaltet ist oder war).
+-- Klappt das nicht (kein Recht, andere Tabellenform, sehr groß), geht alles andere trotzdem weiter.
+create or replace function oche_private.h4_unlog(p_ids text[])
+returns void language plpgsql set search_path = '' as $$
+begin
+  if to_regclass('auth.audit_log_entries') is not null and (select reltuples from pg_class where oid = to_regclass('auth.audit_log_entries')) < 200000 then
+    delete from auth.audit_log_entries where payload->>'actor_id' = any (p_ids) or payload->'traits'->>'user_id' = any (p_ids);
+  end if;
+exception when others then null;
+end;
+$$;
+
 -- Nie bestätigte Adressen aufräumen: Code angefordert, aber nie eingegeben – vielleicht hat jemand eine fremde Adresse eingetippt.
--- Nur ohne Benutzernamen und ohne Spielstand. Klappt es nicht (andere Tabellenform, sehr viele Nutzer), stört das nichts.
+-- Nur ohne Bestätigung, Anmeldung, Benutzernamen und Spielstand. Die 7 Tage zählen ab der letzten Anforderung, nicht ab der ersten: Sonst würde ein
+-- gerade erst verschickter Code ungültig, wenn dieselbe Adresse schon vor einer Woche einmal eingetippt wurde.
+-- Klappt es nicht (andere Tabellenform, sehr viele Nutzer), stört das nichts.
 create or replace function oche_private.h4_clean()
 returns void language plpgsql set search_path = '' as $$
+declare
+  ids text[];
 begin
   if not pg_try_advisory_xact_lock(hashtext('oche.h4_clean')) then return; end if;
   if (select reltuples from pg_class where oid = to_regclass('auth.users')) > 200000 then return; end if;
-  delete from auth.users where id in (
-    select u.id from auth.users u
-    where u.email_confirmed_at is null and u.last_sign_in_at is null and u.created_at < now() - interval '7 days'
-      and not exists (select 1 from public.profiles p where p.id = u.id) and not exists (select 1 from public.game_states g where g.user_id = u.id)
-    limit 50 for update skip locked);
+  with gone as (
+    delete from auth.users where id in (
+      select u.id from auth.users u cross join lateral (select to_jsonb(u) as j) q      -- über jsonb: fehlt eine Spalte, zählt sie als leer
+      where u.email_confirmed_at is null and u.last_sign_in_at is null and q.j->>'phone_confirmed_at' is null
+        and u.created_at < now() - interval '7 days'
+        and greatest(u.created_at, (q.j->>'updated_at')::timestamptz, (q.j->>'confirmation_sent_at')::timestamptz, (q.j->>'recovery_sent_at')::timestamptz) < now() - interval '7 days'
+        and not exists (select 1 from public.profiles p where p.id = u.id) and not exists (select 1 from public.game_states g where g.user_id = u.id)
+        and not exists (select 1 from auth.sessions x where x.user_id = u.id)
+      limit 50 for update of u skip locked)
+    returning id::text as id)
+  select array_agg(id) into ids from gone;
+  if ids is not null then perform oche_private.h4_unlog(ids); end if;
 exception when others then null;
 end;
 $$;
@@ -179,12 +202,9 @@ create or replace function oche_private.delete_account_h4()
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare me uuid := oche_private.h4_me();
 begin
-  begin
-    if to_regclass('auth.audit_log_entries') is not null and (select reltuples from pg_class where oid = to_regclass('auth.audit_log_entries')) < 200000 then
-      delete from auth.audit_log_entries where payload->>'actor_id' = me::text or payload->'traits'->>'user_id' = me::text;
-    end if;
-  exception when others then null;
-  end;
+  -- Erst die eigenen Zähler sperren (gleiche Reihenfolge wie beim Speichern): Speichert ein anderes Gerät gerade, wartet das Löschen kurz, statt sich mit ihm zu verklemmen
+  perform 1 from oche_private.limits where user_id = me order by kind for update;
+  perform oche_private.h4_unlog(array[me::text]);
   return oche_private.delete_account();
 end;
 $$;

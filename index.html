@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- pwa:head -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dQUHK6VCvSmZIFiXCHRUar3pOzcsrQIP5lo1hh6p8hw=' 'sha256-i39D+SMkCp8isdguiIbrTPnglgHp3/88nfNU2OAMj88='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://xonzuiaqfwdfbkljsale.supabase.co; media-src 'self' blob:; worker-src 'self'; child-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HCAcmxGmmcdULiDranmeaNOT3sH0iXqC5w/3YlN6S1M=' 'sha256-i39D+SMkCp8isdguiIbrTPnglgHp3/88nfNU2OAMj88='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://xonzuiaqfwdfbkljsale.supabase.co; media-src 'self' blob:; worker-src 'self'; child-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Kostenlose Dart-App: Punkte zählen für 501, Cricket und mehr, mit 300 Trainings-Leveln, Technik-Schule und Statistik. Ohne Werbung, auch offline.">
 <meta property="og:type" content="website">
@@ -2087,7 +2087,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 <script>
 {
 'use strict';
-const APP_BUILD = '845f42995a';
+const APP_BUILD = '2b85d7c60f';
 const ACCT_CFG = {"url": "https://xonzuiaqfwdfbkljsale.supabase.co", "key": "sb_publishable_GG_J5BMRRrcMqiq3INbQmQ_xP5ZWd1t"}, ACCT_ON = !!(ACCT_CFG.url && ACCT_CFG.key);
 /* ===== Daten: 300 Level (aus levels.json) ===== */
 const LEVELS = [
@@ -8620,7 +8620,7 @@ Object.assign(I18N.de, {
   'ac.else.h': 'Schon verbunden', 'ac.else.p': 'Dein Konto gehört auf diesem Gerät zum Profil „{prof}“.', 'ac.else.go': 'Zu diesem Profil wechseln',
   'ac.linked': 'Angemeldet als {name}', 'ac.wait': 'Einen Moment …', 'ac.fail.h': 'Das hat nicht geklappt', 'ac.retry': 'Erneut versuchen',
   'ac.me.mail': 'E-Mail', 'ac.me.name': 'Benutzername', 'ac.me.change': 'Ändern', 'ac.me.sync': 'Abgleich', 'ac.me.now': 'Jetzt abgleichen', 'ac.me.export': 'Alle meine Daten exportieren', 'ac.me.pre': 'Stand vor dem Verbinden speichern', 'ac.me.other': 'Mit anderem Konto anmelden', 'ac.me.out': 'Abmelden', 'ac.me.del': 'Konto löschen',
-  'ac.out.h': 'Abmelden', 'ac.out.p': 'Sollen Level und Statistik auf diesem Gerät bleiben? Im Konto bleiben sie in jedem Fall.', 'ac.out.keep': 'Abmelden, Daten behalten', 'ac.out.wipe': 'Abmelden und Daten vom Gerät löschen', 'ac.out.dirty': 'Achtung: Die letzten Änderungen sind noch nicht im Konto. Wenn du sie jetzt vom Gerät löschst, sind sie weg.', 'ac.out.wipe2': 'Trotzdem löschen', 'ac.out.done': 'Abgemeldet',
+  'ac.out.h': 'Abmelden', 'ac.out.p': 'Sollen Level und Statistik auf diesem Gerät bleiben? Im Konto bleiben sie in jedem Fall.', 'ac.out.keep': 'Abmelden, Daten behalten', 'ac.out.wipe': 'Abmelden und Daten vom Gerät löschen', 'ac.out.dirty': 'Achtung: Etwas ist noch nicht im Konto, zum Beispiel deine letzten Änderungen oder ein Ergebnis für Freunde. Wenn du jetzt löschst, ist das weg.', 'ac.out.wipe2': 'Trotzdem löschen', 'ac.out.done': 'Abgemeldet',
   'ac.del.h': 'Konto löschen?', 'ac.del.p': 'E-Mail-Adresse, Benutzername, der Spielstand im Konto und offene Matches mit Freunden werden endgültig gelöscht. Die Daten auf diesem Gerät bleiben. Exportiere sie vorher, wenn du sichergehen willst.', 'ac.del.go': 'Endgültig löschen', 'ac.del.done': 'Konto gelöscht. Deine Daten auf diesem Gerät bleiben.',
   'ac.st.ok': 'Synchronisiert', 'ac.st.pending': 'Wird synchronisiert …', 'ac.st.off': 'Offline – wird später synchronisiert', 'ac.st.err': 'Server nicht erreichbar – neuer Versuch folgt', 'ac.st.lost': 'Bitte neu anmelden', 'ac.st.big': 'Spielstand zu groß zum Abgleichen', 'ac.st.upd': 'Bitte DartPath aktualisieren, dann geht der Abgleich weiter',
   'ac.lost': 'Dein Konto ist abgemeldet. Deine Daten sind auf dem Gerät gespeichert.', 'ac.reset': 'Auf einem anderen Gerät zurückgesetzt oder importiert – Stand übernommen',
@@ -8642,7 +8642,7 @@ Object.assign(I18N.de, {
   'ac.fr.e.gone': 'Matches mit Freunden sind noch nicht eingerichtet. Alles andere funktioniert wie gewohnt.', 'ac.fr.e.off': 'Du bist offline. Dafür brauchst du Internet.', 'ac.fr.e.code': 'Der Code ist falsch, abgelaufen oder schon benutzt. Lass dir einen neuen zeigen.', 'ac.fr.e.fmt': 'Der Code hat 8 Ziffern. Gib ihn vollständig ein.', 'ac.fr.e.self': 'Das ist dein eigener Code. Den gibt dein Freund auf seinem Handy ein.', 'ac.fr.e.rate': 'Zu viele Versuche. Warte ein paar Minuten und probier es dann noch einmal.',
   'ac.fr.e.noname': 'Lege zuerst in deinem Konto einen Benutzernamen fest.', 'ac.fr.e.full': 'Du spielst schon bei sehr vielen Freunden mit. Beende zuerst eine Freigabe.', 'ac.fr.e.old': 'Der Code ist abgelaufen.',
   'ac.lg.impressum': 'Impressum', 'ac.lg.datenschutz': 'Datenschutz', 'ac.lg.nutzungsbedingungen': 'Nutzungsbedingungen', 'ac.lg.aria': 'Rechtliches',
-  'ac.lg.all': 'Alle meine Daten exportieren', 'ac.lg.all.s': 'Eine Datei mit allen Profilen, eigenen Aufnahmen und – wenn du angemeldet bist – allem aus deinem Konto. Du kannst sie über „Datei wählen“ wieder einlesen.', 'ac.lg.all.s0': 'Eine Datei mit allen Profilen und eigenen Aufnahmen. Du kannst sie über „Datei wählen“ wieder einlesen.', 'ac.lg.load': 'Daten werden gesammelt …', 'ac.lg.saved': 'Alle Daten exportiert', 'ac.lg.part': 'Exportiert, aber ohne die Daten aus dem Konto: Der Server war nicht erreichbar oder du bist abgemeldet.', 'ac.lg.miss': 'Nicht abgerufen: Server nicht erreichbar oder abgemeldet', 'ac.lg.fail': 'Das hat nicht geklappt. Versuch es bitte noch einmal.',
+  'ac.lg.all': 'Alle meine Daten exportieren', 'ac.lg.all.s': 'Eine Datei mit allen Profilen, eigenen Aufnahmen und – wenn du angemeldet bist – allem aus deinem Konto. Du kannst sie über „Datei wählen“ wieder einlesen.', 'ac.lg.all.s0': 'Eine Datei mit allen Profilen und eigenen Aufnahmen. Du kannst sie über „Datei wählen“ wieder einlesen.', 'ac.lg.load': 'Daten werden gesammelt …', 'ac.lg.saved': 'Alle Daten exportiert', 'ac.lg.part': 'Exportiert, aber ohne die Daten aus dem Konto: Der Server war nicht erreichbar oder du bist abgemeldet.', 'ac.lg.miss': 'Nicht abgerufen: Server nicht erreichbar oder abgemeldet', 'ac.lg.old': 'Exportiert. Nur die Liste deiner Anmeldungen (Zeit, IP-Adresse, Browser) fehlt: Die gibt der Server noch nicht aus.', 'ac.lg.fail': 'Das hat nicht geklappt. Versuch es bitte noch einmal.',
   'ac.lg.file': 'Alle Daten, die DartPath auf diesem Gerät und im Konto über dich speichert. Anmelde-Schlüssel fehlen absichtlich. Wieder einlesen: Einstellungen, Daten, „Datei wählen“.',
   'ac.lg.wipe': 'Alles von diesem Gerät löschen', 'ac.lg.wipe.s': 'Entfernt alle Profile, Einstellungen, Sicherungen und Aufnahmen.', 'ac.lg.wipe.s1': 'Ein Konto löschst du unter „Konto“.', 'ac.lg.wipe.h': 'Alles auf diesem Gerät löschen?', 'ac.lg.wipe.p': 'Alle Profile, Statistiken, Einstellungen, Sicherungen und Aufnahmen werden gelöscht. Das lässt sich nicht rückgängig machen.', 'ac.lg.wipe.acct': 'Alle Profile, Statistiken, Einstellungen, Sicherungen und Aufnahmen auf diesem Gerät werden gelöscht, und du wirst abgemeldet. Dein Konto und der Spielstand darin bleiben. Das lässt sich nicht rückgängig machen.', 'ac.lg.wipe.go': 'Endgültig löschen', 'ac.lg.wiped': 'Alles gelöscht. DartPath startet neu.',
   'ac.mic.h': 'Spracheingabe', 'ac.mic.go': 'Verstanden, starten', 'ac.mic.l': 'Spracheingabe', 'ac.mic.s': 'Hinweis bestätigt', 'ac.mic.undo': 'Zurücknehmen', 'ac.mic.off': 'Zurückgenommen. Vor der nächsten Spracheingabe fragt die App wieder.',
@@ -8672,7 +8672,7 @@ Object.assign(I18N.en, {
   'ac.else.h': 'Already connected', 'ac.else.p': 'On this device your account belongs to the profile “{prof}”.', 'ac.else.go': 'Switch to this profile',
   'ac.linked': 'Signed in as {name}', 'ac.wait': 'One moment …', 'ac.fail.h': 'That did not work', 'ac.retry': 'Try again',
   'ac.me.mail': 'Email', 'ac.me.name': 'Username', 'ac.me.change': 'Change', 'ac.me.sync': 'Sync', 'ac.me.now': 'Sync now', 'ac.me.export': 'Export all my data', 'ac.me.pre': 'Save the state from before connecting', 'ac.me.other': 'Sign in with another account', 'ac.me.out': 'Sign out', 'ac.me.del': 'Delete account',
-  'ac.out.h': 'Sign out', 'ac.out.p': 'Should levels and stats stay on this device? They stay in your account either way.', 'ac.out.keep': 'Sign out, keep data', 'ac.out.wipe': 'Sign out and delete data from device', 'ac.out.dirty': 'Careful: your latest changes are not in your account yet. If you delete them from this device now, they are gone.', 'ac.out.wipe2': 'Delete anyway', 'ac.out.done': 'Signed out',
+  'ac.out.h': 'Sign out', 'ac.out.p': 'Should levels and stats stay on this device? They stay in your account either way.', 'ac.out.keep': 'Sign out, keep data', 'ac.out.wipe': 'Sign out and delete data from device', 'ac.out.dirty': 'Careful: something is not in your account yet, for example your latest changes or a result for friends. If you delete now, it is gone.', 'ac.out.wipe2': 'Delete anyway', 'ac.out.done': 'Signed out',
   'ac.del.h': 'Delete account?', 'ac.del.p': 'Your email address, username, the progress in your account and open matches with friends are deleted for good. The data on this device stays. Export it first if you want to be safe.', 'ac.del.go': 'Delete for good', 'ac.del.done': 'Account deleted. Your data on this device stays.',
   'ac.st.ok': 'Synced', 'ac.st.pending': 'Syncing …', 'ac.st.off': 'Offline – will sync later', 'ac.st.err': 'Server not reachable – will try again', 'ac.st.lost': 'Please sign in again', 'ac.st.big': 'Progress is too large to sync', 'ac.st.upd': 'Please update DartPath to continue syncing',
   'ac.lost': 'Your account was signed out. Your data is saved on this device.', 'ac.reset': 'Reset or imported on another device – progress updated',
@@ -8694,7 +8694,7 @@ Object.assign(I18N.en, {
   'ac.fr.e.gone': 'Matches with friends are not set up yet. Everything else works as usual.', 'ac.fr.e.off': 'You are offline. You need internet for this.', 'ac.fr.e.code': 'The code is wrong, expired or already used. Ask for a new one.', 'ac.fr.e.fmt': 'The code has 8 digits. Please enter all of it.', 'ac.fr.e.self': 'This is your own code. Your friend enters it on their phone.', 'ac.fr.e.rate': 'Too many attempts. Wait a few minutes and try again.',
   'ac.fr.e.noname': 'First choose a username in your account.', 'ac.fr.e.full': 'You are already playing with a lot of friends. End a permission first.', 'ac.fr.e.old': 'The code has expired.',
   'ac.lg.impressum': 'Legal notice', 'ac.lg.datenschutz': 'Privacy', 'ac.lg.nutzungsbedingungen': 'Terms', 'ac.lg.aria': 'Legal',
-  'ac.lg.all': 'Export all my data', 'ac.lg.all.s': 'One file with all profiles, your own recordings and, if you are signed in, everything from your account. You can load it again with “Choose file”.', 'ac.lg.all.s0': 'One file with all profiles and your own recordings. You can load it again with “Choose file”.', 'ac.lg.load': 'Collecting your data …', 'ac.lg.saved': 'All data exported', 'ac.lg.part': 'Exported, but without the data from your account: the server could not be reached or you are signed out.', 'ac.lg.miss': 'Not retrieved: server not reachable or signed out', 'ac.lg.fail': 'That did not work. Please try again.',
+  'ac.lg.all': 'Export all my data', 'ac.lg.all.s': 'One file with all profiles, your own recordings and, if you are signed in, everything from your account. You can load it again with “Choose file”.', 'ac.lg.all.s0': 'One file with all profiles and your own recordings. You can load it again with “Choose file”.', 'ac.lg.load': 'Collecting your data …', 'ac.lg.saved': 'All data exported', 'ac.lg.part': 'Exported, but without the data from your account: the server could not be reached or you are signed out.', 'ac.lg.miss': 'Not retrieved: server not reachable or signed out', 'ac.lg.old': 'Exported. Only the list of your sign-ins (time, IP address, browser) is missing: the server does not provide it yet.', 'ac.lg.fail': 'That did not work. Please try again.',
   'ac.lg.file': 'All data DartPath stores about you on this device and in your account. Sign-in keys are left out on purpose. To load it again: Settings, Data, “Choose file”.',
   'ac.lg.wipe': 'Delete everything from this device', 'ac.lg.wipe.s': 'Removes all profiles, settings, backups and recordings.', 'ac.lg.wipe.s1': 'You delete an account under “Account”.', 'ac.lg.wipe.h': 'Delete everything on this device?', 'ac.lg.wipe.p': 'All profiles, stats, settings, backups and recordings are deleted. This cannot be undone.', 'ac.lg.wipe.acct': 'All profiles, stats, settings, backups and recordings on this device are deleted, and you are signed out. Your account and the progress in it stay. This cannot be undone.', 'ac.lg.wipe.go': 'Delete for good', 'ac.lg.wiped': 'Everything deleted. DartPath starts afresh.',
   'ac.mic.h': 'Voice input', 'ac.mic.go': 'Got it, start', 'ac.mic.l': 'Voice input', 'ac.mic.s': 'Notice confirmed', 'ac.mic.undo': 'Withdraw', 'ac.mic.off': 'Withdrawn. The app will ask again before the next voice input.',
@@ -9302,12 +9302,13 @@ async function acLogout(wipe) {
   if (AC.busy) return;
   const id = PROF.cur, l = acLink();
   if (!l) return;
-  if (acDirty() && !AC.warn) {
+  const open = () => acDirty() || (wipe && lgOnlyHere(id));   // beim Löschen zählen auch Matches, die noch nicht beim Freund sind
+  if (open() && !AC.warn) {
     acShow('out', { busy: true });
-    await withTimeout(acSync(), 6000);
+    await withTimeout(Promise.all([acSync(), frSend()]), 6000);
     AC.busy = false;
     if (PROF.cur !== id) return;
-    if (wipe && acDirty()) { AC.warn = true; acShow('out'); return; }
+    if (wipe && open()) { AC.warn = true; acShow('out'); return; }
   }
   clearTimeout(AC.timer);
   const s = (acLink(id) || {}).s;
@@ -10141,15 +10142,18 @@ function lgStart() {
 /* ---------- Alle Daten exportieren ---------- */
 const lgParse = x => { try { return JSON.parse(x); } catch (e) { return x; } };
 const lgNoKeys = v => Array.isArray(v) ? v.map(lgNoKeys) : isObj(v) ? Object.fromEntries(Object.entries(v).filter(([k]) => k !== 's').map(([k, x]) => [k, lgNoKeys(x)])) : v;
+/* Auf einem gemeinsamen Gerät kann jedes Profil ein eigenes Konto haben: Mit in die Datei kommt nur das Konto des aktiven Profils, nicht Adresse, Anmeldungen und Freunde der anderen */
+const lgForeign = k => [AC_BASE, FR_KEY].some(x => k.startsWith(x) && k !== x + PROF.cur);
+const lgOwn = v => isObj(v) && isObj(v.links) ? { ...v, links: own(v.links, PROF.cur) ? { [PROF.cur]: v.links[PROF.cur] } : {} } : v;
 async function lgServer(id) {
   const r = await acRest(id, 'POST', 'rpc/export_account', {});
   if (r.ok && isObj(r.j) && r.j.ok) { delete r.j.ok; return r.j; }
-  if (r.st !== 404) return null;
-  // Server ohne konten_h4.sql: Name und Spielstand einzeln holen; offene Matches kommen aus friend_sync
+  if (r.st !== 404 && r.st !== 403) return null;
+  // Server ohne konten_h4.sql (oder nach einem neuen Lauf von konten.sql gesperrt): Name und Spielstand einzeln holen; offene Matches kommen aus friend_sync
   const u = acLink(id).u, p = await acRest(id, 'GET', 'profiles?select=username&id=eq.' + u), g = await acRest(id, 'GET', 'game_states?select=version,data&version=gt.0');
   if (!p.ok || !g.ok || !Array.isArray(p.j) || !Array.isArray(g.j)) return null;
   const f = await acRest(id, 'POST', 'rpc/friend_sync', {});
-  return { username: p.j[0] || null, progress: g.j[0] || null, friends: f.ok ? f.j : null };
+  return { username: p.j[0] || null, progress: g.j[0] || null, friends: f.ok ? f.j : null, note: acT('lg.old') };
 }
 async function lgCollect() {
   const all = { app: LG_APP, v: 1, created: new Date().toISOString(), build: APP_BUILD, info: acT('lg.file'), profiles: [], device: {}, recordings: null, accounts: [] };
@@ -10163,9 +10167,9 @@ async function lgCollect() {
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (!k || !k.startsWith('oche.') || keys.has(k)) continue;
+      if (!k || !k.startsWith('oche.') || keys.has(k) || k === FR_CODE || lgForeign(k)) continue;
       const v = lgParse(localStorage.getItem(k));
-      all.device[k] = k === AC_KEY ? lgNoKeys(v) : v;
+      all.device[k] = k === AC_KEY ? lgOwn(lgNoKeys(v)) : v;
     }
   } catch (e) { /* Speicher gesperrt: dann liegt dort auch nichts */ }
   if (REC.on && REC.keys.size) {
@@ -10173,12 +10177,12 @@ async function lgCollect() {
     for (const id of REC.keys) { const r = await recGet(id); if (r && r.blob) items.push({ id, type: r.blob.type || r.type || '', data: b64(await r.blob.arrayBuffer()) }); }
     all.recordings = { app: 'oche-calls', v: 1, items };
   }
-  let miss = false;
-  const L = ACCT_ON ? acLoad().links : {};
-  for (const id in L) {
-    const sv = L[id].s ? await lgServer(id) : null;
-    if (!sv) miss = true;
-    all.accounts.push({ profile: id, email: L[id].e, username: L[id].n, server: sv, ...(sv ? {} : { error: acT('lg.miss') }) });
+  let miss = '';
+  const id = PROF.cur, l = acLink();
+  if (l) {
+    const sv = l.s ? await lgServer(id) : null;
+    miss = !sv ? 'lg.part' : sv.note ? 'lg.old' : '';
+    all.accounts.push({ profile: id, email: l.e, username: l.n, server: sv, ...(sv ? {} : { error: acT('lg.miss') }) });
   }
   return { all, miss };
 }
@@ -10187,11 +10191,11 @@ async function lgExport() {
   if (lgBusy) return;
   lgBusy = true;
   try {
-    if (ACCT_ON && Object.values(acLoad().links).some(l => l.s)) toast(esc(acT('lg.load')));
+    if (acOn()) toast(esc(acT('lg.load')));
     const { all, miss } = await lgCollect();
     const r = await saveFile(`dartpath-alle-daten-${dayKey()}.json`, JSON.stringify(all), acT('lg.all'));
     if (r === 'abort') return;
-    toast(esc(acT(!r ? 'lg.fail' : miss ? 'lg.part' : 'lg.saved')), null, miss ? 8000 : 4000);
+    toast(esc(acT(!r ? 'lg.fail' : miss || 'lg.saved')), null, miss ? 8000 : 4000);
   } catch (e) { logError(e && e.message, e && e.stack); toast(esc(acT('lg.fail'))); }
   finally { lgBusy = false; }
 }
@@ -10234,19 +10238,34 @@ async function lgRest(a) {
 }
 
 /* ---------- Alles von diesem Gerät löschen ---------- */
+/* Liegt in einem Profil mit Konto noch etwas, das nur dieses Gerät hat? Nicht hochgeladener Stand, nicht verschickte oder nicht eingerechnete Matches mit Freunden */
+function lgOnlyHere(id) {
+  const l = acLink(id);
+  if (!l) return false;
+  const f = frLoad(id);
+  if (f.y.length || Object.values(f.o).some(x => x.s === 'q')) return true;
+  if (id === PROF.cur) return acDirty();
+  let st = null;
+  try { st = lgParse(localStorage.getItem(profKey(id))); } catch (e) { st = null; }
+  if (!isObj(st)) return false;
+  const m = migrate(st), b = acBases(id).b.find(x => x.v === m.sv && x.u === l.u);
+  return acHasData(m) && !(b && b.s.updatedAt === m.updatedAt);
+}
 async function lgWipe() {
   if (lgBusy) return;
   const L = () => ACCT_ON ? Object.values(acLoad().links).filter(l => l.s) : [], no = { label: t('cancel'), value: false, kind: 'primary' };
   if (!await ask({ title: acT('lg.wipe.h'), text: acT(L().length ? 'lg.wipe.acct' : 'lg.wipe.p'), buttons: [no, { label: acT('lg.wipe.go'), value: true, kind: 'danger' }] })) return;
   lgBusy = true;
   try {
-    if (acOn() && acDirty()) {
-      await withTimeout(acSync(), 6000);
-      if (acDirty() && !await ask({ title: acT('lg.wipe.h'), text: acT('out.dirty'), buttons: [no, { label: acT('out.wipe2'), value: true, kind: 'danger' }] })) return;
+    const here = () => PROF.list.some(p => lgOnlyHere(p.id));
+    if (ACCT_ON && here()) {
+      await withTimeout(Promise.all([acSync(), frSend()]), 6000);
+      if (here() && !await ask({ title: acT('lg.wipe.h'), text: acT('out.dirty'), buttons: [no, { label: acT('out.wipe2'), value: true, kind: 'danger' }] })) return;
     }
     clearTimeout(AC.timer);
     await withTimeout(Promise.all(L().map(l => acHttp('POST', '/auth/v1/logout?scope=local', { tok: l.s.a, ms: 3000 }))), 3000);
     if (REC.on) try { await withTimeout(recTx('readwrite', st => { st.clear(); }), 3000); REC.db.close(); indexedDB.deleteDatabase('oche-calls'); } catch (e) { /* Aufnahmen gab es nicht */ }
+    AC.mem = null; AC.bm = {}; FR.mem = {};                                   // auch das, was wegen vollem Speicher nur in der App lag
     for (const st of [localStorage, sessionStorage]) for (const k of Object.keys(st)) if (k.startsWith('oche.')) st.removeItem(k);
     localStorage.setItem(LG_WIPE, '1'); localStorage.removeItem(LG_WIPE);      // andere offene Fenster: neu laden, statt den alten Stand zurückzuschreiben
     sessionStorage.setItem(LG_RET, '{"w":1}');

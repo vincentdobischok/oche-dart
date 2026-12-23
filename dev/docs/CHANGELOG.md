@@ -458,9 +458,18 @@ Nur PWA und Server; im Artifact ändert sich nur der Name.
 - **Anmelden:** Mindestalter 16 und Link zur Datenschutzerklärung stehen vor „Code senden“. Das Alter wird nicht gespeichert, bestehende Konten bleiben.
 - **Spracheingabe:** Vor dem ersten Mal sagt die App, dass der Browser die Aufnahme an seinen Anbieter schicken kann. Bestätigung nur auf dem Gerät, in den Einstellungen unter „Daten“ zurücknehmbar.
 - **Neuer Name DartPath** (vorher Oche), Untertitel „Dart lernen und trainieren“ / „Learn and train darts“. Er steht an einer Stelle (`dev/app-name.json`) und gilt für Texte, Titel, Manifest, Rechtsseiten, Dateinamen und das geteilte Bild, auch im Artifact. Daten, alte Backups, Codes und installierte Apps laufen weiter. Eintrag in „Was ist neu“ (`NEWS_VER` 12).
-- **Sicherheit:** Content-Security-Policy (nur eigene Skripte, Netz nur zum eigenen Konto-Server), kein Referrer. `dev/supabase/konten_h4.sql`: Schreibbremse, Bremse und Regeln für Benutzernamen, Datenauskunft, Anmelde-Protokoll wird mitgelöscht, nie bestätigte Adressen verschwinden nach 7 Tagen. Die App läuft mit und ohne das Skript.
+- **Sicherheit:** Content-Security-Policy (nur eigene Skripte, Netz nur zum eigenen Konto-Server), kein Referrer. `dev/supabase/konten_h4.sql`: Schreibbremse, Bremse und Regeln für Benutzernamen, Datenauskunft, Anmelde-Protokoll wird mitgelöscht, nie bestätigte Adressen verschwinden frühestens 7 Tage nach der letzten Anforderung. Die App läuft mit und ohne das Skript.
 - **Meldungen:** Bremst der Server, sagt die App „Abgleich macht kurz Pause“ und sendet später erneut. Eigene Meldung, wenn zu viele Codes angefordert wurden.
 - **Ältere Browser** (Safari vor 17.5, Chrome vor 123, Firefox vor 120) zeigen jetzt die richtigen Farben. Hinweis, wenn JavaScript aus ist. Beschreibung und Vorschau-Angaben für geteilte Links.
 - **Dokumente:** `veroeffentlichung.md` (Checkliste), `recht-quellen.md` (Belege und ungeprüfte Aussagen).
 
 **Tests:** `dev/test/phase_h4.js`, `dev/test/sql_konten_h4.sh`. Ältere Suiten: nur Name, Untertitel, Zahl der Neuigkeiten und der Knopf „Alle meine Daten exportieren“ angepasst.
+
+### Prüfung von H4
+- **Server** (`konten_h4.sql`, noch nicht ausgeführt): Das Aufräumen hätte eine alte, nie bestätigte Adresse auch dann gelöscht, wenn gerade ein neuer Code angefordert war (der Code wäre ungültig geworden). Jetzt zählt die letzte Anforderung, Adressen mit Sitzung oder bestätigtem Telefon bleiben, und ihr Eintrag im Anmelde-Protokoll geht mit. „Konto löschen“ konnte sich mit einem gleichzeitigen Speichern verklemmen und fehlschlagen.
+- **Alle meine Daten:** Auf einem gemeinsamen Gerät standen auch E-Mail-Adresse, Anmeldungen und Freunde der anderen Profile in der Datei. Jetzt nur noch das Konto des aktiven Profils (die Spielstände aller Profile bleiben als Sicherung dabei). Ohne `konten_h4.sql` sagt die App, dass die Liste der Anmeldungen fehlt; die Datei klappt auch, wenn der Server die Funktion sperrt.
+- **Löschen vom Gerät:** Die Warnung vor Verlust gilt jetzt auch für andere Profile und für Ergebnisse, die noch nicht beim Freund sind, ebenso beim Abmelden mit Löschen.
+- **Datenschutzerklärung:** beschreibt den Server so, wie er ohne `konten_h4.sql` wirklich arbeitet (Anmelde-Protokoll, Zähler). Nach dem Ausführen den Haken `konten_h4_sql_ausgefuehrt` setzen und neu bauen.
+- **CI:** holt die ganze Historie, sonst wurde die Update-Prüfung dort still übersprungen.
+
+**Tests:** `dev/test/qa_phase_h4.js` (Update der ausgelieferten Dateien vom Stand 82fedd1 unter `/oche-dart/`), `dev/test/sql_qa_h4.sh`.

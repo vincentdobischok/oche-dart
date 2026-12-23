@@ -594,12 +594,13 @@ async function acLogout(wipe) {
   if (AC.busy) return;
   const id = PROF.cur, l = acLink();
   if (!l) return;
-  if (acDirty() && !AC.warn) {
+  const open = () => acDirty() || (wipe && lgOnlyHere(id));   // beim Löschen zählen auch Matches, die noch nicht beim Freund sind
+  if (open() && !AC.warn) {
     acShow('out', { busy: true });
-    await withTimeout(acSync(), 6000);
+    await withTimeout(Promise.all([acSync(), frSend()]), 6000);
     AC.busy = false;
     if (PROF.cur !== id) return;
-    if (wipe && acDirty()) { AC.warn = true; acShow('out'); return; }
+    if (wipe && open()) { AC.warn = true; acShow('out'); return; }
   }
   clearTimeout(AC.timer);
   const s = (acLink(id) || {}).s;
