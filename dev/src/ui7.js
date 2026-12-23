@@ -723,5 +723,5 @@ const C_ACT = {
   },
   'path.chap': c => { c = +c; if (pathOpen.has(c)) pathOpen.delete(c); else pathOpen.add(c); const v = $('#view'), y = v.scrollTop; render(); v.scrollTop = y; },
   'path.mine': () => { const n = currentLevel(); pathOpen.add(chapterOf(n)); render(); scrollToNode(n, true); },
-  'play.last': () => playLast()
+  'play.last': () => { playLast(); if (G) goT = performance.now(); }   // zweiter Tipp eines Doppel-Tipps darf im Spiel keinen Dart eintragen
 };

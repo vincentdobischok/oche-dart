@@ -287,7 +287,7 @@ function cleanLastMatch(x) {
   const players = isObj(x) ? cleanLastPl(x.players, 2, 8) : null;
   if (!players) return null;
   return { vs: x.vs === 'bot' ? 'bot' : 'mp', players, start: [301, 501, 701].includes(x.start) ? x.start : 501, dOut: x.dOut === 'off' ? 'off' : 'on', dIn: x.dIn === 'on' ? 'on' : 'off',
-    fmt: x.fmt === 'bo' ? 'bo' : 'ft', legs: clamp(Math.round(num(x.legs, 3)), 1, 7), sets: [0, 3, 5].includes(x.sets) ? x.sets : 0, startMode: ['rnd', 'fix', 'bull'].includes(x.startMode) ? x.startMode : 'rnd', ts: num(x.ts) };
+    fmt: x.fmt === 'bo' ? 'bo' : 'ft', legs: clamp(Math.round(num(x.legs, 3)), 1, 7), sets: [0, 3, 5].includes(x.sets) ? x.sets : 0, startMode: ['rnd', 'fix', 'bull'].includes(x.startMode) ? x.startMode : 'rnd', ts: cleanTs(x.ts) };
 }
 function cleanLastPl(list, min, max) {
   if (!Array.isArray(list) || list.length < min || list.length > max) return null;
@@ -301,6 +301,7 @@ function cleanLastPl(list, min, max) {
   }
   return players;
 }
+const cleanTs = v => { const n = num(v); return n > 0 && n < 8e15 ? n : 0; };   // darüber ließe sich „später“ nicht mehr unterscheiden
 /* Phase J: „Nochmal wie zuletzt“ für alle Spiele. m = Spiel (GM_LIST), players wie in lastMatch (allein: nur „me“), o = Regeln in der Form
    der Setup-Knöpfe (MPS.po). Passt etwas nicht, gilt der ganze Eintrag als leer – nie mit stillschweigend geänderten Regeln starten. */
 const LAST_OPTS = {
@@ -311,7 +312,7 @@ const LAST_OPTS = {
   random: { range: ['2-40', '41-80', '61-100', '101-170'] }, score100: { target: [20, 19], visits: [10, 33] }
 };
 function cleanLastGame(x) {
-  if (!isObj(x) || typeof x.m !== 'string' || !Object.prototype.hasOwnProperty.call(LAST_OPTS, x.m) || !(num(x.ts) > 0)) return null;
+  if (!isObj(x) || typeof x.m !== 'string' || !Object.prototype.hasOwnProperty.call(LAST_OPTS, x.m) || !cleanTs(x.ts)) return null;
   const m = x.m, one = m === 'x01' || m === 'botlad', d = LAST_OPTS[m], o = {}, X = isObj(x.o) ? x.o : {};
   const players = cleanLastPl(x.players, one || isVs(m) ? 1 : PM_MIN[m], one ? 1 : pmMax(m));
   if (!players || players.filter(p => p.k === 'me').length !== 1) return null;

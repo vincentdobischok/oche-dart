@@ -41,10 +41,10 @@ function lastPlay() {
   return g && (!m || g.ts > m.ts) ? g : m;
 }
 const lastPl = list => list.map(p => ({ k: p.k, nm: p.nm, pid: p.pid, avg: p.avg, dq: p.dq, my: p.my }));   // nur diese Felder: keine Freund-Kennung (fr/fo) im Spielstand
-const lastTs = o => Math.max(Date.now(), o ? o.ts + 1 : 0);   // auch bei falsch gehender Uhr eines anderen Geräts gilt das eben gestartete Spiel
+const lastTs = () => { const p = S.profile; return Math.max(Date.now(), ...[p.lastMatch, p.lastGame].map(o => o ? o.ts + 1 : 0)); };   // auch bei falsch gehender Uhr eines anderen Geräts gilt das eben gestartete Spiel, hier und beim Abgleich
 /* Gestartetes Spiel merken; speichern muss der Aufrufer */
 function noteLast(m, o, players = [{ nm: meName(), k: 'me' }], vs = 'mp', startMode = 'rnd') {
-  const x = cleanLastGame({ m, o, players: lastPl(players), vs, startMode, ts: lastTs(S.profile.lastMatch) });
+  const x = cleanLastGame({ m, o, players: lastPl(players), vs, startMode, ts: lastTs() });
   if (x) S.profile.lastGame = x;
 }
 /* Anzeige für „Start“ und „Spielen“: Farbe, Name, Regeln, Mitspieler */
@@ -254,7 +254,7 @@ function startMatchFromSetup(first) {
   if (s.players.length < 2) { toast(t('mp.min2')); return; }
   if (s.startMode === 'bull' && first == null) { openBullSheet(); return; }
   const now = Date.now();
-  S.profile.lastMatch = cleanLastMatch({ vs: s.vs, players: lastPl(s.players), start: +s.start, dOut: s.dOut, dIn: s.dIn, fmt: s.fmt, legs: +s.legs, sets: +s.sets, startMode: s.startMode, ts: lastTs(S.profile.lastGame) });
+  S.profile.lastMatch = cleanLastMatch({ vs: s.vs, players: lastPl(s.players), start: +s.start, dOut: s.dOut, dIn: s.dIn, fmt: s.fmt, legs: +s.legs, sets: +s.sets, startMode: s.startMode, ts: lastTs() });
   for (const p of s.players) if (p.k === 'guest') {
     const g = S.vs.guests[p.nm] || (S.vs.guests[p.nm] = { n: 0, w: 0, p: 0, d: 0, hw: 0, hl: 0, ts: now });
     g.ts = now;

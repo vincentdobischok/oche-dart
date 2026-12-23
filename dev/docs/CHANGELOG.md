@@ -419,4 +419,10 @@ Nur in der PWA und erst sichtbar, wenn `dev/src/config.json` ausgefüllt ist. Bi
 - „Start“: Text im Knopf „Anderes Match“ (jetzt „Anderes Spiel“) reichte bis an den Rand.
 - Artifact-Abgleich: Vom letzten Match gilt das später gestartete, nicht das aus dem zuletzt gespeicherten Stand.
 
-**Tests:** `dev/test/phase_j.js`.
+**QA**
+- Zurück-Knopf in Chrome: Zweimal Zurück im Spiel ohne Berührung dazwischen schloss die App statt nur die Nachfrage (das Spiel blieb gespeichert). Chrome überspringt Verlaufseinträge, die ohne Antippen entstehen. Jetzt entstehen neue Einträge nur noch nach einem Tipp.
+- Ging die Uhr eines anderen Geräts vor, holte der Konto-Abgleich ein älteres Spiel als „zuletzt“ zurück. Unsinnig große Zeitpunkte im Stand gelten nicht mehr.
+- Hinweis „Freigabe abgelaufen“ bei „Nochmal wie zuletzt“ kommt bis 90 Tage nach Ablauf (vorher rund 8), danach ist der Freund ein normaler Gast.
+- Doppel-Tipp auf „Nochmal“ auf „Start“ trug je nach Lage des Knopfs gleich einen Dart ins neue Spiel ein. Der zweite Tipp wird jetzt verworfen.
+
+**Tests:** `dev/test/phase_j.js`, `dev/test/qa_phase_j.js` (mit dem echten Zurück-Knopf von Chrome, wenn Xvfb da ist).

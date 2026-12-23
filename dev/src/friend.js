@@ -39,7 +39,8 @@ function frUpd(fn, id = PROF.cur) {
   const d = frLoad(id); if (!d.u) return d;
   fn(d);
   const now = Date.now();
-  for (const k in d.g) if (d.g[k].t < now - 8 * 864e5) delete d.g[k];
+  // Abgelaufene Freigaben: 90 Tage nur für den Hinweis bei „Nochmal wie zuletzt“ (frLastOff), die 40 neuesten
+  Object.keys(d.g).sort((a, b) => d.g[b].t - d.g[a].t).forEach((k, i) => { if (d.g[k].t < now - 90 * 864e5 || (i >= 40 && d.g[k].t < now)) delete d.g[k]; });
   const ks = Object.keys(d.o).sort((a, b) => d.o[b].at - d.o[a].at);
   ks.forEach((k, i) => { if (d.o[k].at < now - 14 * 864e5 || i >= 60) delete d.o[k]; });
   try { localStorage.setItem(FR_KEY + id, JSON.stringify(d)); delete FR.mem[id]; }

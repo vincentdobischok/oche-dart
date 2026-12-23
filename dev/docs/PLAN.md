@@ -203,17 +203,18 @@ Quellen: docs/review/ux.md (UX-xx), features.md (Fxx), tech.md (Txx). Der Nutzer
 - **J1 Zurück (nur PWA, `back.js`):** Zurück-Taste, -Geste und Browser-Zurück gehen genau einen Schritt zurück: Blatt/Dialog → Setup → Spielauswahl → Start → App verlassen. Tab-Seiten und Einstellungen führen zu „Start“, das Ergebnis dorthin, wohin auch sein „Fertig“ führt, das Willkommen eine Frage zurück.
   - Laufendes Spiel: große Anzeige zu, Doppel-Abfrage zu, sonst die Nachfrage des Beenden-Knopfs. Zweites Zurück schließt nur die Nachfrage. Beendet wird nie von selbst.
   - Der Verlauf enthält nur die Tiefe (`history.state = {oche: n}`), höchstens vier Einträge. Geht die App selbst zurück, wird still zurückgeblättert. „Vorwärts“ hat keine Wirkung.
+  - Chrome überspringt beim Zurück-Knopf Einträge, die ohne Berührung angelegt wurden; `history.back()` im Test zeigt das nicht. Deshalb: `pushState` nur nach einem Tipp (`BK.hand`), sonst Vorblättern in den vorhandenen Eintrag (`BK.top`). Bei der Nachfrage nach „Zurück“ steht der Verlauf bis zum nächsten Tipp eine Ebene niedriger als die App.
   - `replaceState` an anderer Stelle (Shortcut, Code aus dem QR-Link) muss `history.state` behalten.
   - Im Artifact und eingebettet in fremde Seiten aus: Die Einträge eines iframes landen im Verlauf der umgebenden Seite, dort liefe „Zurück“ anders als erwartet.
 - **J2 „Nochmal wie zuletzt“ für alle 15 Spiele:** neues Feld `profile.lastGame` = `{m, vs, players, o, startMode, ts}` für alles außer X01-Matches; die stehen weiter in `lastMatch`. Es gilt der Eintrag mit dem späteren `ts`. So bleibt es richtig, wenn eine ältere App-Version nur `lastMatch` schreibt.
   - Gemerkt wird beim Start aus „Spielen“ und aus dem Training (auch allein, auch 501 allein) und in der Bot-Leiter. Level, Tagesplan, Tipps, Quiz, Aufwärmen und Einstufung zählen nicht.
   - `cleanLastGame()` ist streng: unbekanntes Spiel, unbekannter Regelwert oder falsche Spielerzahl → Eintrag leer, nie stillschweigend andere Regeln. Was ausgelost wird (Killer-Zahlen, Reihenfolge, Checkouts), wird neu ausgelost.
   - Gelöschtes Profil oder eigener Name gleich Gastname → Setup mit Hinweis. Gäste sind nur Namen und starten immer. Bot-Leiter: derselbe Gegner; ist er gesperrt, öffnet sich die Leiter.
-  - Freund mit Konto: Im Spielstand steht nur der Name. Gilt die Freigabe noch, ist er wieder verbunden. Ist sie seit dem letzten Spiel abgelaufen oder beendet, öffnet sich das Setup mit Hinweis; wer dann startet, spielt mit Gast und wird nicht wieder gefragt. Das wissen nur die Freigaben im Gerätespeicher (dort 8 Tage), danach ist der Freund ein gewöhnlicher Gast.
+  - Freund mit Konto: Im Spielstand steht nur der Name. Gilt die Freigabe noch, ist er wieder verbunden. Ist sie seit dem letzten Spiel abgelaufen oder beendet, öffnet sich das Setup mit Hinweis; wer dann startet, spielt mit Gast und wird nicht wieder gefragt. Das wissen nur die Freigaben im Gerätespeicher (dort 90 Tage nach Ablauf, die 40 neuesten), danach ist der Freund ein gewöhnlicher Gast.
   - Abgleich: Das später gestartete Spiel gilt. Ältere Versionen schreiben den Stand ohne das Feld zurück – ein fehlender Eintrag löscht deshalb nie (`lastGame3()`), nur Zurücksetzen/Import tut das. Der Kontostand bekommt keine höhere `v`: Sie würde ältere Versionen für ein Komfort-Feld aussperren.
 - **J3 Neuigkeiten:** `NEWS_VER` = 10. Artifact: ein Eintrag („Nochmal“). PWA: Zurück-Taste und „Nochmal“ in einem Eintrag, mit Konto-Konfiguration dazu „Freund mit Konto“. Die Phase-I-Einträge sieht nur noch, wer unter 9 steht.
 - **J4 Anmeldung:** Der Countdown „Erneut senden“ ist für Screenreader ausgeblendet, der Knopf heißt immer gleich; am Ende kommt eine Meldung.
-- **Tests:** `dev/test/phase_j.js`.
+- **Tests:** `dev/test/phase_j.js`, `dev/test/qa_phase_j.js`.
 
 ## Abschluss jeder Phase
 1. Tests:
