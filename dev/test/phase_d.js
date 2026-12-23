@@ -25,7 +25,7 @@ const DEMO = require('../qa/demo');
     return { ctx, p };
   };
   const sel = (a, arg) => (arg != null ? `[data-act="${a}"][data-arg="${arg}"]` : `[data-act="${a}"]`) + ':not(.scrim):visible';
-  const act = async (p, a, arg) => { if (a === 'nav' && !(await p.locator(sel(a, arg)).count())) { await p.evaluate(arg => T.ACT.nav(arg), arg); await wait(p, 160); return; } try { await p.locator(sel(a, arg)).first().click({ timeout: 8000 }); } catch (e) { await p.screenshot({ path: SHOT + 'FEHLER.png' }); throw e; } await wait(p, a === 'nav' || a === 'mp.gm' ? 320 : 120); };   // nach dem Wechsel außerhalb des Doppel-Tipp-Schutzes (300 ms) tippen
+  const act = async (p, a, arg) => { if (a === 'nav' && !(await p.locator(sel(a, arg)).count())) { await p.evaluate(arg => T.ACT.nav(arg), arg); await wait(p, 320); return; } try { await p.locator(sel(a, arg)).first().click({ timeout: 8000 }); } catch (e) { await p.screenshot({ path: SHOT + 'FEHLER.png' }); throw e; } await wait(p, a === 'nav' || a === 'mp.gm' ? 320 : 120); };   // nach dem Wechsel außerhalb des Doppel-Tipp-Schutzes (300 ms) tippen
   const route = p => p.evaluate(() => T.getRoute());
   const S = p => p.evaluate(() => T.getS());
   const view = p => p.evaluate(() => document.querySelector('#view').textContent.replace(/\s+/g, ' '));
