@@ -177,6 +177,17 @@ Quellen: docs/review/ux.md (UX-xx), features.md (Fxx), tech.md (Txx). Der Nutzer
 - **H3 (später):** Freund per QR- oder Zahlencode auf einem fremden Gerät ins Spiel holen; die Partie landet in seinem Konto.
 - **H4 (später):** Datenschutzerklärung, Impressum, Freigabe für alle.
 
+## Phase I – Navigation und Übersicht
+- **Ziel (Nutzerwunsch):** Der Pfad ist von überall mit einem Tipp erreichbar, die Spiele stehen übersichtlich auf einem eigenen Screen, das Training ist nach dem sortiert, was man verbessern will. Ersetzt die Navigation aus C2 und die Modus-Leiste aus D/G.
+- **I1 Leiste unten:** Start · Pfad · Spielen · Training · Statistik. Der Pfad ist ein Tab ohne Zurück-Pfeil. Die Karte auf „Start“ bleibt, die Karte im Training entfällt. Handy quer: flache Leiste.
+- **I2 Spielen in zwei Schritten:**
+  - Schritt 1 (Tab „Spielen“): „Nochmal wie zuletzt“, dann Klassiker (X01, Cricket, Bot-Leiter), Party (Killer, Halve-It, Shanghai, Konter-Check) und Trainingsduelle (die übrigen acht).
+  - Schritt 2: gewähltes Spiel mit „Anderes Spiel“, Gegner, Spieler, Regeln, Start. Spieler und Regeln bleiben beim Wechsel des Spiels stehen.
+  - Direkteinstiege (Kacheln auf „Start“, Training, Revanche, Einführung) öffnen gleich Schritt 2; die Kachel „Party & Spiele“ öffnet die Auswahl beim Abschnitt Party.
+  - „Nochmal wie zuletzt“ gilt wie bisher für das letzte X01-Match (`lastMatch`). Fehlt ein Mitspieler (Profil gelöscht), geht erst das Setup mit Hinweis auf.
+- **I3 Training:** Vorbereiten (Aufwärmen, Einstufungstest), Scoring, Doppel, Checkout, Treffsicherheit, Matchpraxis.
+- **Daten:** keine neuen Felder, keine Migration. `NEWS_VER` = 9 in beiden Varianten; die Konto-Neuigkeit (8) sieht nur, wer sie noch nicht hatte.
+
 ## Abschluss jeder Phase
 1. Tests:
    - `dev/test/run_all.sh` grün.

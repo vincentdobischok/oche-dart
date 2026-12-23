@@ -1,7 +1,7 @@
 /* =========================================================
    PHASE D – SPIELMODI (Oberfläche)
    Cricket, Around the Clock (Varianten), Halve-It, Shanghai, Killer, Konter-Check, Doppel-Route, Bot-Leiter.
-   Setup im Screen „Spielen“ (Modus-Leiste), Solo-Varianten auch unter „Training“.
+   Auswahl und Setup im Screen „Spielen“ (zwei Schritte, Phase I), Solo-Varianten auch unter „Training“.
    Spiel-Screen, Bots, Ergebnis, Statistik je Modus/Variante, Hilfe & Regeln.
    ========================================================= */
 Object.assign(I18N.de, {
@@ -47,12 +47,11 @@ Object.assign(I18N.de, {
   'lad.toLadder': 'Zur Bot-Leiter', 'lad.stage': 'Bot-Leiter · Stufe {n}', 'lad.progress': '{n}/6 geschlagen',
   'lad.s1': 'Wirft locker, Doppel wackeln', 'lad.s2': 'Solide 20er, nervös auf Doppel', 'lad.s3': 'Konstanter Scorer',
   'lad.s4': 'Stark auf den Doppeln', 'lad.s5': 'Viele 100er, kühl im Finish', 'lad.s6': 'Fast fehlerfrei',
-  'train.g.modes': 'Spielmodi solo',
   'st.heat.match': 'Spiel', 'st.heat.train': 'Training', 'st.heat.trainNote': 'Doppel-Route (Trainingswert, getrennt von der Match-Doppelquote): {v}',
   'st.var': 'Variante', 'st.games': 'Spiele', 'st.wins': 'Siege', 'st.winRate': 'Siegquote', 'st.perNum': 'Trefferquote pro Zahl',
   'st.perDbl': 'Trefferquote pro Doppel', 'st.coRange': 'Checkout-Quote nach Bereich', 'st.hvTargets': 'Treffer-Runden je Ziel',
   'help.cricket': 'Regeln Cricket', 'help.clock': 'Regeln Around the Clock', 'help.halveit': 'Regeln Halve-It', 'help.shanghai': 'Regeln Shanghai',
-  'help.killer': 'Regeln Killer', 'help.konter': 'Regeln Konter-Check', 'help.droute': 'Regeln Doppel-Route', 'help.botlad': 'Bot-Leiter',
+  'help.killer': 'Regeln Killer', 'help.konter': 'Regeln Konter-Check', 'help.droute': 'Regeln Doppel-Route', 'help.botlad': 'Bot-Leiter', 'help.nav': 'So findest du dich zurecht',
   'help.cricket.p': 'Gespielt wird auf 15, 16, 17, 18, 19, 20 und Bull. Single = 1 Mark, Double = 2, Triple = 3; Single-Bull 1, Bull 2.\nMit 3 Marks ist eine Zahl geschlossen. Weitere Treffer darauf bringen Punkte (Wert der Zahl, Bull 25), solange mindestens ein Gegner sie noch offen hat.\nStandard: Die Punkte bekommst du selbst. Es gewinnt, wer alle Zahlen geschlossen hat und mindestens so viele Punkte hat wie jeder Gegner.\nCut-Throat: Die Punkte bekommen die Gegner, die die Zahl noch offen haben. Es gewinnt, wer alles geschlossen hat und höchstens so viele Punkte hat wie jeder Gegner.\nRundenlimit: Danach entscheiden die Punkte (Cut-Throat: die wenigsten), bei Gleichstand die Marks, sonst unentschieden.\nMPR = Marks pro Runde (3 Darts). Gezählt werden Marks, die schließen oder punkten.',
   'help.clock.p': 'Die Zahlen 1 bis 20 der Reihe nach treffen (oder 20 → 1 oder zufällig), optional am Ende das Bull. Pro Aufnahme 3 Darts.\nEinzel: Jedes Feld der Zahl zählt (Single, Double, Triple). Nur Single: nur die Single-Felder. Doppel: nur das Doppel der Zahl, am Ende das Bull (50). Triple: nur das Triple, am Ende das Bull (50).\nTreffer überspringen (nur Einzel): Double bringt 2, Triple 3 Felder weiter – über das Bull hinaus springt man nie.\nMit mehreren Spielern gewinnt, wer zuerst durch ist. Allein zählt die Anzahl Darts. Bestwerte gibt es getrennt je Regel: mit oder ohne Bull, mit oder ohne Überspringen.',
   'help.halveit.p': 'Neun Runden mit festen Zielen: 15, 16, beliebiges Doppel, 17, 18, beliebiges Triple, 19, 20, Bull.\nJeder Treffer aufs Ziel zählt seinen Wert (Double doppelt, Triple dreifach; Single-Bull 25, Bull 50). Alle starten bei 0.\nTriffst du in einer Aufnahme das Ziel kein einziges Mal, wird dein Stand halbiert (ungerade Zahlen aufgerundet).\nNach der Bull-Runde gewinnt der höchste Stand; Gleichstand = unentschieden.',
@@ -74,6 +73,7 @@ Object.assign(I18N.de, {
   'help.ladder.p': 'Start bei 121, 9 Darts pro Ziel, Double-Out. Gecheckt: Ziel +1. Nicht gecheckt: Ziel −1, aber nie unter 121. 10 Runden.\nBust setzt auf den Stand vor der Aufnahme zurück und kostet die ganze Aufnahme.\nGegeneinander: Jeder klettert auf seiner eigenen Leiter, geworfen wird Aufnahme um Aufnahme. Es gewinnt der höchste geschaffte Checkout, dann die Zahl der Checkouts.',
   'help.random.p': '10 zufällige Reste aus dem Bereich, je 6 Darts, Double-Out. Bust setzt auf den Stand vor der Aufnahme zurück und kostet die ganze Aufnahme.\nGegeneinander: Alle bekommen dieselben Zahlen in derselben Reihenfolge. Die meisten Checkouts gewinnen, dann die wenigsten Darts in den geschafften.',
   'help.score100.p': '33 oder 10 Aufnahmen auf die 20 oder die 19. Alles zählt, auch was daneben landet. Ergebnis ist der 3-Dart-Schnitt.\nGegeneinander: Gleiches Ziel und gleich viele Aufnahmen für alle. Die meisten Punkte gewinnen.',
+  'help.nav.p': 'Start: dein Tagesplan, dein nächstes Level und Abkürzungen zu den Spielen.\nPfad: 300 Level vom Anfänger bis kurz vor Profi. Jedes Level sagt dir, was du üben sollst und wann du es geschafft hast.\nSpielen: erst das Spiel auswählen, dann Mitspieler oder Bot und die Regeln. „Nochmal wie zuletzt“ startet dein letztes X01-Match mit einem Tipp.\nTraining: Übungen, sortiert nach dem, was du verbessern willst – Scoring, Doppel, Checkout, Treffsicherheit und Matchpraxis. Mit Aufwärmen und Einstufungstest geht es los.\nStatistik: dein Verlauf, deine Rekorde und alle gespielten Partien.',
   'help.botlad.p': 'Sechs erfundene Gegner mit steigender Stärke. Jedes Duell ist ein Match über Best of 5 Legs, 501 Double-Out.\nGewinnst du, ist der nächste Gegner frei. Geschlagene Gegner kannst du jederzeit erneut fordern.\nDie Bots werfen jeden Dart auf echter Board-Geometrie, kalibriert auf Schnitt und Doppelquote.'
 });
 
@@ -116,10 +116,43 @@ function poDefaults() {
     konter: { fmt: 'rounds', n: 10, maxD: 9 }, droute: { tpl: 'std', rounds: 10, own: [] },
     bobs: {}, drill: { target: weakestDouble(), darts: 30 }, atc: {}, ladder: {}, random: { range: '61-100' }, score100: { target: 20, visits: 33 } };
 }
-function gmRow() {
-  const gm = MPS.gm || 'x01';
-  const ic = { x01: 'target', botlad: 'ladder' };
-  return `<div class="gm-row" role="group" aria-label="${esc(t('pm.mode'))}">${GM_LIST.map(m => `<button class="gm-chip ${pmCls(m === 'x01' ? 'x01' : m)}" aria-pressed="${gm === m}" data-act="mp.gm" data-arg="${m}">${icon(ic[m] || PARTY_META[m].icon)}<span>${esc(pmName(m))}</span></button>`).join('')}</div>`;
+const gmIcon = m => ({ x01: 'target', botlad: 'ladder' })[m] || PARTY_META[m].icon;
+const gmSub = m => t((m === 'x01' || isVs(m) ? 'gm.' : 'pm.') + m + '.sub');
+/* Schritt 1 (Phase I): alle Spiele auf einen Blick. Große Karte für X01, Kacheln für Klassiker und Party, Liste für die Trainingsduelle */
+const GM_GROUPS = [['classic', ['x01', 'cricket', 'botlad']], ['party', ['killer', 'halveit', 'shanghai', 'konter']], ['duel', ['clock', 'atc', 'drill', 'bobs', 'droute', 'ladder', 'random', 'score100']]];
+function lastMatchBtn() {
+  const lm = S.profile.lastMatch;
+  if (!lm) return '';
+  const who = lm.players.map(p => p.k === 'prof' && profById(p.pid) ? profName(profById(p.pid)) || p.nm : pn(p.k === 'me' ? { k: 'me', nm: meName() } : p)).join(' · ');
+  return `<button class="last-btn" data-act="play.last">${icon('refresh')}<span><b>${esc(t('play.last'))}</b><small>X01 · ${lm.start} · ${esc(formatText(lm))}</small><small>${esc(who)}</small></span>${icon('play')}</button>`;
+}
+function viewPlayPick() {
+  const lad = S.profile.lad || 0;
+  const hero = m => `<button class="gm-hero ${pmCls(m)}" data-act="mp.gm" data-arg="${m}"><span class="mt-ic">${icon(gmIcon(m))}</span><span class="gh-tx"><b>${esc(pmName(m))}</b><small>${esc(gmSub(m))}</small></span>${chalkBoard()}</button>`;
+  const tileOf = m => `<button class="mode-tile ${pmCls(m)}" data-act="mp.gm" data-arg="${m}"><span class="mt-ic">${icon(gmIcon(m))}</span><b>${esc(pmName(m))}</b><small>${esc(m === 'botlad' && lad ? t('lad.progress', { n: lad }) : gmSub(m))}</small></button>`;
+  const row = m => `<button class="gm-line ${pmCls(m)}" data-act="mp.gm" data-arg="${m}"><span class="mt-ic">${icon(gmIcon(m))}</span><span class="gh-tx"><b>${esc(pmName(m))}</b><small>${esc(gmSub(m))}</small></span>${icon('chev')}</button>`;
+  return `
+  <header class="topbar"><div class="title"><span class="eyebrow">${esc(t('gm.eyebrow'))}</span><h1>${esc(t('play.title'))}</h1></div></header>
+  <div class="page play-pick">
+    ${lastMatchBtn()}
+    ${GM_GROUPS.map(([g, ms]) => `<section class="gm-g" id="gm-${g}" aria-labelledby="gmh-${g}"><div class="section-h"><h2 id="gmh-${g}">${esc(t('gm.g.' + g))}</h2><small>${esc(t('gm.g.' + g + '.sub'))}</small></div>
+      ${g === 'classic' ? hero(ms[0]) : ''}
+      ${g === 'duel' ? `<div class="gm-lines">${ms.map(row).join('')}</div>` : `<div class="gm-tiles">${ms.filter(m => m !== 'x01').map(tileOf).join('')}</div>`}</section>`).join('')}
+  </div>`;
+}
+/* Spielauswahl öffnen; at = Abschnitt („party“) oder Spiel, zu dem gescrollt wird */
+function openPick(at) {
+  go('play', { pick: true });
+  const el = at && ($('#gm-' + at) || $(`.play-pick [data-act="mp.gm"][data-arg="${at}"]`));
+  if (!el) return;
+  const v = $('#view'), r = el.getBoundingClientRect(), vr = v.getBoundingClientRect(), top = v.querySelector('.topbar').offsetHeight;
+  if (el.tagName !== 'BUTTON') v.scrollTop = r.top - vr.top - top;
+  else { if (r.bottom > vr.bottom || r.top < vr.top + top) v.scrollTop = r.top - vr.top - (vr.height - r.height) / 2; el.focus({ preventScroll: true }); }
+}
+/* Schritt 2: das gewählte Spiel, antippen führt zurück zur Auswahl */
+function gmBar() {
+  const m = MPS.gm;
+  return `<button class="gm-bar ${pmCls(m)}" data-act="play.pick" data-gm="${m}" aria-label="${esc(t('gm.changeAria', { name: pmName(m) }))}"><span class="mt-ic">${icon(gmIcon(m))}</span><span class="gh-tx"><b>${esc(pmName(m))}</b><small>${esc(gmSub(m))}</small></span><span class="gm-chg">${icon('swap')}${esc(t('gm.change'))}</span></button>`;
 }
 function poSeg(key, options) {
   const cur = MPS.po[MPS.gm][key];
@@ -188,10 +221,10 @@ function partyWhy() {
   return '';
 }
 function partyFoot() {
-  const why = partyWhy(), n = MPS.players.length;
+  const why = partyWhy(), n = MPS.players.length, solo = n === 1 && (isVs(MPS.gm) || PM_MIN[MPS.gm] === 1);
   return `<div class="play-foot">
-    <p class="pf-sum">${esc([pmName(MPS.gm), partyVariant({ mode: MPS.gm, params: partyParams(MPS.gm, poToParams(), Math.max(1, n)) })].filter(Boolean).join(' · '))}<br><span class="faint">${n === 1 ? esc(t('pm.solo')) : esc(t('st.nplayers', { n }))}</span></p>
-    <button class="btn primary ${pmCls(MPS.gm)}" data-act="mp.start" ${why ? 'disabled aria-describedby="pfWhy"' : ''}>${icon('play')}${esc(n === 1 ? t('pm.solo') : t('pm.start'))}</button>
+    <p class="pf-sum">${esc([pmName(MPS.gm), partyVariant({ mode: MPS.gm, params: partyParams(MPS.gm, poToParams(), Math.max(1, n)) })].filter(Boolean).join(' · '))}<br><span class="faint">${solo ? esc(t('pm.solo')) : n === 1 ? '' : esc(t('st.nplayers', { n }))}</span></p>
+    <button class="btn primary ${pmCls(MPS.gm)}" data-act="mp.start" ${why ? 'disabled aria-describedby="pfWhy"' : ''}>${icon('play')}${esc(solo ? t('pm.solo') : t('pm.start'))}</button>
     ${why ? `<p class="pf-why" id="pfWhy">${esc(why)}</p>` : ''}
   </div>`;
 }
@@ -234,17 +267,18 @@ function openVsSetup(gm, vs, opts) {
 /* Aus Start-Kacheln/Training: Spielen-Screen mit Modus öffnen (solo = nur du) */
 function openPartySetup(gm, solo) {
   if (!MPS) openMatchSetup('mp', true);
-  if (gm === 'party') gm = 'halveit';
   if (!GM_LIST.includes(gm)) gm = 'x01';
   MPS.gm = gm;
   if (!MPS.po) MPS.po = poDefaults();
-  if (gm === 'botlad' && MPS.vs !== 'bot') { MPS.vs = 'bot'; MPS.players = [{ nm: meName(), k: 'me' }, mkBotPlayer(lastBotAvg(), null, false)]; }
   if (solo) { MPS.vs = 'mp'; MPS.players = [{ nm: meName(), k: 'me' }]; }
   closeLayer(); go('play');
 }
 function poGuard() {
   if (!MPS.po) MPS.po = poDefaults();
   if (!MPS.gm) MPS.gm = 'x01';
+  // Der Entwurf bleibt beim Wechsel des Spiels stehen: inzwischen gelöschte Profile raus, eigener Name aktuell
+  MPS.players = MPS.players.filter(p => p.k !== 'prof' || (p.pid !== PROF.cur && profById(p.pid)));
+  const me = MPS.players.find(p => p.k === 'me'); if (me) me.nm = meName();
 }
 
 /* ---------- Bot-Leiter (D3) ---------- */
@@ -968,16 +1002,12 @@ function partyDetailHtml(s) {
     <div class="stack" style="margin-top:16px"><button class="btn ghost" data-act="closeSheet">${t('close')}</button></div>`;
 }
 
-/* ---------- Training: Solo-Modi ---------- */
-const P_TRAIN = [['clock', 'pm.clock.sub'], ['droute', 'pm.droute.sub'], ['shanghai', 'pm.shanghai.sub'], ['halveit', 'pm.halveit.sub']];
-function partyTrainHtml() {
-  return `<div class="section-h"><h2>${esc(t('train.g.modes'))}</h2></div><div class="train-list">${P_TRAIN.map(([m, sub]) => `<button class="train-item ${pmCls(m)}" data-act="p.solo" data-arg="${m}">
-      <span class="ti-icon">${icon(PARTY_META[m].icon)}</span><span class="ti-body"><b>${esc(pmName(m))}</b><small>${esc(t(sub))}</small></span>
-      <span class="ti-best"><span style="display:block">${S.lastTrain[m] ? `<span>${esc(loc(S.lastTrain[m]))}</span><em>${esc(t('home.last', { v: '' }).replace(/[:\s]+$/, ''))}</em>` : ''}</span>${icon('chev')}</span></button>`).join('')}</div>`;
-}
+/* Training: letztes Ergebnis eines Solo-Modus */
+const soloLast = m => S.lastTrain[m] ? `<span>${esc(loc(S.lastTrain[m]))}</span><em>${esc(t('home.last', { v: '' }).replace(/[:\s]+$/, ''))}</em>` : '';
 
 const D_ACT = {
-  'mp.gm': m => { if (!MPS || !GM_LIST.includes(m)) return; poGuard(); MPS.gm = m; if (m === 'botlad' && MPS.vs !== 'bot') ACT['mp.vs']('bot'); render(); },
+  'mp.gm': m => { if (GM_LIST.includes(m)) openPartySetup(m); },
+  'play.pick': () => openPick(MPS && MPS.gm),
   'pm.opt': kv => {
     if (!MPS || !MPS.po || !MPS.po[MPS.gm]) return;
     const [k, v] = kv.split('='), o = MPS.po[MPS.gm];

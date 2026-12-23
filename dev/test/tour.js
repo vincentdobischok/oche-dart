@@ -30,7 +30,7 @@ const TOUR = async function (opts = {}) {
       const d = $('#view > .deck'); if (d && d.getBoundingClientRect().bottom > innerHeight + 1) f.push('Deck unter dem Rand');
       for (const e of $$('#view .play-main > *')) { if (vis(e) && e.getBoundingClientRect().right > W + 1) f.push('rechts raus ' + e.className); }
     }
-    for (const c of $$('.mode-tile, .plan-row, .ob-opt, .prof-pick, .last-btn, .tile, .chapter, .help-row, .wk-list li, .goal-row, .set-row, .pcard, .dlg, .co-chips, .btn, .seg button').filter(vis)) {
+    for (const c of $$('.mode-tile, .plan-row, .ob-opt, .prof-pick, .last-btn, .gm-bar, .gm-line, .train-item, .tile, .chapter, .help-row, .wk-list li, .goal-row, .set-row, .pcard, .dlg, .co-chips, .btn, .seg button').filter(vis)) {
       const cr = c.getBoundingClientRect();
       for (const e of $$('*', c)) { const r = e.getBoundingClientRect(); if (r.width && r.height && !e.closest('.pn-t') && (r.left < cr.left - 1 || r.right > cr.right + 1)) { f.push('ragt heraus ' + c.className + ' „' + e.textContent.trim().slice(0, 16) + '“'); break; } }
     }
@@ -86,8 +86,9 @@ const TOUR = async function (opts = {}) {
     await A('resetData', undefined, 60); await snap('Zurücksetzen'); await close();
     T.go('home'); await A('setup', 'mp', 80); await A('mp.addGuest', 'Robin'); await A('mp.botSheet', -1); await snap('Bot-Sheet', 1); await A('mp.myLevel'); await snap('Bot mein Niveau'); await A('mp.preset', '60'); await A('mp.botOk'); await A('mp.more'); if ($('details.more')) $('details.more').open = true; await snap('Match-Setup', 1);
     for (const o of ['fmt=bo', 'fmt=ft', 'startMode=fix', 'startMode=rnd', 'startMode=bull']) { await A('mp.opt', o); await snap('Match-Setup ' + o); }
-    for (const m of $$('[data-act="mp.gm"]').map(e => e.dataset.arg)) { await A('mp.gm', m); await snap('Setup-Modus ' + m, 1); if (m === 'droute') { await A('pm.opt', 'tpl=own'); await snap('Setup Route eigen'); } if (m === 'clock') { await A('pm.opt', 'v=double'); await snap('Setup Clock'); } if (m === 'konter') { await A('pm.opt', 'fmt=ft'); await snap('Setup Konter ft'); } }
-    await A('mp.gm', 'x01');
+    await A('play.pick'); await snap('Spielauswahl', 1); const gms = $$('[data-act="mp.gm"]').map(e => e.dataset.arg); if (gms.length !== 15) throw new Error('Spielauswahl: ' + gms.length);
+    for (const m of gms) { await A('play.pick'); await A('mp.gm', m); await snap('Setup-Modus ' + m, 1); if (m === 'droute') { await A('pm.opt', 'tpl=own'); await snap('Setup Route eigen'); } if (m === 'clock') { await A('pm.opt', 'v=double'); await snap('Setup Clock'); } if (m === 'konter') { await A('pm.opt', 'fmt=ft'); await snap('Setup Konter ft'); } }
+    await A('play.pick'); await A('mp.gm', 'x01');
   }
   if (P.includes('free')) for (const [m, pa] of G.FREE) { T.startGame(T.freeCfg(m, pa || {})); await play('Frei ' + m, m === 'placement' ? 30 : 45, m === 'x01'); }
   if (P.includes('levels')) {

@@ -9,7 +9,7 @@ const THEME = process.argv[3] === 'light' ? 'light' : 'dark';
 (async () => {
   const URL = await testHtml();
   const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, colorScheme: THEME, hasTouch: true, isMobile: true });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, locale: 'de-DE', colorScheme: THEME, hasTouch: true, isMobile: true });
   const p = await ctx.newPage();
   await p.goto(URL); await p.waitForTimeout(300);
   await p.evaluate(THEME => {

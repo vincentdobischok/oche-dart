@@ -343,13 +343,14 @@ textarea{ min-height:120px; resize:vertical; font-family:ui-monospace, Menlo, mo
 
 /* Bottom-Navigation */
 .bottom-nav{
-  display:grid; grid-template-columns:repeat(4,1fr); padding:8px 8px calc(8px + var(--safe-b));
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); padding:8px 4px calc(8px + var(--safe-b));
   background:color-mix(in srgb, var(--surface-1) 92%, transparent); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
   border-top:1px solid var(--line); position:relative; z-index:5; flex:none;
 }
 .bottom-nav[hidden]{ display:none; }
 .bottom-nav button{ height:56px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font:600 12px var(--f-ui); color:var(--chalk-3); border-radius:var(--r-md); }
 .bottom-nav button[aria-current="page"]{ color:var(--brass); }
+.bottom-nav button span{ max-width:100%; line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .bottom-nav button[aria-current="page"] .icon{ stroke-width:2.4; }
 
 /* =========================================================
@@ -1449,7 +1450,6 @@ button.chapter{ width:calc(100% - 2 * var(--s4)); text-align:left; color:inherit
 
 /* Training: Modusfarben an den Icons */
 .train-item[class*=" m-"] .ti-icon{ background:var(--mc-soft); color:var(--mc); }
-.path-item{ border-color:color-mix(in srgb, var(--m-train) 40%, var(--line)); }
 
 /* Spielen / Match-Setup (UX-11, F15) */
 .page.play{ padding-bottom:var(--s4); }
@@ -1610,13 +1610,66 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 /* =========================================================
    PHASE D – Spielmodi
    ========================================================= */
-/* Setup: Modus-Leiste */
-.gm-row{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:0 calc(-1 * var(--s4)); padding:2px var(--s4) 4px; scroll-snap-type:x proximity; }
-.gm-row::-webkit-scrollbar{ display:none; }
-.gm-chip{ flex:none; min-height:44px; padding:0 14px 0 10px; border-radius:var(--r-pill); background:var(--surface-1); border:1.5px solid var(--line); display:inline-flex; align-items:center; gap:6px;
-  font:600 14px var(--f-ui); color:var(--chalk-2); scroll-snap-align:start; box-shadow:var(--sh-card); }
-.gm-chip .icon{ width:18px; height:18px; color:var(--mc); }
-.gm-chip[aria-pressed="true"]{ background:var(--mc-soft); border-color:var(--mc); color:var(--chalk); }
+/* Spielen, Schritt 1: Spielauswahl (Phase I) */
+.section-h small{ font:500 13px var(--f-ui); color:var(--chalk-3); text-align:right; }
+.gm-g, .train-g{ display:flex; flex-direction:column; gap:var(--s3); }
+.gm-g .section-h, .train-g .section-h{ gap:var(--s3); }
+.gm-tiles{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s3); }
+.gh-tx{ flex:1; min-width:0; }
+.gh-tx b{ display:block; font:700 19px/1.05 var(--f-display); text-transform:uppercase; letter-spacing:.02em; overflow-wrap:anywhere; }
+.gh-tx small{ display:block; font:500 13px/1.3 var(--f-ui); color:var(--chalk-2); margin-top:3px; }
+.gm-hero, .gm-line, .gm-bar{ display:flex; align-items:center; gap:var(--s3); width:100%; text-align:left; transition:transform var(--t-fast); }
+.gm-hero .mt-ic, .gm-line .mt-ic, .gm-bar .mt-ic{ flex:none; margin:0; }
+.gm-hero{ position:relative; overflow:hidden; min-height:112px; padding:var(--s4) 124px var(--s4) var(--s4); border-radius:var(--r-lg); box-shadow:var(--sh-card);
+  background:linear-gradient(100deg, var(--surface-1) 45%, var(--mc-soft)); border:1px solid color-mix(in srgb, var(--mc) 40%, var(--line)); }
+.gm-hero::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--mc); }
+.gm-hero:active, .gm-bar:active{ transform:scale(.985); }
+.gm-hero .mt-ic{ width:48px; height:48px; }
+.gm-hero .mt-ic .icon{ width:26px; height:26px; }
+.gm-hero .gh-tx b{ font-size:34px; line-height:.95; }
+.gm-hero .gh-tx small{ font-size:14px; }
+.gm-hero .chalk-board{ position:absolute; right:-22px; top:50%; width:140px; height:140px; margin:0; transform:translateY(-50%); opacity:.55; pointer-events:none; }
+.gm-lines{ background:var(--surface-1); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--sh-card); overflow:hidden; }
+.gm-line{ min-height:64px; padding:10px var(--s3); }
+.gm-line + .gm-line{ border-top:1px solid var(--line); }
+.gm-line:active{ background:var(--surface-2); }
+.gm-line:focus-visible{ outline-offset:-3px; border-radius:var(--r-lg); }
+.gm-line > .icon{ color:var(--chalk-3); flex:none; width:20px; height:20px; }
+/* Training: je Gruppe eine Liste in einer Karte, zum Einstieg zwei Kacheln */
+.train-g .train-list{ gap:0; background:var(--surface-1); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--sh-card); overflow:hidden; }
+.train-g .train-item{ min-height:72px; border:0; border-radius:0; box-shadow:none; }
+.train-g .train-item + .train-item{ border-top:1px solid var(--line); }
+.train-g .train-item:active{ transform:none; background:var(--surface-2); }
+.train-g .train-item:focus-visible{ outline-offset:-3px; border-radius:var(--r-lg); }
+.train-g .train-item .ti-icon{ width:44px; height:44px; }
+.train-g .train-item b{ font-size:20px; }
+.train-g .train-list .ti-best{ max-width:42%; } .train-g .train-item .ti-best span{ font-size:18px; line-height:1.1; }
+.train-g .train-item .ti-best > .icon{ width:20px; height:20px; }
+.train-g.prep .train-list{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s3); background:none; border:0; border-radius:0; box-shadow:none; overflow:visible; }
+.train-g.prep .train-item{ position:relative; flex-direction:column; align-items:flex-start; gap:8px; padding:12px; border:1px solid color-mix(in srgb, var(--mc) 35%, var(--line)); border-radius:var(--r-lg); box-shadow:var(--sh-card); }
+.train-g.prep .train-item:active{ transform:scale(.98); }
+.train-g.prep .ti-body{ width:100%; }
+.train-g.prep .train-list .ti-best{ max-width:none; white-space:nowrap; position:absolute; top:12px; right:12px; }
+.train-g.prep .ti-best > .icon{ display:none; }
+/* Schritt 2: gewähltes Spiel mit Weg zurück zur Auswahl */
+.gm-bar{ min-height:68px; padding:10px var(--s3); border-radius:var(--r-lg); background:var(--mc-soft); border:1.5px solid color-mix(in srgb, var(--mc) 55%, transparent); }
+.gm-bar .mt-ic{ background:var(--surface-1); }
+.gm-chg{ flex:none; display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:0 12px 0 10px; border-radius:var(--r-pill); background:var(--surface-1); border:1px solid var(--line-strong); font:600 13px var(--f-ui); color:var(--chalk); }
+.gm-chg .icon{ width:16px; height:16px; color:var(--mc); }
+@media (max-width: 370px){
+  .train-g.prep .train-item b{ font-size:17px; } .train-g.prep .ti-best em{ display:none; }
+  .gm-hero{ padding-right:104px; } .gm-hero .chalk-board{ width:124px; height:124px; }
+}
+@media (max-width: 350px){ .train-g:not(.prep) .train-list .ti-best{ max-width:32%; } .train-g .train-item .ti-best span{ font-size:16px; } .gm-bar{ flex-wrap:wrap; } .gm-bar .gh-tx{ flex-basis:60%; } .gm-chg{ flex:1 1 100%; justify-content:center; } .train-g.prep .train-item b{ font-size:16px; } }
+/* Telefon quer: Leiste flach, damit mehr vom Inhalt zu sehen ist */
+@media (orientation: landscape) and (max-height: 500px){
+  .bottom-nav{ padding:4px 4px calc(4px + var(--safe-b)); }
+  .bottom-nav button{ height:44px; flex-direction:row; gap:6px; }
+  .bottom-nav button .icon{ width:20px; height:20px; }
+  .play-foot{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:2px var(--s3); padding-bottom:8px; }
+  .play-foot .pf-sum, .play-foot .pf-why{ text-align:left; font-size:13px; grid-column:1; }
+  .play-foot .btn{ grid-column:2; grid-row:1 / span 2; }
+}
 .po-card .card-h .eyebrow{ color:var(--mc); display:inline-flex; align-items:center; gap:6px; }
 .po-card .card-h .eyebrow .icon{ width:16px; height:16px; }
 .po-card{ box-shadow:4px 0 0 var(--mc) inset, var(--sh-card); }
@@ -1768,8 +1821,6 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 .p-tbl .nm-t{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .p-tbl .mt-nm svg, .p-tbl .mt-nm i{ flex:none; }
 .p-tbl td:nth-child(2){ overflow:hidden; text-overflow:ellipsis; }
-/* Phase D: Modus-Chips auf breiten Screens umbrechen statt scrollen */
-@media (min-width: 700px){ .gm-row{ flex-wrap:wrap; overflow-x:visible; margin:0; padding:2px 0 4px; } }
 
 /* ===== Phase E: Kompetenzprofil, Chance, Brücken-Übung, Re-Einstufung ===== */
 .cp-sub{ font-size:13px; margin:4px 0 10px; }
@@ -1895,6 +1946,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
   <main id="view" tabindex="-1"></main>
   <nav class="bottom-nav" id="nav" aria-label="Hauptnavigation">
     <button data-act="nav" data-arg="home"><svg class="icon"><use href="#i-home"/></svg><span data-t="nav.home">Start</span></button>
+    <button data-act="nav" data-arg="path"><svg class="icon"><use href="#i-path"/></svg><span data-t="nav.path">Pfad</span></button>
     <button data-act="nav" data-arg="play"><svg class="icon"><use href="#i-dart"/></svg><span data-t="nav.play">Spielen</span></button>
     <button data-act="nav" data-arg="train"><svg class="icon"><use href="#i-dumbbell"/></svg><span data-t="nav.train">Training</span></button>
     <button data-act="nav" data-arg="stats"><svg class="icon"><use href="#i-chart"/></svg><span data-t="nav.stats">Statistik</span></button>
@@ -1906,7 +1958,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 <script>
 {
 'use strict';
-const APP_BUILD = 'cc2cdf8990';
+const APP_BUILD = 'db85140448';
 const ACCT_CFG = {"url": "https://xonzuiaqfwdfbkljsale.supabase.co", "key": "sb_publishable_GG_J5BMRRrcMqiq3INbQmQ_xP5ZWd1t"}, ACCT_ON = !!(ACCT_CFG.url && ACCT_CFG.key);
 /* ===== Daten: 300 Level (aus levels.json) ===== */
 const LEVELS = [
@@ -2575,12 +2627,11 @@ const I18N = {
     'path.preview': 'Vorschau Level {n}',
     'train.eyebrow': 'Freies Spiel ohne Level-Druck',
     'train.title': 'Training',
-    'train.path': 'Level-Pfad',
-    'train.path.sub': 'Weiter mit Level {n}',
-    'train.path.done': 'geschafft',
+    'train.g.prep': 'Vorbereiten',
     'train.g.scoring': 'Scoring',
-    'train.g.finish': 'Doppel & Finish',
-    'train.g.head': 'Kopf',
+    'train.g.dbl': 'Doppel',
+    'train.g.co': 'Checkout',
+    'train.g.acc': 'Treffsicherheit',
     'train.g.match': 'Matchpraxis',
     'set.eyebrow': 'Profil & App',
     'set.g.profile': 'Profil & Daten',
@@ -2627,7 +2678,8 @@ const I18N = {
     'play.vs': 'Gegner',
     'play.friends': 'Mit Freunden',
     'play.bot': 'Gegen Bot',
-    'play.last': 'Wie letztes Mal',
+    'play.last': 'Nochmal wie zuletzt',
+    'play.lastGone': 'Nicht mehr alle Mitspieler vorhanden – bitte Spieler prüfen',
     'mp.me': 'Du · zählt für deine Statistik',
     'mp.prof': 'Profil · zählt für seine Statistik',
     'mp.guest': 'Gast',
@@ -2969,6 +3021,30 @@ const I18N = {
     'set.callerLang.auto': 'Wie App',
     'app.title': 'Oche – Dart-Training',
     'nav.main': 'Hauptnavigation',
+    /* ---------- Phase I: Spielauswahl ---------- */
+    'gm.eyebrow': 'Was spielst du heute?',
+    'gm.g.classic': 'Klassiker',
+    'gm.g.classic.sub': 'Gegen Freunde oder Bot',
+    'gm.g.party': 'Party',
+    'gm.g.party.sub': 'Am besten zu mehreren',
+    'gm.g.duel': 'Trainingsduelle',
+    'gm.g.duel.sub': 'Auch allein spielbar',
+    'gm.x01.sub': '301, 501 oder 701 auf null',
+    'gm.bobs.sub': 'Start mit 27, ohne Treffer Abzug',
+    'gm.drill.sub': 'Ein Doppel, meiste Treffer',
+    'gm.atc.sub': 'Doppel 1 bis 20, dann Bull',
+    'gm.ladder.sub': 'Ab 121 Stufe um Stufe höher',
+    'gm.random.sub': '10 zufällige Reste checken',
+    'gm.score100.sub': 'Meiste Punkte auf 20 oder 19',
+    'gm.change': 'Anderes Spiel',
+    'gm.changeAria': '{name} – anderes Spiel wählen',
+    'gm.back': 'Zurück zur Spielauswahl',
+    'news.tab': 'Pfad in der Leiste unten',
+    'news.tab.sub': ' – von überall mit einem Tipp zu deinem nächsten Level.',
+    'news.pick': 'Spielen in zwei Schritten',
+    'news.pick.sub': ' – erst das Spiel aussuchen, dann Mitspieler und Regeln. „Nochmal wie zuletzt“ steht ganz oben.',
+    'news.groups': 'Training neu sortiert',
+    'news.groups.sub': ' – nach Scoring, Doppel, Checkout, Treffsicherheit und Matchpraxis.',
     'news.vs': 'Trainingsspiele gegen Freunde oder Bot',
     'news.vs.sub': ' – Bob\'s 27, Doppel-Drill, Doppel-Runde, 121-Leiter, Zufalls-Checkouts und Scoring-Drill. Im Setup unter „Gegner“ oder auf „Spielen“.',
     'news.lang': 'Oche auf Englisch',
@@ -2978,6 +3054,7 @@ const I18N = {
     'path.cur.s': 'aktuell',
     'rec.shareTitle': 'Oche-Ansagen',
     'nav.home': 'Start',
+    'nav.path': 'Pfad',
     'nav.play': 'Spielen',
     'nav.train': 'Training',
     'ko.ftN': 'First to {n}',
@@ -3703,6 +3780,29 @@ Object.assign(I18N.en, {
   'set.callerLang.auto': 'Same as app',
   'app.title': 'Oche – Darts Training',
   'nav.main': 'Main navigation',
+  'gm.eyebrow': 'What are you playing today?',
+  'gm.g.classic': 'Classics',
+  'gm.g.classic.sub': 'Against friends or a bot',
+  'gm.g.party': 'Party',
+  'gm.g.party.sub': 'Best with a group',
+  'gm.g.duel': 'Practice duels',
+  'gm.g.duel.sub': 'Solo works too',
+  'gm.x01.sub': '301, 501 or 701 to zero',
+  'gm.bobs.sub': 'Start on 27, lose points without a hit',
+  'gm.drill.sub': 'One double, most hits win',
+  'gm.atc.sub': 'Doubles 1 to 20, then bull',
+  'gm.ladder.sub': 'From 121, one step at a time',
+  'gm.random.sub': 'Check out 10 random finishes',
+  'gm.score100.sub': 'Most points at the 20 or 19',
+  'gm.change': 'Change game',
+  'gm.changeAria': '{name} – choose a different game',
+  'gm.back': 'Back to game selection',
+  'news.tab': 'Path in the bottom bar',
+  'news.tab.sub': ' – one tap to your next level from anywhere.',
+  'news.pick': 'Play in two steps',
+  'news.pick.sub': ' – pick the game first, then opponents and rules. “Same again” is right at the top.',
+  'news.groups': 'Practice re-sorted',
+  'news.groups.sub': ' – by scoring, doubles, checkout, accuracy and match practice.',
   'news.vs': 'Practice games against friends or a bot',
   'news.vs.sub': ' – Bob\'s 27, doubles drill, Round the Doubles, 121 ladder, random checkouts and scoring drill. Choose “Opponent” in the setup or start from “Play”.',
   'news.lang': 'Oche in English',
@@ -3712,6 +3812,7 @@ Object.assign(I18N.en, {
   'path.cur.s': 'current',
   'rec.shareTitle': 'Oche calls',
   'nav.home': 'Home',
+  'nav.path': 'Path',
   'nav.play': 'Play',
   'nav.train': 'Practice',
   'ko.ftN': 'First to {n}',
@@ -4511,12 +4612,11 @@ Object.assign(I18N.en, {
   'path.preview': 'Preview level {n}',
   'train.eyebrow': 'Free play without level pressure',
   'train.title': 'Practice',
-  'train.path': 'Level path',
-  'train.path.sub': 'Continue with level {n}',
-  'train.path.done': 'passed',
+  'train.g.prep': 'Get ready',
   'train.g.scoring': 'Scoring',
-  'train.g.finish': 'Doubles & finishing',
-  'train.g.head': 'Mind',
+  'train.g.dbl': 'Doubles',
+  'train.g.co': 'Checkout',
+  'train.g.acc': 'Accuracy',
   'train.g.match': 'Match practice',
   'set.eyebrow': 'Profile & app',
   'set.g.profile': 'Profile & data',
@@ -4562,7 +4662,8 @@ Object.assign(I18N.en, {
   'play.vs': 'Opponent',
   'play.friends': 'With friends',
   'play.bot': 'Play a bot',
-  'play.last': 'Same as last time',
+  'play.last': 'Same again',
+  'play.lastGone': 'Not all players are still here – please check the line-up',
   'mp.me': 'You · counts towards your stats',
   'mp.prof': 'Profile · counts towards their stats',
   'mp.guest': 'Guest',
@@ -5025,7 +5126,6 @@ Object.assign(I18N.en, {
   'lad.s4': 'Strong on doubles',
   'lad.s5': 'Plenty of tons, cool finisher',
   'lad.s6': 'Hardly ever misses',
-  'train.g.modes': 'Game modes solo',
   'st.heat.match': 'Games',
   'st.heat.train': 'Practice',
   'st.heat.trainNote': 'Doubles route (practice figure, separate from your match doubles percentage): {v}',
@@ -5045,6 +5145,8 @@ Object.assign(I18N.en, {
   'help.konter': 'Counter Checkout rules',
   'help.droute': 'Doubles route rules',
   'help.botlad': 'Bot ladder',
+  'help.nav': 'Finding your way around',
+  'help.nav.p': 'Home: your daily plan, your next level and shortcuts to the games.\nPath: 300 levels from beginner to nearly pro. Every level tells you what to practise and when you have passed it.\nPlay: pick the game first, then your opponents or a bot and the rules. “Same again” starts your last X01 match with one tap.\nPractice: drills sorted by what you want to improve – scoring, doubles, checkout, accuracy and match practice. Warm-up and placement test come first.\nStats: your trend, your records and every game you have played.',
   'help.cricket.p': 'You play on 15, 16, 17, 18, 19, 20 and the bull. Single = 1 mark, double = 2, treble = 3; outer bull 1, bull 2.\n3 marks close a number. Further hits on it score points (the number\'s value, 25 for the bull) as long as at least one opponent still has it open.\nStandard: you get the points yourself. The winner is the first to close every number with at least as many points as every opponent.\nCut-throat: the points go to the opponents who still have the number open. The winner is the first to close everything with no more points than any opponent.\nRound limit: after that, points decide (cut-throat: the fewest), then marks if level, otherwise it\'s a draw.\nMPR = marks per round (3 darts). Only marks that close or score are counted.',
   'help.clock.p': 'Hit the numbers 1 to 20 in order (or 20 → 1, or at random), with the bull at the end if you like. 3 darts per visit.\nAny: every segment of the number counts (single, double, treble). Singles: only the singles. Doubles: only the number\'s double, then the bull (50). Trebles: only the treble, then the bull (50).\nHits skip ahead (only with “Any”): a double moves you 2 numbers on, a treble 3 – you never jump past the bull.\nWith several players, whoever finishes first wins. Solo, the number of darts counts. Personal bests are kept separately for each set of rules: with or without bull, with or without skipping.',
   'help.halveit.p': 'Nine rounds with fixed targets: 15, 16, any double, 17, 18, any treble, 19, 20, bull.\nEvery hit on the target scores its value (double twice, treble three times; outer bull 25, bull 50). Everyone starts on 0.\nIf you don\'t hit the target once in a visit, your score is halved (odd numbers are rounded up).\nAfter the bull round the highest score wins; level scores are a draw.',
@@ -5177,7 +5279,7 @@ const STORE_KEY = 'oche.v1';
 const GAME_KEY = 'oche.v1.game';
 /* Phase C: Schlüssel des aktiven Profils (C3). Hauptprofil = STORE_KEY, weitere Profile = STORE_KEY + '.p.' + id */
 let PKEY = STORE_KEY;
-const NEWS_VER = 7 + (typeof ACCT_ON !== 'undefined' && ACCT_ON ? 1 : 0);   // 8 = Konto (Phase H, nur wenn eingerichtet); „Was ist neu“: Version der zuletzt gezeigten Neuigkeiten (3 = Phase C, 4 = Phase D, 5 = Phase E, 6 = Phase F, 7 = Phase G)
+const NEWS_VER = 9;   // „Was ist neu“: Version der zuletzt gezeigten Neuigkeiten (3 = Phase C, 4 = D, 5 = E, 6 = F, 7 = G, 8 = Konto/Phase H nur PWA, 9 = Phase I). Fest, unabhängig von der Konfiguration: Nutzer mit 7 oder 8 sehen Phase I genau einmal
 const BOGEYS = [159, 162, 163, 165, 166, 168, 169];
 const IMPOSSIBLE_VISITS = [163, 166, 169, 172, 173, 175, 176, 178, 179];
 const SUM_CHIPS = [26, 40, 41, 45, 60, 81, 85, 100, 140, 180];   // 2 Reihen à 5
@@ -7574,7 +7676,7 @@ async function switchProfile(id) {
   PROF.cur = id; PKEY = profKey(id);
   saveProfiles();
   S = freshState(); hadLocal = false; dirty = false; memo = { key: null }; otherTab = null;
-  statsMode = null; PLAN_CACHE = null;
+  statsMode = null; PLAN_CACHE = null; MPS = null;   // Match-Entwurf gehört zum bisherigen Profil
   loadLocal();
   if (!hadLocal) { S.profile.ob = 0; S.profile.name = cleanName(curProf().nm); }
   if (!S.profile.ob && noIntro()) S.profile.ob = 1; // Test-Hook wie in start()
@@ -8584,6 +8686,7 @@ const AC_ACT = {
    ROUTING & GRUNDGERÜST
    ========================================================= */
 let route = 'home';
+let playStep = 'pick';   // Phase I: „Spielen“ in zwei Schritten – 'pick' = Spielauswahl, 'setup' = Spieler und Regeln
 let G = null;        // laufendes Spiel
 let RES = null;      // letztes Ergebnis
 let statsPeriod = '30';
@@ -8638,6 +8741,7 @@ function isLight() {
 function go(r, opts = {}) {
   closeLayer();
   if (r === 'mpsetup') r = 'play';
+  if (r === 'play') playStep = opts.pick ? 'pick' : 'setup';   // Direkteinstiege landen beim gewählten Spiel, der Tab bei der Auswahl
   route = r;
   const v = $('#view');
   if (!opts.keepScroll) v.scrollTop = 0;
@@ -8675,23 +8779,20 @@ function renderView() {
     case 'train': html = viewTrain(); break;
     case 'stats': html = viewStats(); break;
     case 'settings': html = viewSettings(); break;
-    case 'play': html = viewMpSetup(); break;
+    case 'play': html = playStep === 'pick' ? viewPlayPick() : viewMpSetup(); break;
     case 'welcome': html = viewWelcome(); break;
     case 'game': html = G ? viewGame() : viewHome(); break;
     case 'result': html = RES ? viewResult() : viewHome(); break;
   }
   v.innerHTML = html;
   $('#app').classList.toggle('playing', route === 'game');
-  // Spielauswahl: gewähltes Spiel in die Mitte der Leiste holen
-  const gm = route === 'play' && v.querySelector('.gm-row [aria-pressed="true"]');
-  if (gm) { const s = gm.parentElement; s.scrollLeft = gm.offsetLeft - s.offsetLeft - (s.clientWidth - gm.offsetWidth) / 2; }
   if (route === 'game') {
     // Anzeige und Eingabe-Deck trennen: im Quer-/Tablet-Layout stehen sie nebeneinander (B1)
     const d = v.querySelector(':scope > .deck');
     const m = document.createElement('div'); m.className = 'play-main';
     [...v.childNodes].forEach(n => n !== d && m.appendChild(n)); v.insertBefore(m, d);
   }
-  const tab = { path: 'home', settings: 'home' }[route] || route;
+  const tab = route === 'settings' ? 'home' : route;
   $$('#nav button').forEach(b => b.dataset.arg === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   const after = AFTER[route];
   if (after) after();
@@ -8929,7 +9030,7 @@ function viewPath() {
   const a = avgOf(periodSm(addDays(dayKey(), -29)));
   const si = streakInfo();
   let html = `
-  <header class="topbar"><button class="icon-btn" data-act="nav" data-arg="home" aria-label="${esc(t('back'))}">${icon('back')}</button><div class="title"><span class="eyebrow">${esc(t('path.eyebrow'))}</span><h1>${esc(t('path.title'))}</h1></div></header>
+  <header class="topbar"><div class="title"><span class="eyebrow">${esc(t('path.eyebrow'))}</span><h1>${esc(t('path.title'))}</h1></div></header>
   <div class="path-head">
     <button class="stat-chip streak ${si.cur ? '' : 'cold'}" data-act="info" data-arg="streak">${icon('flame')}${esc(t('chip.streak', { n: si.cur }))}</button>
     <button class="stat-chip stars" data-act="info" data-arg="stars">${icon('star')}<span class="num">${totalStars()} / ${LEVELS.length * 3}</span></button>
@@ -9065,29 +9166,25 @@ function botBest() {
   return w + l ? `<span>${w}:${l}</span><em>${t('w.record')}</em>` : '';
 }
 function recVal(key, f, lbl) { const r = S.records[key]; return r ? `<span>${esc(f(r.v))}</span><em>${lbl}</em>` : ''; }
-/* Training (UX-04): Level-Pfad oben, darunter die Drills in drei Abschnitten */
-const TRAIN_GROUPS = [['scoring', ['score100', 'warmup', 'placement']], ['finish', ['doubles', 'bobs', 'checkout']], ['head', ['quiz']]];
-const TRAIN_MC = { score100: 'train', warmup: 'train', placement: 'train', doubles: 'atc', bobs: 'atc', checkout: 'atc', quiz: 'train', x01: 'x01' };
-function viewTrain() {
-  const n = currentLevel(), pc = passedCount();
-  const item = t0 => `<button class="train-item m-${TRAIN_MC[t0.id] || 'train'}" data-act="setup" data-arg="${t0.id}">
-        <span class="ti-icon">${icon(t0.icon)}</span>
-        <span class="ti-body"><b>${t0.name}</b><small>${t0.desc}</small></span>
-        <span class="ti-best"><span style="display:block">${t0.best()}</span>${icon('chev')}</span>
+/* Training (Phase I): nach dem, was man verbessern will. Ein Eintrag je Übung: aus TRAIN (Setup-Sheet) oder,
+   mit „p:“, ein Spielmodus allein (Setup auf dem Spielen-Screen) */
+const TRAIN_GROUPS = [['prep', ['warmup', 'placement']], ['scoring', ['score100']], ['dbl', ['doubles', 'bobs', 'p:droute']], ['co', ['checkout', 'quiz']],
+  ['acc', ['p:clock', 'p:shanghai', 'p:halveit']], ['match', ['x01']]];
+function trainItem(id) {
+  const solo = id.startsWith('p:'), m = solo ? id.slice(2) : id, x = solo ? null : TRAIN.find(q => q.id === id);
+  const best = solo ? soloLast(m) : x.best();
+  return `<button class="train-item ${modeCls(m)}" data-act="${solo ? 'p.solo' : 'setup'}" data-arg="${m}">
+        <span class="ti-icon">${icon(solo ? PARTY_META[m].icon : x.icon)}</span>
+        <span class="ti-body"><b>${esc(solo ? pmName(m) : x.name)}</b><small>${esc(solo ? t('pm.' + m + '.sub') : x.desc)}</small></span>
+        <span class="ti-best"><span style="display:block">${best}</span>${icon('chev')}</span>
       </button>`;
+}
+function viewTrain() {
   return `
   <header class="topbar"><div class="title"><span class="eyebrow">${esc(t('train.eyebrow'))}</span><h1>${esc(t('train.title'))}</h1></div></header>
   <div class="page">
-    <button class="train-item path-item m-train" data-act="nav" data-arg="path">
-      <span class="ti-icon">${icon('path')}</span>
-      <span class="ti-body"><b>${esc(t('train.path'))}</b><small>${esc(t('train.path.sub', { n, p: pc }))}</small></span>
-      <span class="ti-best"><span style="display:block"><span>${pc}</span><em>${esc(t('train.path.done'))}</em></span>${icon('chev')}</span>
-    </button>
-    ${TRAIN_GROUPS.map(([g, ids]) => `<div class="section-h"><h2>${esc(t('train.g.' + g))}</h2></div>
-    <div class="train-list">${ids.map(id => item(TRAIN.find(x => x.id === id))).join('')}</div>`).join('')}
-    <div class="section-h"><h2>${esc(t('train.g.match'))}</h2></div>
-    <div class="train-list">${item(TRAIN.find(x => x.id === 'x01'))}</div>
-    ${partyTrainHtml()}
+    ${TRAIN_GROUPS.map(([g, ids]) => `<section class="train-g ${g}" aria-labelledby="tg-${g}"><div class="section-h"><h2 id="tg-${g}">${esc(t('train.g.' + g))}</h2></div>
+    <div class="train-list">${ids.map(trainItem).join('')}</div></section>`).join('')}
   </div>`;
 }
 let SETUP = null;
@@ -9098,8 +9195,9 @@ function weakestDouble() {
   return worst ? worst.t : 'D16';
 }
 function openSetup(id) {
-  if (id === 'mp' || id === 'bot') { openMatchSetup(id); if (MPS) MPS.gm = 'x01'; return; }
-  if (PARTY_MODES.includes(id) || id === 'party' || id === 'botlad') { openPartySetup(id); return; }
+  if (id === 'mp' || id === 'bot') { openMatchSetup(id, true); MPS.gm = 'x01'; go('play'); return; }
+  if (id === 'party') { openPick('party'); return; }
+  if (PARTY_MODES.includes(id) || id === 'botlad') { openPartySetup(id); return; }
   if (!TRAIN.some(x => x.id === id)) return;
   const defaults = {
     x01: { start: 501, input: S.profile.settings.defaultInput },
@@ -9257,7 +9355,7 @@ function viewSettings() {
     <div class="set-group-h"><h2>${esc(t('set.g.help'))}</h2></div>
     <section class="card help-card">
       <div class="help-list">
-        ${[['x01', 'target'], ['dq', 'ring'], ['match', 'users'], ['cricket', 'grid'], ['clock', 'clock'], ['halveit', 'half'], ['shanghai', 'layers'], ['killer', 'cross'], ['konter', 'swap'], ['droute', 'route'], ...VS_MODES.map(m => [m, PARTY_META[m].icon]), ['botlad', 'ladder'], ['ranks', 'trophy'], ['gloss', 'info']].map(([k, ic]) => `<button class="help-row" data-act="help" data-arg="${k}">${icon(ic)}<span>${esc(t(k === 'gloss' ? 'help.gloss' : 'help.' + k))}</span>${icon('chev')}</button>`).join('')}
+        ${[['nav', 'home'], ['x01', 'target'], ['dq', 'ring'], ['match', 'users'], ['cricket', 'grid'], ['clock', 'clock'], ['halveit', 'half'], ['shanghai', 'layers'], ['killer', 'cross'], ['konter', 'swap'], ['droute', 'route'], ...VS_MODES.map(m => [m, PARTY_META[m].icon]), ['botlad', 'ladder'], ['ranks', 'trophy'], ['gloss', 'info']].map(([k, ic]) => `<button class="help-row" data-act="help" data-arg="${k}">${icon(ic)}<span>${esc(t(k === 'gloss' ? 'help.gloss' : 'help.' + k))}</span>${icon('chev')}</button>`).join('')}
       </div>
       <div class="stack" style="margin-top:10px">
         <button class="btn ghost small" data-act="about">${icon('info')}${esc(t('about.title'))}</button>
@@ -10626,14 +10724,14 @@ function mpFromLast(lm) {
   }
   if (!players.some(p => p.k === 'me')) players.unshift({ nm: meName(), k: 'me' });
   uniqueBotNames(players);
-  return { vs: lm.vs, players: players.slice(0, 8), start: lm.start, dOut: lm.dOut, dIn: lm.dIn, fmt: lm.fmt, legs: lm.legs, sets: lm.sets, startMode: lm.startMode, more: false };
+  return { vs: lm.vs, gm: 'x01', po: MPS && MPS.po || poDefaults(), players: players.slice(0, 8), start: lm.start, dOut: lm.dOut, dIn: lm.dIn, fmt: lm.fmt, legs: lm.legs, sets: lm.sets, startMode: lm.startMode, more: false };
 }
-/* „Wie letztes Mal“: gleiches Match mit einem Tipp */
+/* „Nochmal wie zuletzt“: gleiches Match mit einem Tipp. Fehlt jemand (Profil gelöscht), erst die Spieler zeigen statt still zu dritt statt zu viert zu starten */
 function playLast() {
   const lm = S.profile.lastMatch;
   if (!lm) { openMatchSetup('mp'); return; }
   MPS = mpFromLast(lm);
-  if (MPS.players.length < 2) { closeLayer(); go('play'); return; }
+  if (MPS.players.length < 2 || MPS.players.length < lm.players.length) { go('play'); toast(esc(t('play.lastGone'))); return; }
   startMatchFromSetup();
 }
 function mkBotPlayer(avg, dq, my) {
@@ -10702,22 +10800,20 @@ function viewMpSetup() {
     ${bot ? '' : recent}
     ${bot ? '' : `<button class="btn ghost" data-act="mp.botSheet" data-arg="-1" ${n >= 8 ? 'disabled' : ''}>${icon('cpu')}${t('mp.addBot')}</button>`}`;
   const h2h = isVs(s.gm) ? vsLine(s.gm, s.players) : s.gm && s.gm !== 'x01' ? '' : bot ? botRecordLine() : guestH2HLine();
-  const lm = S.profile.lastMatch;
   const reason = n < 2 ? t('mp.need2') : '';
   const starter = s.startMode === 'bull' ? t('mp.st.bull') : s.startMode === 'fix' ? t(isDu(s.players[0]) ? 'mp.st.fixed.me' : 'mp.st.fixed', { name: pn(s.players[0]) }) : t('mp.st.rnd');
   return `
-  <header class="topbar m-x01">
-    <button class="icon-btn" data-act="nav" data-arg="home" aria-label="${t('back')}">${icon('back')}</button>
-    <div class="title"><span class="eyebrow">${esc(t('play.eyebrow'))}</span><h1>${esc(t('play.title'))}</h1></div>
+  <header class="topbar">
+    <button class="icon-btn" data-act="play.pick" aria-label="${esc(t('gm.back'))}">${icon('back')}</button>
+    <div class="title"><span class="eyebrow">${esc(t('play.title'))}</span><h1>${esc(t('play.eyebrow'))}</h1></div>
   </header>
   <div class="page play">
-    <div class="seg big vs-seg" role="group" aria-label="${esc(t('play.vs'))}">
+    ${gmBar()}
+    ${s.gm === 'botlad' ? '' : `<div class="seg big vs-seg" role="group" aria-label="${esc(t('play.vs'))}">
       <button aria-pressed="${!bot}" data-act="mp.vs" data-arg="mp">${icon('users')}${esc(t('play.friends'))}</button>
       <button aria-pressed="${bot}" data-act="mp.vs" data-arg="bot">${icon('cpu')}${esc(t('play.bot'))}</button>
-    </div>
-    ${gmRow()}
+    </div>`}
     ${s.gm === 'botlad' ? ladderCard() : ''}
-    ${s.gm !== 'x01' || !lm ? '' : `<button class="last-btn" data-act="play.last">${icon('refresh')}<span><b>${esc(t('play.last'))}</b><small>${esc(lm.players.map(p => p.k === 'prof' && profById(p.pid) ? profName(profById(p.pid)) || p.nm : pn(p.k === 'me' ? { k: 'me', nm: meName() } : p)).join(' · '))} · ${lm.start} · ${esc(formatText(lm))}</small></span>${icon('chev')}</button>`}
     ${s.gm === 'botlad' ? '' : `    <section class="card">
       <div class="card-h"><span class="eyebrow">${t('mp.players', { a: n, b: s.gm === 'x01' ? 8 : pmMax(s.gm) })}</span>${bot ? `<button class="link-btn" data-act="mp.botSheet" data-arg="${s.players.findIndex(p => p.k === 'bot')}">${icon('cpu')}${t('mp.strength')}</button>` : ''}</div>
       <ol class="plist">${rows}</ol>
@@ -11184,7 +11280,7 @@ const MP_ACT = {
   },
   'mp.start': () => startMatchFromSetup(),
   'mp.fast': () => { if (!isMatch() && !isParty()) return; if (G.ui.hold) { endHold(); return; } G.ui.fast = true; clearTimeout(G.botT); G.botT = null; scheduleBot(); render(); },
-  'mp.new': () => { const c = RES && RES.cfg; if (c && c.lad != null) { openPartySetup('botlad'); return; } openMatchSetup(c && c.mode === 'bot' ? 'bot' : 'mp'); if (c) { MPS.players = c.players.map(p => p.k === 'me' ? { nm: meName(), k: 'me' } : { ...p }); Object.assign(MPS, { start: c.params.start, dOut: c.params.dOut ? 'on' : 'off', dIn: c.params.dIn ? 'on' : 'off', fmt: c.params.fmt, legs: c.params.legs, sets: c.params.sets }); render(); } },
+  'mp.new': () => { const c = RES && RES.cfg; if (c && c.lad != null) { openPartySetup('botlad'); return; } openMatchSetup(c && c.mode === 'bot' ? 'bot' : 'mp'); if (c) { MPS.players = c.players.map(p => p.k === 'me' ? { nm: meName(), k: 'me' } : { ...p }); Object.assign(MPS, { gm: 'x01', start: c.params.start, dOut: c.params.dOut ? 'on' : 'off', dIn: c.params.dIn ? 'on' : 'off', fmt: c.params.fmt, legs: c.params.legs, sets: c.params.sets }); render(); } },
   'mp.rematch': () => { const c = RES.cfg; startGame({ ...c, params: { ...c.params, first: (c.params.first + 1) % c.players.length } }); }
 };
 
@@ -12147,16 +12243,17 @@ function coachTour() {
 /* „Was ist neu“ (einmal für bestehende Nutzer) */
 function newsHtml(prev) {
   const it = (ic, k) => `<li>${icon(ic)}<span><b>${esc(t('news.' + k))}</b>${esc(t('news.' + k + '.sub'))}</span></li>`;
-  // Phase G immer; F, E, D und C nur für alle, die sie noch nicht gesehen haben (news < 6, < 5, < 4 bzw. < 3)
-  const g = ACCT_ON && (prev || 0) >= 7 ? '' : it('users', 'vs');
+  // Phase I immer; Konto (nur PWA) bis 7, G bis 6; F, E, D und C nur für alle, die sie noch nicht gesehen haben (news < 6, < 5, < 4 bzw. < 3)
+  const i = it('path', 'tab') + it('target', 'pick') + it('dumbbell', 'groups');
+  const g = (prev || 0) < 7 ? it('users', 'vs') : '';
   let h = '';
-  if (ACCT_ON) h = it('refresh', 'acct');
+  if (ACCT_ON && (prev || 0) < 8) h = it('refresh', 'acct');
   const f = (prev || 0) < 6 ? it('info', 'lang') : '';
   const e = (prev || 0) < 5 ? it('scale', 'calib') + it('target', 'comp') + it('crown', 'master') : '';
   const d = (prev || 0) < 4 ? it('grid', 'modes') + it('swap', 'train') + it('ladder', 'lad') : '';
   const c = (prev || 0) < 3 ? it('home', 'nav') + it('calendar', 'plan') + it('users', 'prof') + it('chart', 'stats') + it('flag', 'goal') + it('sun', 'look') : '';
   return `<span class="eyebrow">${esc(t('news.eyebrow'))}</span><h2>${esc(t('news.title'))}</h2>
-    <ul class="news-list">${h}${g}${f}${e}${d}${c}</ul>
+    <ul class="news-list">${i}${h}${g}${f}${e}${d}${c}</ul>
     <div class="stack"><button class="btn primary" data-act="closeSheet">${esc(t('news.ok'))}</button></div>`;
 }
 /* Nach dem Zeichnen des Start-Screens: höchstens ein Sheet (Neuigkeiten vor Wochenreport) */
@@ -12727,7 +12824,7 @@ const C_ACT = {
 /* =========================================================
    PHASE D – SPIELMODI (Oberfläche)
    Cricket, Around the Clock (Varianten), Halve-It, Shanghai, Killer, Konter-Check, Doppel-Route, Bot-Leiter.
-   Setup im Screen „Spielen“ (Modus-Leiste), Solo-Varianten auch unter „Training“.
+   Auswahl und Setup im Screen „Spielen“ (zwei Schritte, Phase I), Solo-Varianten auch unter „Training“.
    Spiel-Screen, Bots, Ergebnis, Statistik je Modus/Variante, Hilfe & Regeln.
    ========================================================= */
 Object.assign(I18N.de, {
@@ -12773,12 +12870,11 @@ Object.assign(I18N.de, {
   'lad.toLadder': 'Zur Bot-Leiter', 'lad.stage': 'Bot-Leiter · Stufe {n}', 'lad.progress': '{n}/6 geschlagen',
   'lad.s1': 'Wirft locker, Doppel wackeln', 'lad.s2': 'Solide 20er, nervös auf Doppel', 'lad.s3': 'Konstanter Scorer',
   'lad.s4': 'Stark auf den Doppeln', 'lad.s5': 'Viele 100er, kühl im Finish', 'lad.s6': 'Fast fehlerfrei',
-  'train.g.modes': 'Spielmodi solo',
   'st.heat.match': 'Spiel', 'st.heat.train': 'Training', 'st.heat.trainNote': 'Doppel-Route (Trainingswert, getrennt von der Match-Doppelquote): {v}',
   'st.var': 'Variante', 'st.games': 'Spiele', 'st.wins': 'Siege', 'st.winRate': 'Siegquote', 'st.perNum': 'Trefferquote pro Zahl',
   'st.perDbl': 'Trefferquote pro Doppel', 'st.coRange': 'Checkout-Quote nach Bereich', 'st.hvTargets': 'Treffer-Runden je Ziel',
   'help.cricket': 'Regeln Cricket', 'help.clock': 'Regeln Around the Clock', 'help.halveit': 'Regeln Halve-It', 'help.shanghai': 'Regeln Shanghai',
-  'help.killer': 'Regeln Killer', 'help.konter': 'Regeln Konter-Check', 'help.droute': 'Regeln Doppel-Route', 'help.botlad': 'Bot-Leiter',
+  'help.killer': 'Regeln Killer', 'help.konter': 'Regeln Konter-Check', 'help.droute': 'Regeln Doppel-Route', 'help.botlad': 'Bot-Leiter', 'help.nav': 'So findest du dich zurecht',
   'help.cricket.p': 'Gespielt wird auf 15, 16, 17, 18, 19, 20 und Bull. Single = 1 Mark, Double = 2, Triple = 3; Single-Bull 1, Bull 2.\nMit 3 Marks ist eine Zahl geschlossen. Weitere Treffer darauf bringen Punkte (Wert der Zahl, Bull 25), solange mindestens ein Gegner sie noch offen hat.\nStandard: Die Punkte bekommst du selbst. Es gewinnt, wer alle Zahlen geschlossen hat und mindestens so viele Punkte hat wie jeder Gegner.\nCut-Throat: Die Punkte bekommen die Gegner, die die Zahl noch offen haben. Es gewinnt, wer alles geschlossen hat und höchstens so viele Punkte hat wie jeder Gegner.\nRundenlimit: Danach entscheiden die Punkte (Cut-Throat: die wenigsten), bei Gleichstand die Marks, sonst unentschieden.\nMPR = Marks pro Runde (3 Darts). Gezählt werden Marks, die schließen oder punkten.',
   'help.clock.p': 'Die Zahlen 1 bis 20 der Reihe nach treffen (oder 20 → 1 oder zufällig), optional am Ende das Bull. Pro Aufnahme 3 Darts.\nEinzel: Jedes Feld der Zahl zählt (Single, Double, Triple). Nur Single: nur die Single-Felder. Doppel: nur das Doppel der Zahl, am Ende das Bull (50). Triple: nur das Triple, am Ende das Bull (50).\nTreffer überspringen (nur Einzel): Double bringt 2, Triple 3 Felder weiter – über das Bull hinaus springt man nie.\nMit mehreren Spielern gewinnt, wer zuerst durch ist. Allein zählt die Anzahl Darts. Bestwerte gibt es getrennt je Regel: mit oder ohne Bull, mit oder ohne Überspringen.',
   'help.halveit.p': 'Neun Runden mit festen Zielen: 15, 16, beliebiges Doppel, 17, 18, beliebiges Triple, 19, 20, Bull.\nJeder Treffer aufs Ziel zählt seinen Wert (Double doppelt, Triple dreifach; Single-Bull 25, Bull 50). Alle starten bei 0.\nTriffst du in einer Aufnahme das Ziel kein einziges Mal, wird dein Stand halbiert (ungerade Zahlen aufgerundet).\nNach der Bull-Runde gewinnt der höchste Stand; Gleichstand = unentschieden.',
@@ -12800,6 +12896,7 @@ Object.assign(I18N.de, {
   'help.ladder.p': 'Start bei 121, 9 Darts pro Ziel, Double-Out. Gecheckt: Ziel +1. Nicht gecheckt: Ziel −1, aber nie unter 121. 10 Runden.\nBust setzt auf den Stand vor der Aufnahme zurück und kostet die ganze Aufnahme.\nGegeneinander: Jeder klettert auf seiner eigenen Leiter, geworfen wird Aufnahme um Aufnahme. Es gewinnt der höchste geschaffte Checkout, dann die Zahl der Checkouts.',
   'help.random.p': '10 zufällige Reste aus dem Bereich, je 6 Darts, Double-Out. Bust setzt auf den Stand vor der Aufnahme zurück und kostet die ganze Aufnahme.\nGegeneinander: Alle bekommen dieselben Zahlen in derselben Reihenfolge. Die meisten Checkouts gewinnen, dann die wenigsten Darts in den geschafften.',
   'help.score100.p': '33 oder 10 Aufnahmen auf die 20 oder die 19. Alles zählt, auch was daneben landet. Ergebnis ist der 3-Dart-Schnitt.\nGegeneinander: Gleiches Ziel und gleich viele Aufnahmen für alle. Die meisten Punkte gewinnen.',
+  'help.nav.p': 'Start: dein Tagesplan, dein nächstes Level und Abkürzungen zu den Spielen.\nPfad: 300 Level vom Anfänger bis kurz vor Profi. Jedes Level sagt dir, was du üben sollst und wann du es geschafft hast.\nSpielen: erst das Spiel auswählen, dann Mitspieler oder Bot und die Regeln. „Nochmal wie zuletzt“ startet dein letztes X01-Match mit einem Tipp.\nTraining: Übungen, sortiert nach dem, was du verbessern willst – Scoring, Doppel, Checkout, Treffsicherheit und Matchpraxis. Mit Aufwärmen und Einstufungstest geht es los.\nStatistik: dein Verlauf, deine Rekorde und alle gespielten Partien.',
   'help.botlad.p': 'Sechs erfundene Gegner mit steigender Stärke. Jedes Duell ist ein Match über Best of 5 Legs, 501 Double-Out.\nGewinnst du, ist der nächste Gegner frei. Geschlagene Gegner kannst du jederzeit erneut fordern.\nDie Bots werfen jeden Dart auf echter Board-Geometrie, kalibriert auf Schnitt und Doppelquote.'
 });
 
@@ -12842,10 +12939,43 @@ function poDefaults() {
     konter: { fmt: 'rounds', n: 10, maxD: 9 }, droute: { tpl: 'std', rounds: 10, own: [] },
     bobs: {}, drill: { target: weakestDouble(), darts: 30 }, atc: {}, ladder: {}, random: { range: '61-100' }, score100: { target: 20, visits: 33 } };
 }
-function gmRow() {
-  const gm = MPS.gm || 'x01';
-  const ic = { x01: 'target', botlad: 'ladder' };
-  return `<div class="gm-row" role="group" aria-label="${esc(t('pm.mode'))}">${GM_LIST.map(m => `<button class="gm-chip ${pmCls(m === 'x01' ? 'x01' : m)}" aria-pressed="${gm === m}" data-act="mp.gm" data-arg="${m}">${icon(ic[m] || PARTY_META[m].icon)}<span>${esc(pmName(m))}</span></button>`).join('')}</div>`;
+const gmIcon = m => ({ x01: 'target', botlad: 'ladder' })[m] || PARTY_META[m].icon;
+const gmSub = m => t((m === 'x01' || isVs(m) ? 'gm.' : 'pm.') + m + '.sub');
+/* Schritt 1 (Phase I): alle Spiele auf einen Blick. Große Karte für X01, Kacheln für Klassiker und Party, Liste für die Trainingsduelle */
+const GM_GROUPS = [['classic', ['x01', 'cricket', 'botlad']], ['party', ['killer', 'halveit', 'shanghai', 'konter']], ['duel', ['clock', 'atc', 'drill', 'bobs', 'droute', 'ladder', 'random', 'score100']]];
+function lastMatchBtn() {
+  const lm = S.profile.lastMatch;
+  if (!lm) return '';
+  const who = lm.players.map(p => p.k === 'prof' && profById(p.pid) ? profName(profById(p.pid)) || p.nm : pn(p.k === 'me' ? { k: 'me', nm: meName() } : p)).join(' · ');
+  return `<button class="last-btn" data-act="play.last">${icon('refresh')}<span><b>${esc(t('play.last'))}</b><small>X01 · ${lm.start} · ${esc(formatText(lm))}</small><small>${esc(who)}</small></span>${icon('play')}</button>`;
+}
+function viewPlayPick() {
+  const lad = S.profile.lad || 0;
+  const hero = m => `<button class="gm-hero ${pmCls(m)}" data-act="mp.gm" data-arg="${m}"><span class="mt-ic">${icon(gmIcon(m))}</span><span class="gh-tx"><b>${esc(pmName(m))}</b><small>${esc(gmSub(m))}</small></span>${chalkBoard()}</button>`;
+  const tileOf = m => `<button class="mode-tile ${pmCls(m)}" data-act="mp.gm" data-arg="${m}"><span class="mt-ic">${icon(gmIcon(m))}</span><b>${esc(pmName(m))}</b><small>${esc(m === 'botlad' && lad ? t('lad.progress', { n: lad }) : gmSub(m))}</small></button>`;
+  const row = m => `<button class="gm-line ${pmCls(m)}" data-act="mp.gm" data-arg="${m}"><span class="mt-ic">${icon(gmIcon(m))}</span><span class="gh-tx"><b>${esc(pmName(m))}</b><small>${esc(gmSub(m))}</small></span>${icon('chev')}</button>`;
+  return `
+  <header class="topbar"><div class="title"><span class="eyebrow">${esc(t('gm.eyebrow'))}</span><h1>${esc(t('play.title'))}</h1></div></header>
+  <div class="page play-pick">
+    ${lastMatchBtn()}
+    ${GM_GROUPS.map(([g, ms]) => `<section class="gm-g" id="gm-${g}" aria-labelledby="gmh-${g}"><div class="section-h"><h2 id="gmh-${g}">${esc(t('gm.g.' + g))}</h2><small>${esc(t('gm.g.' + g + '.sub'))}</small></div>
+      ${g === 'classic' ? hero(ms[0]) : ''}
+      ${g === 'duel' ? `<div class="gm-lines">${ms.map(row).join('')}</div>` : `<div class="gm-tiles">${ms.filter(m => m !== 'x01').map(tileOf).join('')}</div>`}</section>`).join('')}
+  </div>`;
+}
+/* Spielauswahl öffnen; at = Abschnitt („party“) oder Spiel, zu dem gescrollt wird */
+function openPick(at) {
+  go('play', { pick: true });
+  const el = at && ($('#gm-' + at) || $(`.play-pick [data-act="mp.gm"][data-arg="${at}"]`));
+  if (!el) return;
+  const v = $('#view'), r = el.getBoundingClientRect(), vr = v.getBoundingClientRect(), top = v.querySelector('.topbar').offsetHeight;
+  if (el.tagName !== 'BUTTON') v.scrollTop = r.top - vr.top - top;
+  else { if (r.bottom > vr.bottom || r.top < vr.top + top) v.scrollTop = r.top - vr.top - (vr.height - r.height) / 2; el.focus({ preventScroll: true }); }
+}
+/* Schritt 2: das gewählte Spiel, antippen führt zurück zur Auswahl */
+function gmBar() {
+  const m = MPS.gm;
+  return `<button class="gm-bar ${pmCls(m)}" data-act="play.pick" data-gm="${m}" aria-label="${esc(t('gm.changeAria', { name: pmName(m) }))}"><span class="mt-ic">${icon(gmIcon(m))}</span><span class="gh-tx"><b>${esc(pmName(m))}</b><small>${esc(gmSub(m))}</small></span><span class="gm-chg">${icon('swap')}${esc(t('gm.change'))}</span></button>`;
 }
 function poSeg(key, options) {
   const cur = MPS.po[MPS.gm][key];
@@ -12914,10 +13044,10 @@ function partyWhy() {
   return '';
 }
 function partyFoot() {
-  const why = partyWhy(), n = MPS.players.length;
+  const why = partyWhy(), n = MPS.players.length, solo = n === 1 && (isVs(MPS.gm) || PM_MIN[MPS.gm] === 1);
   return `<div class="play-foot">
-    <p class="pf-sum">${esc([pmName(MPS.gm), partyVariant({ mode: MPS.gm, params: partyParams(MPS.gm, poToParams(), Math.max(1, n)) })].filter(Boolean).join(' · '))}<br><span class="faint">${n === 1 ? esc(t('pm.solo')) : esc(t('st.nplayers', { n }))}</span></p>
-    <button class="btn primary ${pmCls(MPS.gm)}" data-act="mp.start" ${why ? 'disabled aria-describedby="pfWhy"' : ''}>${icon('play')}${esc(n === 1 ? t('pm.solo') : t('pm.start'))}</button>
+    <p class="pf-sum">${esc([pmName(MPS.gm), partyVariant({ mode: MPS.gm, params: partyParams(MPS.gm, poToParams(), Math.max(1, n)) })].filter(Boolean).join(' · '))}<br><span class="faint">${solo ? esc(t('pm.solo')) : n === 1 ? '' : esc(t('st.nplayers', { n }))}</span></p>
+    <button class="btn primary ${pmCls(MPS.gm)}" data-act="mp.start" ${why ? 'disabled aria-describedby="pfWhy"' : ''}>${icon('play')}${esc(solo ? t('pm.solo') : t('pm.start'))}</button>
     ${why ? `<p class="pf-why" id="pfWhy">${esc(why)}</p>` : ''}
   </div>`;
 }
@@ -12960,17 +13090,18 @@ function openVsSetup(gm, vs, opts) {
 /* Aus Start-Kacheln/Training: Spielen-Screen mit Modus öffnen (solo = nur du) */
 function openPartySetup(gm, solo) {
   if (!MPS) openMatchSetup('mp', true);
-  if (gm === 'party') gm = 'halveit';
   if (!GM_LIST.includes(gm)) gm = 'x01';
   MPS.gm = gm;
   if (!MPS.po) MPS.po = poDefaults();
-  if (gm === 'botlad' && MPS.vs !== 'bot') { MPS.vs = 'bot'; MPS.players = [{ nm: meName(), k: 'me' }, mkBotPlayer(lastBotAvg(), null, false)]; }
   if (solo) { MPS.vs = 'mp'; MPS.players = [{ nm: meName(), k: 'me' }]; }
   closeLayer(); go('play');
 }
 function poGuard() {
   if (!MPS.po) MPS.po = poDefaults();
   if (!MPS.gm) MPS.gm = 'x01';
+  // Der Entwurf bleibt beim Wechsel des Spiels stehen: inzwischen gelöschte Profile raus, eigener Name aktuell
+  MPS.players = MPS.players.filter(p => p.k !== 'prof' || (p.pid !== PROF.cur && profById(p.pid)));
+  const me = MPS.players.find(p => p.k === 'me'); if (me) me.nm = meName();
 }
 
 /* ---------- Bot-Leiter (D3) ---------- */
@@ -13694,16 +13825,12 @@ function partyDetailHtml(s) {
     <div class="stack" style="margin-top:16px"><button class="btn ghost" data-act="closeSheet">${t('close')}</button></div>`;
 }
 
-/* ---------- Training: Solo-Modi ---------- */
-const P_TRAIN = [['clock', 'pm.clock.sub'], ['droute', 'pm.droute.sub'], ['shanghai', 'pm.shanghai.sub'], ['halveit', 'pm.halveit.sub']];
-function partyTrainHtml() {
-  return `<div class="section-h"><h2>${esc(t('train.g.modes'))}</h2></div><div class="train-list">${P_TRAIN.map(([m, sub]) => `<button class="train-item ${pmCls(m)}" data-act="p.solo" data-arg="${m}">
-      <span class="ti-icon">${icon(PARTY_META[m].icon)}</span><span class="ti-body"><b>${esc(pmName(m))}</b><small>${esc(t(sub))}</small></span>
-      <span class="ti-best"><span style="display:block">${S.lastTrain[m] ? `<span>${esc(loc(S.lastTrain[m]))}</span><em>${esc(t('home.last', { v: '' }).replace(/[:\s]+$/, ''))}</em>` : ''}</span>${icon('chev')}</span></button>`).join('')}</div>`;
-}
+/* Training: letztes Ergebnis eines Solo-Modus */
+const soloLast = m => S.lastTrain[m] ? `<span>${esc(loc(S.lastTrain[m]))}</span><em>${esc(t('home.last', { v: '' }).replace(/[:\s]+$/, ''))}</em>` : '';
 
 const D_ACT = {
-  'mp.gm': m => { if (!MPS || !GM_LIST.includes(m)) return; poGuard(); MPS.gm = m; if (m === 'botlad' && MPS.vs !== 'bot') ACT['mp.vs']('bot'); render(); },
+  'mp.gm': m => { if (GM_LIST.includes(m)) openPartySetup(m); },
+  'play.pick': () => openPick(MPS && MPS.gm),
   'pm.opt': kv => {
     if (!MPS || !MPS.po || !MPS.po[MPS.gm]) return;
     const [k, v] = kv.split('='), o = MPS.po[MPS.gm];
@@ -14425,7 +14552,7 @@ function micClick() {
    AKTIONEN (Event-Delegation)
    ========================================================= */
 const ACT = {
-  nav: r => { if (r === 'game' && !G) r = 'home'; go(r); },
+  nav: r => { if (r === 'game' && !G) r = 'home'; if (r === 'play') openPick(); else go(r); },
   openLevel: n => openLevel(n),
   lockedLevel: n => {
     const el = $('#node-' + n); if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }

@@ -371,3 +371,18 @@ Nur in der PWA und erst sichtbar, wenn `dev/src/config.json` ausgefüllt ist. Bi
 **Sonst:** Ohne Konfiguration bekommt der Spielstand kein zusätzliches Feld. Der Build sucht geheime Schlüssel in allen Quellen.
 
 **Tests:** `dev/test/qa_phase_h.js`.
+
+## Phase I – Navigation und Übersicht
+- **Leiste unten** mit fünf Punkten: Start · Pfad · Spielen · Training · Statistik. Die Pfad-Karte im Training entfällt, die auf „Start“ bleibt.
+- **Spielen in zwei Schritten:** erst alle Spiele als Karten (Klassiker, Party, Trainingsduelle), dann Spieler, Bot und Regeln. Die waagerechte Modus-Leiste entfällt. „Nochmal wie zuletzt“ steht ganz oben.
+- **Training** gruppiert: Vorbereiten, Scoring, Doppel, Checkout, Treffsicherheit, Matchpraxis.
+- Hilfe: neuer Eintrag „So findest du dich zurecht“. „Was ist neu“: drei Einträge.
+
+**Behoben**
+- „Nochmal wie zuletzt“ startete still mit weniger Spielern, wenn ein Profil gelöscht war. Jetzt öffnet sich das Setup mit Hinweis.
+- Der Match-Entwurf behielt nach einem Profilwechsel die Spieler des alten Profils und nach dem Löschen eines Profils dessen Eintrag.
+- Die Bot-Leiter setzte die gewählten Mitspieler zurück.
+- Kachel „Multiplayer“ zeigte nach einem anderen Spiel dessen Setup statt X01.
+- Cricket, Killer und Konter-Check boten mit nur einem Spieler „Allein spielen“ an (gesperrter Knopf).
+
+**Tests:** `dev/test/phase_i.js`.

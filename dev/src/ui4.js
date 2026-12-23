@@ -45,14 +45,14 @@ function mpFromLast(lm) {
   }
   if (!players.some(p => p.k === 'me')) players.unshift({ nm: meName(), k: 'me' });
   uniqueBotNames(players);
-  return { vs: lm.vs, players: players.slice(0, 8), start: lm.start, dOut: lm.dOut, dIn: lm.dIn, fmt: lm.fmt, legs: lm.legs, sets: lm.sets, startMode: lm.startMode, more: false };
+  return { vs: lm.vs, gm: 'x01', po: MPS && MPS.po || poDefaults(), players: players.slice(0, 8), start: lm.start, dOut: lm.dOut, dIn: lm.dIn, fmt: lm.fmt, legs: lm.legs, sets: lm.sets, startMode: lm.startMode, more: false };
 }
-/* „Wie letztes Mal“: gleiches Match mit einem Tipp */
+/* „Nochmal wie zuletzt“: gleiches Match mit einem Tipp. Fehlt jemand (Profil gelöscht), erst die Spieler zeigen statt still zu dritt statt zu viert zu starten */
 function playLast() {
   const lm = S.profile.lastMatch;
   if (!lm) { openMatchSetup('mp'); return; }
   MPS = mpFromLast(lm);
-  if (MPS.players.length < 2) { closeLayer(); go('play'); return; }
+  if (MPS.players.length < 2 || MPS.players.length < lm.players.length) { go('play'); toast(esc(t('play.lastGone'))); return; }
   startMatchFromSetup();
 }
 function mkBotPlayer(avg, dq, my) {
@@ -121,22 +121,20 @@ function viewMpSetup() {
     ${bot ? '' : recent}
     ${bot ? '' : `<button class="btn ghost" data-act="mp.botSheet" data-arg="-1" ${n >= 8 ? 'disabled' : ''}>${icon('cpu')}${t('mp.addBot')}</button>`}`;
   const h2h = isVs(s.gm) ? vsLine(s.gm, s.players) : s.gm && s.gm !== 'x01' ? '' : bot ? botRecordLine() : guestH2HLine();
-  const lm = S.profile.lastMatch;
   const reason = n < 2 ? t('mp.need2') : '';
   const starter = s.startMode === 'bull' ? t('mp.st.bull') : s.startMode === 'fix' ? t(isDu(s.players[0]) ? 'mp.st.fixed.me' : 'mp.st.fixed', { name: pn(s.players[0]) }) : t('mp.st.rnd');
   return `
-  <header class="topbar m-x01">
-    <button class="icon-btn" data-act="nav" data-arg="home" aria-label="${t('back')}">${icon('back')}</button>
-    <div class="title"><span class="eyebrow">${esc(t('play.eyebrow'))}</span><h1>${esc(t('play.title'))}</h1></div>
+  <header class="topbar">
+    <button class="icon-btn" data-act="play.pick" aria-label="${esc(t('gm.back'))}">${icon('back')}</button>
+    <div class="title"><span class="eyebrow">${esc(t('play.title'))}</span><h1>${esc(t('play.eyebrow'))}</h1></div>
   </header>
   <div class="page play">
-    <div class="seg big vs-seg" role="group" aria-label="${esc(t('play.vs'))}">
+    ${gmBar()}
+    ${s.gm === 'botlad' ? '' : `<div class="seg big vs-seg" role="group" aria-label="${esc(t('play.vs'))}">
       <button aria-pressed="${!bot}" data-act="mp.vs" data-arg="mp">${icon('users')}${esc(t('play.friends'))}</button>
       <button aria-pressed="${bot}" data-act="mp.vs" data-arg="bot">${icon('cpu')}${esc(t('play.bot'))}</button>
-    </div>
-    ${gmRow()}
+    </div>`}
     ${s.gm === 'botlad' ? ladderCard() : ''}
-    ${s.gm !== 'x01' || !lm ? '' : `<button class="last-btn" data-act="play.last">${icon('refresh')}<span><b>${esc(t('play.last'))}</b><small>${esc(lm.players.map(p => p.k === 'prof' && profById(p.pid) ? profName(profById(p.pid)) || p.nm : pn(p.k === 'me' ? { k: 'me', nm: meName() } : p)).join(' · '))} · ${lm.start} · ${esc(formatText(lm))}</small></span>${icon('chev')}</button>`}
     ${s.gm === 'botlad' ? '' : `    <section class="card">
       <div class="card-h"><span class="eyebrow">${t('mp.players', { a: n, b: s.gm === 'x01' ? 8 : pmMax(s.gm) })}</span>${bot ? `<button class="link-btn" data-act="mp.botSheet" data-arg="${s.players.findIndex(p => p.k === 'bot')}">${icon('cpu')}${t('mp.strength')}</button>` : ''}</div>
       <ol class="plist">${rows}</ol>
@@ -603,6 +601,6 @@ const MP_ACT = {
   },
   'mp.start': () => startMatchFromSetup(),
   'mp.fast': () => { if (!isMatch() && !isParty()) return; if (G.ui.hold) { endHold(); return; } G.ui.fast = true; clearTimeout(G.botT); G.botT = null; scheduleBot(); render(); },
-  'mp.new': () => { const c = RES && RES.cfg; if (c && c.lad != null) { openPartySetup('botlad'); return; } openMatchSetup(c && c.mode === 'bot' ? 'bot' : 'mp'); if (c) { MPS.players = c.players.map(p => p.k === 'me' ? { nm: meName(), k: 'me' } : { ...p }); Object.assign(MPS, { start: c.params.start, dOut: c.params.dOut ? 'on' : 'off', dIn: c.params.dIn ? 'on' : 'off', fmt: c.params.fmt, legs: c.params.legs, sets: c.params.sets }); render(); } },
+  'mp.new': () => { const c = RES && RES.cfg; if (c && c.lad != null) { openPartySetup('botlad'); return; } openMatchSetup(c && c.mode === 'bot' ? 'bot' : 'mp'); if (c) { MPS.players = c.players.map(p => p.k === 'me' ? { nm: meName(), k: 'me' } : { ...p }); Object.assign(MPS, { gm: 'x01', start: c.params.start, dOut: c.params.dOut ? 'on' : 'off', dIn: c.params.dIn ? 'on' : 'off', fmt: c.params.fmt, legs: c.params.legs, sets: c.params.sets }); render(); } },
   'mp.rematch': () => { const c = RES.cfg; startGame({ ...c, params: { ...c.params, first: (c.params.first + 1) % c.players.length } }); }
 };

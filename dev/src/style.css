@@ -272,13 +272,14 @@ textarea{ min-height:120px; resize:vertical; font-family:ui-monospace, Menlo, mo
 
 /* Bottom-Navigation */
 .bottom-nav{
-  display:grid; grid-template-columns:repeat(4,1fr); padding:8px 8px calc(8px + var(--safe-b));
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); padding:8px 4px calc(8px + var(--safe-b));
   background:color-mix(in srgb, var(--surface-1) 92%, transparent); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
   border-top:1px solid var(--line); position:relative; z-index:5; flex:none;
 }
 .bottom-nav[hidden]{ display:none; }
 .bottom-nav button{ height:56px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font:600 12px var(--f-ui); color:var(--chalk-3); border-radius:var(--r-md); }
 .bottom-nav button[aria-current="page"]{ color:var(--brass); }
+.bottom-nav button span{ max-width:100%; line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .bottom-nav button[aria-current="page"] .icon{ stroke-width:2.4; }
 
 /* =========================================================
@@ -1378,7 +1379,6 @@ button.chapter{ width:calc(100% - 2 * var(--s4)); text-align:left; color:inherit
 
 /* Training: Modusfarben an den Icons */
 .train-item[class*=" m-"] .ti-icon{ background:var(--mc-soft); color:var(--mc); }
-.path-item{ border-color:color-mix(in srgb, var(--m-train) 40%, var(--line)); }
 
 /* Spielen / Match-Setup (UX-11, F15) */
 .page.play{ padding-bottom:var(--s4); }
@@ -1539,13 +1539,66 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 /* =========================================================
    PHASE D – Spielmodi
    ========================================================= */
-/* Setup: Modus-Leiste */
-.gm-row{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:0 calc(-1 * var(--s4)); padding:2px var(--s4) 4px; scroll-snap-type:x proximity; }
-.gm-row::-webkit-scrollbar{ display:none; }
-.gm-chip{ flex:none; min-height:44px; padding:0 14px 0 10px; border-radius:var(--r-pill); background:var(--surface-1); border:1.5px solid var(--line); display:inline-flex; align-items:center; gap:6px;
-  font:600 14px var(--f-ui); color:var(--chalk-2); scroll-snap-align:start; box-shadow:var(--sh-card); }
-.gm-chip .icon{ width:18px; height:18px; color:var(--mc); }
-.gm-chip[aria-pressed="true"]{ background:var(--mc-soft); border-color:var(--mc); color:var(--chalk); }
+/* Spielen, Schritt 1: Spielauswahl (Phase I) */
+.section-h small{ font:500 13px var(--f-ui); color:var(--chalk-3); text-align:right; }
+.gm-g, .train-g{ display:flex; flex-direction:column; gap:var(--s3); }
+.gm-g .section-h, .train-g .section-h{ gap:var(--s3); }
+.gm-tiles{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s3); }
+.gh-tx{ flex:1; min-width:0; }
+.gh-tx b{ display:block; font:700 19px/1.05 var(--f-display); text-transform:uppercase; letter-spacing:.02em; overflow-wrap:anywhere; }
+.gh-tx small{ display:block; font:500 13px/1.3 var(--f-ui); color:var(--chalk-2); margin-top:3px; }
+.gm-hero, .gm-line, .gm-bar{ display:flex; align-items:center; gap:var(--s3); width:100%; text-align:left; transition:transform var(--t-fast); }
+.gm-hero .mt-ic, .gm-line .mt-ic, .gm-bar .mt-ic{ flex:none; margin:0; }
+.gm-hero{ position:relative; overflow:hidden; min-height:112px; padding:var(--s4) 124px var(--s4) var(--s4); border-radius:var(--r-lg); box-shadow:var(--sh-card);
+  background:linear-gradient(100deg, var(--surface-1) 45%, var(--mc-soft)); border:1px solid color-mix(in srgb, var(--mc) 40%, var(--line)); }
+.gm-hero::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--mc); }
+.gm-hero:active, .gm-bar:active{ transform:scale(.985); }
+.gm-hero .mt-ic{ width:48px; height:48px; }
+.gm-hero .mt-ic .icon{ width:26px; height:26px; }
+.gm-hero .gh-tx b{ font-size:34px; line-height:.95; }
+.gm-hero .gh-tx small{ font-size:14px; }
+.gm-hero .chalk-board{ position:absolute; right:-22px; top:50%; width:140px; height:140px; margin:0; transform:translateY(-50%); opacity:.55; pointer-events:none; }
+.gm-lines{ background:var(--surface-1); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--sh-card); overflow:hidden; }
+.gm-line{ min-height:64px; padding:10px var(--s3); }
+.gm-line + .gm-line{ border-top:1px solid var(--line); }
+.gm-line:active{ background:var(--surface-2); }
+.gm-line:focus-visible{ outline-offset:-3px; border-radius:var(--r-lg); }
+.gm-line > .icon{ color:var(--chalk-3); flex:none; width:20px; height:20px; }
+/* Training: je Gruppe eine Liste in einer Karte, zum Einstieg zwei Kacheln */
+.train-g .train-list{ gap:0; background:var(--surface-1); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--sh-card); overflow:hidden; }
+.train-g .train-item{ min-height:72px; border:0; border-radius:0; box-shadow:none; }
+.train-g .train-item + .train-item{ border-top:1px solid var(--line); }
+.train-g .train-item:active{ transform:none; background:var(--surface-2); }
+.train-g .train-item:focus-visible{ outline-offset:-3px; border-radius:var(--r-lg); }
+.train-g .train-item .ti-icon{ width:44px; height:44px; }
+.train-g .train-item b{ font-size:20px; }
+.train-g .train-list .ti-best{ max-width:42%; } .train-g .train-item .ti-best span{ font-size:18px; line-height:1.1; }
+.train-g .train-item .ti-best > .icon{ width:20px; height:20px; }
+.train-g.prep .train-list{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s3); background:none; border:0; border-radius:0; box-shadow:none; overflow:visible; }
+.train-g.prep .train-item{ position:relative; flex-direction:column; align-items:flex-start; gap:8px; padding:12px; border:1px solid color-mix(in srgb, var(--mc) 35%, var(--line)); border-radius:var(--r-lg); box-shadow:var(--sh-card); }
+.train-g.prep .train-item:active{ transform:scale(.98); }
+.train-g.prep .ti-body{ width:100%; }
+.train-g.prep .train-list .ti-best{ max-width:none; white-space:nowrap; position:absolute; top:12px; right:12px; }
+.train-g.prep .ti-best > .icon{ display:none; }
+/* Schritt 2: gewähltes Spiel mit Weg zurück zur Auswahl */
+.gm-bar{ min-height:68px; padding:10px var(--s3); border-radius:var(--r-lg); background:var(--mc-soft); border:1.5px solid color-mix(in srgb, var(--mc) 55%, transparent); }
+.gm-bar .mt-ic{ background:var(--surface-1); }
+.gm-chg{ flex:none; display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:0 12px 0 10px; border-radius:var(--r-pill); background:var(--surface-1); border:1px solid var(--line-strong); font:600 13px var(--f-ui); color:var(--chalk); }
+.gm-chg .icon{ width:16px; height:16px; color:var(--mc); }
+@media (max-width: 370px){
+  .train-g.prep .train-item b{ font-size:17px; } .train-g.prep .ti-best em{ display:none; }
+  .gm-hero{ padding-right:104px; } .gm-hero .chalk-board{ width:124px; height:124px; }
+}
+@media (max-width: 350px){ .train-g:not(.prep) .train-list .ti-best{ max-width:32%; } .train-g .train-item .ti-best span{ font-size:16px; } .gm-bar{ flex-wrap:wrap; } .gm-bar .gh-tx{ flex-basis:60%; } .gm-chg{ flex:1 1 100%; justify-content:center; } .train-g.prep .train-item b{ font-size:16px; } }
+/* Telefon quer: Leiste flach, damit mehr vom Inhalt zu sehen ist */
+@media (orientation: landscape) and (max-height: 500px){
+  .bottom-nav{ padding:4px 4px calc(4px + var(--safe-b)); }
+  .bottom-nav button{ height:44px; flex-direction:row; gap:6px; }
+  .bottom-nav button .icon{ width:20px; height:20px; }
+  .play-foot{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:2px var(--s3); padding-bottom:8px; }
+  .play-foot .pf-sum, .play-foot .pf-why{ text-align:left; font-size:13px; grid-column:1; }
+  .play-foot .btn{ grid-column:2; grid-row:1 / span 2; }
+}
 .po-card .card-h .eyebrow{ color:var(--mc); display:inline-flex; align-items:center; gap:6px; }
 .po-card .card-h .eyebrow .icon{ width:16px; height:16px; }
 .po-card{ box-shadow:4px 0 0 var(--mc) inset, var(--sh-card); }
@@ -1697,8 +1750,6 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 .p-tbl .nm-t{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .p-tbl .mt-nm svg, .p-tbl .mt-nm i{ flex:none; }
 .p-tbl td:nth-child(2){ overflow:hidden; text-overflow:ellipsis; }
-/* Phase D: Modus-Chips auf breiten Screens umbrechen statt scrollen */
-@media (min-width: 700px){ .gm-row{ flex-wrap:wrap; overflow-x:visible; margin:0; padding:2px 0 4px; } }
 
 /* ===== Phase E: Kompetenzprofil, Chance, Brücken-Übung, Re-Einstufung ===== */
 .cp-sub{ font-size:13px; margin:4px 0 10px; }

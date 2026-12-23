@@ -56,7 +56,7 @@ const measure = () => {
     await step('home', []);
     await step('profile', [['prof.open'], ['prof.new']]); await p.keyboard.press('Escape'); await p.waitForTimeout(250);
     await step('goal', [['goal.open']]); await p.keyboard.press('Escape'); await p.waitForTimeout(250);
-    await step('play', [['nav', 'play']]);
+    await step('auswahl', [['nav', 'play']]); await step('play', [['mp.gm', 'x01']]);
     await p.fill('#mpName', 'Sam'); await p.locator('[data-act="mp.add"]').click(); await p.waitForTimeout(200);
     await step('bull', [['mp.opt', 'startMode=bull'], ['mp.start']]);
     await step('match', [['mp.bull', '0']]);

@@ -2,6 +2,7 @@
    ROUTING & GRUNDGERÜST
    ========================================================= */
 let route = 'home';
+let playStep = 'pick';   // Phase I: „Spielen“ in zwei Schritten – 'pick' = Spielauswahl, 'setup' = Spieler und Regeln
 let G = null;        // laufendes Spiel
 let RES = null;      // letztes Ergebnis
 let statsPeriod = '30';
@@ -56,6 +57,7 @@ function isLight() {
 function go(r, opts = {}) {
   closeLayer();
   if (r === 'mpsetup') r = 'play';
+  if (r === 'play') playStep = opts.pick ? 'pick' : 'setup';   // Direkteinstiege landen beim gewählten Spiel, der Tab bei der Auswahl
   route = r;
   const v = $('#view');
   if (!opts.keepScroll) v.scrollTop = 0;
@@ -93,23 +95,20 @@ function renderView() {
     case 'train': html = viewTrain(); break;
     case 'stats': html = viewStats(); break;
     case 'settings': html = viewSettings(); break;
-    case 'play': html = viewMpSetup(); break;
+    case 'play': html = playStep === 'pick' ? viewPlayPick() : viewMpSetup(); break;
     case 'welcome': html = viewWelcome(); break;
     case 'game': html = G ? viewGame() : viewHome(); break;
     case 'result': html = RES ? viewResult() : viewHome(); break;
   }
   v.innerHTML = html;
   $('#app').classList.toggle('playing', route === 'game');
-  // Spielauswahl: gewähltes Spiel in die Mitte der Leiste holen
-  const gm = route === 'play' && v.querySelector('.gm-row [aria-pressed="true"]');
-  if (gm) { const s = gm.parentElement; s.scrollLeft = gm.offsetLeft - s.offsetLeft - (s.clientWidth - gm.offsetWidth) / 2; }
   if (route === 'game') {
     // Anzeige und Eingabe-Deck trennen: im Quer-/Tablet-Layout stehen sie nebeneinander (B1)
     const d = v.querySelector(':scope > .deck');
     const m = document.createElement('div'); m.className = 'play-main';
     [...v.childNodes].forEach(n => n !== d && m.appendChild(n)); v.insertBefore(m, d);
   }
-  const tab = { path: 'home', settings: 'home' }[route] || route;
+  const tab = route === 'settings' ? 'home' : route;
   $$('#nav button').forEach(b => b.dataset.arg === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   const after = AFTER[route];
   if (after) after();
@@ -347,7 +346,7 @@ function viewPath() {
   const a = avgOf(periodSm(addDays(dayKey(), -29)));
   const si = streakInfo();
   let html = `
-  <header class="topbar"><button class="icon-btn" data-act="nav" data-arg="home" aria-label="${esc(t('back'))}">${icon('back')}</button><div class="title"><span class="eyebrow">${esc(t('path.eyebrow'))}</span><h1>${esc(t('path.title'))}</h1></div></header>
+  <header class="topbar"><div class="title"><span class="eyebrow">${esc(t('path.eyebrow'))}</span><h1>${esc(t('path.title'))}</h1></div></header>
   <div class="path-head">
     <button class="stat-chip streak ${si.cur ? '' : 'cold'}" data-act="info" data-arg="streak">${icon('flame')}${esc(t('chip.streak', { n: si.cur }))}</button>
     <button class="stat-chip stars" data-act="info" data-arg="stars">${icon('star')}<span class="num">${totalStars()} / ${LEVELS.length * 3}</span></button>
@@ -483,29 +482,25 @@ function botBest() {
   return w + l ? `<span>${w}:${l}</span><em>${t('w.record')}</em>` : '';
 }
 function recVal(key, f, lbl) { const r = S.records[key]; return r ? `<span>${esc(f(r.v))}</span><em>${lbl}</em>` : ''; }
-/* Training (UX-04): Level-Pfad oben, darunter die Drills in drei Abschnitten */
-const TRAIN_GROUPS = [['scoring', ['score100', 'warmup', 'placement']], ['finish', ['doubles', 'bobs', 'checkout']], ['head', ['quiz']]];
-const TRAIN_MC = { score100: 'train', warmup: 'train', placement: 'train', doubles: 'atc', bobs: 'atc', checkout: 'atc', quiz: 'train', x01: 'x01' };
-function viewTrain() {
-  const n = currentLevel(), pc = passedCount();
-  const item = t0 => `<button class="train-item m-${TRAIN_MC[t0.id] || 'train'}" data-act="setup" data-arg="${t0.id}">
-        <span class="ti-icon">${icon(t0.icon)}</span>
-        <span class="ti-body"><b>${t0.name}</b><small>${t0.desc}</small></span>
-        <span class="ti-best"><span style="display:block">${t0.best()}</span>${icon('chev')}</span>
+/* Training (Phase I): nach dem, was man verbessern will. Ein Eintrag je Übung: aus TRAIN (Setup-Sheet) oder,
+   mit „p:“, ein Spielmodus allein (Setup auf dem Spielen-Screen) */
+const TRAIN_GROUPS = [['prep', ['warmup', 'placement']], ['scoring', ['score100']], ['dbl', ['doubles', 'bobs', 'p:droute']], ['co', ['checkout', 'quiz']],
+  ['acc', ['p:clock', 'p:shanghai', 'p:halveit']], ['match', ['x01']]];
+function trainItem(id) {
+  const solo = id.startsWith('p:'), m = solo ? id.slice(2) : id, x = solo ? null : TRAIN.find(q => q.id === id);
+  const best = solo ? soloLast(m) : x.best();
+  return `<button class="train-item ${modeCls(m)}" data-act="${solo ? 'p.solo' : 'setup'}" data-arg="${m}">
+        <span class="ti-icon">${icon(solo ? PARTY_META[m].icon : x.icon)}</span>
+        <span class="ti-body"><b>${esc(solo ? pmName(m) : x.name)}</b><small>${esc(solo ? t('pm.' + m + '.sub') : x.desc)}</small></span>
+        <span class="ti-best"><span style="display:block">${best}</span>${icon('chev')}</span>
       </button>`;
+}
+function viewTrain() {
   return `
   <header class="topbar"><div class="title"><span class="eyebrow">${esc(t('train.eyebrow'))}</span><h1>${esc(t('train.title'))}</h1></div></header>
   <div class="page">
-    <button class="train-item path-item m-train" data-act="nav" data-arg="path">
-      <span class="ti-icon">${icon('path')}</span>
-      <span class="ti-body"><b>${esc(t('train.path'))}</b><small>${esc(t('train.path.sub', { n, p: pc }))}</small></span>
-      <span class="ti-best"><span style="display:block"><span>${pc}</span><em>${esc(t('train.path.done'))}</em></span>${icon('chev')}</span>
-    </button>
-    ${TRAIN_GROUPS.map(([g, ids]) => `<div class="section-h"><h2>${esc(t('train.g.' + g))}</h2></div>
-    <div class="train-list">${ids.map(id => item(TRAIN.find(x => x.id === id))).join('')}</div>`).join('')}
-    <div class="section-h"><h2>${esc(t('train.g.match'))}</h2></div>
-    <div class="train-list">${item(TRAIN.find(x => x.id === 'x01'))}</div>
-    ${partyTrainHtml()}
+    ${TRAIN_GROUPS.map(([g, ids]) => `<section class="train-g ${g}" aria-labelledby="tg-${g}"><div class="section-h"><h2 id="tg-${g}">${esc(t('train.g.' + g))}</h2></div>
+    <div class="train-list">${ids.map(trainItem).join('')}</div></section>`).join('')}
   </div>`;
 }
 let SETUP = null;
@@ -516,8 +511,9 @@ function weakestDouble() {
   return worst ? worst.t : 'D16';
 }
 function openSetup(id) {
-  if (id === 'mp' || id === 'bot') { openMatchSetup(id); if (MPS) MPS.gm = 'x01'; return; }
-  if (PARTY_MODES.includes(id) || id === 'party' || id === 'botlad') { openPartySetup(id); return; }
+  if (id === 'mp' || id === 'bot') { openMatchSetup(id, true); MPS.gm = 'x01'; go('play'); return; }
+  if (id === 'party') { openPick('party'); return; }
+  if (PARTY_MODES.includes(id) || id === 'botlad') { openPartySetup(id); return; }
   if (!TRAIN.some(x => x.id === id)) return;
   const defaults = {
     x01: { start: 501, input: S.profile.settings.defaultInput },
@@ -675,7 +671,7 @@ function viewSettings() {
     <div class="set-group-h"><h2>${esc(t('set.g.help'))}</h2></div>
     <section class="card help-card">
       <div class="help-list">
-        ${[['x01', 'target'], ['dq', 'ring'], ['match', 'users'], ['cricket', 'grid'], ['clock', 'clock'], ['halveit', 'half'], ['shanghai', 'layers'], ['killer', 'cross'], ['konter', 'swap'], ['droute', 'route'], ...VS_MODES.map(m => [m, PARTY_META[m].icon]), ['botlad', 'ladder'], ['ranks', 'trophy'], ['gloss', 'info']].map(([k, ic]) => `<button class="help-row" data-act="help" data-arg="${k}">${icon(ic)}<span>${esc(t(k === 'gloss' ? 'help.gloss' : 'help.' + k))}</span>${icon('chev')}</button>`).join('')}
+        ${[['nav', 'home'], ['x01', 'target'], ['dq', 'ring'], ['match', 'users'], ['cricket', 'grid'], ['clock', 'clock'], ['halveit', 'half'], ['shanghai', 'layers'], ['killer', 'cross'], ['konter', 'swap'], ['droute', 'route'], ...VS_MODES.map(m => [m, PARTY_META[m].icon]), ['botlad', 'ladder'], ['ranks', 'trophy'], ['gloss', 'info']].map(([k, ic]) => `<button class="help-row" data-act="help" data-arg="${k}">${icon(ic)}<span>${esc(t(k === 'gloss' ? 'help.gloss' : 'help.' + k))}</span>${icon('chev')}</button>`).join('')}
       </div>
       <div class="stack" style="margin-top:10px">
         <button class="btn ghost small" data-act="about">${icon('info')}${esc(t('about.title'))}</button>

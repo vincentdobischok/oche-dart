@@ -244,7 +244,7 @@ const DEMO = require('../qa/demo');
     const x01Before = await p.evaluate(() => { const S = T.getS(), pm = T.periodSm(S, 'all'); return JSON.stringify({ a: pm && pm.avg, d: pm && pm.dA, h: pm && pm.dH }); }).catch(() => null);
     const cnt = async m => (await S(p)).sessions.filter(x => x.mode === m).length; const nSess = await cnt('cricket');
     await act(p, 'setup', 'cricket');
-    ok('D-UI Kachel Cricket → Spielen mit Modus Cricket', await route(p) === 'play' && await p.locator('.gm-chip[aria-pressed="true"][data-arg="cricket"]').count() === 1);
+    ok('D-UI Kachel Cricket → Spielen mit Modus Cricket', await route(p) === 'play' && await p.locator('.gm-bar[data-gm="cricket"]').count() === 1);
     await p.screenshot({ path: SHOT + 'setup-cricket.png' });
     await p.fill('#mpName', 'Robin'); await act(p, 'mp.add');
     await act(p, 'pm.opt', 'v=std'); await act(p, 'mp.opt', 'startMode=fix');
@@ -299,12 +299,12 @@ const DEMO = require('../qa/demo');
     const { ctx, p } = await newPage();
     await demo(p);
     await act(p, 'nav', 'train');
-    ok('D-UI Training: Abschnitt Spielmodi (4 Solo-Modi)', (await p.locator('[data-act="p.solo"]').count()) === 4);
+    ok('D-UI Training: 4 Spielmodi solo erreichbar', (await p.locator('[data-act="p.solo"]').count()) === 4);
     await p.screenshot({ path: SHOT + 'train.png', fullPage: true });
     const solo = { clock: ['S1', 'S2'], halveit: ['S15', 'MISS', 'MISS'], shanghai: ['S1', 'D1', 'MISS'], droute: ['D20', 'MISS', 'D5'] };
     for (const m of Object.keys(solo)) {
       await act(p, 'nav', 'train'); await act(p, 'p.solo', m);
-      ok(`D-UI ${m}: Training öffnet Spielen solo`, await route(p) === 'play' && await p.evaluate(m => T.getG ? true : true, m) && (await p.locator('.gm-chip[aria-pressed="true"][data-arg="' + m + '"]').count()) === 1);
+      ok(`D-UI ${m}: Training öffnet Spielen solo`, await route(p) === 'play' && await p.evaluate(m => T.getG ? true : true, m) && (await p.locator('.gm-bar[data-gm="' + m + '"]').count()) === 1);
       await act(p, 'mp.start'); await wait(p, 250);
       ok(`D-UI ${m}: Spiel läuft`, await route(p) === 'game' && await p.evaluate(m => T.getG().cfg.mode === m && T.getG().cfg.players.length === 1, m));
       for (const s of solo[m]) await act(p, 'p.seg', s);
@@ -360,7 +360,7 @@ const DEMO = require('../qa/demo');
       if (m === 'killer') await p.screenshot({ path: SHOT + 'result-killer.png' });
       if (m === 'konter') await p.screenshot({ path: SHOT + 'result-konter.png' });
       // Bot wieder entfernen für nächsten Modus
-      await act(p, 'nav', 'play');
+      await act(p, 'nav', 'play'); await act(p, 'mp.gm', m);
       while (await p.locator('[data-act="mp.del"]:visible').count() > 0) { await p.locator('[data-act="mp.del"]:visible').last().click(); await wait(p, 100); }
     }
     // Bot-Zielwahl sinnvoll
@@ -438,9 +438,9 @@ const DEMO = require('../qa/demo');
     ok('D-UI Konter: Reload in der Check-Phase', await p.evaluate(() => T.getG().st.ph === 'check' && T.getG().st.tg.join() === '81,100'));
     await p.evaluate(() => { T.ACT['g.close'](); }); await wait(p, 200); const dl = p.locator('.dlg .btn.danger'); if (await dl.count()) { await dl.click(); await wait(p, 400); }
     // Doppel-Route eigene
-    await act(p, 'nav', 'play');
+    await act(p, 'nav', 'play'); await act(p, 'mp.gm', 'droute');
     while (await p.locator('[data-act="mp.del"]:visible').count() > 0) { await p.locator('[data-act="mp.del"]:visible').last().click(); await wait(p, 100); }
-    await act(p, 'mp.gm', 'droute'); await act(p, 'pm.opt', 'tpl=own');
+    await act(p, 'pm.opt', 'tpl=own');
     ok('D-UI Route eigene: ohne Doppel gesperrt', await p.locator('[data-act="mp.start"]').isDisabled());
     await act(p, 'pm.rtAdd', 'D18'); await act(p, 'pm.rtAdd', 'D9'); await act(p, 'pm.rtAdd', 'BULL');
     await p.screenshot({ path: SHOT + 'setup-route-own.png' });
@@ -506,7 +506,7 @@ const DEMO = require('../qa/demo');
           .filter(e => { const r = e.getBoundingClientRect(); return r.height < 43.5 || r.width < 43.5; })
           .map(e => (e.dataset.act || e.className || e.textContent.trim()).slice(0, 20) + ':' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height));
         const clip = [];
-        document.querySelectorAll('.pcard, .gm-chip, .key, .tile, .lad-step, .train-item, .mode-tile, .p-target').forEach(c => {
+        document.querySelectorAll('.pcard, .gm-bar, .gm-line, .gm-hero > .gh-tx, .key, .tile, .lad-step, .train-item, .mode-tile, .p-target').forEach(c => {
           if (!vis(c)) return;
           const cr = c.getBoundingClientRect();
           c.querySelectorAll('*').forEach(e => { const r = e.getBoundingClientRect(); if (!r.width || !r.height) return; if (r.left < cr.left - 1 || r.right > cr.right + 1) clip.push((c.className + ' > ' + e.tagName + ' "' + e.textContent.trim().slice(0, 14) + '"').slice(0, 80)); });
@@ -523,7 +523,7 @@ const DEMO = require('../qa/demo');
       if (/^game/.test(n)) ok(`[${tag}] ${n}: Tasten im Bild`, r.offs === 0, String(r.offs));
     };
     await check('home');
-    await act(p, 'nav', 'play'); await p.fill('#mpName', 'MMMMMMMMMMMMMMMMMMMM'); await act(p, 'mp.add'); await act(p, 'mp.gm', 'cricket'); await check('setup-cricket');
+    await act(p, 'nav', 'play'); await check('auswahl'); await act(p, 'mp.gm', 'x01'); await p.fill('#mpName', 'MMMMMMMMMMMMMMMMMMMM'); await act(p, 'mp.add'); await act(p, 'play.pick'); await act(p, 'mp.gm', 'cricket'); await check('setup-cricket');
     const games = [['cricket', 'game-cricket'], ['clock', 'game-clock'], ['halveit', 'game-halveit'], ['shanghai', 'game-shanghai'], ['killer', 'game-killer'], ['konter', 'game-konter'], ['droute', 'game-droute']];
     for (const [m, n] of games) {
       await act(p, 'nav', 'play'); await act(p, 'mp.gm', m); if (await p.locator(sel('mp.opt', 'startMode=fix')).count()) await act(p, 'mp.opt', 'startMode=fix'); else console.log('INFO kein startMode', tag, m, await p.evaluate(() => document.querySelectorAll('[data-act="mp.del"]').length)); await act(p, 'mp.start'); await wait(p, 250);

@@ -27,7 +27,7 @@ const FAIL_DE = /[äöüßÄÖÜ„]|\b(der|die|das|den|dem|und|oder|mit|auf|fü
     return { ctx, p };
   };
   const lang = p => p.evaluate(() => [document.documentElement.lang, document.title, document.querySelector('.bottom-nav').textContent.replace(/\s+/g, ' ').trim()].join('|'));
-  const DE_NAV = 'de|Oche – Dart-Training|Start Spielen Training Statistik', EN_NAV = 'en|Oche – Darts Training|Home Play Practice Stats';
+  const DE_NAV = 'de|Oche – Dart-Training|Start Pfad Spielen Training Statistik', EN_NAV = 'en|Oche – Darts Training|Home Path Play Practice Stats';
 
   /* ---------- Schlüssel, Platzhalter, Quellcode ---------- */
   {
@@ -58,7 +58,7 @@ const FAIL_DE = /[äöüßÄÖÜ„]|\b(der|die|das|den|dem|und|oder|mit|auf|fü
       const mp = q.pre.filter(([k]) => !Object.keys(D).some(x => x.startsWith(k))).map(x => x.join(':'));
       ok('Quellcode: zusammengesetzte Schlüssel haben Texte', !mp.length, mp.join(' | '));
     }
-    ok('body.html/Build: feste Texte der Navigation kommen aus t()', (fs.readFileSync(path.join(DEV, 'src/body.html'), 'utf8').match(/data-t="nav\./g) || []).length === 4);
+    ok('body.html/Build: feste Texte der Navigation kommen aus t()', (fs.readFileSync(path.join(DEV, 'src/body.html'), 'utf8').match(/data-t="nav\./g) || []).length === 5);
     await ctx.close();
   }
 
@@ -72,7 +72,7 @@ const FAIL_DE = /[äöüßÄÖÜ„]|\b(der|die|das|den|dem|und|oder|mit|auf|fü
     const OLD = () => { if (!localStorage.getItem('oche.v1')) localStorage.setItem('oche.v1', JSON.stringify({ v: 1, profile: { name: 'Alex', ob: 1, news: 5, settings: { callerLang: 'de', caller: 'rest' } }, levels: {}, sessions: [] })); };
     const { ctx, p } = await open(URL_I, 'de-DE', { init: OLD });
     ok('Bestand auf deutschem Gerät: bleibt Deutsch', (await lang(p)) === DE_NAV);
-    ok('„Was ist neu“: Phase F und G für Bestand', (await p.locator('.sheet .news-list li').count()) === 2 && (await p.locator('.sheet').textContent()).includes('Englisch'));
+    ok('„Was ist neu“: Phase F, G und I für Bestand', (await p.locator('.sheet .news-list li').count()) === 5 && (await p.locator('.sheet').textContent()).includes('Englisch'));
     ok('migrate: alte Ansage „Deutsch“ (Voreinstellung) → wie App', await p.evaluate(() => T.getS().profile.settings.callerLang === 'auto' && T.callLang() === 'de'));
     await ctx.close();
     const M = await open(URL, 'de-DE');

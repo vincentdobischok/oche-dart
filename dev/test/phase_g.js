@@ -178,7 +178,7 @@ const MODES = ['bobs', 'drill', 'atc', 'ladder', 'random', 'score100'];
   /* ================= UI: Setup, Eingabe, Doppel-Abfrage, Undo, Reload, Ergebnis, Revanche, Korrektur ================= */
   const startVs = async (p, mode, { opts = [], names = ['Anna'], bot = false } = {}) => {
     await p.evaluate(b => { T.ACT.setup(b ? 'bot' : 'mp'); }, bot); await wait(p, 250);
-    await act(p, 'mp.gm', mode);
+    await act(p, 'play.pick'); await act(p, 'mp.gm', mode);   // Phase I: Spielauswahl ist Schritt 1
     for (const o of opts) await act(p, 'pm.opt', o);
     for (const n of names) if (!bot) { await p.fill('#mpName', n); await act(p, 'mp.add'); }
     await act(p, 'mp.opt', 'startMode=fix'); await act(p, 'mp.start'); await wait(p, 200);
@@ -199,7 +199,7 @@ const MODES = ['bobs', 'drill', 'atc', 'ladder', 'random', 'score100'];
     // Aus dem Setup gegen Freunde: Optionen kommen mit
     await p.evaluate(() => T.ACT.setup('doubles')); await wait(p, 200);
     await act(p, 'setOpt', 'mode=drill'); await act(p, 'setOpt', 'target=D8'); await act(p, 'setOpt', 'darts=15'); await act(p, 'setOpt', 'vs=mp'); await act(p, 'setupGo'); await wait(p, 250);
-    ok('C gewähltes Spiel in der Leiste sichtbar', await p.evaluate(() => { const r = document.querySelector('.gm-row [aria-pressed="true"]').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }));
+    ok('C gewähltes Spiel oben im Setup sichtbar', await p.evaluate(() => { const r = document.querySelector('.gm-bar[data-gm="drill"]').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }));
     ok('C Setup → Spielen mit gleichen Optionen', await route(p) === 'play' && await p.locator('[data-act="pm.opt"][data-arg="target=D8"][aria-pressed="true"]').count() === 1 && await p.locator('[data-act="pm.opt"][data-arg="darts=15"][aria-pressed="true"]').count() === 1);
     await p.fill('#mpName', 'Anna'); await act(p, 'mp.add'); await act(p, 'mp.opt', 'startMode=fix'); await act(p, 'mp.start'); await wait(p, 200);
     const S0 = await S(p);
@@ -311,7 +311,7 @@ const MODES = ['bobs', 'drill', 'atc', 'ladder', 'random', 'score100'];
     ok('D Korrektur nach Bot-Schluss: Bot-Darts mit zurück', await p.evaluate(() => { const g = T.getG(); return g && g.st.cur === 0 && !g.st.done && g.events.filter(e => !e.bot).length === 14; }));
     await p.evaluate(() => T.finishGame(true)); await wait(p, 150);
     // Auf meinem Level
-    await p.evaluate(() => T.ACT.setup('bot')); await wait(p, 200); await act(p, 'mp.gm', 'bobs'); await p.locator('.card-h [data-act="mp.botSheet"]').click(); await wait(p); await act(p, 'mp.myLevel'); await act(p, 'mp.botOk'); await act(p, 'mp.start'); await wait(p, 200);
+    await p.evaluate(() => T.ACT.setup('bot')); await wait(p, 200); await act(p, 'play.pick'); await act(p, 'mp.gm', 'bobs'); await p.locator('.card-h [data-act="mp.botSheet"]').click(); await wait(p); await act(p, 'mp.myLevel'); await act(p, 'mp.botOk'); await act(p, 'mp.start'); await wait(p, 200);
     ok('D „Auf meinem Level“ als Gegner', await p.evaluate(() => T.getG().cfg.players.some(x => x.k === 'bot' && x.my && x.sig > 0)));
     ok('D keine Fehler', !p.errs.length, p.errs.join(' | '));
     await ctx.close();
@@ -417,7 +417,7 @@ const MODES = ['bobs', 'drill', 'atc', 'ladder', 'random', 'score100'];
         const v = document.querySelector('#view'), o = [], vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
         const over = Math.max(document.documentElement.scrollWidth - innerWidth, v.scrollWidth - v.clientWidth); if (over > 0) o.push('Overflow ' + over);
         document.querySelectorAll('#view button, #layer button').forEach(e => { if (!vis(e)) return; const r = e.getBoundingClientRect(); if (r.height < 43.5 || r.width < 43.5) o.push('Touch ' + (e.dataset.act || e.className) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); });
-        document.querySelectorAll('.pcard, .gm-chip, .key, .tile, .p-target, .seg button').forEach(c => { if (!vis(c)) return; const cr = c.getBoundingClientRect(); c.querySelectorAll('*').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && r.height && (r.left < cr.left - 1 || r.right > cr.right + 1)) o.push('abgeschnitten ' + c.className + ' „' + e.textContent.trim().slice(0, 14) + '“'); }); if (c.matches('.seg button, .tile') && c.scrollWidth > c.clientWidth + 1) o.push('Text zu breit „' + c.textContent.trim().slice(0, 20) + '“'); });
+        document.querySelectorAll('.pcard, .gm-bar, .key, .tile, .p-target, .seg button').forEach(c => { if (!vis(c)) return; const cr = c.getBoundingClientRect(); c.querySelectorAll('*').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && r.height && (r.left < cr.left - 1 || r.right > cr.right + 1)) o.push('abgeschnitten ' + c.className + ' „' + e.textContent.trim().slice(0, 14) + '“'); }); if (c.matches('.seg button, .tile') && c.scrollWidth > c.clientWidth + 1) o.push('Text zu breit „' + c.textContent.trim().slice(0, 20) + '“'); });
         if (isGame) {
           document.querySelectorAll('.deck button').forEach(e => { if (vis(e) && e.getBoundingClientRect().bottom > innerHeight + 1) o.push('Taste unter dem Rand'); });
           const z = document.querySelector('.pzone'), zr = z.getBoundingClientRect();
@@ -430,7 +430,7 @@ const MODES = ['bobs', 'drill', 'atc', 'ladder', 'random', 'score100'];
     const MM = 'MMMMMMMMMMMMMMMMMMMM';
     for (const id of ['doubles', 'checkout', 'score100']) { await p.evaluate(i => T.ACT.setup(i), id); await wait(p, 260); if (id === 'doubles') await p.evaluate(() => T.ACT.setOpt('mode=drill')); await check('sheet-' + id); await p.evaluate(() => T.ACT.closeSheet()); }
     await p.evaluate(() => T.ACT.setup('mp')); await wait(p, 200); await p.fill('#mpName', MM); await act(p, 'mp.add');
-    for (const m of MODES) { await act(p, 'mp.gm', m); await check('setup-' + m); }
+    for (const m of MODES) { await act(p, 'play.pick'); await act(p, 'mp.gm', m); await check('setup-' + m); }
     for (const m of MODES) for (const n of [2, 5]) {
       await p.evaluate(({ m, n, MM }) => { const c = T.calibrateBot(60, null);
         T.startGame(T.partyCfg(m, Array.from({ length: n }, (_, i) => i ? i === 3 ? { nm: 'Bot · Ø 60', k: 'bot', avg: 60, sig: c.sig, sigD: c.sigD } : { nm: MM.slice(0, 20 - i) + i, k: 'guest' } : { nm: 'WWWWWWWWWWWWWWWWWWWW', k: 'me' }), { first: 0, range: [101, 170] }));

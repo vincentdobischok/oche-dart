@@ -12,7 +12,7 @@ const DEMO = require('../qa/demo');
 const R = []; const ok = (n, c, x = '') => { R.push((c ? 'PASS ' : 'FAIL ') + n + (x !== '' && x != null ? ' – ' + x : '')); if (process.env.V) console.log(R[R.length - 1]); };
 const SHOT = out('phase_h');
 const wait = (p, ms = 150) => p.waitForTimeout(ms);
-const EXTRA = ['merge3', 'mergeFirst', 'independent', 'copyState', 'canon', 'acSync', 'acLoad', 'acUpd', 'acLink', 'acOn', 'acBases', 'acToken', 'acRest', 'acOpen', 'acHtml', 'acT', 'AC', 'AC_ACT', 'ACCT_ON', 'I18N', 'NEWS_VER', 'PROF', 'switchProfile', 'finishGame',
+const EXTRA = ['merge3', 'mergeFirst', 'independent', 'copyState', 'canon', 'acSync', 'acLoad', 'acUpd', 'acLink', 'acOn', 'acBases', 'acToken', 'acRest', 'acOpen', 'acHtml', 'acT', 'AC', 'AC_ACT', 'ACCT_ON', 'I18N', 'NEWS_VER', 'newsHtml', 'PROF', 'switchProfile', 'finishGame',
   'dispatch', 'resultFix', 'resetAll', 'importText', 'exportBackup', 'toast', 'go', 'closeLayer', 'errLog', 'applyLang', 'applyTheme', 'chooseLang', 'acClean', 'acPayload', 'takeOtherTab', 'openSheet', 'uid', 'stashBackup'];
 const build = (cfg, name) => {
   const d = out('phase_h/' + name), c = path.join(d, 'cfg.json'); fs.writeFileSync(c, typeof cfg === 'string' ? cfg : JSON.stringify(cfg));
@@ -88,7 +88,7 @@ const jwt = role => 'eyJhbGciOiJIUzI1NiJ9.' + Buffer.from(JSON.stringify({ role 
     await p.evaluate(() => { localStorage.setItem('oche.acct', JSON.stringify({ links: { main: { u: '00000000-0000-0000-0000-000000000001', e: 'x@y.de', n: 'x', d: 'abcdef', q: 0, s: { a: 'a', r: 'b', x: 0 } } } })); }); await p.reload(); await wait(p, 500);
     ok('Leere Konfiguration: keine Oberfläche', !/ac\.open|Konto/.test(h) && await p.evaluate(() => { T.go('home'); return !document.querySelector('[data-act^="ac."]'); }));
     ok('Leere Konfiguration: kein Netzwerkaufruf, auch mit alten Anmeldedaten', p.net.length === 0 && M.log.length === 0, p.net.join());
-    ok('Leere Konfiguration: „Was ist neu“ unverändert', await p.evaluate(() => T.NEWS_VER) === 7);
+    ok('Leere Konfiguration: „Was ist neu“ ohne Konto', await p.evaluate(() => T.NEWS_VER) === 9 && await p.evaluate(() => !T.newsHtml(0).includes('Konto') && !T.newsHtml(7).includes('Konto')));
     await p.context().close();
   }
 
@@ -190,7 +190,7 @@ const jwt = role => 'eyJhbGciOiJIUzI1NiJ9.' + Buffer.from(JSON.stringify({ role 
     await p.evaluate(() => { T.closeLayer(); window.__saved = ''; const o = URL.createObjectURL; URL.createObjectURL = b => { b.text().then(t => { window.__saved = t; }); return o.call(URL, b); }; navigator.canShare = undefined; T.exportBackup(); }); await until(p, () => window.__saved);
     ok('Backup enthält weder Token noch E-Mail noch Benutzername', await p.evaluate(() => { const s = window.__saved, l = T.acLink(); return s.length > 100 && ![l.s.a, l.s.r, l.e, l.n].some(x => s.includes(x)); }));
     ok('Anfragen: apikey-Header, Schlüssel nie als Bearer', !M.bad.length, M.bad.join());
-    ok('Bestand: „Was ist neu“-Version mit Konto', await p.evaluate(() => T.NEWS_VER) === 8);
+    ok('Bestand: „Was ist neu“-Version mit Konto', await p.evaluate(() => T.NEWS_VER) === 9);
     await p.context().close(); M.otpWait = 0;
   }
 
@@ -334,8 +334,11 @@ const jwt = role => 'eyJhbGciOiJIUzI1NiJ9.' + Buffer.from(JSON.stringify({ role 
     const w = await dev({ url: URL1I }); await wait(w, 200); ok('Willkommen: Anmelden ohne Aufdrängen', await w.evaluate(() => T.getRoute()) === 'welcome' && await w.locator('.ac-welcome button').isVisible() && !await w.locator('.sheet').count()); await w.screenshot({ path: SHOT + 'willkommen.png' });
     await cl(w, 'ac.open'); await w.fill('#acMail', 'duo@example.com'); await cl(w, 'ac.send'); await toStep(w, 'code'); await w.fill('#acCode', M.codes['duo@example.com'].c); await cl(w, 'ac.verify'); await synced(w); await wait(w, 200);
     ok('Willkommen: nach dem Anmelden ist alles da, Onboarding entfällt', await w.evaluate(() => T.getRoute()) === 'home' && await games(w) > 100 && !w.errs.length); await w.context().close();
-    const nw = await dev({ url: URL1I }); await seed(nw); await nw.evaluate(() => { T.getS().profile.news = 7; T.getS().profile.wk = ''; T.commit(); }); await nw.reload(); await wait(nw, 500); ok('„Was ist neu“: Konto, nur das Neue', await nw.locator('.news-list li').count() === 1 && (await nw.locator('.news-list').innerText()).includes('Konto')); 
-    ok('„Was ist neu“: Symbol vorhanden', await nw.evaluate(() => { const u = document.querySelector('.news-list use'); return !!u && !!document.querySelector(u.getAttribute('href')); })); await nw.screenshot({ path: SHOT + 'neu.png' });
+    const nw = await dev({ url: URL1I }); await seed(nw); await nw.evaluate(() => { T.getS().profile.news = 7; T.getS().profile.wk = ''; T.commit(); }); await nw.reload(); await wait(nw, 500); ok('„Was ist neu“: Konto und Phase I, nur das Neue', await nw.locator('.news-list li').count() === 4 && (await nw.locator('.news-list').innerText()).includes('Konto')); 
+    ok('„Was ist neu“: Symbol vorhanden', await nw.evaluate(() => { const u = [...document.querySelectorAll('.news-list use')]; return u.length === 4 && u.every(x => !!document.querySelector(x.getAttribute('href'))); })); await nw.screenshot({ path: SHOT + 'neu.png' });
+    await nw.reload(); await wait(nw, 500); ok('„Was ist neu“ kommt nicht noch einmal', await nw.locator('.news-list').count() === 0);
+    await nw.evaluate(() => { T.getS().profile.news = 8; T.commit(); }); await nw.reload(); await wait(nw, 500); ok('„Was ist neu“ nach Konto-Neuigkeit (8): nur Phase I', await nw.locator('.news-list li').count() === 3 && !(await nw.locator('.news-list').innerText()).includes('Konto'));
+    await nw.reload(); await wait(nw, 500); ok('„Was ist neu“ (8) genau einmal', await nw.locator('.news-list').count() === 0 && await nw.evaluate(() => T.getS().profile.news) === 9);
     await nw.evaluate(() => { T.closeLayer(); T.ACT.about(); }); await wait(nw, 100); ok('Datenschutztext passt zum Konto', (await nw.locator('.sheet').innerText()).includes('Supabase')); await nw.context().close();
   }
 

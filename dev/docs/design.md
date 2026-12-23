@@ -139,7 +139,7 @@ Inline-SVG-Sprite (`<symbol>`), 24er-ViewBox, Strich 2px, round caps (Lucide-Sti
 
 ## 3. Globale Komponenten (alle im Mockup-CSS)
 - `.topbar` – 60px; links Icon-Button (zurück/schließen), Mitte Eyebrow + Titel, rechts optional Mic (`.mic-btn`, brass-soft).
-- `.bottom-nav` – 4 Tabs: **Start, Pfad, Training, Statistik**. Aktiv = brass, `aria-current="page"`. Blur-Hintergrund. Im Spiel-, 501- und Ergebnis-Screen **ausgeblendet** (Fokus-Modus).
+- `.bottom-nav` – 5 Tabs: **Start, Pfad, Spielen, Training, Statistik** (Phase I; Handy quer: 44px hoch, Symbol neben Text). Aktiv = brass, `aria-current="page"`. Blur-Hintergrund. Im Spiel-, 501- und Ergebnis-Screen **ausgeblendet** (Fokus-Modus).
 - `.icon-btn`, `.stat-chip`, `.seg` (Segmented Control), `.key` (+ `.fav`, `.ghost`, `.ok`, `.wide`, `.miss`), `.chips`, `.task`, `.turns` (Fortschritts-Balken pro Aufnahme: `.ok/.bad/.now`), `.dart-slot` (`.t/.d/.empty/.active`), `.tally`.
 - Karte: `background: var(--surface-1); border:1px solid var(--line); border-radius: var(--r-lg); padding:16px`.
 - Primär-Button (neu, analog `.key.ok`): Höhe 56, volle Breite, `--brass`/`--on-brass`, Display 700 20px uppercase, radius md.
@@ -211,6 +211,12 @@ Aufbau (oben → unten), keine Bottom-Nav:
   5. Scoring-Drill – „10 Aufnahmen auf die 20/19“ – Icon chart
   6. Checkout-Quiz – „Wege kennen ohne Werfen“ – Icon info
 - Oben optional Segment „Alle | Scoring | Finishing“.
+
+**Stand Phase I:** Gruppen mit Überschrift statt einer langen Liste. „Vorbereiten“ als zwei Kacheln, jede weitere Gruppe als eine Karte mit Zeilen (72px, Trennlinie).
+
+### 4.6a Spielen (Tab „Spielen“, Phase I)
+- **Schritt 1 `.play-pick`:** `.last-btn` („Nochmal wie zuletzt“), dann drei Gruppen in drei Formen, damit es nicht monoton wird: `.gm-hero` (X01, große Karte mit Kreide-Board), `.mode-tile` (2 Spalten), `.gm-lines` (Liste in einer Karte). Farben = Modusfarben.
+- **Schritt 2:** `.gm-bar` (Fläche `--mc-soft`) zeigt das gewählte Spiel und führt mit „Anderes Spiel“ zurück; darunter Gegner, Spieler, Regeln, Start-Knopf (sticky, im Handy-Querformat neben der Zusammenfassung).
 
 ### 4.7 501-Screen
 - Topbar: „501 · Leg 2“, rechts Mic.

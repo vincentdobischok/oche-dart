@@ -99,7 +99,7 @@ const DEMO = require('../qa/demo');
     const before = JSON.parse(await ls(p, 'oche.v1'));   // Stand wie vor Phase C (ohne die neuen Felder)
     await p.reload(); await wait(p, 450);
     ok('C1 Bestandsnutzer: kein Onboarding', await route(p) === 'home');
-    ok('C1 Bestandsnutzer: „Was ist neu“ einmal', (await p.locator('.sheet .news-list li').count()) === 14);   // Phase G: 1, Phase F: 1, Phase E: 3 neue, Phase D: 3, Phase C: 6
+    ok('C1 Bestandsnutzer: „Was ist neu“ einmal', (await p.locator('.sheet .news-list li').count()) === 17);   // Phase I: 3, Phase G: 1, Phase F: 1, Phase E: 3 neue, Phase D: 3, Phase C: 6
     await p.screenshot({ path: SHOT + 'news.png' });
     await act(p, 'closeSheet'); await p.reload(); await wait(p, 450);
     const s = await S(p);
@@ -124,7 +124,7 @@ const DEMO = require('../qa/demo');
     const { ctx, p } = await newPage(URL);
     await demo(p, {});
     const tabs = await p.$$eval('#nav button', bs => bs.map(x => x.dataset.arg + ':' + x.textContent.trim()).join(','));
-    ok('C2 Tabs: Start · Spielen · Training · Statistik', tabs === 'home:Start,play:Spielen,train:Training,stats:Statistik', tabs);
+    ok('C2 Tabs: Start · Pfad · Spielen · Training · Statistik', tabs === 'home:Start,path:Pfad,play:Spielen,train:Training,stats:Statistik', tabs);
     const home = await view(p);
     ok('C2 Start: Heute-Karte mit Plan und großem Start', (await p.locator('.today-card .plan-row').count()) >= 2 && (await p.locator('.today-card .big-go').count()) === 1);
     ok('C2 Start: „Nächstes Level“ + „Ganzer Pfad“', (await p.locator('.hero-card [data-act="openLevel"]').count()) === 1 && (await p.locator('.hero-card [data-act="nav"][data-arg="path"]').count()) === 1);
@@ -138,7 +138,7 @@ const DEMO = require('../qa/demo');
     await act(p, 'nav', 'path'); await wait(p, 300);
     const cur = await p.evaluate(() => { const S = T.getS(); for (let n = 1; n <= 300; n++) if (!(S.levels[n] && S.levels[n].passed)) return n; return 300; });
     const ch = Math.floor((cur - 1) / 50);
-    ok('C2 Pfad: Tab „Start“ bleibt markiert', (await p.getAttribute('#nav [data-arg="home"]', 'aria-current')) === 'page');
+    ok('C2 Pfad: eigener Tab markiert', (await p.getAttribute('#nav [data-arg="path"]', 'aria-current')) === 'page' && (await p.locator('#nav [aria-current]').count()) === 1);
     ok('C7 Pfad: nur aktuelles Kapitel offen', (await p.locator('button.chapter[aria-expanded="true"]').count()) === 1 && (await p.locator(`#node-${cur}`).count()) === 1 && (await p.locator('.chap-wrap.closed').count()) === 6);   // Phase E: dazu der gesperrte Meister-Modus
     ok('C7 Pfad: Kapitel zeigt Empfehlung „ab Ø“', (await p.textContent('.chapter')).includes('empfohlen ab Ø'));
     await act(p, 'path.chap', String(ch + 1));
@@ -151,10 +151,10 @@ const DEMO = require('../qa/demo');
     const vis = await p.evaluate(n => { const r = document.querySelector('#node-' + n).getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight; }, cur);
     ok('C7 „Zu meinem Level“ scrollt zum aktuellen Level', vis);
     await p.screenshot({ path: SHOT + 'path.png' });
-    // Training in 3 Abschnitten
+    // Training nach Trainingsziel gruppiert (Phase I)
     await act(p, 'nav', 'train');
     const secs = await p.$$eval('#view .section-h h2', h => h.map(x => x.textContent.trim()).join('|'));
-    ok('C2 Training: Level-Pfad oben + Abschnitte', (await p.locator('.train-item.path-item').count()) === 1 && /Scoring\|Doppel & Finish\|Kopf/.test(secs), secs);
+    ok('C2 Training: Abschnitte', secs === 'Vorbereiten|Scoring|Doppel|Checkout|Treffsicherheit|Matchpraxis' && (await p.locator('.train-item').count()) === 12, secs);
     // Einstellungen gruppiert mit Hilfe & Regeln
     await act(p, 'nav', 'home'); await act(p, 'nav', 'settings');
     const groups = await p.$$eval('.set-group-h h2', h => h.map(x => x.textContent.trim()).join('|'));
@@ -192,7 +192,7 @@ const DEMO = require('../qa/demo');
     await act(p, 'prof.open'); await act(p, 'prof.switch', 'main'); await wait(p, 400);
     ok('C3 zurück zum Hauptprofil: Daten wieder da', (await S(p)).sessions.length > 10 && (await S(p)).profile.name === 'Alex');
     // Match Alex gegen Profil Kim: Kims Würfe in Kims Stand, Alex' Würfe nur bei Alex
-    await act(p, 'nav', 'play');
+    await act(p, 'nav', 'play'); await act(p, 'mp.gm', 'x01');
     ok('C4 Profil als Mitspieler vorgeschlagen', (await p.locator(`[data-act="mp.addProf"][data-arg="${kid}"]`).count()) === 1);
     await act(p, 'mp.addProf', kid);
     await act(p, 'mp.opt', 'legs=1'); await act(p, 'mp.opt', 'startMode=fix');
@@ -247,7 +247,7 @@ const DEMO = require('../qa/demo');
   /* ---------- C4: Match-Setup, Ausbullen, Anwurf ---------- */
   {
     const { ctx, p } = await newPage(URL);
-    await act(p, 'nav', 'play');
+    await act(p, 'nav', 'play'); await act(p, 'mp.gm', 'x01');
     ok('C4 Standard: First to 3 Legs', (await p.locator('[data-act="mp.opt"][data-arg="fmt=ft"]').getAttribute('aria-pressed')) === 'true' && (await p.locator('[data-act="mp.opt"][data-arg="legs=3"]').getAttribute('aria-pressed')) === 'true');
     ok('C4 Start-Knopf ohne 2. Spieler gesperrt + Grund', await p.locator('.play-foot [data-act="mp.start"]').isDisabled() && (await p.textContent('.pf-why')).includes('Mindestens 2'));
     const foot = await p.evaluate(() => { const r = document.querySelector('.play-foot [data-act="mp.start"]').getBoundingClientRect(); return r.bottom <= innerHeight - 50; });
@@ -459,7 +459,7 @@ const DEMO = require('../qa/demo');
           .map(e => (e.dataset.act || e.className || e.textContent.trim()).slice(0, 20) + ':' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height));
         const inp = Array.from(document.querySelectorAll('#view input, #layer input')).filter(vis).filter(e => parseFloat(getComputedStyle(e).fontSize) < 16).map(e => e.id);
         const clip = [];
-        document.querySelectorAll('.mode-tile, .plan-row, .ob-opt, .prof-pick, .bull-row, .last-btn, .tile, .chapter, .help-row, .wk-list li, .goal-row').forEach(c => {
+        document.querySelectorAll('.mode-tile, .plan-row, .ob-opt, .prof-pick, .bull-row, .last-btn, .gm-bar, .gm-line, .train-item, .tile, .chapter, .help-row, .wk-list li, .goal-row').forEach(c => {
           if (!vis(c)) return;
           const cr = c.getBoundingClientRect();
           c.querySelectorAll('*').forEach(e => { const r = e.getBoundingClientRect(); if (!r.width || !r.height) return; if (r.left < cr.left - 1 || r.right > cr.right + 1) clip.push((c.className + ' > ' + e.tagName + ' "' + e.textContent.trim().slice(0, 14) + '"').slice(0, 80)); });
@@ -480,7 +480,7 @@ const DEMO = require('../qa/demo');
     await check('home', true);
     await act(p, 'prof.open'); await act(p, 'prof.new'); await check('prof-sheet', shot); await p.keyboard.press('Escape'); await wait(p, 250);
     await act(p, 'goal.open'); await check('goal-sheet', shot); await p.keyboard.press('Escape'); await wait(p, 250);
-    await act(p, 'nav', 'play'); await p.fill('#mpName', 'WWWWWWWWWWWWWWWWWWWW'); await act(p, 'mp.add'); await act(p, 'mp.botSheet', '-1'); await act(p, 'mp.botOk');
+    await act(p, 'nav', 'play'); await check('auswahl', shot); await act(p, 'mp.gm', 'x01'); await p.fill('#mpName', 'WWWWWWWWWWWWWWWWWWWW'); await act(p, 'mp.add'); await act(p, 'mp.botSheet', '-1'); await act(p, 'mp.botOk');
     await p.locator('details.more summary').click(); await wait(p, 150);
     await check('play', true);
     await act(p, 'mp.opt', 'startMode=bull'); await act(p, 'mp.start'); await check('bull-sheet', shot);

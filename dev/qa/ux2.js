@@ -38,7 +38,7 @@ const ONLY = process.argv[2];
         const cut = [];
         for (const el of document.querySelectorAll('#view *, #layer *')) {
           if (!vis(el) || el.children.length || !el.textContent.trim()) continue;
-          const cs = getComputedStyle(el), scroller = el.closest('.pstrip, .mtable-wrap, .mode-chips, .gm-row');
+          const cs = getComputedStyle(el), scroller = el.closest('.pstrip, .mtable-wrap, .mode-chips');
           if (el.scrollWidth > el.clientWidth + 1 && cs.overflow !== 'visible' && cs.textOverflow !== 'ellipsis') cut.push(el.className + ':' + el.textContent.trim().slice(0, 20));
           const r = el.getBoundingClientRect();
           if (!scroller && (r.right > innerWidth + 1 || r.left < -1)) cut.push('offscreen ' + el.className + ':' + el.textContent.trim().slice(0, 20));

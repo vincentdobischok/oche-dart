@@ -480,7 +480,7 @@ function micClick() {
    AKTIONEN (Event-Delegation)
    ========================================================= */
 const ACT = {
-  nav: r => { if (r === 'game' && !G) r = 'home'; go(r); },
+  nav: r => { if (r === 'game' && !G) r = 'home'; if (r === 'play') openPick(); else go(r); },
   openLevel: n => openLevel(n),
   lockedLevel: n => {
     const el = $('#node-' + n); if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }

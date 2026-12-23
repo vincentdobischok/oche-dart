@@ -65,7 +65,7 @@ async function switchProfile(id) {
   PROF.cur = id; PKEY = profKey(id);
   saveProfiles();
   S = freshState(); hadLocal = false; dirty = false; memo = { key: null }; otherTab = null;
-  statsMode = null; PLAN_CACHE = null;
+  statsMode = null; PLAN_CACHE = null; MPS = null;   // Match-Entwurf gehört zum bisherigen Profil
   loadLocal();
   if (!hadLocal) { S.profile.ob = 0; S.profile.name = cleanName(curProf().nm); }
   if (!S.profile.ob && noIntro()) S.profile.ob = 1; // Test-Hook wie in start()
