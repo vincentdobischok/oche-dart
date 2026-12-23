@@ -182,7 +182,7 @@ Quellen: docs/review/ux.md (UX-xx), features.md (Fxx), tech.md (Txx). Der Nutzer
   - **Was zählt:** Average, Doppelquote, Verlauf, Rekorde, Darts und Tagesziel wie bei einem mitspielenden Profil. Nur X01 zählt in Average und Doppelquote des X01. Keine Level, keine Sterne, keine Siegerbilanz gegen Gäste oder Bots.
   - **0 XP, bewusst:** Die Zahlen gibt jemand anders ein, zwei Freunde könnten sich also beliebig viele XP zuschieben. Außerdem werden XP beim Abgleich addiert: Nehmen zwei Geräte gleichzeitig an, kämen sie doppelt an.
   - **Spiele:** alle mit mehreren Spielern (X01 und 13 weitere). Die Bot-Leiter nicht: Dort spielt der Gastgeber allein gegen Bots.
-  - **Grenzen:** 30 Codes pro Stunde, 10 falsche Versuche in 15 min, 60 Angebote je Freigabe, 100 offene je Freund, offene Angebote 30 Tage, 128 KB je Angebot. Aufgeräumt wird nebenbei, ohne Cron.
+  - **Grenzen:** 30 Codes pro Stunde, 10 falsche Versuche in 15 min, 60 Angebote je Freigabe, 100 offene je Freund, offene Angebote 30 Tage, 128 KB je Angebot, 20 MB je Gastgeber (mit Übernommenem). Aufgeräumt wird nebenbei, ohne Cron.
   - **Abfragen:** nur bei offenem Code-Dialog im kurzen Takt, sonst beim Öffnen und beim Zurückkehren in die App. Fehlt das SQL, fragt die App 12 Stunden lang nicht von selbst nach.
   - **Daten:** keine neuen Felder im Spielstand, `v` bleibt 1. Ältere Versionen zeigen übernommene Partien wie jede andere.
   - **Restrisiko:** Ein Gastgeber kann falsche, aber mögliche Würfe eintragen. Schutz: Der Freund sieht Ergebnis und Average und kann ablehnen.

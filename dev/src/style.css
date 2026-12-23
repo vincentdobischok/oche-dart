@@ -56,7 +56,7 @@
 :root[data-theme="dark"]{ color-scheme: dark; }
 :root[data-theme="light"]{ color-scheme: light; }
 @media (prefers-reduced-motion: reduce){
-  *,*::before,*::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+  *,*::before,*::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:0s !important; }
 }
 
 /* =========================================================
@@ -1829,6 +1829,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 .fr-item b{ display:block; font:600 18px var(--f-ui); color:var(--chalk); overflow-wrap:anywhere; }
 .fr-item .fr-res{ display:block; margin-top:2px; color:var(--chalk-2); overflow-wrap:anywhere; } .fr-item > small{ display:block; margin-top:2px; font-size:13px; color:var(--chalk-3); overflow-wrap:anywhere; }
 .fr-item .btn-row{ margin-top:var(--s3); }
+@media (max-width:374px){ .fr-item .btn .icon{ display:none; } }   /* große Schrift: „Übernehmen“ braucht die ganze Breite */
 .fr-list .fr-item{ padding:var(--s3) 0; border-top:1px solid var(--line); }
 .fr-card .link-btn{ margin-left:-8px; } .fr-sec{ display:block; margin-top:var(--s3); }
 .fr-line{ margin:0; font-size:14px; line-height:1.4; color:var(--chalk-2); } .fr-line p{ display:flex; gap:8px; justify-content:center; margin:0 0 4px; } .fr-line .icon{ width:18px; height:18px; flex:none; color:var(--brass); }

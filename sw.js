@@ -1,6 +1,6 @@
 /* Oche – Service Worker
    Vorlage: dev/pwa/sw.js. VERSION und ASSETS setzt dev/pwa/build-pwa.py in die Kopie im Repo-Root. */
-const VERSION = 'e92606868a62';
+const VERSION = '302f63c80a30';
 const ASSETS = [
   './',
   './index.html',

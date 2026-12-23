@@ -265,6 +265,17 @@ function frQ(d, won, w) {
   if (Object.keys(o).length > 300 || g('n') !== 1 || g('d') !== d.d || g('w') !== (won ? 1 : 0) || g('dr') !== (w.length > 1 && w.includes(d.me) ? 1 : 0) || g('ab')) return null;
   for (const k in o) if (/_(n|f|g)_/.test(k) && o[k] !== 1) return null;
   if (g('mk_std') > 9 * g('rd_std') || g('mk_ct') > 9 * g('rd_ct') || (d.m === 'cricket' && (g('rd_std') > 0) === (g('rd_ct') > 0))) return null;
+  // Nie mehr Treffer als Versuche, nie mehr Versuche als Darts, Ergebnis gleich dem Zähler
+  const all = re => sum(Object.keys(o).filter(k => re.test(k)).map(k => o[k]));
+  for (const k in o) if (/_h$/.test(k) && o[k] + (o[k.slice(0, -1) + 's'] || 0) > (o[k.slice(0, -1) + 'a'] || 0)) return null;
+  switch (d.m) {
+    case 'clock': for (const k in o) if (/_fd_/.test(k) && o[k] !== d.val) return null; return all(/_x_.*_a$/) <= d.d ? o : null;
+    case 'halveit': return all(/_a$/) <= d.d ? o : null;
+    case 'droute': return all(/_a$/) === d.d && all(/_h$/) === g('sc') && d.val === g('sc') ? o : null;
+    case 'shanghai': return all(/_da_/) === d.d && all(/_ht_/) <= d.d && d.val === all(/_sc_/) ? o : null;
+    case 'konter': return [0, 1, 2, 3].every(b => g('h' + b) <= g('a' + b)) && g('s1s') <= 180 * g('s1n') && d.val === g('pt') ? o : null;
+    case 'killer': return frInt(d.val, 0, 99) && g('kl') + g('sf') <= d.d && g('kn') <= 1 && g('kd') <= d.d ? o : null;
+  }
   return o;
 }
 /* Kennzahl aus dem Protokoll: Zahl, null = Spiel nicht zu Ende gespielt, undefined = nicht nachrechenbar, false = unmöglich */
@@ -317,7 +328,7 @@ function frApply(id, at, X) {
   if (X.rec && RECORDS[X.rec]) rec(X.rec, X.value);
   S.lastTrain[X.m] = X.label;
   commit();
-  rec('longestStreak', streakInfo().best);
+  profRec(S, ts)('longestStreak', streakInfo().best);    // commit() kann S ersetzt haben (anderer Tab, Speicher voll)
   commit();
   return true;
 }
@@ -365,7 +376,7 @@ async function frReplay() {
     const X = AC_NAME.test(r.j.host) ? frRead(r.j.data, r.j.host) : null;
     if (X && frApply(y.i, num(r.j.at, Date.now()) - FR.dt, X)) toast(esc(frT('done')));
     else if (!X) toast(esc(frT('broken')), null, 5000);
-    drop();                                              // erst nach dem Speichern: Bricht die App vorher ab, wird es wiederholt
+    if (!X || storeState !== 'broken') drop();           // erst nach dem Speichern: Bricht die App vorher ab oder ist der Speicher voll, wird es wiederholt
   }
 }
 async function frAccept(id) {
@@ -473,12 +484,12 @@ function frHtml() {
       const c = FR.code;
       if (!c) return `${head('host.h')}${p('host.p')}${msg || `<p class="ac-note" role="status">${esc(acT('wait'))}</p>`}<div class="stack">${msg ? (FR.note === 'fr.e.noname' ? `<button class="btn primary" data-act="ac.open">${esc(acT('title'))}</button>` : FR.note === 'e.lost' ? login : frBtn('primary', 'fr.code', FR.note === 'fr.e.old' ? frT('host.new') : acT('retry'))) : ''}${close}</div>${again}`;
       return `${head('host.h')}${p('host.p')}
-        <div class="fr-code"><div class="fr-num"><span class="eyebrow">${esc(frT('host.c'))}</span><b class="num" aria-label="${esc(c.c.split('').join(' '))}">${frFmt(c.c)}</b><small id="frLeft">${esc(frLeft())}</small></div><div class="fr-qr">${qrSvg(location.href.split(/[?#]/)[0] + '#m=' + c.c, frT('qr'))}</div></div>
+        <div class="fr-code"><div class="fr-num"><span class="eyebrow">${esc(frT('host.c'))}</span><b class="num" role="img" aria-label="${esc(c.c.split('').join(' '))}">${frFmt(c.c)}</b><small id="frLeft" aria-live="off">${esc(frLeft())}</small></div><div class="fr-qr">${qrSvg(location.href.split(/[?#]/)[0] + '#m=' + c.c, frT('qr'))}</div></div>
         <p class="ac-note fr-wait" role="status"><i aria-hidden="true"></i>${esc(frT(FR.off ? 'host.off' : 'host.wait'))}</p>
         <p class="faint ac-small">${esc(frT('host.ios'))}</p>${again}
         <div class="stack">${frBtn('ghost', 'fr.code', frT('host.new'))}${close}</div>`;
     }
-    case 'joinlogin': { const c = frLinkCode(); return `${head('join.h')}${p('join.login')}${c ? `<div class="fr-num solo"><span class="eyebrow">${esc(frT('host.c'))}</span><b class="num" aria-label="${esc(c.split('').join(' '))}">${frFmt(c)}</b></div><p class="muted">${esc(frT('join.app'))}</p>` : ''}<div class="stack">${login}${close}</div>`; }
+    case 'joinlogin': { const c = frLinkCode(); return `${head('join.h')}${p('join.login')}${c ? `<div class="fr-num solo"><span class="eyebrow">${esc(frT('host.c'))}</span><b class="num" role="img" aria-label="${esc(c.split('').join(' '))}">${frFmt(c)}</b></div><p class="muted">${esc(frT('join.app'))}</p>` : ''}<div class="stack">${login}${close}</div>`; }
     case 'join': return `${head('join.h')}${p('join.p')}<label class="eyebrow" for="frIn">${esc(frT('join.l'))}</label><input id="frIn" class="ac-code num" type="text" inputmode="numeric" autocomplete="off" maxlength="12" enterkeyhint="go" value="${esc(FR.host ? '' : FR.typed || '')}" ${FR.note ? 'aria-invalid="true" aria-describedby="frMsg"' : ''}>
       ${msg}<div class="stack">${frBtn('primary', 'fr.check', frT('join.go'))}${close}</div>`;
     case 'confirm': return `${head('ok.h', { name: FR.host })}${p('ok.p', { name: FR.host })}${msg}<div class="stack">${frBtn('primary', 'fr.ok', frT('ok.go'))}${frBtn('ghost', 'closeSheet', acT('cancel'))}</div>`;

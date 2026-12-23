@@ -100,10 +100,12 @@ begin
 end;
 $$;
 
--- Aufräumen ohne Zeitplan: höchstens 200 alte Zeilen je Tabelle und Aufruf, gesperrte Zeilen überspringen
+-- Aufräumen ohne Zeitplan: höchstens 200 alte Zeilen je Tabelle und Aufruf, gesperrte Zeilen überspringen.
+-- Immer nur einer zugleich: Zwei Aufräumende könnten sonst gegenseitig auf ihre Zeilen warten (Deadlock).
 create or replace function oche_private.fr_clean()
 returns void language plpgsql set search_path = '' as $$
 begin
+  if not pg_try_advisory_xact_lock(hashtext('oche.fr_clean')) then return; end if;
   delete from oche_private.fr_codes  where id in (select id from oche_private.fr_codes  where expires_at < now() limit 200 for update skip locked);
   delete from oche_private.fr_offers where id in (select id from oche_private.fr_offers where expires_at < now() limit 200 for update skip locked);
   delete from oche_private.fr_grants where id in (select id from oche_private.fr_grants where until < now() - interval '8 days' limit 200 for update skip locked);
@@ -325,6 +327,7 @@ begin
     if p_rev < o.rev then return jsonb_build_object('ok', false, 'reason', 'old'); end if;
     if p_rev = o.rev then return jsonb_build_object('ok', true, 'again', true); end if;           -- schon angekommen, nur die Antwort ging verloren
   end if;
+  if o.id is null and (select count(*) from oche_private.fr_offers where grant_id = g.id) >= 60 then return jsonb_build_object('ok', false, 'reason', 'full'); end if;
   if dat is null then      -- Zurücknehmen geht immer, auch nach dem Ende der Freigabe
     insert into oche_private.fr_offers as x (id, grant_id, host, friend, rev, state, played_at, data, expires_at)
       values (p_id, g.id, me, g.friend, p_rev, 'withdrawn', least(pt, now()), null, now() + interval '14 days')
@@ -337,8 +340,9 @@ begin
     return jsonb_build_object('ok', false, 'reason', 'expired');
   end if;
   if octet_length(dat::text) > 131072 or not oche_private.fr_valid(dat) then return jsonb_build_object('ok', false, 'reason', 'bad'); end if;
-  if o.id is null and ((select count(*) from oche_private.fr_offers where grant_id = g.id) >= 60
-    or (select count(*) from oche_private.fr_offers where friend = g.friend and state = 'open') >= 100) then return jsonb_build_object('ok', false, 'reason', 'full'); end if;
+  -- Auch angenommene Ergebnisse liegen noch 14 Tage: je Gastgeber höchstens 20 MB (ein Match braucht wenige KB), damit niemand die Datenbank füllt
+  if (o.id is null and (select count(*) from oche_private.fr_offers where friend = g.friend and state = 'open') >= 100)
+    or (select coalesce(sum(pg_column_size(data)), 0) from oche_private.fr_offers where host = me) > 20 * 1024 * 1024 then return jsonb_build_object('ok', false, 'reason', 'full'); end if;
   insert into oche_private.fr_offers as x (id, grant_id, host, friend, rev, state, played_at, data, expires_at)
     values (p_id, g.id, me, g.friend, p_rev, 'open', least(pt, now()), dat, now() + interval '30 days')
     on conflict (id) do update set rev = excluded.rev, state = 'open', data = excluded.data, played_at = excluded.played_at, expires_at = excluded.expires_at where x.host = me and x.state in ('open', 'withdrawn') and x.rev < excluded.rev;

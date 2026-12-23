@@ -155,6 +155,36 @@ q -c "update oche_private.fr_offers set expires_at = now() - interval '1 second'
 au $X "select public.friend_sync()" >/dev/null
 eq "Aufräumen nebenbei: Altes ist weg" "$(q -c "select (select count(*) from oche_private.fr_offers) || ',' || (select count(*) from oche_private.fr_codes) || ',' || (select count(*) from oche_private.fr_tries) || ',' || (select count(*) from oche_private.fr_grants where host='$A')")" "0,0,0,0"
 
+# ---------- QA: Umgehen der Limits, Volllaufen, Sperren ----------
+q -c "delete from oche_private.fr_offers; delete from oche_private.fr_grants; delete from oche_private.fr_codes; delete from oche_private.fr_tries"
+nu() { q -c "select gen_random_uuid()"; }
+cx=$(j "$(au $X "select public.friend_code()")" code); cc=$(j "$(au $C "select public.friend_code()")" code)
+for i in $(seq 10); do au $C "select public.friend_check('00000002')" >/dev/null; au $C "select public.friend_check('$([ $((i%2)) = 0 ] && echo $cx || echo $cc)')" >/dev/null; done
+eq "Richtige und eigene Codes dazwischen setzen den Zähler nicht zurück" "$(au $C "select public.friend_check('$cx')")" '{"ok": false, "reason": "rate"}'
+eq "Gesperrter Versuch über friend_join und die private Funktion" "$(au $C "select public.friend_join('$cx')")$(au $C "select oche_private.friend_join('$cx')")" '{"ok": false, "reason": "rate"}{"ok": false, "reason": "rate"}'
+q -c "delete from oche_private.fr_tries"
+gb=$(q -c "insert into oche_private.fr_grants(code_id,host,friend,until) values (gen_random_uuid(),'$A','$B',now()+interval '1 hour') returning id"); gc=$(q -c "insert into oche_private.fr_grants(code_id,host,friend,until) values (gen_random_uuid(),'$A','$C',now()+interval '1 hour') returning id")
+now=$(q -c "select (extract(epoch from now())*1000)::bigint"); O6=$(nu); off $A $O6 $gb 1 $now "$good" >/dev/null
+eq "Kennung eines Angebots für einen anderen Freund wiederverwenden" "$(off $A $O6 $gc 2 $now "$good")$(au $A "select public.friend_offer('$O6','$gc',2,$now,null)")" '{"ok": false, "reason": "bad"}{"ok": false, "reason": "bad"}'
+au $B "select public.friend_answer('$O6',1,true)" >/dev/null; eq "Angenommenes unter derselben Kennung neu anbieten" "$(off $A $O6 $gb 9 $now "$good")" '{"ok": false, "reason": "accepted"}'
+q -c "insert into oche_private.fr_offers(id,grant_id,host,friend,rev,state,played_at,expires_at) select gen_random_uuid(),'$gb','$A','$B',1,'withdrawn',now(),now()+interval '1 day' from generate_series(1,59)"
+eq "Zurücknehmen unbekannter Kennungen füllt die Tabelle nicht" "$(au $A "select public.friend_offer('$(nu)','$gb',1,$now,null)") $(q -c "select count(*) from oche_private.fr_offers where grant_id='$gb'")" '{"ok": false, "reason": "full"} 60'
+q -c "delete from oche_private.fr_offers"; O7=$(nu); off $A $O7 $gc 1 $now "$good" >/dev/null
+q -c "insert into oche_private.fr_offers(id,host,friend,rev,state,played_at,expires_at,data) select gen_random_uuid(),'$A','$B',1,'accepted',now(),now()+interval '1 day', (select jsonb_agg(gen_random_uuid()) from generate_series(1,2600) where i>0) from generate_series(1,320) i"
+ok "Vorbereitung: über 20 MB angenommene Ergebnisse" "$(q -c "select (sum(pg_column_size(data)) > 20971520)::int from oche_private.fr_offers where host='$A'")"
+eq "Über 20 MB je Gastgeber: nichts Neues, auch nicht durch Ersetzen" "$(off $A $(nu) $gb 1 $now "$good")$(off $A $O7 $gc 2 $now "$good")" '{"ok": false, "reason": "full"}{"ok": false, "reason": "full"}'
+eq "… Zurücknehmen geht weiter, andere Gastgeber sind nicht betroffen" "$(au $A "select public.friend_offer('$O7','$gc',3,$now,null)")$(off $C $(nu) $(q -c "insert into oche_private.fr_grants(code_id,host,friend,until) values (gen_random_uuid(),'$C','$B',now()+interval '1 hour') returning id") 1 $now "$good")" '{"ok": true}{"ok": true}'
+q -c "delete from oche_private.fr_offers; insert into oche_private.fr_codes(host,code,expires_at) values ('$B','33334444',now()-interval '1 hour')"
+{ echo "begin; select pg_advisory_xact_lock(hashtext('oche.fr_clean'));"; sleep 2; echo "commit;"; } | q >/dev/null & sleep .7
+r=$(au $X "set local lock_timeout='300ms'; select public.friend_sync()"); eq "Räumt schon jemand auf: nicht warten, nicht doppelt aufräumen" "$(j "$r" ok) $(q -c "select count(*) from oche_private.fr_codes where code='33334444'")" "true 1"; wait $!
+au $X "select public.friend_sync()" >/dev/null; eq "… beim nächsten Aufruf ist es weg" "$(q -c "select count(*) from oche_private.fr_codes where code='33334444'")" 0
+E=00000000-0000-0000-0000-00000000000e; U=supabase_admin q -c "insert into auth.users values ('$E','e@example.com')"; au $E "select public.set_username('Fuenfte')" >/dev/null
+ge=$(q -c "insert into oche_private.fr_grants(code_id,host,friend,until) values (gen_random_uuid(),'$A','$E',now()+interval '1 hour') returning id")
+for i in $(seq 12); do off $A $(nu) $ge 1 $now "$good" >/dev/null & done; au $E "select public.delete_account()" > del.txt & wait $(jobs -p)
+[ "$(cat del.txt)" = '{"ok": true}' ] || au $E "select public.delete_account()" >/dev/null   # die Datenbank darf einen der beiden abbrechen
+eq "Freund löscht das Konto, während Angebote ankommen: nichts bleibt übrig" "$(q -c "select (select count(*) from oche_private.fr_offers where friend='$E')||','||(select count(*) from oche_private.fr_grants where friend='$E')||','||(select count(*) from auth.users where id='$E')")" "0,0,0"
+q -c "delete from oche_private.fr_offers; delete from oche_private.fr_grants; delete from oche_private.fr_codes; delete from oche_private.fr_tries"
+
 # ---------- Aufbau, zweiter Lauf, Löschen ----------
 eq "RLS an allen Tabellen beider Schemas" "$(q -c "select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','oche_private') and relkind='r' and not relrowsecurity")" 0
 eq "Fester search_path an allen Funktionen" "$(q -c "select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','oche_private') and not coalesce('search_path=\"\"' = any(proconfig), false)")" 0

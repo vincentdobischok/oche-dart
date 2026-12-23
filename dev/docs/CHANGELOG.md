@@ -404,4 +404,6 @@ Nur in der PWA und erst sichtbar, wenn `dev/src/config.json` ausgefüllt ist. Bi
 **Behoben**
 - 320 px mit großer Schrift: Die vier Vorlagen der Doppel-Route stehen zwei mal zwei statt zu breit in einer Reihe.
 
+**QA:** Server räumt immer nur in einem Aufruf zugleich auf (kein Deadlock), Zurücknehmen unbekannter Kennungen zählt ins Limit, höchstens 20 MB je Gastgeber. App verwirft in Party-Spielen mehr Treffer als Versuche und erfundene Ergebnisse, hält eine Annahme bei vollem Speicher vorgemerkt, Restzeit wird nicht mehr jede Sekunde vorgelesen, Leiste unten wechselt die Farbe bei „Bewegung reduzieren“ sofort. Neue Suite `qa_phase_h3.js`.
+
 **Tests:** `dev/test/phase_h3.js`, `dev/test/sql_konten_h3.sh` (echtes PostgreSQL). Vorlagen für die QR-Bilder stammen aus einer unabhängigen Bibliothek (`fixtures/h3_qr.json`).
