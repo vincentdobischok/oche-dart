@@ -1,4 +1,4 @@
-# Oche – Dart-Training (PWA)
+# DartPath – Dart-Training (PWA)
 
 Installierbare Version der Dart-Trainings-App. Läuft nach dem ersten Öffnen komplett offline.
 
@@ -8,7 +8,7 @@ Installierbare Version der Dart-Trainings-App. Läuft nach dem ersten Öffnen ko
 1. Seite in **Safari** öffnen (nicht Chrome oder die In-App-Browser).
 2. Unten auf **Teilen** (Quadrat mit Pfeil) tippen.
 3. **Zum Home-Bildschirm** wählen und **Hinzufügen**.
-4. Oche jetzt über das Icon starten. Dann läuft die App im Vollbild, ohne Browserleiste.
+4. DartPath jetzt über das Icon starten. Dann läuft die App im Vollbild, ohne Browserleiste.
 
 **Android (Chrome)**
 1. Seite in **Chrome** öffnen.
@@ -40,7 +40,7 @@ Manifest-Screenshots neu erzeugen: `node dev/tools/shots.js`.
   eine Sicherung an, die sich über **Rückgängig** sofort wiederherstellen lässt.
 - **Alles exportieren oder löschen:** Einstellungen → Daten. Ein Konto löschst du unter Einstellungen → Konto → Verwalten.
 - iPhone und Android sind getrennte Speicher. Zum Umziehen auf ein anderes Gerät nimmst du Backup und Import.
-- Im normalen Safari-Tab kann iOS Website-Daten nach 7 Tagen ohne Nutzung löschen. Deshalb Oche zum Home-Bildschirm hinzufügen.
+- Im normalen Safari-Tab kann iOS Website-Daten nach 7 Tagen ohne Nutzung löschen. Deshalb DartPath zum Home-Bildschirm hinzufügen.
 
 ## Dateien
 

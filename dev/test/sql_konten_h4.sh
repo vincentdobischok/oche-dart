@@ -50,7 +50,7 @@ au $A "select public.save_state($((v+2)),'{\"v\":4}')" >/dev/null; v=$((v+1))
 # ---------- Benutzername ----------
 q -c "delete from oche_private.limits" >/dev/null
 nm() { j "$(au $1 "select public.set_username('$2')")" reason; }
-for x in Admin Adm1n admin_3 Oche 0che-Team OcheSupport oche.app Der_Moderator offizielle TheOche Hitler88 sieg.heil; do eq "Gesperrt: $x" "$(nm $A $x)" reserved; done
+for x in Admin Adm1n admin_3 Oche DartPath dart_path-team 0che-Team OcheSupport oche.app Der_Moderator offizielle TheOche Hitler88 sieg.heil; do eq "Gesperrt: $x" "$(nm $A $x)" reserved; done
 q -c "delete from oche_private.limits" >/dev/null
 for x in Badminton Wochenende Ignazio Scunthorpe Knoche Oche180 Broche_1 Testfahrer Bullseye_7 Teamplayer Robot; do eq "Erlaubt: $x" "$(au $A "select public.set_username('$x')")" '{"ok": true}'; done
 q -c "delete from oche_private.limits" >/dev/null

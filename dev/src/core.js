@@ -5,7 +5,7 @@ const STORE_KEY = 'oche.v1';
 const GAME_KEY = 'oche.v1.game';
 /* Phase C: Schlüssel des aktiven Profils (C3). Hauptprofil = STORE_KEY, weitere Profile = STORE_KEY + '.p.' + id */
 let PKEY = STORE_KEY;
-const NEWS_VER = 11;   // „Was ist neu“: Version der zuletzt gezeigten Neuigkeiten (3 = Phase C, 4 = D, 5 = E, 6 = F, 7 = G, 8 = Konto/Phase H nur PWA, 9 = Phase I, 10 = Phase J, 11 = Phase K). Fest, unabhängig von der Konfiguration
+const NEWS_VER = 12;   // „Was ist neu“: Version der zuletzt gezeigten Neuigkeiten (3 = Phase C, 4 = D, 5 = E, 6 = F, 7 = G, 8 = Konto/Phase H nur PWA, 9 = Phase I, 10 = Phase J, 11 = Phase K, 12 = neuer Name). Fest, unabhängig von der Konfiguration
 const BOGEYS = [159, 162, 163, 165, 166, 168, 169];
 const IMPOSSIBLE_VISITS = [163, 166, 169, 172, 173, 175, 176, 178, 179];
 const SUM_CHIPS = [26, 40, 41, 45, 60, 81, 85, 100, 140, 180];   // 2 Reihen à 5

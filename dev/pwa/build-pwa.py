@@ -55,7 +55,7 @@ HEAD_BLOCK = """<!-- pwa:head -->
 <meta name="description" content="{desc}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Oche">
-<meta property="og:title" content="Oche – Dart-Training">
+<meta property="og:title" content="Oche – Dart lernen und trainieren">
 <meta property="og:description" content="{desc}">
 <meta property="og:locale" content="de_DE">
 <meta property="og:locale:alternate" content="en_GB">

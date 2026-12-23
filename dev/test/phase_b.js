@@ -451,7 +451,7 @@ const MOCKS = () => {
     await act(p, 'nav', 'settings'); await wait(p, 300);
     await act(p, 'rec.open'); await act(p, 'rec.toggle'); await wait(p, 50); await act(p, 'rec.toggle'); await wait(p, 300);
     const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 5000 }).catch(() => null), act(p, 'rec.export')]);
-    ok('Aufnahmen sichern (PWA): eigene Datei', dl && /^oche-ansagen-\d{4}-\d{2}-\d{2}\.json$/.test(dl.suggestedFilename()), dl ? dl.suggestedFilename() : 'kein Download');
+    ok('Aufnahmen sichern (PWA): eigene Datei', dl && /^dartpath-ansagen-\d{4}-\d{2}-\d{2}\.json$/.test(dl.suggestedFilename()), dl ? dl.suggestedFilename() : 'kein Download');
     await ctx.close();
   }
   {
@@ -469,7 +469,7 @@ const MOCKS = () => {
     ok('B8: save erst auf Klick', await p.evaluate(() => window.__saves.length) === 0);
     await act(p, 'backupExport'); await wait(p, 300);
     const sv = await p.evaluate(() => window.__saves.map(o => ({ f: o.filename, ok: (() => { try { return !!JSON.parse(o.data).profile; } catch (e) { return false; } })() })));
-    ok('B8: dl.save mit Dateiname und Daten', sv.length === 1 && /^oche-backup-\d{4}-\d{2}-\d{2}\.json$/.test(sv[0].f) && sv[0].ok, JSON.stringify(sv));
+    ok('B8: dl.save mit Dateiname und Daten', sv.length === 1 && /^dartpath-backup-\d{4}-\d{2}-\d{2}\.json$/.test(sv[0].f) && sv[0].ok, JSON.stringify(sv));
     await ctx.close();
   }
   {

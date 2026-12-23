@@ -144,8 +144,8 @@ function coachTour() {
 /* „Was ist neu“ (einmal für bestehende Nutzer) */
 function newsHtml(prev) {
   const it = (ic, k) => `<li>${icon(ic)}<span><b>${esc(t('news.' + k))}</b>${esc(t('news.' + k + '.sub'))}</span></li>`;
-  // Phase K immer; Phase J bis 10; Phase I bis 8; Konto (nur PWA) bis 7, G bis 6; F, E, D und C nur für alle, die sie noch nicht gesehen haben (news < 6, < 5, < 4 bzw. < 3)
-  const k11 = it('flag', 'school');
+  // Neuer Name immer; Phase K bis 10; Phase J bis 10; Phase I bis 8; Konto (nur PWA) bis 7, G bis 6; F, E, D und C nur für alle, die sie noch nicht gesehen haben (news < 6, < 5, < 4 bzw. < 3)
+  const k11 = it('info', 'name') + ((prev || 0) < 11 ? it('flag', 'school') : '');
   let j = it('refresh', 'again');
   /*<pwa>*/j = it('back', BK.on ? 'back' : 'again') + (ACCT_ON ? it('users', 'friend') : '');/*</pwa>*/
   if ((prev || 0) >= 10) j = '';

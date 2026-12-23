@@ -138,7 +138,7 @@ const FAKE_CLAUDE = () => { window.claude = { use: async n => n === 'user' ? { i
     const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 5000 }), p.locator('[data-act="backupExport"]:visible').first().click()]);
     const file = path.join(SHOT, 'backup.json'); await dl.saveAs(file);
     const bak = JSON.parse(fs.readFileSync(file, 'utf8'));
-    ok('Backup: Download als Datei (ohne Teilen-Menü)', /^oche-backup-\d{4}-\d{2}-\d{2}\.json$/.test(dl.suggestedFilename()) && bak.profile.name === 'Bak' && bak.sessions.length === 12, dl.suggestedFilename());
+    ok('Backup: Download als Datei (ohne Teilen-Menü)', /^dartpath-backup-\d{4}-\d{2}-\d{2}\.json$/.test(dl.suggestedFilename()) && bak.profile.name === 'Bak' && bak.sessions.length === 12, dl.suggestedFilename());
     await wait(p, 300);
     ok('Backup: Datum der letzten Sicherung gespeichert', (await p.evaluate(() => T.getS().profile.lastBackupAt)) > now);
     // Import per Datei

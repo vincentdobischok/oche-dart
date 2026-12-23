@@ -16,18 +16,21 @@ Die Seiten selbst stehen in `dev/pwa/recht/`, die Angaben des Betreibers in `dev
 | Haftung, Kündigung, Änderung, Rechtswahl nach §§ 305 ff. BGB | Nutzungsbedingungen, Punkte 8 bis 11 | Nur die EU-Grundlage: [Richtlinie 93/13/EWG](https://eur-lex.europa.eu/legal-content/DE/TXT/HTML/?uri=CELEX:31993L0013), Anhang (keine Zustimmung nach Belieben, Kündigung ohne Frist nur aus schwerwiegendem Grund). Haftungstext folgt dem üblichen Muster. |
 | Ob 16- und 17-Jährige den Konto-Vertrag allein schließen können (§ 107 BGB) | Datenschutz, Punkt 4; Nutzungsbedingungen, Punkt 3 | Umstritten. Deshalb nennt der Text ergänzend das berechtigte Interesse. |
 | Ob GitHub selbst verantwortlich oder Auftragsverarbeiter ist | Datenschutz, Punkt 3 („nach unserem Verständnis“) | Umstritten. Für ein kostenloses Konto wurde kein Vertrag zur Auftragsverarbeitung gefunden. |
-| Hinweise zu DSA, Barrierefreiheit, Verbraucherschlichtung, Widerruf | bewusst nicht in den Texten | Nach der Recherche nicht nötig, solange Oche kostenlos, klein und ohne Werbung ist |
+| Hinweise zu DSA, Barrierefreiheit, Verbraucherschlichtung, Widerruf | bewusst nicht in den Texten | Nach der Recherche nicht nötig, solange DartPath kostenlos, klein und ohne Werbung ist |
 | § 25 Abs. 2 Nr. 2 TDDDG: keine Einwilligung für unbedingt erforderliches Speichern auf dem Gerät | Datenschutz, Punkt 2 | Nur die EU-Grundlage: Art. 5 Abs. 3 der Richtlinie 2002/58/EG |
 | Ob das gemerkte Farbschema, der Fehlerbericht und die Sicherungen „unbedingt erforderlich“ sind | Datenschutz, Punkt 2 | Einschätzung, von einer fachkundigen Person prüfen lassen |
 | Kein Datenschutzbeauftragter nötig (§ 38 BDSG) | Datenschutz, Punkt 1 sagt nur „nicht benannt“ | Offen |
-| Spracherkennung schickt Aufnahmen je nach Browser an Google oder Apple | Datenschutz, Punkt 7 | Nicht an deren Originalseiten geprüft. Im Code belegt: Oche nutzt nur die Schnittstelle des Browsers und nur nach Antippen. |
+| Spracherkennung schickt Aufnahmen je nach Browser an Google oder Apple | Datenschutz, Punkt 7 | Nicht an deren Originalseiten geprüft. Im Code belegt: DartPath nutzt nur die Schnittstelle des Browsers und nur nach Antippen. |
 | Manche Vorlese-Stimmen arbeiten online | Datenschutz, Punkt 7 | Nicht am Original geprüft. Im Code belegt: Der Ansager übergibt Punkte und Namen an die Stimme des Browsers. |
 | Gmail: Verarbeitung in den USA, Kopien unter „Gesendet“, ob ein Vertrag zur Auftragsverarbeitung für ein privates Gmail-Konto möglich ist | Datenschutz, Punkt 4 | Nicht geprüft. Für eine öffentliche App spricht das für einen eigenen Mail-Dienst mit Vertrag. |
 | Einwilligung über den Hinweis vor der ersten Spracheingabe und durch Einschalten des Ansagers | Datenschutz, Punkt 7 | Einschätzung. Bei unter 16-Jährigen wäre die Zustimmung der Eltern nötig; der Hinweis rät ihnen deshalb zur Eingabe per Hand. |
 | Vertrag als Rechtsgrundlage bei Jugendlichen ab 16 | Datenschutz, Punkt 4 | Art. 8 DSGVO regelt nur die Einwilligung; Absatz 3 lässt das Vertragsrecht der Länder unberührt. Fachlich prüfen lassen. |
 
+| Aufsichtsbehörde: Landesbeauftragte für den Datenschutz Sachsen-Anhalt, Otto-von-Guericke-Straße 34a, 39104 Magdeburg | Datenschutz, Punkt 10 | Aus Suchauszügen von Dokumenten der Behörde (2025/2026), Seite selbst nicht geöffnet. Vor dem Start auf [datenschutz.sachsen-anhalt.de](https://datenschutz.sachsen-anhalt.de) prüfen. |
+| Markenlage zu „Oche“ und „DartPath“ | `veroeffentlichung.md` | „Oche“: nur Suchauszüge. „DartPath“: nicht geprüft. |
+
 ## Offene Tatsachen (kann nur der Betreiber sagen)
-- Region und Tarif des Supabase-Projekts, eingesetzter Mail-Dienst, Löschfrist für Kopien der Code-Mails.
+- Genaues Land der Supabase-Region (bisher nur „Europa“, das kann auch Großbritannien oder die Schweiz sein) und Tarif, eingesetzter Mail-Dienst, Löschfrist für Kopien der Code-Mails.
 - Ob „Write audit logs to the database“ im Supabase-Projekt eingeschaltet ist. `konten_h4.sql` löscht die Einträge beim Löschen eines Kontos mit, soweit die Rechte reichen.
 
 ## Am Original geprüft

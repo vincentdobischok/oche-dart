@@ -34,18 +34,18 @@ Der eingebaute Versand von Supabase reicht nicht: Er schickt nur an Mitglieder d
 
 | Anbieter | Gratis | Ohne eigene Domain? |
 |---|---|---|
-| **Gmail** (eigenes, neues Google-Konto nur für Oche) | nicht genau zugesichert; laut Google-Community grob 100 Mails pro Tag über SMTP, bei neuen Konten eher weniger ([Quelle](https://support.google.com/mail/community-guide/479162850/gmail-sending-limits-bounce-codes-emails-going-to-spam-the-full-guide-personal-workspace?hl=en)) | **Ja.** Braucht die Bestätigung in zwei Schritten und ein App-Passwort ([Quelle](https://support.google.com/accounts/answer/185833?hl=en)) |
+| **Gmail** (eigenes, neues Google-Konto nur für DartPath) | nicht genau zugesichert; laut Google-Community grob 100 Mails pro Tag über SMTP, bei neuen Konten eher weniger ([Quelle](https://support.google.com/mail/community-guide/479162850/gmail-sending-limits-bounce-codes-emails-going-to-spam-the-full-guide-personal-workspace?hl=en)) | **Ja.** Braucht die Bestätigung in zwei Schritten und ein App-Passwort ([Quelle](https://support.google.com/accounts/answer/185833?hl=en)) |
 | **Brevo** | 300 Mails pro Tag ([Quelle](https://help.brevo.com/hc/en-us/articles/208580669)) | Nur als Notlösung: Gratis-Adressen wie gmail.com lassen sich nicht bestätigen, Brevo ersetzt den Absender durch eine Adresse auf `brevosend.com`; solche Mails landen leichter im Spam ([Quelle](https://help.brevo.com/hc/en-us/articles/14925263522578-Comply-with-Gmail-Yahoo-and-Microsoft-s-requirements-for-email-senders)) |
 | **Resend** | 3000 Mails pro Monat, höchstens 100 pro Tag ([Quelle](https://resend.com/docs/knowledge-base/account-quotas-and-limits)) | Nein, eigene Domain mit DNS-Einträgen nötig |
 | **SMTP2GO** | 1000 Mails pro Monat, 200 pro Tag ([Quelle](https://smtp2go.com/pricing)) | Nein, Gmail-Absender sind ausgeschlossen ([Quelle](https://support.smtp2go.com/hc/en-gb/articles/9150216032537-Verified-Senders-Sender-Domain-vs-Single-Sender-Emails)) |
 
-**Empfehlung:** Zum Testen mit Freunden ein eigenes Gmail-Konto. Sobald Oche richtig veröffentlicht wird, eine eigene Domain kaufen und **Resend** nehmen: Der Absender passt dann zur App und das Tageslimit ist klar. Der Wechsel ist nur eine Änderung im Dashboard, die App bleibt gleich.
+**Empfehlung:** Zum Testen mit Freunden ein eigenes Gmail-Konto. Sobald DartPath richtig veröffentlicht wird, eine eigene Domain kaufen und **Resend** nehmen: Der Absender passt dann zur App und das Tageslimit ist klar. Der Wechsel ist nur eine Änderung im Dashboard, die App bleibt gleich.
 
 **So geht es mit Gmail**
 1. Neues Google-Konto anlegen (nicht dein privates: Der Absender ist für alle Empfänger sichtbar).
 2. Bestätigung in zwei Schritten einschalten, dann unter `myaccount.google.com/apppasswords` ein App-Passwort erzeugen.
 3. Supabase: **Authentication → Emails → SMTP Settings** → Custom SMTP einschalten:
-   - Sender email: die neue Gmail-Adresse, Sender name: `Oche`
+   - Sender email: die neue Gmail-Adresse, Sender name: `DartPath`
    - Host: `smtp.gmail.com`, Port: `465`
    - Username: die Gmail-Adresse, Password: das App-Passwort
 4. Speichern. Das App-Passwort gehört nur in dieses Feld, nie in die App oder ins Repo.
@@ -55,18 +55,18 @@ Mit eigenem SMTP erlaubt Supabase anfangs 30 Mails pro Stunde ([Quelle](https://
 ## 4. E-Mail-Texte ändern
 **Authentication → Emails → Templates**. Diese beiden Vorlagen ändern: **Confirm sign up** (erste Anmeldung) und **Magic Link** (jede weitere). In beiden:
 
-- Betreff: `Dein Oche-Code`
+- Betreff: `Dein DartPath-Code`
 - Text:
 
 ```html
-<h2>Dein Code für Oche</h2>
+<h2>Dein Code für DartPath</h2>
 <p style="font-size:28px;letter-spacing:4px"><b>{{ .Token }}</b></p>
 <p>Gib ihn in der App ein. Er gilt eine Stunde. Wenn du dich nicht anmelden wolltest, ignoriere diese Mail.</p>
 ```
 
 Wichtig: Kein `{{ .ConfirmationURL }}` stehen lassen. Links öffnen auf dem iPhone außerhalb der installierten App, und manche Mail-Programme rufen sie vorab auf, dann ist der Code verbraucht.
 
-Hat die App einen neuen Namen (`dev/app-name.json`)? Dann zeigt `python3 dev/tools/appname.py --mail` beide Vorlagen und den Absendernamen passend dazu.
+Bekommt die App noch einmal einen anderen Namen (`dev/app-name.json`)? Dann zeigt `python3 dev/tools/appname.py --mail` beide Vorlagen und den Absendernamen passend dazu.
 
 ## 5. Zugang in die App eintragen
 Im Dashboard unter **Project Settings → API Keys** den **Publishable Key** kopieren (beginnt mit `sb_publishable_`), die Projekt-Adresse steht unter **Data API** bzw. **Connect**. Beides kommt in `dev/src/config.json`:
@@ -94,4 +94,4 @@ Im Dashboard unter **Project Settings → API Keys** den **Publishable Key** kop
 ## Gut zu wissen
 - Supabase kann Gratis-Projekte nach etwa 7 Tagen mit wenig Aktivität pausieren ([Quelle](https://supabase.com/docs/guides/platform/free-project-pausing)). Die App läuft dann normal weiter und gleicht später ab. Aufwecken: im Dashboard auf **Resume**.
 - Verlass dich nicht auf Backups beim Anbieter: Der Stand liegt zusätzlich auf jedem Gerät, und jeder kann ihn in der App exportieren.
-- Bevor du Oche öffentlich bewirbst: `dev/docs/veroeffentlichung.md` abarbeiten. Impressum und Datenschutzerklärung sind bisher Entwürfe mit Lücken.
+- Bevor du DartPath öffentlich bewirbst: `dev/docs/veroeffentlichung.md` abarbeiten. Impressum und Datenschutzerklärung sind bisher Entwürfe mit Lücken.

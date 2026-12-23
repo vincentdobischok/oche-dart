@@ -89,7 +89,7 @@ create or replace function oche_private.name_reserved(p_name text)
 returns boolean language sql immutable set search_path = '' as $$
   select x.a = any (r.l) or x.b = any (r.l)
       or x.b ~ '(admin(?!ton)|moderator|support|offiziell|official|hurensohn|wichser|fotze|nigger|siegheil|hitler)'
-      or x.b ~ '^(the|die|von|by|my)?oche(app|darts?|team|crew|service|hilfe|help|info|konto|account|login|bot|security|de|com|game|games)?$'
+      or x.b ~ '^(the|die|von|by|my)?(oche|dartpath)(app|darts?|team|crew|service|hilfe|help|info|konto|account|login|bot|security|de|com|game|games)?$'
   from (select regexp_replace(lower(p_name), '[_.-]', '', 'g') as a, translate(regexp_replace(lower(p_name), '[_.-]', '', 'g'), '013457', 'oieast') as b) x,
   (select array[
     'admin', 'administrator', 'root', 'system', 'support', 'help', 'hilfe', 'info', 'kontakt', 'contact', 'team', 'staff', 'moderator', 'mod', 'mods',

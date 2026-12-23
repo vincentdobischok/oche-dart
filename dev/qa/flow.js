@@ -183,9 +183,9 @@ const FRESH = {v:1,updatedAt:1,profile:{name:'',xp:0,settings:{dailyGoal:150,def
   await setState(withPassed(1));
   await navTo('settings'); await wait(150); await act('importToggle'); await wait(100);
   await p.fill('#importTa', 'das ist kein json'); await act('doImport'); await wait(100);
-  ok('Import Müll → Meldung', ((await p.textContent('#layer')) || '').includes('kein gültiges Oche-Backup'));
+  ok('Import Müll → Meldung', ((await p.textContent('#layer')) || '').includes('kein gültiges DartPath-Backup'));
   await p.fill('#importTa', '{"a":1}'); await wait(400); await act('doImport'); await wait(100);
-  ok('Import falsches Objekt → Meldung', ((await p.textContent('#layer')) || '').includes('kein gültiges Oche-Backup'));
+  ok('Import falsches Objekt → Meldung', ((await p.textContent('#layer')) || '').includes('kein gültiges DartPath-Backup'));
   await p.fill('#importTa', JSON.stringify({ profile: { name: XSS }, levels: { 1: { passed: true, stars: XSS } }, records: { highVisit: { v: XSS } } })); await wait(400);
   await act('doImport'); await wait(150); await p.locator('.dlg .btn.primary').click(); await wait(300);
   for (const r of ['home','path','stats','home','settings']) { await act('nav', r); await wait(150); }

@@ -179,8 +179,8 @@ const EXTRA = ['LESSONS', 'LESSON_IDS', 'FAULTS', 'FIG', 'schFig', 'schCauses', 
   /* ================= 6. Neuigkeiten ================= */
   for (const [nm, url] of [['Artifact', URL_AI], ['PWA', URL_PI]]) for (const locale of ['de-DE', 'en-GB']) {
     const p = await dev({ url, locale }); await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('oche.v1')); s.profile.news = 10; localStorage.setItem('oche.v1', JSON.stringify(s)); }); await p.reload(); await wait(p, 450);
-    const n = await p.locator('.news-list li').count(), x = n ? await p.locator('.news-list').innerText() : ''; ok(`Neu ab Stand 10 (${nm}, ${locale}): genau ein Eintrag`, n === 1 && /Technik-Schule|Technique school/.test(x), n + ' ' + x.slice(0, 60)); await cl(p, 'closeSheet'); await p.reload(); await wait(p, 400);
-    ok(`Neu (${nm}, ${locale}): genau einmal`, !await p.locator('.news-list').count() && await p.evaluate(() => T.getS().profile.news === 11 && T.NEWS_VER === 11)); await p.context().close();
+    const n = await p.locator('.news-list li').count(), x = n ? await p.locator('.news-list').innerText() : ''; ok(`Neu ab Stand 10 (${nm}, ${locale}): neuer Name und Technik-Schule`, n === 2 && /DartPath/.test(x) && /Technik-Schule|Technique school/.test(x), n + ' ' + x.slice(0, 60)); await cl(p, 'closeSheet'); await p.reload(); await wait(p, 400);
+    ok(`Neu (${nm}, ${locale}): genau einmal`, !await p.locator('.news-list').count() && await p.evaluate(() => T.getS().profile.news === 12 && T.NEWS_VER === 12)); await p.context().close();
   }
   ok('Artifact ohne PWA-Teile, ohne alert/confirm/prompt in der Schule', (() => { const a = fs.readFileSync(path.join(DEV, 'src/school.js'), 'utf8') + fs.readFileSync(path.join(DEV, 'src/school_fig.js'), 'utf8'); return !/\b(alert|confirm|prompt)\(|download|<a |https?:|getUserMedia|supabase/i.test(a); })());
 

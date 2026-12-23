@@ -16,10 +16,12 @@ import appname  # noqa: E402
 HERE = Path(__file__).resolve().parent
 SEITEN = {'impressum': ('Impressum', 'Legal notice'), 'datenschutz': ('Datenschutzerklärung', 'Privacy policy'), 'nutzungsbedingungen': ('Nutzungsbedingungen', 'Terms of use')}
 PFLICHT = {'name': 'Name des Betreibers', 'strasse': 'Straße und Hausnummer', 'plz_ort': 'PLZ und Ort', 'land': 'Land', 'email': 'E-Mail-Adresse', 'server_region': 'Region des Supabase-Projekts',
-           'supabase_tarif': 'Supabase-Tarif („free“ oder „pro“)', 'mail_dienst': 'Dienst für den E-Mail-Versand', 'mail_kopien_tage': 'Tage, nach denen Kopien der Code-Mails gelöscht werden', 'stand': 'Datum der Rechtstexte'}
+           'supabase_tarif': 'Supabase-Tarif („free“ oder „pro“)', 'mail_dienst': 'Dienst für den E-Mail-Versand', 'mail_kopien_tage': 'Tage, nach denen Kopien der Code-Mails gelöscht werden', 'stand': 'Datum der Rechtstexte', 'aufsicht': 'Zuständige Datenschutz-Aufsichtsbehörde'}
 # Privatperson oder Einzelunternehmen: was leer bleibt, erscheint nicht
+EN = {'Europa': 'Europe', 'Deutschland': 'Germany'}      # Angaben, die auf der englischen Seite übersetzt werden
 FREIWILLIG = {'geschaeftsbezeichnung', 'co_zeile', 'telefon', 'zweiter_kontakt', 'ust_id', 'wirtschafts_id', 'adresse_der_app'}
-ERLEDIGT = {'konten_h4_sql_ausgefuehrt': 'dev/supabase/konten_h4.sql im Supabase-Projekt ausgeführt', 'supabase_vertrag_geprueft': 'Auftragsverarbeitung mit Supabase geprüft und abgelegt',
+ERLEDIGT = {'markenpruefung_bestaetigt': f'Markenprüfung {appname.name()} bestätigt', 'server_land_geprueft': 'Genaues Land der Supabase-Region nachgesehen und bei server_region eingetragen',
+            'konten_h4_sql_ausgefuehrt': 'dev/supabase/konten_h4.sql im Supabase-Projekt ausgeführt', 'supabase_vertrag_geprueft': 'Auftragsverarbeitung mit Supabase geprüft und abgelegt',
             'mail_vertrag_geprueft': 'Auftragsverarbeitung mit dem E-Mail-Dienst geprüft und abgelegt', 'rechtstexte_geprueft': 'Impressum, Datenschutzerklärung und Nutzungsbedingungen von einer fachkundigen Person geprüft',
             'auf_echten_geraeten_getestet': 'Testplan auf echten Geräten abgehakt'}
 
@@ -70,6 +72,8 @@ def fuellen(txt, b, lang):
     v.update(h4='1' if b['erledigt']['konten_h4_sql_ausgefuehrt'] else '', tarif=b['supabase_tarif'], tarif_free='1' if b['supabase_tarif'] == 'free' else '', tarif_pro='1' if b['supabase_tarif'] == 'pro' else '')
     for art, k in re.findall(r'\{\{([#^])(\w+)\}\}', txt):
         txt = re.sub(r'\{\{' + re.escape(art) + k + r'\}\}(.*?)\{\{/' + k + r'\}\}', lambda m: m.group(1) if bool(v[k]) == (art == '#') else '', txt, count=1, flags=re.S)
+    if lang == 'en':
+        v.update({k: EN[v[k]] for k in ('land', 'server_region') if v[k] in EN})
     fehlt = 'will be added' if lang == 'en' else 'wird noch ergänzt'
     namen = {'name': ('Name', 'name'), 'strasse': ('Straße und Hausnummer', 'street and number'), 'plz_ort': ('PLZ und Ort', 'postcode and town'), 'land': ('Land', 'country'), 'email': ('E-Mail-Adresse', 'email address')}
 

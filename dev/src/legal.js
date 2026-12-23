@@ -11,7 +11,7 @@ function lgLink(page) {
   const th = S.profile.settings.theme;
   return `<a href="${page}.html?lang=${LANG === 'en' ? 'en' : 'de'}${th === 'light' || th === 'dark' ? '&amp;theme=' + th : ''}" data-act="lg.go">${esc(acT('lg.' + page))}</a>`;
 }
-const lgFoot = () => `<nav class="lg-foot" aria-label="${esc(acT('lg.aria'))}">${lgLink('impressum')}<span aria-hidden="true">·</span>${lgLink('datenschutz')}<span aria-hidden="true">·</span>${lgLink('nutzungsbedingungen')}</nav>`;
+const lgFoot = () => `<nav class="lg-foot" aria-label="${esc(acT('lg.aria'))}">${lgLink('impressum')}${lgLink('datenschutz')}${lgLink('nutzungsbedingungen')}</nav>`;
 /* Einstellungen → Daten */
 const lgData = () => `
         <div class="lg-data"><button class="btn secondary small" data-act="lg.export">${icon('copy')}${esc(acT('lg.all'))}</button><p class="faint ac-small">${esc(acT(ACCT_ON ? 'lg.all.s' : 'lg.all.s0'))}</p>

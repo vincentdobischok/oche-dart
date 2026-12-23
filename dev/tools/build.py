@@ -94,7 +94,7 @@ def build(pwa=False):
     return appname.setze(f'''<!DOCTYPE html>
 <html lang="de">
 <head>
-<title>Oche – Dart-Training</title>
+<title>Oche – Dart lernen und trainieren</title>
 <meta name="claude:search" content="Persönliche Dart-Trainings-App mit Level-Pfad aus 300 Challenges, 501-Training, Doppel- und Checkout-Drills und Statistik. Dunkler Kreidetafel-Look mit Dartboard-Heatmap. Ähnlich einem Dart-Trainer bzw. Darts-Scorer.">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">

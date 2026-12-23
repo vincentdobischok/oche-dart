@@ -146,7 +146,7 @@ const QR = require('./fixtures/h3_qr.json');
     ok('Laufendes Match übersteht ein Neuladen samt Freigabe', !!fo && await h.evaluate(() => { const c = T.cleanGameCfg(JSON.parse(JSON.stringify(T.getG().cfg))); return c.players[1].fo === T.getG().cfg.players[1].fo && c.players[1].fr === T.getG().cfg.players[1].fr; }));
     ok('Vor dem Ende: kein Angebot', !M.fr.offers[fo]);
     await play(h, 3, [40, 85]); await until(h, () => T.frLoad().o[T.getRES().cfg.players[1].fo].s === 'ok');
-    ok('Nach dem Match: Angebot beim Server, Zeile auf dem Ergebnis', M.fr.offers[fo].state === 'open' && await until(h, () => /Fritz kann das Match jetzt in Oche übernehmen/.test(document.querySelector('#view').innerText)));
+    ok('Nach dem Match: Angebot beim Server, Zeile auf dem Ergebnis', M.fr.offers[fo].state === 'open' && await until(h, () => /Fritz kann das Match jetzt in DartPath übernehmen/.test(document.querySelector('#view').innerText)));
     await h.screenshot({ path: SHOT + 'ergebnis.png' });
     const hs = await h.evaluate(() => { const s = T.getS(), x = s.sessions[s.sessions.length - 1]; return { n: T.careerGames(), g: s.vs.guests.Fritz.n, me: x.mp[1], v: s.v }; });
     ok('Statistik des Gastgebers wie mit jedem Gast', hs.n === 1 && hs.g === 1 && hs.me.k === 'guest');

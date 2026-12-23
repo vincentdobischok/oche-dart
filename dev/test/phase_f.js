@@ -27,7 +27,7 @@ const FAIL_DE = /[äöüßÄÖÜ„]|\b(der|die|das|den|dem|und|oder|mit|auf|fü
     return { ctx, p };
   };
   const lang = p => p.evaluate(() => [document.documentElement.lang, document.title, document.querySelector('.bottom-nav').textContent.replace(/\s+/g, ' ').trim()].join('|'));
-  const DE_NAV = 'de|Oche – Dart-Training|Start Pfad Spielen Training Statistik', EN_NAV = 'en|Oche – Darts Training|Home Path Play Practice Stats';
+  const DE_NAV = 'de|DartPath – Dart lernen und trainieren|Start Pfad Spielen Training Statistik', EN_NAV = 'en|DartPath – Learn and train darts|Home Path Play Practice Stats';
 
   /* ---------- Schlüssel, Platzhalter, Quellcode ---------- */
   {
@@ -119,10 +119,10 @@ const FAIL_DE = /[äöüßÄÖÜ„]|\b(der|die|das|den|dem|und|oder|mit|auf|fü
   }
   {
     const { ctx, p } = await open(URL_I, 'en-US');
-    ok('Onboarding startet auf Englisch', (await p.locator('#view').textContent()).includes('Welcome to Oche') && await p.locator('.ob-lang').isVisible());
+    ok('Onboarding startet auf Englisch', (await p.locator('#view').textContent()).includes('Welcome to DartPath') && await p.locator('.ob-lang').isVisible());
     await p.screenshot({ path: SHOT + 'ob-en.png' });
     await p.locator('.ob-lang [data-arg="de"]').click(); await wait(p, 200);
-    ok('Onboarding: Sprache im ersten Schritt umschaltbar', (await p.locator('#view').textContent()).includes('Willkommen bei Oche') && await p.evaluate(() => T.getS().profile.ob) === 0);
+    ok('Onboarding: Sprache im ersten Schritt umschaltbar', (await p.locator('#view').textContent()).includes('Willkommen bei DartPath') && await p.evaluate(() => T.getS().profile.ob) === 0);
     await p.locator('.ob-lang [data-arg="en"]').click(); await wait(p, 200);
     const t = []; const grab = async () => t.push(await p.evaluate(() => document.querySelector('#view').innerText));
     await p.locator('[data-act="ob.goal"]').first().click(); await wait(p); await p.locator('[data-act="ob.lvl"][data-arg="liga"]').click(); await wait(p); await grab(); await p.screenshot({ path: SHOT + 'ob-en-2.png' });
@@ -304,7 +304,7 @@ const FAIL_DE = /[äöüßÄÖÜ„]|\b(der|die|das|den|dem|und|oder|mit|auf|fü
     }
     ok(`${tag}: keine deutschen Texte in ${r.length} Ansichten`, !bad.size, [...bad].slice(0, 8).map(x => x[1] + ': ' + x[0]).join(' | '));
     // Gleichlautend mit dem deutschen Rundgang, aber nicht als gleich in den Texten hinterlegt: Eigennamen und zusammengesetzte Texte
-    const rest = [...eq.keys()].filter(s => !/^[0-9a-f]{10}$/.test(s) && !/^(Alex|Robin|Kim|Kalle Kreide|Mira Messing|Udo Umlauf|Fenja Flight|Bruno Bogey|Lotte Lichtwurf|Deutsch|English|Oche|Start)\b/.test(s) && !s.split(/ · |[:–≈]/).every(x => same.has(N(x)) || !/[A-Za-z]{4,}/.test(x) || /^\s*(Level|Boss|Leg|Bull|Checkouts?|Darts?|Cricket)\b[\s#\d–-]*$/.test(x)));
+    const rest = [...eq.keys()].filter(s => !/^[0-9a-f]{10}$/.test(s) && !/^(Alex|Robin|Kim|Kalle Kreide|Mira Messing|Udo Umlauf|Fenja Flight|Bruno Bogey|Lotte Lichtwurf|Deutsch|English|DartPath|Start)\b/.test(s) && !s.split(/ · |[:–≈]/).every(x => same.has(N(x)) || !/[A-Za-z]{4,}/.test(x) || /^\s*(Level|Boss|Leg|Bull|Checkouts?|Darts?|Cricket)\b[\s#\d–-]*$/.test(x)));
     ok(`${tag}: nichts gleich wie in der deutschen Fassung`, !rest.length, rest.slice(0, 10).join(' | '));
     ok(`${tag}: kein Overflow, Tasten ≥ 44 px, nichts ragt heraus`, !lay.size, [...lay].slice(0, 8).map(x => x[1] + ': ' + x[0]).join(' | '));
     ok(`${tag}: keine Fehler`, !p.errs.length, p.errs.join(' | '));

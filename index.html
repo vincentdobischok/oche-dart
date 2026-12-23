@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<title>Oche – Dart-Training</title>
+<title>DartPath – Dart lernen und trainieren</title>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- pwa:head -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-If8/45/jbk1BU6OwXrWKGQCdUa5RWzAQ1frP6cWltqs=' 'sha256-i39D+SMkCp8isdguiIbrTPnglgHp3/88nfNU2OAMj88='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://xonzuiaqfwdfbkljsale.supabase.co; media-src 'self' blob:; worker-src 'self'; child-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dQUHK6VCvSmZIFiXCHRUar3pOzcsrQIP5lo1hh6p8hw=' 'sha256-i39D+SMkCp8isdguiIbrTPnglgHp3/88nfNU2OAMj88='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://xonzuiaqfwdfbkljsale.supabase.co; media-src 'self' blob:; worker-src 'self'; child-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Kostenlose Dart-App: Punkte zählen für 501, Cricket und mehr, mit 300 Trainings-Leveln, Technik-Schule und Statistik. Ohne Werbung, auch offline.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Oche">
-<meta property="og:title" content="Oche – Dart-Training">
+<meta property="og:site_name" content="DartPath">
+<meta property="og:title" content="DartPath – Dart lernen und trainieren">
 <meta property="og:description" content="Kostenlose Dart-App: Punkte zählen für 501, Cricket und mehr, mit 300 Trainings-Leveln, Technik-Schule und Statistik. Ohne Werbung, auch offline.">
 <meta property="og:locale" content="de_DE">
 <meta property="og:locale:alternate" content="en_GB">
@@ -23,8 +23,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Oche">
-<meta name="application-name" content="Oche">
+<meta name="apple-mobile-web-app-title" content="DartPath">
+<meta name="application-name" content="DartPath">
 <link rel="preload" href="fonts/Barlow-500-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Barlow-600-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/BarlowCondensed-700-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -929,7 +929,7 @@ textarea{ min-height:120px; resize:vertical; font-family:ui-monospace, Menlo, mo
   .mzone .co-chips span{ height:28px; }
 }
 
-/* ===== Phase A: System-Hinweise, Backup, Über Oche ===== */
+/* ===== Phase A: System-Hinweise, Backup, Über DartPath ===== */
 .sbanner{ flex:none; display:flex; align-items:center; gap:10px; padding:10px var(--s4); background:var(--miss-soft); color:var(--chalk); font:600 14px/1.3 var(--f-ui); border-bottom:1px solid var(--line-strong); position:relative; z-index:3; }
 .sbanner .icon{ color:var(--miss); flex:none; }
 .sbanner span{ flex:1; }
@@ -1897,7 +1897,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 .ac-row .btn{ flex:none; width:auto; padding:0 16px; }
 .ac-sheet .stack .ac-small{ margin:-4px 0 4px; }
 .ac-welcome{ display:flex; justify-content:center; }
-.lg-foot{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:0 2px; margin-top:var(--s2); color:var(--chalk-3); font-size:14px; }
+.lg-foot{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:0 6px; margin-top:var(--s2); color:var(--chalk-3); font-size:14px; }
 .lg-foot a{ display:inline-flex; align-items:center; min-height:44px; padding:0 8px; color:var(--chalk-2); text-decoration:underline; text-underline-offset:3px; border-radius:var(--r-sm); }
 .lg-foot a:focus-visible{ outline:2px solid var(--brass); outline-offset:-4px; }
 .lg-data{ margin-top:var(--s3); padding-top:var(--s4); border-top:1px solid var(--line); }
@@ -2087,7 +2087,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 <script>
 {
 'use strict';
-const APP_BUILD = '1cb8e04fcb';
+const APP_BUILD = '845f42995a';
 const ACCT_CFG = {"url": "https://xonzuiaqfwdfbkljsale.supabase.co", "key": "sb_publishable_GG_J5BMRRrcMqiq3INbQmQ_xP5ZWd1t"}, ACCT_ON = !!(ACCT_CFG.url && ACCT_CFG.key);
 /* ===== Daten: 300 Level (aus levels.json) ===== */
 const LEVELS = [
@@ -2540,7 +2540,7 @@ const I18N = {
     'data.shared': 'Backup geteilt',
     'data.copied': 'Backup in die Zwischenablage kopiert',
     'data.copyFail': 'Text markiert – jetzt kopieren',
-    'data.invalid': 'Das ist kein gültiges Oche-Backup',
+    'data.invalid': 'Das ist kein gültiges DartPath-Backup',
     'data.importAsk.title': 'Daten ersetzen?',
     'data.importAsk.text': 'Dein aktueller Stand wird durch das Backup ersetzt. Du kannst das direkt danach rückgängig machen.',
     'data.importAsk.ok': 'Importieren',
@@ -2557,13 +2557,13 @@ const I18N = {
     'data.reminder.later': 'Später',
     'cancel': 'Abbrechen',
     'install.title': 'Zum Home-Bildschirm hinzufügen',
-    'install.text': 'Im normalen Safari-Tab kann Safari deine Daten nach 7 Tagen ohne Nutzung löschen. Über „Teilen → Zum Home-Bildschirm“ bleibt Oche als App installiert.',
+    'install.text': 'Im normalen Safari-Tab kann Safari deine Daten nach 7 Tagen ohne Nutzung löschen. Über „Teilen → Zum Home-Bildschirm“ bleibt DartPath als App installiert.',
     'install.ok': 'Verstanden',
-    'about.title': 'Über Oche',
+    'about.title': 'Über DartPath',
     'about.version': 'Version',
     'about.privacy': 'Datenschutz',
-    'about.privacy.pwa': 'Oche hat keine Konten, kein Tracking und keine Werbung. Alle Trainingsdaten bleiben auf diesem Gerät. Nur wenn du die Spracheingabe antippst, verarbeitet der Sprachdienst deines Browsers (z. B. Apple oder Google) die Aufnahme. Der Hoster (GitHub Pages) verarbeitet beim Laden der App technisch bedingt IP-Adressen in Server-Logs.',
-    'about.privacy.artifact': 'Oche hat kein Tracking und keine Werbung. Dein Stand wird über Claude in deinem Konto gespeichert, damit er auf allen Geräten gleich ist. Die Schriften lädt diese Version von Google Fonts.',
+    'about.privacy.pwa': 'DartPath hat keine Konten, kein Tracking und keine Werbung. Alle Trainingsdaten bleiben auf diesem Gerät. Nur wenn du die Spracheingabe antippst, verarbeitet der Sprachdienst deines Browsers (z. B. Apple oder Google) die Aufnahme. Der Hoster (GitHub Pages) verarbeitet beim Laden der App technisch bedingt IP-Adressen in Server-Logs.',
+    'about.privacy.artifact': 'DartPath hat kein Tracking und keine Werbung. Dein Stand wird über Claude in deinem Konto gespeichert, damit er auf allen Geräten gleich ist. Die Schriften lädt diese Version von Google Fonts.',
     'about.licenses': 'Lizenzen',
     'about.licenses.text': 'Schriften Barlow und Barlow Condensed © The Barlow Project Authors, SIL Open Font License 1.1. Checkout-Tabellen und Level selbst erstellt.',
     'about.ofl': 'Lizenztext (OFL)',
@@ -2645,7 +2645,7 @@ const I18N = {
     'rec.exported': '{n} Ansagen gesichert',
     'rec.exportFail': 'Sichern ist hier nicht möglich',
     'rec.imported': '{n} Ansagen geladen',
-    'rec.importFail': 'Das ist keine Oche-Ansagen-Datei',
+    'rec.importFail': 'Das ist keine DartPath-Ansagen-Datei',
     'rec.gameshot': 'Game shot',
     'rec.bust': 'Bust',
     'rec.need': 'Du brauchst …',
@@ -2838,7 +2838,7 @@ const I18N = {
     'ux18.bar': '{cur} Punkte. Sterne bei {a}, {b} und {c}',
     'ob.step': 'Schritt {n} von 3',
     'ob.skip': 'Überspringen',
-    'ob.hello': 'Willkommen bei Oche',
+    'ob.hello': 'Willkommen bei DartPath',
     'ob.hello.sub': 'Drei kurze Fragen, dann passt die App zu dir.',
     'ob.q1': 'Was hast du vor?',
     'ob.goal.train': 'Besser werden',
@@ -3065,7 +3065,7 @@ const I18N = {
     'share.btn': 'Teilen',
     'share.copy': 'Ergebnis kopieren',
     'share.copied': 'Ergebnis kopiert',
-    'share.tag': 'Oche · Dart-Training',
+    'share.tag': 'DartPath · Dart lernen und trainieren',
     'share.solo': '{title}: {res}{avg} · {d} Darts',
     'share.match': '{title} · {fmt}\n{line}',
     'share.week': 'Meine Dart-Woche {range}: {d} Darts an {days} Tagen · Ø {avg} · Checkout {co}',
@@ -3080,7 +3080,7 @@ const I18N = {
     'ics.save': 'Kalender-Datei erstellen',
     'ics.done': 'Kalender-Datei erstellt',
     'ics.summary': 'Dart-Training',
-    'ics.desc': 'Zeit für deine Oche-Session. 10 Minuten reichen.',
+    'ics.desc': 'Zeit für deine DartPath-Session. 10 Minuten reichen.',
     /* Phase F: bisher fest eingebaute Texte (wortgleich) */
     'u.sum': '{n} Punkte',
     'u.marks': '{n} Marks',
@@ -3141,7 +3141,7 @@ const I18N = {
     'wd.fr': 'Fr',
     'wd.sa': 'Sa',
     'wd.su': 'So',
-    'name.me': 'Du', 'rec.file': 'oche-ansagen-{d}.json',
+    'name.me': 'Du', 'rec.file': 'dartpath-ansagen-{d}.json',
     'name.player': 'Spieler',
     'name.bot': 'Bot',
     'name.bot.my': 'Bot · Dein Level',
@@ -3149,7 +3149,7 @@ const I18N = {
     'set.lang.sub': 'Automatisch folgt der Sprache deines Geräts',
     'set.lang.auto': 'Automatisch',
     'set.callerLang.auto': 'Wie App',
-    'app.title': 'Oche – Dart-Training',
+    'app.title': 'DartPath – Dart lernen und trainieren',
     'nav.main': 'Hauptnavigation',
     /* ---------- Phase I: Spielauswahl ---------- */
     'gm.eyebrow': 'Was spielst du heute?',
@@ -3179,12 +3179,14 @@ const I18N = {
     'news.groups.sub': ' – nach Scoring, Doppel, Checkout, Treffsicherheit und Matchpraxis.',
     'news.vs': 'Trainingsspiele gegen Freunde oder Bot',
     'news.vs.sub': ' – Bob\'s 27, Doppel-Drill, Doppel-Runde, 121-Leiter, Zufalls-Checkouts und Scoring-Drill. Im Setup unter „Gegner“ oder auf „Spielen“.',
-    'news.lang': 'Oche auf Englisch',
+    'news.name': 'Die App heißt jetzt DartPath',
+    'news.name.sub': ' – deine Daten bleiben.',
+    'news.lang': 'DartPath auf Englisch',
     'news.lang.sub': ' – Sprache in den Einstellungen wählbar: Automatisch, Deutsch oder English. Ansage und Spracheingabe folgen der App-Sprache.',
     'u.days': '{n} Tage',
     'path.locked.s': 'gesperrt, Vorschau',
     'path.cur.s': 'aktuell',
-    'rec.shareTitle': 'Oche-Ansagen',
+    'rec.shareTitle': 'DartPath-Ansagen',
     'nav.home': 'Start',
     'nav.path': 'Pfad',
     'nav.play': 'Spielen',
@@ -3353,7 +3355,7 @@ const I18N = {
     'set.bull.sub': '„Vermeiden“ zeigt zuerst den Weg ohne Bull',
     'set.theme': 'Darstellung',
     'set.goal': 'Tagesziel (Darts)',
-    'set.foot': 'Oche · persönliches Dart-Training · {length} Level · {a}',
+    'set.foot': 'DartPath · Dart lernen und trainieren · {length} Level · {a}',
     'set.pl.done': 'Test vom {a}: Ø {b}, {c} {d} → empfohlen ab Level {start}.',
     'set.pl.none': 'Noch kein Einstufungstest gemacht.',
     'skip.to': 'Level 1–{n} überspringen',
@@ -3702,7 +3704,7 @@ const I18N = {
     'car.game': 'Spiel',
     'car.details': 'Spieldetails',
     'w.error': 'Fehler',
-    'data.backupTitle': 'Oche-Backup',
+    'data.backupTitle': 'DartPath-Backup',
     'share.lvl': 'Level {a} · {title}',
     'ko.sum': '{a} · max. {maxD} Darts',
     'lad.info': 'Ø {avg} · Doppel {dq} % · {a}',
@@ -3902,7 +3904,7 @@ Object.assign(I18N.en, {
   'wd.fr': 'Fri',
   'wd.sa': 'Sat',
   'wd.su': 'Sun',
-  'name.me': 'You', 'rec.file': 'oche-calls-{d}.json',
+  'name.me': 'You', 'rec.file': 'dartpath-calls-{d}.json',
   'name.player': 'Player',
   'name.bot': 'Bot',
   'name.bot.my': 'Bot · Your level',
@@ -3910,7 +3912,7 @@ Object.assign(I18N.en, {
   'set.lang.sub': 'Automatic follows your device language',
   'set.lang.auto': 'Automatic',
   'set.callerLang.auto': 'Same as app',
-  'app.title': 'Oche – Darts Training',
+  'app.title': 'DartPath – Learn and train darts',
   'nav.main': 'Main navigation',
   'gm.eyebrow': 'What are you playing today?',
   'gm.g.classic': 'Classics',
@@ -3939,12 +3941,14 @@ Object.assign(I18N.en, {
   'news.groups.sub': ' – by scoring, doubles, checkout, accuracy and match practice.',
   'news.vs': 'Practice games against friends or a bot',
   'news.vs.sub': ' – Bob\'s 27, doubles drill, Round the Doubles, 121 ladder, random checkouts and scoring drill. Choose “Opponent” in the setup or start from “Play”.',
-  'news.lang': 'Oche in English',
+  'news.name': 'The app is now called DartPath',
+  'news.name.sub': ' – your data stays.',
+  'news.lang': 'DartPath in English',
   'news.lang.sub': ' – choose your language in Settings: Automatic, Deutsch or English. The caller and voice input follow the app language.',
   'u.days': '{n} days',
   'path.locked.s': 'locked, preview',
   'path.cur.s': 'current',
-  'rec.shareTitle': 'Oche calls',
+  'rec.shareTitle': 'DartPath calls',
   'nav.home': 'Home',
   'nav.path': 'Path',
   'nav.play': 'Play',
@@ -4113,7 +4117,7 @@ Object.assign(I18N.en, {
   'set.bull.sub': '“Avoid” shows the route without the bull first',
   'set.theme': 'Theme',
   'set.goal': 'Daily goal (darts)',
-  'set.foot': 'Oche · your personal darts trainer · {length} levels · {a}',
+  'set.foot': 'DartPath · Learn and train darts · {length} levels · {a}',
   'set.pl.done': 'Test on {a}: {b} average, {c} {d} → suggested start: level {start}.',
   'set.pl.none': 'You haven\'t taken the placement test yet.',
   'skip.to': 'Skip levels 1–{n}',
@@ -4462,7 +4466,7 @@ Object.assign(I18N.en, {
   'car.game': 'Game',
   'car.details': 'Game details',
   'w.error': 'Error',
-  'data.backupTitle': 'Oche backup',
+  'data.backupTitle': 'DartPath backup',
   'share.lvl': 'Level {a} · {title}',
   'ko.sum': '{a} · max. {maxD} darts',
   'lad.info': '{avg} average · doubles {dq}% · {a}',
@@ -4536,7 +4540,7 @@ Object.assign(I18N.en, {
   'data.shared': 'Backup shared',
   'data.copied': 'Backup copied to clipboard',
   'data.copyFail': 'Text selected – copy it now',
-  'data.invalid': 'That isn\'t a valid Oche backup',
+  'data.invalid': 'That isn\'t a valid DartPath backup',
   'data.importAsk.title': 'Replace data?',
   'data.importAsk.text': 'The backup will replace your current data. You can undo this right afterwards.',
   'data.importAsk.ok': 'Import',
@@ -4553,13 +4557,13 @@ Object.assign(I18N.en, {
   'data.reminder.later': 'Later',
   'cancel': 'Cancel',
   'install.title': 'Add to Home Screen',
-  'install.text': 'In a regular tab, Safari may delete your data after 7 days without use. Use “Share → Add to Home Screen” to keep Oche installed as an app.',
+  'install.text': 'In a regular tab, Safari may delete your data after 7 days without use. Use “Share → Add to Home Screen” to keep DartPath installed as an app.',
   'install.ok': 'Got it',
-  'about.title': 'About Oche',
+  'about.title': 'About DartPath',
   'about.version': 'Version',
   'about.privacy': 'Privacy',
-  'about.privacy.pwa': 'Oche has no accounts, no tracking and no ads. All your practice data stays on this device. Only if you tap voice input does your browser\'s speech service (e.g. Apple or Google) process the recording. For technical reasons, the host (GitHub Pages) processes IP addresses in server logs when the app loads.',
-  'about.privacy.artifact': 'Oche has no tracking and no ads. Your progress is stored in your account via Claude, so it\'s the same on all your devices. This version loads its fonts from Google Fonts.',
+  'about.privacy.pwa': 'DartPath has no accounts, no tracking and no ads. All your practice data stays on this device. Only if you tap voice input does your browser\'s speech service (e.g. Apple or Google) process the recording. For technical reasons, the host (GitHub Pages) processes IP addresses in server logs when the app loads.',
+  'about.privacy.artifact': 'DartPath has no tracking and no ads. Your progress is stored in your account via Claude, so it\'s the same on all your devices. This version loads its fonts from Google Fonts.',
   'about.licenses': 'Licences',
   'about.licenses.text': 'Barlow and Barlow Condensed fonts © The Barlow Project Authors, SIL Open Font License 1.1. Checkout tables and levels are our own work.',
   'about.ofl': 'Licence text (OFL)',
@@ -4638,7 +4642,7 @@ Object.assign(I18N.en, {
   'rec.fail': 'Couldn\'t save the recording',
   'rec.denied': 'No microphone access',
   'rec.exportFail': 'Backing up isn\'t possible here',
-  'rec.importFail': 'That isn\'t an Oche calls file',
+  'rec.importFail': 'That isn\'t a DartPath calls file',
   'rec.gameshot': 'Game shot',
   'rec.bust': 'Bust',
   'rec.need': 'You require …',
@@ -4826,7 +4830,7 @@ Object.assign(I18N.en, {
   'ux18.bar': '{cur} points. Stars at {a}, {b} and {c}',
   'ob.step': 'Step {n} of 3',
   'ob.skip': 'Skip',
-  'ob.hello': 'Welcome to Oche',
+  'ob.hello': 'Welcome to DartPath',
   'ob.hello.sub': 'Three quick questions to set the app up for you.',
   'ob.q1': 'What are you here for?',
   'ob.goal.train': 'Get better',
@@ -5050,7 +5054,7 @@ Object.assign(I18N.en, {
   'share.btn': 'Share',
   'share.copy': 'Copy result',
   'share.copied': 'Result copied',
-  'share.tag': 'Oche · Darts practice',
+  'share.tag': 'DartPath · Learn and train darts',
   'share.solo': '{title}: {res}{avg} · {d} darts',
   'share.match': '{title} · {fmt}\n{line}',
   'share.week': 'My week in darts {range}: {d} darts on {days} days · average {avg} · checkout {co}',
@@ -5065,7 +5069,7 @@ Object.assign(I18N.en, {
   'ics.save': 'Create calendar file',
   'ics.done': 'Calendar file created',
   'ics.summary': 'Darts practice',
-  'ics.desc': 'Time for your Oche session. 10 minutes will do.',
+  'ics.desc': 'Time for your DartPath session. 10 minutes will do.',
   'lv.score1': '{s} points with 3 darts',
   'lv.score1.d': 'One visit (3 darts) at the 20: at least {s} points.',
   'lv.score': '{s} points with {d} darts',
@@ -5287,7 +5291,7 @@ Object.assign(I18N.en, {
   'help.clock.p': 'Hit the numbers 1 to 20 in order (or 20 → 1, or at random), with the bull at the end if you like. 3 darts per visit.\nAny: every segment of the number counts (single, double, treble). Singles: only the singles. Doubles: only the number\'s double, then the bull (50). Trebles: only the treble, then the bull (50).\nHits skip ahead (only with “Any”): a double moves you 2 numbers on, a treble 3 – you never jump past the bull.\nWith several players, whoever finishes first wins. Solo, the number of darts counts. Personal bests are kept separately for each set of rules: with or without bull, with or without skipping.',
   'help.halveit.p': 'Nine rounds with fixed targets: 15, 16, any double, 17, 18, any treble, 19, 20, bull.\nEvery hit on the target scores its value (double twice, treble three times; outer bull 25, bull 50). Everyone starts on 0.\nIf you don\'t hit the target once in a visit, your score is halved (odd numbers are rounded up).\nAfter the bull round the highest score wins; level scores are a draw.',
   'help.shanghai.p': 'In round 1 only the 1 counts, in round 2 only the 2, and so on (7, 10 or 20 rounds).\nA single scores the value, a double twice, a treble three times.\nShanghai: single, double and treble of the round\'s number in one visit – that wins on the spot.\nOtherwise the highest score wins after the last round; level scores are a draw.',
-  'help.killer.p': 'Everyone is given a random number of their own (1–20) and 3 or 5 lives. Only doubles count.\nHit the double of your own number and you become a killer.\nAs a killer, every double you hit on an opponent\'s number takes one of that player\'s lives. If you hit your own double as a killer, you lose a life yourself.\nRun out of lives and you\'re out. The last player standing wins.\nKiller is played with many house rules; Oche uses this common basic version.',
+  'help.killer.p': 'Everyone is given a random number of their own (1–20) and 3 or 5 lives. Only doubles count.\nHit the double of your own number and you become a killer.\nAs a killer, every double you hit on an opponent\'s number takes one of that player\'s lives. If you hit your own double as a killer, you lose a life yourself.\nRun out of lives and you\'re out. The last player standing wins.\nKiller is played with many house rules; DartPath uses this common basic version.',
   'help.konter.p': 'Every round has two parts. First everyone throws one visit for points – as high as possible.\nThen everyone checks out the score of the player after them, double out: player 1 takes player 2\'s, player 2 takes player 3\'s … the last one takes player 1\'s (with two players you swap).\nIf the score is over 170 or can\'t be checked out (e.g. 169, 168, 166, 165, 163, 162, 159), the next possible finish below it counts. Below 2, it\'s 2.\nYou throw visit by visit, dart by dart. Bust: you stay on the score you had before the visit, and the visit counts as a full 3 darts – even if you bust with the first one. After each pass, whoever checked out gets 1 point – if several did, it\'s the one with the fewest darts, or everyone who is level. No checkout within the maximum number of darts means no point.\nYou play over N rounds (most points wins) or first to N points. The checkout help shows the pro route and an alternative.',
   'help.droute.p': 'Each visit is one dart at every double of the route – for example D20, D10, D5. Standard: round A D20 → D10 → D5, round B D16 → D8 → D4, alternating.\nEvery hit is worth 1 point. Enter each dart as double, single or miss (the single only matters for the stats).\nAfter the last round, most points wins. Custom routes: any doubles including the bull, 1 to 6 darts.\nThe hit rate per double appears as a practice figure in the doubles heatmap (“Practice” switch) – separate from your match doubles percentage.',
   'setup.vs.solo': 'Solo', 'setup.vs.mp': 'Friends', 'setup.vs.hint': 'Choose players',
@@ -5826,7 +5830,7 @@ const STORE_KEY = 'oche.v1';
 const GAME_KEY = 'oche.v1.game';
 /* Phase C: Schlüssel des aktiven Profils (C3). Hauptprofil = STORE_KEY, weitere Profile = STORE_KEY + '.p.' + id */
 let PKEY = STORE_KEY;
-const NEWS_VER = 11;   // „Was ist neu“: Version der zuletzt gezeigten Neuigkeiten (3 = Phase C, 4 = D, 5 = E, 6 = F, 7 = G, 8 = Konto/Phase H nur PWA, 9 = Phase I, 10 = Phase J, 11 = Phase K). Fest, unabhängig von der Konfiguration
+const NEWS_VER = 12;   // „Was ist neu“: Version der zuletzt gezeigten Neuigkeiten (3 = Phase C, 4 = D, 5 = E, 6 = F, 7 = G, 8 = Konto/Phase H nur PWA, 9 = Phase I, 10 = Phase J, 11 = Phase K, 12 = neuer Name). Fest, unabhängig von der Konfiguration
 const BOGEYS = [159, 162, 163, 165, 166, 168, 169];
 const IMPOSSIBLE_VISITS = [163, 166, 169, 172, 173, 175, 176, 178, 179];
 const SUM_CHIPS = [26, 40, 41, 45, 60, 81, 85, 100, 140, 180];   // 2 Reihen à 5
@@ -8601,7 +8605,7 @@ Object.assign(I18N.de, {
   'news.friend': 'Freund mit Konto', 'news.friend.sub': ' – hol beim Einrichten eines Spiels einen Freund per Code oder QR-Bild dazu. Bestätigt er das Ergebnis, zählt das Match auch in seiner Statistik.',
   'ac.help.back': 'Zurück: Die Zurück-Taste oder -Geste geht immer einen Schritt zurück, auf „Start“ verlässt sie die App. Im Spiel fragt sie vorher nach.',
   'news.acct': 'Konto', 'news.acct.sub': ' – freiwillig: anmelden per E-Mail und Code, dann ist dein Stand auf allen Geräten gleich. Ohne Konto bleibt alles wie bisher.',
-  'ac.title': 'Konto', 'ac.eyebrow': 'Oche-Konto', 'ac.close': 'Schließen', 'ac.cancel': 'Abbrechen',
+  'ac.title': 'Konto', 'ac.eyebrow': 'DartPath-Konto', 'ac.close': 'Schließen', 'ac.cancel': 'Abbrechen',
   'ac.row.none': 'Freiwillig: gleicher Stand auf allen Geräten', 'ac.row.out': 'Abgemeldet', 'ac.row.lost': 'Bitte neu anmelden', 'ac.login': 'Anmelden', 'ac.manage': 'Verwalten',
   'ac.sub': 'Konto: {name}', 'ac.sub.on': 'Aktiv · Konto: {name}', 'ac.noname': 'ohne Benutzername',
   'ac.profIntro': 'Jedes Profil hat eigene Level, Statistik und Einstellungen. Ein Konto gehört immer zu genau einem Profil.',
@@ -8618,42 +8622,42 @@ Object.assign(I18N.de, {
   'ac.me.mail': 'E-Mail', 'ac.me.name': 'Benutzername', 'ac.me.change': 'Ändern', 'ac.me.sync': 'Abgleich', 'ac.me.now': 'Jetzt abgleichen', 'ac.me.export': 'Alle meine Daten exportieren', 'ac.me.pre': 'Stand vor dem Verbinden speichern', 'ac.me.other': 'Mit anderem Konto anmelden', 'ac.me.out': 'Abmelden', 'ac.me.del': 'Konto löschen',
   'ac.out.h': 'Abmelden', 'ac.out.p': 'Sollen Level und Statistik auf diesem Gerät bleiben? Im Konto bleiben sie in jedem Fall.', 'ac.out.keep': 'Abmelden, Daten behalten', 'ac.out.wipe': 'Abmelden und Daten vom Gerät löschen', 'ac.out.dirty': 'Achtung: Die letzten Änderungen sind noch nicht im Konto. Wenn du sie jetzt vom Gerät löschst, sind sie weg.', 'ac.out.wipe2': 'Trotzdem löschen', 'ac.out.done': 'Abgemeldet',
   'ac.del.h': 'Konto löschen?', 'ac.del.p': 'E-Mail-Adresse, Benutzername, der Spielstand im Konto und offene Matches mit Freunden werden endgültig gelöscht. Die Daten auf diesem Gerät bleiben. Exportiere sie vorher, wenn du sichergehen willst.', 'ac.del.go': 'Endgültig löschen', 'ac.del.done': 'Konto gelöscht. Deine Daten auf diesem Gerät bleiben.',
-  'ac.st.ok': 'Synchronisiert', 'ac.st.pending': 'Wird synchronisiert …', 'ac.st.off': 'Offline – wird später synchronisiert', 'ac.st.err': 'Server nicht erreichbar – neuer Versuch folgt', 'ac.st.lost': 'Bitte neu anmelden', 'ac.st.big': 'Spielstand zu groß zum Abgleichen', 'ac.st.upd': 'Bitte Oche aktualisieren, dann geht der Abgleich weiter',
+  'ac.st.ok': 'Synchronisiert', 'ac.st.pending': 'Wird synchronisiert …', 'ac.st.off': 'Offline – wird später synchronisiert', 'ac.st.err': 'Server nicht erreichbar – neuer Versuch folgt', 'ac.st.lost': 'Bitte neu anmelden', 'ac.st.big': 'Spielstand zu groß zum Abgleichen', 'ac.st.upd': 'Bitte DartPath aktualisieren, dann geht der Abgleich weiter',
   'ac.lost': 'Dein Konto ist abgemeldet. Deine Daten sind auf dem Gerät gespeichert.', 'ac.reset': 'Auf einem anderen Gerät zurückgesetzt oder importiert – Stand übernommen',
   'ac.e.mail': 'Diese E-Mail-Adresse sieht nicht richtig aus.', 'ac.e.codefmt': 'Der Code besteht nur aus Ziffern (6 bis 10). Gib ihn vollständig ein.', 'ac.e.send': 'Die E-Mail konnte nicht verschickt werden. Versuch es später noch einmal.', 'ac.e.code': 'Der Code ist falsch oder abgelaufen. Prüfe ihn oder lass dir einen neuen senden.', 'ac.e.rate': 'Zu viele Versuche. Warte kurz und probier es dann noch einmal.', 'ac.e.off': 'Du bist offline. Zum Anmelden brauchst du Internet.', 'ac.e.net': 'Der Server ist gerade nicht erreichbar. Versuch es später noch einmal, spielen kannst du trotzdem.',
   'ac.e.notauth': 'An diese Adresse kann noch kein Code gesendet werden.', 'ac.e.closed': 'Neue Konten sind gerade nicht möglich.', 'ac.e.unknown': 'Das hat nicht geklappt. Versuch es bitte noch einmal.', 'ac.e.lost': 'Die Anmeldung ist abgelaufen. Bitte melde dich neu an.', 'ac.e.taken': 'Der Name ist schon vergeben.', 'ac.e.reserved': 'Dieser Name ist nicht erlaubt.', 'ac.e.invalid': 'Bitte 3–20 Zeichen: Buchstaben A–Z, Ziffern und _ . -', 'ac.e.store': 'Der Speicher auf diesem Gerät ist voll. Die Sicherung konnte nicht angelegt werden, es wurde nichts verändert.',
   'ac.fr.eyebrow': 'Matches mit Freunden', 'ac.fr.btn': 'Freund mit Konto', 'ac.fr.short': 'Konto', 'ac.fr.tag': 'Freund mit Konto', 'ac.fr.tag.off': 'Gast · Freigabe abgelaufen', 'ac.fr.lastOff': 'Freigabe abgelaufen: {name} spielt nur als Gast mit – oder neu verbinden',
-  'ac.fr.host.h': 'Freund dazuholen', 'ac.fr.host.p': 'Dein Freund gibt den Code in Oche auf dem eigenen Handy ein oder scannt das Bild mit der Kamera.', 'ac.fr.host.login': 'Mit einem Konto kannst du Freunde mitspielen lassen, und das Match zählt auch in ihrer Statistik. Dafür müsst ihr beide angemeldet sein.',
+  'ac.fr.host.h': 'Freund dazuholen', 'ac.fr.host.p': 'Dein Freund gibt den Code in DartPath auf dem eigenen Handy ein oder scannt das Bild mit der Kamera.', 'ac.fr.host.login': 'Mit einem Konto kannst du Freunde mitspielen lassen, und das Match zählt auch in ihrer Statistik. Dafür müsst ihr beide angemeldet sein.',
   'ac.fr.host.c': 'Code', 'ac.fr.host.left': 'Noch {t} Minuten gültig', 'ac.fr.host.wait': 'Warte auf die Bestätigung …', 'ac.fr.host.off': 'Keine Verbindung – neuer Versuch folgt', 'ac.fr.host.new': 'Neuer Code', 'ac.fr.host.live': 'Schon bestätigt:',
   'ac.fr.host.ios': 'Auf dem iPhone öffnet das Bild den Browser statt der installierten App. Mit installierter App gibt dein Freund den Code besser dort ein: Spielen → „Bei einem Freund mitspielen“, ganz unten.', 'ac.fr.qr': 'QR-Code mit dem Einladungs-Link', 'ac.fr.added': '{name} spielt mit',
   'ac.fr.join': 'Bei einem Freund mitspielen', 'ac.fr.join.sub': 'Code eingeben, Match zählt auch bei dir', 'ac.fr.join.h': 'Mitspielen', 'ac.fr.join.p': 'Dein Freund sieht auf seinem Handy einen Code mit 8 Ziffern: Spielen → Spiel wählen → „Freund mit Konto“.', 'ac.fr.join.l': 'Code vom Handy deines Freundes', 'ac.fr.join.go': 'Weiter',
-  'ac.fr.join.login': 'Damit das Match in deiner Statistik zählt, melde dich mit deinem Konto an.', 'ac.fr.join.app': 'Hast du Oche als App installiert und dort dein Konto? Dann öffne die App und gib den Code dort ein: Spielen → „Bei einem Freund mitspielen“.',
+  'ac.fr.join.login': 'Damit das Match in deiner Statistik zählt, melde dich mit deinem Konto an.', 'ac.fr.join.app': 'Hast du DartPath als App installiert und dort dein Konto? Dann öffne die App und gib den Code dort ein: Spielen → „Bei einem Freund mitspielen“.',
   'ac.fr.ok.h': 'Bei {name} mitspielen?', 'ac.fr.ok.p': '{name} darf dir dann 12 Stunden lang Match-Ergebnisse schicken. Bei jedem entscheidest du, ob es in deine Statistik kommt. {name} sieht nur deinen Benutzernamen, nicht deinen Spielstand.', 'ac.fr.ok.go': 'Ja, mitspielen',
   'ac.fr.in.h': 'Du bist dabei', 'ac.fr.in.p': 'Spielt jetzt auf dem Handy von {name}. Nach dem Match wartet das Ergebnis hier auf der Startseite.', 'ac.fr.in.go': 'Alles klar',
   'ac.fr.open': 'Offenes Match', 'ac.fr.vs': 'gegen {name}', 'ac.fr.from': 'von {name}', 'ac.fr.yes': 'Übernehmen', 'ac.fr.no': 'Ablehnen', 'ac.fr.hint': 'Zählt erst in deiner Statistik, wenn du es übernimmst.', 'ac.fr.more.one': 'Noch 1 offenes Match', 'ac.fr.more.other': 'Noch {n} offene Matches', 'ac.fr.rest.one': 'Danach wartet noch 1 weiteres.', 'ac.fr.rest.other': 'Danach warten noch {n} weitere.',
-  'ac.fr.no.h': 'Match ablehnen?', 'ac.fr.no.p': 'Das Ergebnis von {name} wird gelöscht und kommt nicht in deine Statistik.', 'ac.fr.done': 'Match zählt jetzt in deiner Statistik', 'ac.fr.wait': 'Übernommen. Wird eingetragen, sobald du online bist.', 'ac.fr.changed': 'Das Ergebnis wurde gerade korrigiert. Schau es dir noch einmal an.', 'ac.fr.gone': 'Dieses Match gibt es nicht mehr.', 'ac.fr.broken': 'Dieses Ergebnis ist nicht lesbar. Vielleicht hilft ein Update von Oche.',
+  'ac.fr.no.h': 'Match ablehnen?', 'ac.fr.no.p': 'Das Ergebnis von {name} wird gelöscht und kommt nicht in deine Statistik.', 'ac.fr.done': 'Match zählt jetzt in deiner Statistik', 'ac.fr.wait': 'Übernommen. Wird eingetragen, sobald du online bist.', 'ac.fr.changed': 'Das Ergebnis wurde gerade korrigiert. Schau es dir noch einmal an.', 'ac.fr.gone': 'Dieses Match gibt es nicht mehr.', 'ac.fr.broken': 'Dieses Ergebnis ist nicht lesbar. Vielleicht hilft ein Update von DartPath.',
   'ac.fr.list.h': 'Offene Matches', 'ac.fr.list.none': 'Gerade wartet kein Match auf dich.', 'ac.fr.list.load': 'Einen Moment …', 'ac.fr.look': 'Nachsehen', 'ac.fr.in': 'Darf dir Ergebnisse schicken', 'ac.fr.in.s': 'bis {time}', 'ac.fr.out': 'Spielt bei dir mit', 'ac.fr.out.s': 'bis {time}', 'ac.fr.end': 'Beenden', 'ac.fr.end.aria': 'Freigabe mit {name} beenden', 'ac.fr.ended': 'Freigabe beendet',
-  'ac.fr.l.q': 'Das Ergebnis für {name} wird gesendet …', 'ac.fr.l.wait': 'Das Ergebnis für {name} wird gesendet, sobald du online bist', 'ac.fr.l.ok': '{name} kann das Match jetzt in Oche übernehmen', 'ac.fr.l.accepted': '{name} hat das Match schon übernommen. Deine Korrektur zählt nur bei dir.', 'ac.fr.l.declined': '{name} hat das Match abgelehnt', 'ac.fr.l.revoked': '{name} hat die Freigabe beendet, das Match zählt nur hier', 'ac.fr.l.expired': 'Die Freigabe von {name} ist abgelaufen, das Match zählt nur hier',
+  'ac.fr.l.q': 'Das Ergebnis für {name} wird gesendet …', 'ac.fr.l.wait': 'Das Ergebnis für {name} wird gesendet, sobald du online bist', 'ac.fr.l.ok': '{name} kann das Match jetzt in DartPath übernehmen', 'ac.fr.l.accepted': '{name} hat das Match schon übernommen. Deine Korrektur zählt nur bei dir.', 'ac.fr.l.declined': '{name} hat das Match abgelehnt', 'ac.fr.l.revoked': '{name} hat die Freigabe beendet, das Match zählt nur hier', 'ac.fr.l.expired': 'Die Freigabe von {name} ist abgelaufen, das Match zählt nur hier',
   'ac.fr.l.full': 'Bei {name} warten schon zu viele Matches, dieses zählt nur hier', 'ac.fr.l.bad': 'Das Ergebnis für {name} konnte nicht gesendet werden, das Match zählt nur hier', 'ac.fr.l.gone': 'Matches mit Freunden sind gerade nicht verfügbar, das Match zählt nur hier', 'ac.fr.l.ab': 'Abgebrochene Matches werden nicht an Freunde gesendet.', 'ac.fr.late': 'Dein Freund hat das Match schon übernommen. Die Korrektur zählt nur bei dir.',
   'ac.fr.e.gone': 'Matches mit Freunden sind noch nicht eingerichtet. Alles andere funktioniert wie gewohnt.', 'ac.fr.e.off': 'Du bist offline. Dafür brauchst du Internet.', 'ac.fr.e.code': 'Der Code ist falsch, abgelaufen oder schon benutzt. Lass dir einen neuen zeigen.', 'ac.fr.e.fmt': 'Der Code hat 8 Ziffern. Gib ihn vollständig ein.', 'ac.fr.e.self': 'Das ist dein eigener Code. Den gibt dein Freund auf seinem Handy ein.', 'ac.fr.e.rate': 'Zu viele Versuche. Warte ein paar Minuten und probier es dann noch einmal.',
   'ac.fr.e.noname': 'Lege zuerst in deinem Konto einen Benutzernamen fest.', 'ac.fr.e.full': 'Du spielst schon bei sehr vielen Freunden mit. Beende zuerst eine Freigabe.', 'ac.fr.e.old': 'Der Code ist abgelaufen.',
   'ac.lg.impressum': 'Impressum', 'ac.lg.datenschutz': 'Datenschutz', 'ac.lg.nutzungsbedingungen': 'Nutzungsbedingungen', 'ac.lg.aria': 'Rechtliches',
   'ac.lg.all': 'Alle meine Daten exportieren', 'ac.lg.all.s': 'Eine Datei mit allen Profilen, eigenen Aufnahmen und – wenn du angemeldet bist – allem aus deinem Konto. Du kannst sie über „Datei wählen“ wieder einlesen.', 'ac.lg.all.s0': 'Eine Datei mit allen Profilen und eigenen Aufnahmen. Du kannst sie über „Datei wählen“ wieder einlesen.', 'ac.lg.load': 'Daten werden gesammelt …', 'ac.lg.saved': 'Alle Daten exportiert', 'ac.lg.part': 'Exportiert, aber ohne die Daten aus dem Konto: Der Server war nicht erreichbar oder du bist abgemeldet.', 'ac.lg.miss': 'Nicht abgerufen: Server nicht erreichbar oder abgemeldet', 'ac.lg.fail': 'Das hat nicht geklappt. Versuch es bitte noch einmal.',
-  'ac.lg.file': 'Alle Daten, die Oche auf diesem Gerät und im Konto über dich speichert. Anmelde-Schlüssel fehlen absichtlich. Wieder einlesen: Einstellungen, Daten, „Datei wählen“.',
-  'ac.lg.wipe': 'Alles von diesem Gerät löschen', 'ac.lg.wipe.s': 'Entfernt alle Profile, Einstellungen, Sicherungen und Aufnahmen.', 'ac.lg.wipe.s1': 'Ein Konto löschst du unter „Konto“.', 'ac.lg.wipe.h': 'Alles auf diesem Gerät löschen?', 'ac.lg.wipe.p': 'Alle Profile, Statistiken, Einstellungen, Sicherungen und Aufnahmen werden gelöscht. Das lässt sich nicht rückgängig machen.', 'ac.lg.wipe.acct': 'Alle Profile, Statistiken, Einstellungen, Sicherungen und Aufnahmen auf diesem Gerät werden gelöscht, und du wirst abgemeldet. Dein Konto und der Spielstand darin bleiben. Das lässt sich nicht rückgängig machen.', 'ac.lg.wipe.go': 'Endgültig löschen', 'ac.lg.wiped': 'Alles gelöscht. Oche startet neu.',
+  'ac.lg.file': 'Alle Daten, die DartPath auf diesem Gerät und im Konto über dich speichert. Anmelde-Schlüssel fehlen absichtlich. Wieder einlesen: Einstellungen, Daten, „Datei wählen“.',
+  'ac.lg.wipe': 'Alles von diesem Gerät löschen', 'ac.lg.wipe.s': 'Entfernt alle Profile, Einstellungen, Sicherungen und Aufnahmen.', 'ac.lg.wipe.s1': 'Ein Konto löschst du unter „Konto“.', 'ac.lg.wipe.h': 'Alles auf diesem Gerät löschen?', 'ac.lg.wipe.p': 'Alle Profile, Statistiken, Einstellungen, Sicherungen und Aufnahmen werden gelöscht. Das lässt sich nicht rückgängig machen.', 'ac.lg.wipe.acct': 'Alle Profile, Statistiken, Einstellungen, Sicherungen und Aufnahmen auf diesem Gerät werden gelöscht, und du wirst abgemeldet. Dein Konto und der Spielstand darin bleiben. Das lässt sich nicht rückgängig machen.', 'ac.lg.wipe.go': 'Endgültig löschen', 'ac.lg.wiped': 'Alles gelöscht. DartPath startet neu.',
   'ac.mic.h': 'Spracheingabe', 'ac.mic.go': 'Verstanden, starten', 'ac.mic.l': 'Spracheingabe', 'ac.mic.s': 'Hinweis bestätigt', 'ac.mic.undo': 'Zurücknehmen', 'ac.mic.off': 'Zurückgenommen. Vor der nächsten Spracheingabe fragt die App wieder.',
-  'ac.mic.p': 'Deine Stimme verarbeitet der Sprachdienst deines Browsers. Je nach Browser geht die Aufnahme dafür an dessen Anbieter, zum Beispiel Google oder Apple, auch in die USA. Oche bekommt nur den erkannten Text. Bist du unter 16, gib die Punkte bitte per Hand ein.',
+  'ac.mic.p': 'Deine Stimme verarbeitet der Sprachdienst deines Browsers. Je nach Browser geht die Aufnahme dafür an dessen Anbieter, zum Beispiel Google oder Apple, auch in die USA. DartPath bekommt nur den erkannten Text. Bist du unter 16, gib die Punkte bitte per Hand ein.',
   'ac.mail.age': 'Für ein Konto musst du mindestens 16 Jahre alt sein. Bist du jünger, spiel einfach ohne Konto.',
   'ac.mail.terms': 'Für das Konto gelten die Nutzungsbedingungen. Was mit deinen Daten passiert, steht unter „Datenschutz“.',
   'ac.st.slow': 'Abgleich macht kurz Pause – geht gleich weiter', 'ac.e.mailrate': 'Zu viele Codes angefordert. Warte eine Minute. Klappt es dann noch nicht, versuch es in einer Stunde wieder.',
-  'ac.privacy': 'Oche hat kein Tracking und keine Werbung. Ohne Konto bleiben alle Trainingsdaten auf diesem Gerät. Mit Konto speichert Oche deine E-Mail-Adresse, deinen Benutzernamen und deinen Spielstand bei Supabase, damit er auf allen Geräten gleich ist. Spielst du bei einem Freund mit, liegt das Ergebnis dort, bis du es annimmst oder ablehnst, höchstens 30 Tage; Annahmen und Absagen werden nach 14 Tagen gelöscht. Du kannst das Konto jederzeit in der App löschen. Nur wenn du die Spracheingabe antippst, verarbeitet der Sprachdienst deines Browsers (z. B. Apple oder Google) die Aufnahme. Der Hoster (GitHub Pages) verarbeitet beim Laden deine IP-Adresse.'
+  'ac.privacy': 'DartPath hat kein Tracking und keine Werbung. Ohne Konto bleiben alle Trainingsdaten auf diesem Gerät. Mit Konto speichert DartPath deine E-Mail-Adresse, deinen Benutzernamen und deinen Spielstand bei Supabase, damit er auf allen Geräten gleich ist. Spielst du bei einem Freund mit, liegt das Ergebnis dort, bis du es annimmst oder ablehnst, höchstens 30 Tage; Annahmen und Absagen werden nach 14 Tagen gelöscht. Du kannst das Konto jederzeit in der App löschen. Nur wenn du die Spracheingabe antippst, verarbeitet der Sprachdienst deines Browsers (z. B. Apple oder Google) die Aufnahme. Der Hoster (GitHub Pages) verarbeitet beim Laden deine IP-Adresse.'
 });
 Object.assign(I18N.en, {
   'news.back': 'Back button and “Same again”', 'news.back.sub': ' – the back button or gesture now goes one step back instead of closing the app. And “Same again” works for every game, with the same rules and players.',
   'news.friend': 'Friend with an account', 'news.friend.sub': ' – add a friend by code or QR image when you set up a game. Once they confirm the result, the match counts in their stats too.',
   'ac.help.back': 'Back: the back button or gesture always goes one step back; on “Home” it leaves the app. During a game it asks first.',
   'news.acct': 'Account', 'news.acct.sub': ' – optional: sign in with your email and a code, and your progress is the same on all your devices. Without an account nothing changes.',
-  'ac.title': 'Account', 'ac.eyebrow': 'Oche account', 'ac.close': 'Close', 'ac.cancel': 'Cancel',
+  'ac.title': 'Account', 'ac.eyebrow': 'DartPath account', 'ac.close': 'Close', 'ac.cancel': 'Cancel',
   'ac.row.none': 'Optional: same progress on all devices', 'ac.row.out': 'Signed out', 'ac.row.lost': 'Please sign in again', 'ac.login': 'Sign in', 'ac.manage': 'Manage',
   'ac.sub': 'Account: {name}', 'ac.sub.on': 'Active · Account: {name}', 'ac.noname': 'no username',
   'ac.profIntro': 'Each profile has its own levels, stats and settings. An account always belongs to exactly one profile.',
@@ -8670,35 +8674,35 @@ Object.assign(I18N.en, {
   'ac.me.mail': 'Email', 'ac.me.name': 'Username', 'ac.me.change': 'Change', 'ac.me.sync': 'Sync', 'ac.me.now': 'Sync now', 'ac.me.export': 'Export all my data', 'ac.me.pre': 'Save the state from before connecting', 'ac.me.other': 'Sign in with another account', 'ac.me.out': 'Sign out', 'ac.me.del': 'Delete account',
   'ac.out.h': 'Sign out', 'ac.out.p': 'Should levels and stats stay on this device? They stay in your account either way.', 'ac.out.keep': 'Sign out, keep data', 'ac.out.wipe': 'Sign out and delete data from device', 'ac.out.dirty': 'Careful: your latest changes are not in your account yet. If you delete them from this device now, they are gone.', 'ac.out.wipe2': 'Delete anyway', 'ac.out.done': 'Signed out',
   'ac.del.h': 'Delete account?', 'ac.del.p': 'Your email address, username, the progress in your account and open matches with friends are deleted for good. The data on this device stays. Export it first if you want to be safe.', 'ac.del.go': 'Delete for good', 'ac.del.done': 'Account deleted. Your data on this device stays.',
-  'ac.st.ok': 'Synced', 'ac.st.pending': 'Syncing …', 'ac.st.off': 'Offline – will sync later', 'ac.st.err': 'Server not reachable – will try again', 'ac.st.lost': 'Please sign in again', 'ac.st.big': 'Progress is too large to sync', 'ac.st.upd': 'Please update Oche to continue syncing',
+  'ac.st.ok': 'Synced', 'ac.st.pending': 'Syncing …', 'ac.st.off': 'Offline – will sync later', 'ac.st.err': 'Server not reachable – will try again', 'ac.st.lost': 'Please sign in again', 'ac.st.big': 'Progress is too large to sync', 'ac.st.upd': 'Please update DartPath to continue syncing',
   'ac.lost': 'Your account was signed out. Your data is saved on this device.', 'ac.reset': 'Reset or imported on another device – progress updated',
   'ac.e.mail': 'This email address does not look right.', 'ac.e.codefmt': 'The code is 6 to 10 digits long. Please enter all of it.', 'ac.e.send': 'The email could not be sent. Please try again later.', 'ac.e.code': 'The code is wrong or has expired. Check it or request a new one.', 'ac.e.rate': 'Too many attempts. Wait a moment and try again.', 'ac.e.off': 'You are offline. You need internet to sign in.', 'ac.e.net': 'The server cannot be reached right now. Try again later, you can still play.',
   'ac.e.notauth': 'No code can be sent to this address yet.', 'ac.e.closed': 'New accounts are not possible right now.', 'ac.e.unknown': 'That did not work. Please try again.', 'ac.e.lost': 'Your sign-in has expired. Please sign in again.', 'ac.e.taken': 'This name is already taken.', 'ac.e.reserved': 'This name is not allowed.', 'ac.e.invalid': 'Please use 3–20 characters: letters A–Z, digits and _ . -', 'ac.e.store': 'The storage on this device is full. The backup could not be made, nothing was changed.',
   'ac.fr.eyebrow': 'Matches with friends', 'ac.fr.btn': 'Friend with an account', 'ac.fr.short': 'Account', 'ac.fr.tag': 'Friend with an account', 'ac.fr.tag.off': 'Guest · permission expired', 'ac.fr.lastOff': 'Permission expired: {name} plays as a guest only – or connect again',
-  'ac.fr.host.h': 'Add a friend', 'ac.fr.host.p': 'Your friend enters the code in Oche on their own phone or scans the picture with the camera.', 'ac.fr.host.login': 'With an account you can let friends play along, and the match counts in their stats too. You both need to be signed in.',
+  'ac.fr.host.h': 'Add a friend', 'ac.fr.host.p': 'Your friend enters the code in DartPath on their own phone or scans the picture with the camera.', 'ac.fr.host.login': 'With an account you can let friends play along, and the match counts in their stats too. You both need to be signed in.',
   'ac.fr.host.c': 'Code', 'ac.fr.host.left': 'Valid for {t} more minutes', 'ac.fr.host.wait': 'Waiting for confirmation …', 'ac.fr.host.off': 'No connection – will try again', 'ac.fr.host.new': 'New code', 'ac.fr.host.live': 'Already confirmed:',
   'ac.fr.host.ios': 'On an iPhone the picture opens the browser instead of the installed app. If your friend has the app installed, it is better to enter the code there: Play → “Join a friend’s match”, at the very bottom.', 'ac.fr.qr': 'QR code with the invitation link', 'ac.fr.added': '{name} is playing',
   'ac.fr.join': 'Join a friend’s match', 'ac.fr.join.sub': 'Enter a code, the match counts for you too', 'ac.fr.join.h': 'Join in', 'ac.fr.join.p': 'Your friend sees an 8-digit code on their phone: Play → choose a game → “Friend with an account”.', 'ac.fr.join.l': 'Code from your friend’s phone', 'ac.fr.join.go': 'Continue',
-  'ac.fr.join.login': 'Sign in to your account so the match counts in your stats.', 'ac.fr.join.app': 'Do you have Oche installed as an app with your account? Then open the app and enter the code there: Play → “Join a friend’s match”.',
+  'ac.fr.join.login': 'Sign in to your account so the match counts in your stats.', 'ac.fr.join.app': 'Do you have DartPath installed as an app with your account? Then open the app and enter the code there: Play → “Join a friend’s match”.',
   'ac.fr.ok.h': 'Join {name}?', 'ac.fr.ok.p': '{name} can then send you match results for 12 hours. For each one you decide whether it goes into your stats. {name} only sees your username, not your progress.', 'ac.fr.ok.go': 'Yes, join',
   'ac.fr.in.h': 'You’re in', 'ac.fr.in.p': 'Now play on {name}’s phone. After the match the result is waiting here on the home screen.', 'ac.fr.in.go': 'Got it',
   'ac.fr.open': 'Open match', 'ac.fr.vs': 'against {name}', 'ac.fr.from': 'from {name}', 'ac.fr.yes': 'Accept', 'ac.fr.no': 'Decline', 'ac.fr.hint': 'It only counts in your stats once you accept it.', 'ac.fr.more.one': '1 more open match', 'ac.fr.more.other': '{n} more open matches', 'ac.fr.rest.one': '1 more is waiting after these.', 'ac.fr.rest.other': '{n} more are waiting after these.',
-  'ac.fr.no.h': 'Decline this match?', 'ac.fr.no.p': 'The result from {name} is deleted and does not go into your stats.', 'ac.fr.done': 'The match now counts in your stats', 'ac.fr.wait': 'Accepted. It will be added as soon as you are online.', 'ac.fr.changed': 'The result was just corrected. Please take another look.', 'ac.fr.gone': 'This match no longer exists.', 'ac.fr.broken': 'This result cannot be read. Updating Oche may help.',
+  'ac.fr.no.h': 'Decline this match?', 'ac.fr.no.p': 'The result from {name} is deleted and does not go into your stats.', 'ac.fr.done': 'The match now counts in your stats', 'ac.fr.wait': 'Accepted. It will be added as soon as you are online.', 'ac.fr.changed': 'The result was just corrected. Please take another look.', 'ac.fr.gone': 'This match no longer exists.', 'ac.fr.broken': 'This result cannot be read. Updating DartPath may help.',
   'ac.fr.list.h': 'Open matches', 'ac.fr.list.none': 'No match is waiting for you right now.', 'ac.fr.list.load': 'One moment …', 'ac.fr.look': 'Check now', 'ac.fr.in': 'Can send you results', 'ac.fr.in.s': 'until {time}', 'ac.fr.out': 'Playing on your phone', 'ac.fr.out.s': 'until {time}', 'ac.fr.end': 'End', 'ac.fr.end.aria': 'End permission with {name}', 'ac.fr.ended': 'Permission ended',
-  'ac.fr.l.q': 'Sending the result for {name} …', 'ac.fr.l.wait': 'The result for {name} will be sent as soon as you are online', 'ac.fr.l.ok': '{name} can now accept the match in Oche', 'ac.fr.l.accepted': '{name} has already accepted the match. Your correction only counts for you.', 'ac.fr.l.declined': '{name} declined the match', 'ac.fr.l.revoked': '{name} ended the permission, the match only counts here', 'ac.fr.l.expired': 'The permission from {name} has expired, the match only counts here',
+  'ac.fr.l.q': 'Sending the result for {name} …', 'ac.fr.l.wait': 'The result for {name} will be sent as soon as you are online', 'ac.fr.l.ok': '{name} can now accept the match in DartPath', 'ac.fr.l.accepted': '{name} has already accepted the match. Your correction only counts for you.', 'ac.fr.l.declined': '{name} declined the match', 'ac.fr.l.revoked': '{name} ended the permission, the match only counts here', 'ac.fr.l.expired': 'The permission from {name} has expired, the match only counts here',
   'ac.fr.l.full': 'Too many matches are already waiting for {name}, this one only counts here', 'ac.fr.l.bad': 'The result for {name} could not be sent, the match only counts here', 'ac.fr.l.gone': 'Matches with friends are not available right now, the match only counts here', 'ac.fr.l.ab': 'Aborted matches are not sent to friends.', 'ac.fr.late': 'Your friend has already accepted the match. The correction only counts for you.',
   'ac.fr.e.gone': 'Matches with friends are not set up yet. Everything else works as usual.', 'ac.fr.e.off': 'You are offline. You need internet for this.', 'ac.fr.e.code': 'The code is wrong, expired or already used. Ask for a new one.', 'ac.fr.e.fmt': 'The code has 8 digits. Please enter all of it.', 'ac.fr.e.self': 'This is your own code. Your friend enters it on their phone.', 'ac.fr.e.rate': 'Too many attempts. Wait a few minutes and try again.',
   'ac.fr.e.noname': 'First choose a username in your account.', 'ac.fr.e.full': 'You are already playing with a lot of friends. End a permission first.', 'ac.fr.e.old': 'The code has expired.',
   'ac.lg.impressum': 'Legal notice', 'ac.lg.datenschutz': 'Privacy', 'ac.lg.nutzungsbedingungen': 'Terms', 'ac.lg.aria': 'Legal',
   'ac.lg.all': 'Export all my data', 'ac.lg.all.s': 'One file with all profiles, your own recordings and, if you are signed in, everything from your account. You can load it again with “Choose file”.', 'ac.lg.all.s0': 'One file with all profiles and your own recordings. You can load it again with “Choose file”.', 'ac.lg.load': 'Collecting your data …', 'ac.lg.saved': 'All data exported', 'ac.lg.part': 'Exported, but without the data from your account: the server could not be reached or you are signed out.', 'ac.lg.miss': 'Not retrieved: server not reachable or signed out', 'ac.lg.fail': 'That did not work. Please try again.',
-  'ac.lg.file': 'All data Oche stores about you on this device and in your account. Sign-in keys are left out on purpose. To load it again: Settings, Data, “Choose file”.',
-  'ac.lg.wipe': 'Delete everything from this device', 'ac.lg.wipe.s': 'Removes all profiles, settings, backups and recordings.', 'ac.lg.wipe.s1': 'You delete an account under “Account”.', 'ac.lg.wipe.h': 'Delete everything on this device?', 'ac.lg.wipe.p': 'All profiles, stats, settings, backups and recordings are deleted. This cannot be undone.', 'ac.lg.wipe.acct': 'All profiles, stats, settings, backups and recordings on this device are deleted, and you are signed out. Your account and the progress in it stay. This cannot be undone.', 'ac.lg.wipe.go': 'Delete for good', 'ac.lg.wiped': 'Everything deleted. Oche starts afresh.',
+  'ac.lg.file': 'All data DartPath stores about you on this device and in your account. Sign-in keys are left out on purpose. To load it again: Settings, Data, “Choose file”.',
+  'ac.lg.wipe': 'Delete everything from this device', 'ac.lg.wipe.s': 'Removes all profiles, settings, backups and recordings.', 'ac.lg.wipe.s1': 'You delete an account under “Account”.', 'ac.lg.wipe.h': 'Delete everything on this device?', 'ac.lg.wipe.p': 'All profiles, stats, settings, backups and recordings are deleted. This cannot be undone.', 'ac.lg.wipe.acct': 'All profiles, stats, settings, backups and recordings on this device are deleted, and you are signed out. Your account and the progress in it stay. This cannot be undone.', 'ac.lg.wipe.go': 'Delete for good', 'ac.lg.wiped': 'Everything deleted. DartPath starts afresh.',
   'ac.mic.h': 'Voice input', 'ac.mic.go': 'Got it, start', 'ac.mic.l': 'Voice input', 'ac.mic.s': 'Notice confirmed', 'ac.mic.undo': 'Withdraw', 'ac.mic.off': 'Withdrawn. The app will ask again before the next voice input.',
-  'ac.mic.p': 'Your browser’s speech service processes your voice. Depending on the browser, the recording is sent to its provider, for example Google or Apple, also in the USA. Oche only receives the recognised text. If you are under 16, please enter your scores by hand.',
+  'ac.mic.p': 'Your browser’s speech service processes your voice. Depending on the browser, the recording is sent to its provider, for example Google or Apple, also in the USA. DartPath only receives the recognised text. If you are under 16, please enter your scores by hand.',
   'ac.mail.age': 'You must be at least 16 years old to have an account. If you are younger, just play without an account.',
   'ac.mail.terms': 'The terms of use apply to the account. “Privacy” explains what happens to your data.',
   'ac.st.slow': 'Sync is taking a short break – it will continue soon', 'ac.e.mailrate': 'Too many codes requested. Wait a minute. If it still does not work, try again in an hour.',
-  'ac.privacy': 'Oche has no tracking and no ads. Without an account all training data stays on this device. With an account Oche stores your email address, your username and your progress with Supabase, so it is the same on all your devices. If you join a friend’s match, the result is kept there until you accept or decline it, for 30 days at most; answered results are deleted after 14 days. You can delete the account in the app at any time. Only if you tap voice input does your browser’s speech service (e.g. Apple or Google) process the recording. The host (GitHub Pages) processes your IP address when the app loads.'
+  'ac.privacy': 'DartPath has no tracking and no ads. Without an account all training data stays on this device. With an account DartPath stores your email address, your username and your progress with Supabase, so it is the same on all your devices. If you join a friend’s match, the result is kept there until you accept or decline it, for 30 days at most; answered results are deleted after 14 days. You can delete the account in the app at any time. Only if you tap voice input does your browser’s speech service (e.g. Apple or Google) process the recording. The host (GitHub Pages) processes your IP address when the app loads.'
 });
 
 
@@ -9346,7 +9350,7 @@ async function acSavePre() {
   let x = null;
   try { x = localStorage.getItem(acPreKey()); } catch (e) { x = null; }
   if (!x) return;
-  const r = await saveFile(`oche-backup-${dayKey()}-alt.json`, x, t('data.backupTitle'));
+  const r = await saveFile(`dartpath-backup-${dayKey()}-alt.json`, x, t('data.backupTitle'));
   if (r === 'shared' || r === 'saved') toast(t('data.saved'));
 }
 const AC_ACT = {
@@ -10103,14 +10107,14 @@ const FR_ACT = {
    Impressum, Datenschutzerklärung und Nutzungsbedingungen sind eigene Seiten neben index.html (Vorlagen in dev/pwa/recht/, Bau in build-pwa.py). Sie öffnen im selben
    Fenster, damit auch die installierte App ohne Browser-Tab auskommt. Vorher merkt sich die App in sessionStorage „oche.ret“, wo man war;
    beim Zurückkommen (Knopf auf der Seite oder Zurück-Taste) steht man wieder dort. Eine eingetippte E-Mail-Adresse bleibt nur in diesem Fenster.
-   „Alle meine Daten“: alles, was Oche auf dem Gerät und im Konto über einen speichert, in einer Datei. Anmelde-Schlüssel sind nie dabei.
+   „Alle meine Daten“: alles, was DartPath auf dem Gerät und im Konto über einen speichert, in einer Datei. Anmelde-Schlüssel sind nie dabei.
    ========================================================= */
 const LG_RET = 'oche.ret', LG_WIPE = 'oche.wipe', LG_APP = 'oche-daten';
 function lgLink(page) {
   const th = S.profile.settings.theme;
   return `<a href="${page}.html?lang=${LANG === 'en' ? 'en' : 'de'}${th === 'light' || th === 'dark' ? '&amp;theme=' + th : ''}" data-act="lg.go">${esc(acT('lg.' + page))}</a>`;
 }
-const lgFoot = () => `<nav class="lg-foot" aria-label="${esc(acT('lg.aria'))}">${lgLink('impressum')}<span aria-hidden="true">·</span>${lgLink('datenschutz')}<span aria-hidden="true">·</span>${lgLink('nutzungsbedingungen')}</nav>`;
+const lgFoot = () => `<nav class="lg-foot" aria-label="${esc(acT('lg.aria'))}">${lgLink('impressum')}${lgLink('datenschutz')}${lgLink('nutzungsbedingungen')}</nav>`;
 /* Einstellungen → Daten */
 const lgData = () => `
         <div class="lg-data"><button class="btn secondary small" data-act="lg.export">${icon('copy')}${esc(acT('lg.all'))}</button><p class="faint ac-small">${esc(acT(ACCT_ON ? 'lg.all.s' : 'lg.all.s0'))}</p>
@@ -10185,7 +10189,7 @@ async function lgExport() {
   try {
     if (ACCT_ON && Object.values(acLoad().links).some(l => l.s)) toast(esc(acT('lg.load')));
     const { all, miss } = await lgCollect();
-    const r = await saveFile(`oche-alle-daten-${dayKey()}.json`, JSON.stringify(all), acT('lg.all'));
+    const r = await saveFile(`dartpath-alle-daten-${dayKey()}.json`, JSON.stringify(all), acT('lg.all'));
     if (r === 'abort') return;
     toast(esc(acT(!r ? 'lg.fail' : miss ? 'lg.part' : 'lg.saved')), null, miss ? 8000 : 4000);
   } catch (e) { logError(e && e.message, e && e.stack); toast(esc(acT('lg.fail'))); }
@@ -10517,7 +10521,7 @@ function viewHome() {
   return `
   <header class="topbar">
     <button class="icon-btn avatar-btn" data-act="prof.open" aria-label="${esc(t('prof.aria', { name: profName(prof) }))}">${avatarHtml(prof)}</button>
-    <div class="title home-title"><span class="eyebrow">${esc(greet)}</span><h1>Oche</h1></div>
+    <div class="title home-title"><span class="eyebrow">${esc(greet)}</span><h1>DartPath</h1></div>
     <button class="icon-btn" data-act="nav" data-arg="settings" aria-label="${esc(t('nav.settings'))}">${icon('settings')}</button>
   </header>
   <div class="page home">
@@ -13058,7 +13062,7 @@ const STATS_ACT = {
 };
 
 /* =========================================================
-   SYSTEM: Fehler, Speicher, Wake Lock, Backup, andere Tabs, Über Oche
+   SYSTEM: Fehler, Speicher, Wake Lock, Backup, andere Tabs, Über DartPath
    (Phase A: T3, T6, T7, T8, T9, T13, T19, T21, T22)
    Alles mit Feature-Detection: Artifact (window.claude) und PWA nutzen dieselbe Datei.
    ========================================================= */
@@ -13110,7 +13114,7 @@ window.addEventListener('unhandledrejection', e => {
 async function copyErrlog() {
   const a = errLog();
   if (!a.length) { toast(t('err.none')); return; }
-  const txt = `Oche ${APP_BUILD} · ${navigator.userAgent}\n` + a.map(x => `${new Date(x.ts).toISOString()} [${x.r}] ${x.m}\n${x.s}`).join('\n\n');
+  const txt = `DartPath ${APP_BUILD} · ${navigator.userAgent}\n` + a.map(x => `${new Date(x.ts).toISOString()} [${x.r}] ${x.m}\n${x.s}`).join('\n\n');
   try { await navigator.clipboard.writeText(txt); toast(t('err.copied')); }
   catch (e) { openSheet(`<span class="eyebrow">${esc(t('err.copy'))}</span><textarea readonly aria-label="${esc(t('err.copy'))}">${esc(txt)}</textarea>`, t('err.copy')); }
 }
@@ -13229,7 +13233,7 @@ async function initDownloads() {
   if (DL && route === 'settings') render();
 }
 async function exportBackup() {
-  const txt = JSON.stringify(S), name = `oche-backup-${dayKey()}.json`;
+  const txt = JSON.stringify(S), name = `dartpath-backup-${dayKey()}.json`;
   if (IS_ARTIFACT && DL && typeof DL.save === 'function') {
     try { await DL.save({ filename: name, data: txt }); backupDone(t('data.saved')); return; }
     catch (e) { toast(esc(t('data.dlFail'))); return; }   // abgelehnt oder fehlgeschlagen: nichts gesichert
@@ -13342,9 +13346,9 @@ async function fillStorageInfo() {
   el.innerHTML = parts.length ? `${p ? icon('check') : ''}${esc(parts.join(' · '))}` : '–';
 }
 
-/* ---------- T13: Über Oche ---------- */
+/* ---------- T13: Über DartPath ---------- */
 function aboutHtml() {
-  return `<span class="eyebrow">Oche</span><h2>${esc(t('about.title'))}</h2>
+  return `<span class="eyebrow">DartPath</span><h2>${esc(t('about.title'))}</h2>
     <div class="about">
       <div class="set-row"><span>${esc(t('about.version'))}</span><b class="num">${esc(APP_BUILD)}</b></div>
       <h3>${esc(t('about.privacy'))}</h3><p>${esc(IS_ARTIFACT ? t('about.privacy.artifact') : ACCT_ON ? acT('privacy') : t('about.privacy.pwa'))}</p>${lgFoot() + ''}
@@ -13869,8 +13873,8 @@ function coachTour() {
 /* „Was ist neu“ (einmal für bestehende Nutzer) */
 function newsHtml(prev) {
   const it = (ic, k) => `<li>${icon(ic)}<span><b>${esc(t('news.' + k))}</b>${esc(t('news.' + k + '.sub'))}</span></li>`;
-  // Phase K immer; Phase J bis 10; Phase I bis 8; Konto (nur PWA) bis 7, G bis 6; F, E, D und C nur für alle, die sie noch nicht gesehen haben (news < 6, < 5, < 4 bzw. < 3)
-  const k11 = it('flag', 'school');
+  // Neuer Name immer; Phase K bis 10; Phase J bis 10; Phase I bis 8; Konto (nur PWA) bis 7, G bis 6; F, E, D und C nur für alle, die sie noch nicht gesehen haben (news < 6, < 5, < 4 bzw. < 3)
+  const k11 = it('info', 'name') + ((prev || 0) < 11 ? it('flag', 'school') : '');
   let j = it('refresh', 'again');
   j = it('back', BK.on ? 'back' : 'again') + (ACCT_ON ? it('users', 'friend') : '');
   if ((prev || 0) >= 10) j = '';
@@ -14315,7 +14319,7 @@ function shareCanvas(kind) {
   bg.addColorStop(0, '#2A2A1E'); bg.addColorStop(1, '#0D1110');
   g.fillStyle = bg; g.fillRect(0, 0, W, H);
   const F = (w, s) => `${w} ${s}px 'Barlow Condensed', 'Arial Narrow', sans-serif`;
-  g.fillStyle = '#E9B44C'; g.font = F(800, 64); g.fillText('OCHE', 80, 130);
+  g.fillStyle = '#E9B44C'; g.font = F(800, 64); g.fillText('DARTPATH', 80, 130);
   g.fillStyle = '#8A918A'; g.font = F(600, 34); g.fillText(fmtDate(Date.now()), W - 80 - g.measureText(fmtDate(Date.now())).width, 130);
   const R = RES, lines = [];
   let title = '', big = '', bigL = '';
@@ -14357,7 +14361,7 @@ async function shareGo(kind) {
     const cv = shareCanvas(kind);
     const blob = cv && await new Promise(r => cv.toBlob(r, 'image/png'));
     if (blob && typeof File === 'function' && navigator.canShare && navigator.share) {
-      const f = new File([blob], 'oche-' + dayKey() + '.png', { type: 'image/png' });
+      const f = new File([blob], 'dartpath-' + dayKey() + '.png', { type: 'image/png' });
       if (navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: txt }); return 'image'; }
     }
     if (navigator.share) { await navigator.share({ text: txt }); return 'text'; }
@@ -14385,7 +14389,7 @@ function icsText() {
   const loc = x => `${x.getFullYear()}${p2(x.getMonth() + 1)}${p2(x.getDate())}T${p2(x.getHours())}${p2(x.getMinutes())}00`;
   const end = new Date(d.getTime() + 30 * 6e4), now = new Date();
   const utc = x => `${x.getUTCFullYear()}${p2(x.getUTCMonth() + 1)}${p2(x.getUTCDate())}T${p2(x.getUTCHours())}${p2(x.getUTCMinutes())}${p2(x.getUTCSeconds())}Z`;
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Oche//Dart-Training//DE', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DartPath//Dart-Training//DE', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
     'UID:oche-' + uid() + '@oche.local', 'DTSTAMP:' + utc(now), 'DTSTART:' + loc(d), 'DTEND:' + loc(end),
     'RRULE:FREQ=WEEKLY;BYDAY=' + ICS.days.join(','), 'SUMMARY:' + t('ics.summary'), 'DESCRIPTION:' + t('ics.desc'),
     'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + t('ics.summary'), 'TRIGGER:-PT10M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
@@ -14445,7 +14449,7 @@ const C_ACT = {
     if (typeof icsText !== 'function') return;
     const tm = $('#icsTime'); if (tm && /^\d{2}:\d{2}$/.test(tm.value)) ICS.time = tm.value;
     if (!ICS.days.length) return;
-    const r = await saveFile('oche-training.ics', icsText(), t('ics.title'), 'text/calendar');
+    const r = await saveFile('dartpath-training.ics', icsText(), t('ics.title'), 'text/calendar');
     if (r && r !== 'abort') { closeLayer(); toast(esc(t('ics.done'))); }
   },
   'path.chap': c => { c = +c; if (pathOpen.has(c)) pathOpen.delete(c); else pathOpen.add(c); const v = $('#view'), y = v.scrollTop; render(); v.scrollTop = y; },
@@ -14511,7 +14515,7 @@ Object.assign(I18N.de, {
   'help.clock.p': 'Die Zahlen 1 bis 20 der Reihe nach treffen (oder 20 → 1 oder zufällig), optional am Ende das Bull. Pro Aufnahme 3 Darts.\nEinzel: Jedes Feld der Zahl zählt (Single, Double, Triple). Nur Single: nur die Single-Felder. Doppel: nur das Doppel der Zahl, am Ende das Bull (50). Triple: nur das Triple, am Ende das Bull (50).\nTreffer überspringen (nur Einzel): Double bringt 2, Triple 3 Felder weiter – über das Bull hinaus springt man nie.\nMit mehreren Spielern gewinnt, wer zuerst durch ist. Allein zählt die Anzahl Darts. Bestwerte gibt es getrennt je Regel: mit oder ohne Bull, mit oder ohne Überspringen.',
   'help.halveit.p': 'Neun Runden mit festen Zielen: 15, 16, beliebiges Doppel, 17, 18, beliebiges Triple, 19, 20, Bull.\nJeder Treffer aufs Ziel zählt seinen Wert (Double doppelt, Triple dreifach; Single-Bull 25, Bull 50). Alle starten bei 0.\nTriffst du in einer Aufnahme das Ziel kein einziges Mal, wird dein Stand halbiert (ungerade Zahlen aufgerundet).\nNach der Bull-Runde gewinnt der höchste Stand; Gleichstand = unentschieden.',
   'help.shanghai.p': 'In Runde 1 zählt nur die 1, in Runde 2 nur die 2 und so weiter (7, 10 oder 20 Runden).\nSingle zählt den Wert, Double doppelt, Triple dreifach.\nShanghai: Single, Double und Triple der Rundenzahl in einer Aufnahme – das gewinnt sofort.\nSonst gewinnt nach der letzten Runde der höchste Stand; Gleichstand = unentschieden.',
-  'help.killer.p': 'Jeder bekommt zufällig eine eigene Zahl (1–20) und 3 oder 5 Leben. Es zählen nur Doppel.\nTriffst du das Doppel deiner Zahl, wirst du Killer.\nAls Killer nimmt jedes Doppel einer gegnerischen Zahl diesem Spieler ein Leben. Triffst du als Killer dein eigenes Doppel, verlierst du selbst ein Leben.\nWer keine Leben mehr hat, ist raus. Wer als Letzter übrig ist, gewinnt.\nKiller wird mit vielen Hausregeln gespielt; Oche nutzt diese gängige Grundform.',
+  'help.killer.p': 'Jeder bekommt zufällig eine eigene Zahl (1–20) und 3 oder 5 Leben. Es zählen nur Doppel.\nTriffst du das Doppel deiner Zahl, wirst du Killer.\nAls Killer nimmt jedes Doppel einer gegnerischen Zahl diesem Spieler ein Leben. Triffst du als Killer dein eigenes Doppel, verlierst du selbst ein Leben.\nWer keine Leben mehr hat, ist raus. Wer als Letzter übrig ist, gewinnt.\nKiller wird mit vielen Hausregeln gespielt; DartPath nutzt diese gängige Grundform.',
   'help.konter.p': 'Jede Runde hat zwei Teile. Zuerst wirft jeder eine Aufnahme auf Punkte – so hoch wie möglich.\nDann checkt jeder den Score seines Nachfolgers mit Double-Out: Spieler 1 den von Spieler 2, Spieler 2 den von Spieler 3 … der Letzte den von Spieler 1 (zu zweit über Kreuz).\nIst der Score über 170 oder nicht checkbar (z. B. 169, 168, 166, 165, 163, 162, 159), gilt der nächste checkbare Wert darunter. Unter 2 gilt 2.\nGeworfen wird Aufnahme um Aufnahme, Dart für Dart. Bust: Der Rest bleibt wie vor der Aufnahme, und die Aufnahme zählt als volle 3 Darts – auch wenn du schon mit dem ersten Dart überwirfst. Nach jedem Durchgang bekommt, wer gecheckt hat, 1 Punkt – bei mehreren der mit den wenigsten Darts, bei Gleichstand alle. Nach der Höchstzahl Darts ohne Check gibt es keinen Punkt.\nGespielt wird über N Runden (meiste Punkte gewinnt) oder First to N Punkte. Die Checkout-Hilfe zeigt den Profi-Weg und eine Alternative.',
   'help.droute.p': 'Pro Aufnahme ein Dart auf jedes Doppel der Route – zum Beispiel D20, D10, D5. Standard: Runde A D20 → D10 → D5, Runde B D16 → D8 → D4, abwechselnd.\nJeder Treffer bringt 1 Punkt. Eingabe je Dart: Doppel, Single oder daneben (Single zählt nur für die Statistik).\nNach den Runden gewinnt, wer die meisten Punkte hat. Eigene Routen: beliebige Doppel inkl. Bull, 1 bis 6 Darts.\nDie Trefferquote pro Doppel erscheint als Trainingswert in der Doppel-Heatmap (Umschalter „Training“) – getrennt von deiner Match-Doppelquote.',
   // Phase G: Trainingsspiele gegen Freunde oder Bot
@@ -16935,7 +16939,7 @@ else start(window.claude?.hot?.data ?? {});
 }
 </script>
 <!-- pwa:body -->
-<noscript><p style="padding:24px;font:18px/1.5 system-ui,sans-serif">Oche braucht JavaScript. Bitte schalte es im Browser ein. – Oche needs JavaScript. Please turn it on in your browser.<br><a href="impressum.html">Impressum / Legal notice</a> · <a href="datenschutz.html">Datenschutz / Privacy</a> · <a href="nutzungsbedingungen.html">Nutzungsbedingungen / Terms</a></p></noscript>
+<noscript><p style="padding:24px;font:18px/1.5 system-ui,sans-serif">DartPath braucht JavaScript. Bitte schalte es im Browser ein. – DartPath needs JavaScript. Please turn it on in your browser.<br><a href="impressum.html">Impressum / Legal notice</a> · <a href="datenschutz.html">Datenschutz / Privacy</a> · <a href="nutzungsbedingungen.html">Nutzungsbedingungen / Terms</a></p></noscript>
 <script id="pwa-boot">
 (function () {
   /* Daten moeglichst dauerhaft speichern (iOS/Android raeumen sonst schneller auf) */
