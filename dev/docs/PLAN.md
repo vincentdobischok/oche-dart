@@ -191,6 +191,9 @@ Quellen: docs/review/ux.md (UX-xx), features.md (Fxx), tech.md (Txx). Der Nutzer
   - Inline-Skripte der PWA sind per Hash in der Content-Security-Policy freigegeben (`build-pwa.py` rechnet sie aus). Neue Netzziele, Skripte oder Einbettungen brauchen dort eine Änderung **und** eine in der Datenschutzerklärung. Keine Inline-Handler (`onclick=`), kein `eval`.
   - `light-dark()` nur mit Farben und nur in Regeln der obersten Ebene; der Build erzeugt daraus den Ersatz für ältere Browser und bricht sonst ab.
   - Neue Daten auf Gerät oder Server: `lgCollect()`/`export_account()`, `lgWipe()`/Kaskade und `dev/pwa/recht/datenschutz.*.html` mitziehen.
+  - **Name:** „Oche“ ist eine Marke anderer und wird vor der Veröffentlichung ersetzt. In den Quellen bleibt der Arbeitsname „Oche“ stehen, der Build setzt den Namen aus `dev/app-name.json` ein (`dev/tools/appname.py`). Neue Texte also weiter mit „Oche“ schreiben, neue Dateinamen dort eintragen. Technische Kennungen (`oche.*`, Cache, IndexedDB, `"app": "oche-…"`) ändern sich nie. Ältere Suiten prüfen an einigen Stellen den Text „Oche“ und müssen beim Umbenennen angepasst werden.
+  - Vor der ersten Spracheingabe steht ein Hinweis (`oche.mic`, `micAsk()`); Suiten ohne Onboarding überspringen ihn über `__ocheNoIntro`.
+  - Konto ab 16, ohne Ausnahme über die Eltern. Nutzungsbedingungen gelten beim Anlegen des Kontos, die Datenschutzerklärung informiert nur.
   - Rechtsseiten öffnen im selben Fenster; `oche.ret` (sessionStorage) merkt sich den Rückweg.
   - SQL: `konten_h4.sql` hängt Bremsen vor die vorhandenen Funktionen. Reihenfolge `konten.sql` → `konten_h3.sql` → `konten_h4.sql`. HTTP 429 heißt für die App immer „später noch einmal“, nie „verwerfen“.
   - Offen: `dev/docs/veroeffentlichung.md` (Betreiber), CAPTCHA gegen Massen-Anmeldungen, Prüfung auf echten Geräten.

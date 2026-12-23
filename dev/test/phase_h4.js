@@ -44,6 +44,23 @@ const FULL = { name: 'Testname <b>&"', strasse: 'Teststraße 1', plz_ort: '00000
     ok('release_check.sh passt zu den echten Angaben', open ? rc.status === 1 && rc.stdout.includes('OFFEN') : true, rc.stdout.trim().split('\n').pop()); ok('release_check.sh: Seiten im Repo sind frisch gebaut', !rc.stdout.includes('nicht frisch gebaut') && !rc.stdout.includes('läuft nicht durch')); }
   { const h = fs.readFileSync(path.join(DEV, 'dist/artifact.html'), 'utf8'); ok('Artifact: nichts davon enthalten', !/lgExport|lg-foot|impressum\.html|datenschutz\.html|nutzungsbedingungen\.html|oche-daten|Content-Security|pwa-farben/.test(h)); }
 
+  /* Neuer Name: eine Stelle, nichts Sichtbares bleibt alt, technische Kennungen bleiben */
+  {
+    const NEU = 'Probe Wurf', e2 = { ...env, OCHE_APP_NAME: NEU }, a2 = path.join(SHOT, 'name.html');
+    ok('Probename: Build läuft', py('tools/build.py', ['--out', a2], e2).rc === 0 && (fs.renameSync(path.join(SHOT, 'pwa-src.html'), path.join(SHOT, 'name-src.html')), py('pwa/build-pwa.py', ['--src', path.join(SHOT, 'name-src.html'), '--out', path.join(SHOT, 'name'), ...bet('name', { ...FULL, geschaeftsbezeichnung: 'Oche Testfirma' })], e2)).rc === 0 && py('tools/build.py', ['--out', src], env).rc === 0);
+    const vis = h => h.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/(^|[ ;])\/\/.*$/gm, '').replace(/Oche Testfirma/g, '');
+    const files = { artifact: fs.readFileSync(a2, 'utf8') }; for (const f of ['index.html', 'manifest.webmanifest', ...PAGES]) files[f] = rd('name', f);
+    const old = Object.entries(files).flatMap(([f, h]) => (vis(h).match(/.{0,40}(\bOche\b|\bOCHE\b(?!_)|[Aa]t the oche|oche-(backup|alle|ansagen|calls-\{|training)).{0,20}/g) || []).map(x => f + ': ' + x));
+    ok('Probename: der alte Name steht nirgends mehr sichtbar', !old.length, old.slice(0, 4).join(' | '));
+    ok('Probename: Titel, Manifest, Rechtsseiten, geteiltes Bild, Dateiname', files.artifact.includes('<title>Probe Wurf – Dart-Training') && /"short_name": "Probe Wurf"/.test(files['manifest.webmanifest']) && files['nutzungsbedingungen.html'].includes('Nutzungsbedingungen – Probe Wurf') && files['index.html'].includes("'PROBE WURF'") && files['index.html'].includes('`probe-wurf-backup-') && /isn\\'t a Probe Wurf calls file/.test(files['index.html']));
+    ok('Probename: Angaben des Betreibers bleiben, wie sie sind', files['impressum.html'].includes('Oche Testfirma'));
+    ok('Technische Kennungen unverändert', ["'oche.v1'", "'oche.acct'", "'oche-calls'", "'oche-daten'", "'oche.profiles'", "'oche.mic'"].every(k => files['index.html'].includes(k)) && rd('name', 'sw.js').includes("startsWith('oche-')"));
+    ok('Name mit Schadtext: Build bricht ab', py('tools/build.py', ['--out', a2], { ...env, OCHE_APP_NAME: "x'<b>" }).rc !== 0); ok('Mail-Vorlage mit neuem Namen', /Dein Probe Wurf-Code/.test(py('tools/appname.py', ['--mail'], e2).txt));
+    // alte Daten in der App mit neuem Namen
+    fs.copyFileSync(a2.replace('name.html', 'name-src.html'), path.join(SHOT, 'name-app.html')); const u = await testHtml(EXTRA, path.join(SHOT, 'name-app.html')), c = await b.newContext({ locale: 'de-DE', viewport: { width: 320, height: 700 } }), p = await c.newPage(); await p.goto(u); await wait(p, 200); await p.evaluate(DEMO, {}); await p.reload(); await wait(p, 200); const n = await p.evaluate(() => T.getS().sessions.length); await p.reload(); await wait(p, 300);
+    ok('Neuer Name: vorhandener Stand ist da, Kopfzeile passt auf 320 px', n > 0 && await p.evaluate(() => T.getS().sessions.length) === n && await p.evaluate(() => /Probe Wurf/.test(document.querySelector('h1').textContent) && document.documentElement.scrollWidth <= 320)); await p.screenshot({ path: SHOT + 'neuer_name_320.png' }); await c.close();
+  }
+
   const URLT = await testHtml(EXTRA, pwaSrc), URLI = await testHtml(EXTRA, pwaSrc, { intro: true });
   const srv = await serveDir(path.join(SHOT, 'pwa'), {}), srvI = await serveDir(path.join(SHOT, 'pwa'), { intro: true });
   const dev = async (o = {}) => {
@@ -64,6 +81,17 @@ const FULL = { name: 'Testname <b>&"', strasse: 'Teststraße 1', plz_ort: '00000
     await p.waitForSelector('[data-act="ac.merge"], [data-act="ac.del"]'); if (await p.locator('[data-act="ac.merge"]').count()) await cl(p, 'ac.merge');
     await p.waitForSelector('[data-act="ac.del"]');
   };
+
+  /* ================= Spracheingabe: Hinweis vor dem ersten Mal ================= */
+  {
+    const c = await b.newContext({ locale: 'de-DE', viewport: { width: 320, height: 700 } }); await c.addInitScript(() => { window.__n = 0; delete window.SpeechRecognition; window.webkitSpeechRecognition = class { start() { window.__n++; } stop() { this.onend && this.onend(); } abort() {} }; });
+    const p = await dev({ ctx: c, url: URLI }), n = () => p.evaluate(() => window.__n), game = async () => { await p.evaluate(() => { T.closeLayer(); const S = T.getS(); S.profile.ob = S.profile.ob || 1; T.commit(); T.startGame(T.freeCfg('x01', { start: 501 })); }); await wait(p, 300); };
+    await p.evaluate(() => { T.getS().profile.ob = 1; T.commit(); }); await p.reload(); await wait(p, 300); await game();
+    await cl(p, 'g.mic'); await p.waitForSelector('.dlg'); const txt = await p.locator('.dlg').innerText(); await p.screenshot({ path: SHOT + 'spracheingabe.png' });
+    ok('Spracheingabe: Hinweis vor dem ersten Start', await n() === 0 && /Google oder Apple/.test(txt) && /USA/.test(txt) && /Verstanden, starten/i.test(txt) && /Abbrechen/i.test(txt), txt.slice(0, 80)); await p.locator('.dlg .btn.secondary').click(); await wait(p, 300); ok('… Abbrechen: startet nicht, nichts gemerkt', await n() === 0 && await p.evaluate(() => localStorage.getItem('oche.mic') === null));
+    await cl(p, 'g.mic'); await p.locator('.dlg .btn.primary').click(); await until(p, () => window.__n === 1); ok('… Verstanden: startet und bleibt gemerkt', await n() === 1 && await p.evaluate(() => localStorage.getItem('oche.mic')) === '1'); await cl(p, 'g.mic'); await wait(p, 200); await cl(p, 'g.mic'); await wait(p, 200); ok('… beim zweiten Mal ohne Hinweis', await n() === 2 && !await p.locator('.dlg').count()); await cl(p, 'g.mic');
+    await p.evaluate(() => { T.go('settings'); }); await wait(p, 200); await cl(p, 'mic.forget'); ok('… in den Einstellungen zurücknehmen', await p.evaluate(() => localStorage.getItem('oche.mic') === null) && !await p.locator('[data-act="mic.forget"]').count()); ok('… ohne Fehler', !p.errs.length, p.errs[0]); await c.close();
+  }
 
   /* ================= Schadtexte in allen Ansichten ================= */
   {
@@ -150,7 +178,7 @@ const FULL = { name: 'Testname <b>&"', strasse: 'Teststraße 1', plz_ort: '00000
     await cl(p, 'nav', '[data-arg="settings"]'); await cl(p, 'about'); await foot('impressum', '#layer').click(); await p.waitForURL(/impressum/); await p.goBack(); await wait(p, 400); ok('„Über Oche“ → Impressum → zurück: Blatt wieder offen', (await vis(p)).sheet && await p.locator('#layer .about').count() === 1);
     await cl(p, 'closeSheet'); await wait(p, 200); await cl(p, 'ac.open'); await p.fill('#acMail', 'tippe@example.com');
     const o = await p.evaluate(() => { const y = s => { const e = document.querySelector('.ac-sheet ' + s); return e ? e.getBoundingClientRect().top : -1; }; return { age: y('.ac-age'), link: y('.lg-foot'), go: y('[data-act="ac.send"]'), txt: document.querySelector('.ac-age').textContent }; });
-    ok('Anmelden: Altersangabe und Datenschutz stehen vor dem Absenden', o.age > 0 && o.age < o.link && o.link < o.go && /16 Jahre/.test(o.txt) && /ohne Konto/.test(o.txt) && /Eltern/.test(o.txt)); ok('Anmelden: Nutzungsbedingungen verlinkt, Datenschutz nur als Information', await foot('nutzungsbedingungen', '#layer').count() === 1 && /gelten die Nutzungsbedingungen/.test(await p.locator('.ac-sheet').innerText()) && !/stimm\S* .*Datenschutz|Datenschutz.*zustimm/i.test(await p.locator('.ac-sheet').innerText()) && !(await p.locator('.ac-sheet input[type=checkbox]').count())); await p.screenshot({ path: SHOT + 'anmelden.png' });
+    ok('Anmelden: Altersangabe und Datenschutz stehen vor dem Absenden', o.age > 0 && o.age < o.link && o.link < o.go && /16 Jahre/.test(o.txt) && /ohne Konto/.test(o.txt) && !/Eltern/.test(o.txt)); ok('Anmelden: Nutzungsbedingungen verlinkt, Datenschutz nur als Information', await foot('nutzungsbedingungen', '#layer').count() === 1 && /gelten die Nutzungsbedingungen/.test(await p.locator('.ac-sheet').innerText()) && !/stimm\S* .*Datenschutz|Datenschutz.*zustimm/i.test(await p.locator('.ac-sheet').innerText()) && !(await p.locator('.ac-sheet input[type=checkbox]').count())); await p.screenshot({ path: SHOT + 'anmelden.png' });
     await foot('datenschutz', '#layer').click(); await p.waitForURL(/datenschutz/); await p.locator('a.back').first().click(); await p.waitForSelector('#acMail'); ok('Anmelden → Datenschutz → zurück: Blatt offen, Adresse noch da', await p.inputValue('#acMail') === 'tippe@example.com');
     ok('… danach nichts mehr gemerkt', await p.evaluate(() => sessionStorage.getItem('oche.ret') === null)); await p.reload(); await wait(p, 400);
     ok('Neu laden ohne Rechtsseite: normaler Start', !(await vis(p)).sheet);
@@ -175,12 +203,13 @@ const FULL = { name: 'Testname <b>&"', strasse: 'Teststraße 1', plz_ort: '00000
     ok('Rechtsseiten: 320 px bis Tablet, hell/dunkel, DE/EN – kein Überlauf, Kontrast ≥ 4,5', !bad.length, bad.slice(0, 4).join(' | '));
     const bad2 = [];
     for (const locale of ['de-DE', 'en-GB']) for (const scheme of ['dark', 'light']) for (const w of [320, 390, 820]) {
-      const p = await dev({ locale, scheme, vp: { width: w, height: 700 } }); await p.evaluate(DEMO, { theme: scheme }); await p.reload(); await wait(p, 250);
+      const p = await dev({ locale, scheme, vp: { width: w, height: 700 } }); await p.evaluate(DEMO, { theme: scheme }); await p.evaluate(() => localStorage.setItem('oche.mic', '1')); await p.reload(); await wait(p, 250);
       for (const st of ['home', 'settings', 'about', 'mail', 'me', 'del', 'welcome']) {
         await p.evaluate(st => { T.closeLayer(); if (['home', 'settings'].includes(st)) T.go(st); else if (st === 'welcome') { T.setRoute('welcome'); T.render(); } else if (st === 'about') T.ACT.about(); else { T.openSheet('', 'x').classList.add('ac-sheet'); T.AC.step = st; T.AC.msg = T.AC.note = ''; document.querySelector('.sheet-body').innerHTML = T.acHtml(); } }, st); await wait(p, 40);
         const e = await p.evaluate(() => { const o = [], box = document.querySelector('.sheet') || document.querySelector('#view'), B = box.getBoundingClientRect(); if (document.documentElement.scrollWidth > innerWidth + 1) o.push('zu breit');
           for (const e of box.querySelectorAll('.lg-foot, .lg-foot a, .lg-data, .lg-data *, .ac-age')) { const q = e.getBoundingClientRect(); if (q.width && (q.right > B.right + 1 || q.left < B.left - 1 || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline')) o.push('ragt raus ' + e.className + e.tagName); if (e.matches('a, button') && q.height < 43.5) o.push('Tippfläche ' + e.textContent); }
           if (!box.querySelector('.lg-foot') && !document.querySelector('[data-act="ac.dodel"]')) o.push('ohne Links'); return o; }); if (e.length) bad2.push(`${locale} ${scheme} ${w} ${st}: ${e[0]}`);
+        if (st === 'settings' && w === 320 && scheme === 'light') { await p.locator('[data-act="mic.forget"]').scrollIntoViewIfNeeded(); await p.locator('.lg-data').screenshot({ path: `${SHOT}daten_${locale}.png` }); }
         if (w === 320 && locale === 'de-DE' && scheme === 'light' || w === 390 && st === 'settings') await p.screenshot({ path: `${SHOT}app_${locale}_${scheme}_${w}_${st}.png` });
       }
       if (p.errs.length) bad2.push(p.errs[0]); await p.context().close();

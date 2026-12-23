@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- pwa:head -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NPcGXjDaGAHmU0qgCNJrUUnrSSJxe5rFANRXelCByb8=' 'sha256-i39D+SMkCp8isdguiIbrTPnglgHp3/88nfNU2OAMj88='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://xonzuiaqfwdfbkljsale.supabase.co; media-src 'self' blob:; worker-src 'self'; child-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-If8/45/jbk1BU6OwXrWKGQCdUa5RWzAQ1frP6cWltqs=' 'sha256-i39D+SMkCp8isdguiIbrTPnglgHp3/88nfNU2OAMj88='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://xonzuiaqfwdfbkljsale.supabase.co; media-src 'self' blob:; worker-src 'self'; child-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Kostenlose Dart-App: Punkte zählen für 501, Cricket und mehr, mit 300 Trainings-Leveln, Technik-Schule und Statistik. Ohne Werbung, auch offline.">
 <meta property="og:type" content="website">
@@ -1901,7 +1901,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 .lg-foot a{ display:inline-flex; align-items:center; min-height:44px; padding:0 8px; color:var(--chalk-2); text-decoration:underline; text-underline-offset:3px; border-radius:var(--r-sm); }
 .lg-foot a:focus-visible{ outline:2px solid var(--brass); outline-offset:-4px; }
 .lg-data{ margin-top:var(--s3); padding-top:var(--s4); border-top:1px solid var(--line); }
-.lg-data .ac-small{ margin:6px 0 14px; } .lg-data .ac-small:last-child{ margin-bottom:0; } .lg-data .btn{ width:100%; }
+.lg-data .ac-small{ margin:6px 0 14px; } .lg-data .ac-small:last-child{ margin-bottom:0; } .lg-data .btn{ width:100%; } .lg-data .set-row .btn{ width:auto; flex:none; }
 .ac-age{ color:var(--chalk-2); }
 .fr-sheet .stack{ margin-top:var(--s3); }
 .fr-sheet label.eyebrow{ display:block; margin-bottom:8px; }
@@ -2087,7 +2087,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 <script>
 {
 'use strict';
-const APP_BUILD = '5508c0415d';
+const APP_BUILD = '1cb8e04fcb';
 const ACCT_CFG = {"url": "https://xonzuiaqfwdfbkljsale.supabase.co", "key": "sb_publishable_GG_J5BMRRrcMqiq3INbQmQ_xP5ZWd1t"}, ACCT_ON = !!(ACCT_CFG.url && ACCT_CFG.key);
 /* ===== Daten: 300 Level (aus levels.json) ===== */
 const LEVELS = [
@@ -8641,7 +8641,9 @@ Object.assign(I18N.de, {
   'ac.lg.all': 'Alle meine Daten exportieren', 'ac.lg.all.s': 'Eine Datei mit allen Profilen, eigenen Aufnahmen und – wenn du angemeldet bist – allem aus deinem Konto. Du kannst sie über „Datei wählen“ wieder einlesen.', 'ac.lg.all.s0': 'Eine Datei mit allen Profilen und eigenen Aufnahmen. Du kannst sie über „Datei wählen“ wieder einlesen.', 'ac.lg.load': 'Daten werden gesammelt …', 'ac.lg.saved': 'Alle Daten exportiert', 'ac.lg.part': 'Exportiert, aber ohne die Daten aus dem Konto: Der Server war nicht erreichbar oder du bist abgemeldet.', 'ac.lg.miss': 'Nicht abgerufen: Server nicht erreichbar oder abgemeldet', 'ac.lg.fail': 'Das hat nicht geklappt. Versuch es bitte noch einmal.',
   'ac.lg.file': 'Alle Daten, die Oche auf diesem Gerät und im Konto über dich speichert. Anmelde-Schlüssel fehlen absichtlich. Wieder einlesen: Einstellungen, Daten, „Datei wählen“.',
   'ac.lg.wipe': 'Alles von diesem Gerät löschen', 'ac.lg.wipe.s': 'Entfernt alle Profile, Einstellungen, Sicherungen und Aufnahmen.', 'ac.lg.wipe.s1': 'Ein Konto löschst du unter „Konto“.', 'ac.lg.wipe.h': 'Alles auf diesem Gerät löschen?', 'ac.lg.wipe.p': 'Alle Profile, Statistiken, Einstellungen, Sicherungen und Aufnahmen werden gelöscht. Das lässt sich nicht rückgängig machen.', 'ac.lg.wipe.acct': 'Alle Profile, Statistiken, Einstellungen, Sicherungen und Aufnahmen auf diesem Gerät werden gelöscht, und du wirst abgemeldet. Dein Konto und der Spielstand darin bleiben. Das lässt sich nicht rückgängig machen.', 'ac.lg.wipe.go': 'Endgültig löschen', 'ac.lg.wiped': 'Alles gelöscht. Oche startet neu.',
-  'ac.mail.age': 'Für ein Konto musst du mindestens 16 Jahre alt sein. Bist du jünger, spiel einfach ohne Konto oder frag deine Eltern, ob sie zustimmen.',
+  'ac.mic.h': 'Spracheingabe', 'ac.mic.go': 'Verstanden, starten', 'ac.mic.l': 'Spracheingabe', 'ac.mic.s': 'Hinweis bestätigt', 'ac.mic.undo': 'Zurücknehmen', 'ac.mic.off': 'Zurückgenommen. Vor der nächsten Spracheingabe fragt die App wieder.',
+  'ac.mic.p': 'Deine Stimme verarbeitet der Sprachdienst deines Browsers. Je nach Browser geht die Aufnahme dafür an dessen Anbieter, zum Beispiel Google oder Apple, auch in die USA. Oche bekommt nur den erkannten Text. Bist du unter 16, gib die Punkte bitte per Hand ein.',
+  'ac.mail.age': 'Für ein Konto musst du mindestens 16 Jahre alt sein. Bist du jünger, spiel einfach ohne Konto.',
   'ac.mail.terms': 'Für das Konto gelten die Nutzungsbedingungen. Was mit deinen Daten passiert, steht unter „Datenschutz“.',
   'ac.st.slow': 'Abgleich macht kurz Pause – geht gleich weiter', 'ac.e.mailrate': 'Zu viele Codes angefordert. Warte eine Minute. Klappt es dann noch nicht, versuch es in einer Stunde wieder.',
   'ac.privacy': 'Oche hat kein Tracking und keine Werbung. Ohne Konto bleiben alle Trainingsdaten auf diesem Gerät. Mit Konto speichert Oche deine E-Mail-Adresse, deinen Benutzernamen und deinen Spielstand bei Supabase, damit er auf allen Geräten gleich ist. Spielst du bei einem Freund mit, liegt das Ergebnis dort, bis du es annimmst oder ablehnst, höchstens 30 Tage; Annahmen und Absagen werden nach 14 Tagen gelöscht. Du kannst das Konto jederzeit in der App löschen. Nur wenn du die Spracheingabe antippst, verarbeitet der Sprachdienst deines Browsers (z. B. Apple oder Google) die Aufnahme. Der Hoster (GitHub Pages) verarbeitet beim Laden deine IP-Adresse.'
@@ -8691,7 +8693,9 @@ Object.assign(I18N.en, {
   'ac.lg.all': 'Export all my data', 'ac.lg.all.s': 'One file with all profiles, your own recordings and, if you are signed in, everything from your account. You can load it again with “Choose file”.', 'ac.lg.all.s0': 'One file with all profiles and your own recordings. You can load it again with “Choose file”.', 'ac.lg.load': 'Collecting your data …', 'ac.lg.saved': 'All data exported', 'ac.lg.part': 'Exported, but without the data from your account: the server could not be reached or you are signed out.', 'ac.lg.miss': 'Not retrieved: server not reachable or signed out', 'ac.lg.fail': 'That did not work. Please try again.',
   'ac.lg.file': 'All data Oche stores about you on this device and in your account. Sign-in keys are left out on purpose. To load it again: Settings, Data, “Choose file”.',
   'ac.lg.wipe': 'Delete everything from this device', 'ac.lg.wipe.s': 'Removes all profiles, settings, backups and recordings.', 'ac.lg.wipe.s1': 'You delete an account under “Account”.', 'ac.lg.wipe.h': 'Delete everything on this device?', 'ac.lg.wipe.p': 'All profiles, stats, settings, backups and recordings are deleted. This cannot be undone.', 'ac.lg.wipe.acct': 'All profiles, stats, settings, backups and recordings on this device are deleted, and you are signed out. Your account and the progress in it stay. This cannot be undone.', 'ac.lg.wipe.go': 'Delete for good', 'ac.lg.wiped': 'Everything deleted. Oche starts afresh.',
-  'ac.mail.age': 'You must be at least 16 years old to have an account. If you are younger, just play without an account or ask your parents whether they agree.',
+  'ac.mic.h': 'Voice input', 'ac.mic.go': 'Got it, start', 'ac.mic.l': 'Voice input', 'ac.mic.s': 'Notice confirmed', 'ac.mic.undo': 'Withdraw', 'ac.mic.off': 'Withdrawn. The app will ask again before the next voice input.',
+  'ac.mic.p': 'Your browser’s speech service processes your voice. Depending on the browser, the recording is sent to its provider, for example Google or Apple, also in the USA. Oche only receives the recognised text. If you are under 16, please enter your scores by hand.',
+  'ac.mail.age': 'You must be at least 16 years old to have an account. If you are younger, just play without an account.',
   'ac.mail.terms': 'The terms of use apply to the account. “Privacy” explains what happens to your data.',
   'ac.st.slow': 'Sync is taking a short break – it will continue soon', 'ac.e.mailrate': 'Too many codes requested. Wait a minute. If it still does not work, try again in an hour.',
   'ac.privacy': 'Oche has no tracking and no ads. Without an account all training data stays on this device. With an account Oche stores your email address, your username and your progress with Supabase, so it is the same on all your devices. If you join a friend’s match, the result is kept there until you accept or decline it, for 30 days at most; answered results are deleted after 14 days. You can delete the account in the app at any time. Only if you tap voice input does your browser’s speech service (e.g. Apple or Google) process the recording. The host (GitHub Pages) processes your IP address when the app loads.'
@@ -10110,7 +10114,8 @@ const lgFoot = () => `<nav class="lg-foot" aria-label="${esc(acT('lg.aria'))}">$
 /* Einstellungen → Daten */
 const lgData = () => `
         <div class="lg-data"><button class="btn secondary small" data-act="lg.export">${icon('copy')}${esc(acT('lg.all'))}</button><p class="faint ac-small">${esc(acT(ACCT_ON ? 'lg.all.s' : 'lg.all.s0'))}</p>
-        <button class="btn danger small" data-act="lg.wipe">${esc(acT('lg.wipe'))}</button><p class="faint ac-small">${esc(acT('lg.wipe.s') + (ACCT_ON ? ' ' + acT('lg.wipe.s1') : ''))}</p></div>`;
+        <button class="btn danger small" data-act="lg.wipe">${esc(acT('lg.wipe'))}</button><p class="faint ac-small">${esc(acT('lg.wipe.s') + (ACCT_ON ? ' ' + acT('lg.wipe.s1') : ''))}</p>${micAsked() ? `
+        <div class="set-row"><span>${esc(acT('mic.l'))}<small class="set-sub">${esc(acT('mic.s'))}</small></span><button class="btn secondary small" data-act="mic.forget">${esc(acT('mic.undo'))}</button></div>` : ''}</div>`;
 function lgGo(arg, b, e) {
   if (e && (e.ctrlKey || e.metaKey || e.shiftKey)) return;      // eigener Tab: hier bleibt alles stehen
   const ac = acSheetOpen();
@@ -10245,7 +10250,7 @@ async function lgWipe() {
   } catch (e) { logError(e && e.message, e && e.stack); toast(esc(acT('lg.fail'))); }
   finally { lgBusy = false; }
 }
-const LG_ACT = { 'lg.go': lgGo, 'lg.export': () => lgExport(), 'lg.wipe': () => lgWipe() };
+const LG_ACT = { 'lg.go': lgGo, 'lg.export': () => lgExport(), 'lg.wipe': () => lgWipe(), 'mic.forget': () => micForget() };
 
 
 /* =========================================================
@@ -16606,6 +16611,7 @@ function webDictation() {
   let rec = null, guard = null, arm = () => {};
   const set = on => { dictOn = on; const b = $('.mic-btn'); if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); } };
   DICT = {
+    web: true,
     start() {
       if (rec) return;
       try { window.speechSynthesis?.cancel(); } catch (e) { /* Caller stumm, damit er nicht mitgehört wird */ }
@@ -16660,9 +16666,25 @@ async function initDictation() {
     if (route === 'game') render();
   } catch (e) { DICT = null; }
 }
+
+/* Vor der ersten Spracheingabe: sagen, wer die Stimme verarbeitet (Phase H4). Gemerkt nur auf diesem Gerät; Einstellungen → Daten nimmt es zurück. */
+const MIC_KEY = 'oche.mic';
+let micOk = false;
+function micAsked() { try { return micOk || localStorage.getItem(MIC_KEY) === '1'; } catch (e) { return micOk; } }
+async function micAsk() {
+  if (!await ask({ title: acT('mic.h'), text: acT('mic.p'), buttons: [{ label: t('cancel'), value: false, kind: 'secondary' }, { label: acT('mic.go'), value: true, kind: 'primary' }] })) return;
+  micOk = true;
+  try { localStorage.setItem(MIC_KEY, '1'); } catch (e) { /* dann fragt die App beim nächsten Start noch einmal */ }
+  if (route === 'game' && !dictOn) micClick();
+}
+function micForget() { micOk = false; try { localStorage.removeItem(MIC_KEY); } catch (e) { /* egal */ } render(); toast(esc(acT('mic.off'))); }
+
 function micClick() {
   if (!DICT) return;
   if (dictOn) { try { const p = DICT.stop?.(); p?.catch?.(() => {}); } catch (e) { /* egal */ } dictOn = false; render(); return; }
+  
+  if (DICT.web && !window.__ocheNoIntro && !micAsked()) { micAsk(); return; }
+  
   try {
     const p = DICT.start();   // direkt im Click-Handler, nichts davor awaiten
     dictOn = true;

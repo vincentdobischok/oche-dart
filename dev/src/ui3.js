@@ -411,6 +411,7 @@ function webDictation() {
   let rec = null, guard = null, arm = () => {};
   const set = on => { dictOn = on; const b = $('.mic-btn'); if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); } };
   DICT = {
+    web: true,
     start() {
       if (rec) return;
       try { window.speechSynthesis?.cancel(); } catch (e) { /* Caller stumm, damit er nicht mitgehört wird */ }
@@ -465,9 +466,25 @@ async function initDictation() {
     if (route === 'game') render();
   } catch (e) { DICT = null; }
 }
+/*<pwa>*/
+/* Vor der ersten Spracheingabe: sagen, wer die Stimme verarbeitet (Phase H4). Gemerkt nur auf diesem Gerät; Einstellungen → Daten nimmt es zurück. */
+const MIC_KEY = 'oche.mic';
+let micOk = false;
+function micAsked() { try { return micOk || localStorage.getItem(MIC_KEY) === '1'; } catch (e) { return micOk; } }
+async function micAsk() {
+  if (!await ask({ title: acT('mic.h'), text: acT('mic.p'), buttons: [{ label: t('cancel'), value: false, kind: 'secondary' }, { label: acT('mic.go'), value: true, kind: 'primary' }] })) return;
+  micOk = true;
+  try { localStorage.setItem(MIC_KEY, '1'); } catch (e) { /* dann fragt die App beim nächsten Start noch einmal */ }
+  if (route === 'game' && !dictOn) micClick();
+}
+function micForget() { micOk = false; try { localStorage.removeItem(MIC_KEY); } catch (e) { /* egal */ } render(); toast(esc(acT('mic.off'))); }
+/*</pwa>*/
 function micClick() {
   if (!DICT) return;
   if (dictOn) { try { const p = DICT.stop?.(); p?.catch?.(() => {}); } catch (e) { /* egal */ } dictOn = false; render(); return; }
+  /*<pwa>*/
+  if (DICT.web && !window.__ocheNoIntro && !micAsked()) { micAsk(); return; }
+  /*</pwa>*/
   try {
     const p = DICT.start();   // direkt im Click-Handler, nichts davor awaiten
     dictOn = true;

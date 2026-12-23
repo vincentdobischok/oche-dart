@@ -7,7 +7,11 @@ import hashlib
 import html
 import json
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'tools'))
+import appname  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 SEITEN = {'impressum': ('Impressum', 'Legal notice'), 'datenschutz': ('Datenschutzerklärung', 'Privacy policy'), 'nutzungsbedingungen': ('Nutzungsbedingungen', 'Terms of use')}
@@ -61,6 +65,7 @@ def offen(b):
 
 
 def fuellen(txt, b, lang):
+    txt = appname.setze(txt)          # vor den Angaben des Betreibers
     v = {k: x for k, x in b.items() if isinstance(x, str)}
     v.update(h4='1' if b['erledigt']['konten_h4_sql_ausgefuehrt'] else '', tarif=b['supabase_tarif'], tarif_free='1' if b['supabase_tarif'] == 'free' else '', tarif_pro='1' if b['supabase_tarif'] == 'pro' else '')
     for art, k in re.findall(r'\{\{([#^])(\w+)\}\}', txt):
@@ -86,9 +91,9 @@ def fuellen(txt, b, lang):
 def seiten(b, fontcss):
     """→ {dateiname: html}"""
     aus, entwurf = {}, bool(offen(b))
-    schale = (HERE / 'recht' / 'seite.html').read_text(encoding='utf-8')
+    schale = appname.setze((HERE / 'recht' / 'seite.html').read_text(encoding='utf-8'))
     for s, (de, en) in SEITEN.items():
-        w = {'titel': f'{de} – Oche', 'titel_en': f'{en} – Oche', 'fonts': fontcss.strip(), 'andere': ''.join(f'<a class="other" href="{o}.html"><span class="l-de" lang="de">{d}</span> <span class="l-en" lang="en">{e}</span></a>\n' for o, (d, e) in SEITEN.items() if o != s).strip(),
+        w = {'titel': f'{de} – {appname.name()}', 'titel_en': f'{en} – {appname.name()}', 'fonts': fontcss.strip(), 'andere': ''.join(f'<a class="other" href="{o}.html"><span class="l-de" lang="de">{d}</span> <span class="l-en" lang="en">{e}</span></a>\n' for o, (d, e) in SEITEN.items() if o != s).strip(),
              'entwurf_de': '<p class="draft">Entwurf, noch nicht rechtlich geprüft.</p>' if entwurf else '', 'entwurf_en': '<p class="draft">Draft, not yet legally reviewed.</p>' if entwurf else ''}
         for l in ('de', 'en'):
             w[l] = fuellen((HERE / 'recht' / f'{s}.{l}.html').read_text(encoding='utf-8').strip().replace('{{anschrift}}', ANSCHRIFT), b, l)
@@ -100,7 +105,6 @@ def seiten(b, fontcss):
 
 
 if __name__ == '__main__':
-    import sys
     rest = offen(lade(sys.argv[1] if len(sys.argv) > 1 else None))
     for r in rest:
         print('OFFEN  ' + r)

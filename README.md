@@ -47,7 +47,7 @@ Manifest-Screenshots neu erzeugen: `node dev/tools/shots.js`.
 | Datei | Zweck |
 |---|---|
 | `index.html` | App (gebaut, nicht direkt bearbeiten) |
-| `impressum.html`, `datenschutz.html` | Rechtsseiten (gebaut aus `dev/pwa/recht/` und `dev/pwa/betreiber.json`; zurzeit Entwürfe) |
+| `impressum.html`, `datenschutz.html`, `nutzungsbedingungen.html` | Rechtsseiten (gebaut aus `dev/pwa/recht/` und `dev/pwa/betreiber.json`; zurzeit Entwürfe) |
 | `manifest.webmanifest` | Name, Icons, Shortcuts, Screenshots (Vorlage: `dev/pwa/manifest.webmanifest`) |
 | `sw.js` | Service Worker (Offline-Cache, Updates; Vorlage: `dev/pwa/sw.js`) |
 | `icon.svg`, `icon-*.png`, `apple-touch-icon.png`, `favicon-32.png` | Icons |

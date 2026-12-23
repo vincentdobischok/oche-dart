@@ -15,7 +15,8 @@ const lgFoot = () => `<nav class="lg-foot" aria-label="${esc(acT('lg.aria'))}">$
 /* Einstellungen → Daten */
 const lgData = () => `
         <div class="lg-data"><button class="btn secondary small" data-act="lg.export">${icon('copy')}${esc(acT('lg.all'))}</button><p class="faint ac-small">${esc(acT(ACCT_ON ? 'lg.all.s' : 'lg.all.s0'))}</p>
-        <button class="btn danger small" data-act="lg.wipe">${esc(acT('lg.wipe'))}</button><p class="faint ac-small">${esc(acT('lg.wipe.s') + (ACCT_ON ? ' ' + acT('lg.wipe.s1') : ''))}</p></div>`;
+        <button class="btn danger small" data-act="lg.wipe">${esc(acT('lg.wipe'))}</button><p class="faint ac-small">${esc(acT('lg.wipe.s') + (ACCT_ON ? ' ' + acT('lg.wipe.s1') : ''))}</p>${micAsked() ? `
+        <div class="set-row"><span>${esc(acT('mic.l'))}<small class="set-sub">${esc(acT('mic.s'))}</small></span><button class="btn secondary small" data-act="mic.forget">${esc(acT('mic.undo'))}</button></div>` : ''}</div>`;
 function lgGo(arg, b, e) {
   if (e && (e.ctrlKey || e.metaKey || e.shiftKey)) return;      // eigener Tab: hier bleibt alles stehen
   const ac = acSheetOpen();
@@ -150,5 +151,5 @@ async function lgWipe() {
   } catch (e) { logError(e && e.message, e && e.stack); toast(esc(acT('lg.fail'))); }
   finally { lgBusy = false; }
 }
-const LG_ACT = { 'lg.go': lgGo, 'lg.export': () => lgExport(), 'lg.wipe': () => lgWipe() };
+const LG_ACT = { 'lg.go': lgGo, 'lg.export': () => lgExport(), 'lg.wipe': () => lgWipe(), 'mic.forget': () => micForget() };
 /*</pwa>*/

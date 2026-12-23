@@ -4,17 +4,40 @@ Oche läuft schon. Bevor du die Adresse öffentlich bewirbst, fehlen noch ein pa
 
 **Wo stehe ich?** `dev/tools/release_check.sh` zeigt jederzeit, was noch offen ist. Solange etwas fehlt, steht auf den Rechtsseiten „Entwurf“.
 
+## 0. Neuer Name – zuerst!
+„Oche“ ist als Marke eines anderen Unternehmens eingetragen (nach unserer Recherche unter anderem in den USA, auch für Software zum Punktezählen), und es gibt schon Apps mit diesem Namen. Deshalb bekommt die App vor der Veröffentlichung einen neuen Namen.
+
+- [ ] **Namen aussuchen** und prüfen: [DPMA-Register](https://register.dpma.de), [EUIPO eSearch](https://euipo.europa.eu/eSearch), App Store, Google Play und eine normale Websuche. Auch ähnlich klingende Namen zählen. Im Zweifel fachlich klären lassen.
+- [ ] **Eintragen:** `dev/app-name.json`, höchstens 18 Zeichen. Das ist die einzige Stelle.
+- [ ] `dev/tools/build_all.sh` ausführen, danach `node dev/tools/shots.js`. Das zweite macht die Bilder für den Installationsdialog neu.
+- [ ] `python3 dev/tools/appname.py --mail` zeigt die Mail-Vorlagen mit dem neuen Namen. In Supabase einsetzen, auch den Absendernamen.
+- [ ] Den neuen Namen für Benutzer sperren lassen: in `dev/supabase/konten_h4.sql` bei `name_reserved` ergänzen und das Skript noch einmal ausführen.
+- [ ] Neue Domain und neues Repo gleich passend benennen (Schritt 4).
+
+Gespeicherte Daten und alte Backups funktionieren weiter. Im App-Symbol steht kein Name, es kann bleiben. Bei schon installierten Apps ändert das Handy den Namen unter dem Symbol eventuell erst nach dem Neuinstallieren.
+
 ## 1. Eigene Angaben eintragen
 Datei `dev/pwa/betreiber.json` öffnen und zwischen die Anführungszeichen schreiben:
 
 - [ ] `name`, `strasse`, `plz_ort`, `land`: eine Anschrift, unter der dich Post erreicht. Sie ist danach für jeden im Internet sichtbar.
 - [ ] `email`: eine Adresse, die du regelmäßig liest. Am besten eine neue nur für Oche.
-- [ ] `telefon`: freiwillig. Leer lassen geht.
+- [ ] `telefon` oder `zweiter_kontakt`: ein zweiter schneller Weg neben der E-Mail. Für geschäftliche Anbieter nötig, sonst empfohlen. Telefon ist nicht zwingend.
+- [ ] `co_zeile`: nur bei einer Adresse mit „c/o …“.
+- [ ] Nur mit Gewerbe: `geschaeftsbezeichnung` (dein Name muss trotzdem dastehen), `ust_id` und `wirtschafts_id`, falls du sie hast. **Nie** die normale Steuernummer eintragen.
 - [ ] `stand`: Datum der Datenschutzerklärung, zum Beispiel `1. Februar 2027`.
 
 Danach `dev/tools/build_all.sh` ausführen und die Änderungen committen.
 
-Willst du deine Privatadresse nicht zeigen? Frag bei der Rechtsprüfung (Schritt 3) nach Möglichkeiten. Ein Postfach reicht vermutlich nicht.
+Leere freiwillige Felder erscheinen nicht.
+
+### Du willst deine Wohnadresse nicht zeigen?
+- Ein **Postfach** oder eine Packstation reicht nicht.
+- An der Adresse muss Post wirklich zugestellt und angenommen werden können, auch Post vom Gericht.
+- Eine Firma, die Post **nur weiterleitet**, ist riskant (OLG München, 29 U 8/17). Kläre vor dem Vertrag schriftlich zwei Dinge: Hat der Anbieter eine **Vollmacht, Zustellungen für dich anzunehmen**? Erlaubt er die Adresse ausdrücklich **im Impressum**?
+- Ein Kleingewerbe allein löst das nicht: Auch dort muss die Adresse stehen, unter der du erreichbar bist.
+- Lass die gewählte Lösung in Schritt 3 mitprüfen.
+
+**Gewerbe ja oder nein?** Solange Oche nichts einbringt und nichts einbringen soll, ist nach unserer Recherche keine Anmeldung nötig. Mit Werbung, Abo oder Verkauf schon, und zwar ab dem Beginn. Eine Bedingung von Supabase spricht aber für eine berufliche Nutzung (siehe Schritt 2).
 
 ## 2. Supabase einrichten
 - [ ] **Neues Skript ausführen:** Dashboard → SQL Editor → New query → ganzen Inhalt von `dev/supabase/konten_h4.sql` einfügen → Run. Es bremst Missbrauch und räumt beim Löschen gründlicher auf. Vorhandene Daten bleiben. Danach in `betreiber.json` `konten_h4_sql_ausgefuehrt` auf `true` setzen.
@@ -29,19 +52,29 @@ Willst du deine Privatadresse nicht zeigen? Frag bei der Rechtsprüfung (Schritt
 
   Quelle: [supabase.com/pricing](https://supabase.com/pricing) und [Free project pausing](https://supabase.com/docs/guides/platform/free-project-pausing), Dezember 2026. Bei einer Pause läuft Oche weiter, nur Konten gehen nicht. Vor der Pause kommt eine Mail von Supabase, aufwecken kannst du es im Dashboard. Für den Anfang reicht Free.
 - [ ] **Vertrag zur Auftragsverarbeitung:** [supabase.com/legal/dpa](https://supabase.com/legal/dpa) lesen und als PDF ablegen. Er gehört zu den Nutzungsbedingungen. Frag bei der Rechtsprüfung, ob das so reicht. Dann `supabase_vertrag_geprueft` auf `true`.
+- [ ] **Berufliche Nutzung:** In den [Nutzungsbedingungen](https://supabase.com/terms) (Punkt 3 e) sicherst du zu, Supabase beruflich und nicht als Verbraucher zu nutzen. Kläre bei der Rechtsprüfung, was das für dich als Privatperson heißt.
+- [ ] **Liste der Unterauftragnehmer abonnieren:** [supabase.com/legal/subprocessors](https://supabase.com/legal/subprocessors). Dann erfährst du von Änderungen.
 - [ ] **Anmelde-Protokoll ausschalten:** Authentication → Audit Logs → „Write audit logs to the database“ aus. Dann stehen E-Mail-Adressen nicht doppelt in der Datenbank.
 
 ## 3. Rechtstexte prüfen lassen
-- [ ] `impressum.html` und `datenschutz.html` samt `dev/docs/recht-quellen.md` einer fachkundigen Person geben (Anwalt für IT-Recht, Verbraucherzentrale oder Datenschutz-Beratung). In `recht-quellen.md` steht, welche Aussagen noch ungeprüft sind.
+- [ ] `impressum.html`, `datenschutz.html` und `nutzungsbedingungen.html` samt `dev/docs/recht-quellen.md` einer fachkundigen Person geben (Anwalt für IT-Recht, Verbraucherzentrale oder Datenschutz-Beratung). In `recht-quellen.md` steht, welche Aussagen noch ungeprüft sind.
 - [ ] Änderungen in `dev/pwa/recht/` eintragen, immer deutsch **und** englisch. Dann `rechtstexte_geprueft` auf `true`.
+
+- [ ] **Aufsichtsbehörde:** Zuständig ist die Datenschutz-Behörde deines Bundeslands. Schreib dir Adresse und Meldeformular auf.
+- [ ] **Verzeichnis der Verarbeitungen:** Eine Seite für dich, nicht öffentlich: Was speicherst du, wofür, bei wem, wie lange? Die Datenschutzerklärung ist die Vorlage dafür. Die Pflicht dazu soll 2027 für kleine Anbieter weitgehend wegfallen, sinnvoll bleibt es.
+- [ ] **Plan für eine Datenpanne** (zum Beispiel: jemand kommt in dein Supabase-Konto):
+  1. Zugang sperren: Passwörter und Schlüssel ändern.
+  2. Aufschreiben, was wann passiert ist und wer betroffen ist. Das gilt für **jede** Panne.
+  3. Innerhalb von **72 Stunden** der Aufsichtsbehörde melden, außer es besteht voraussichtlich kein Risiko für die Betroffenen.
+  4. Bei hohem Risiko auch die Nutzer informieren.
+- [ ] **Bestätigung in zwei Schritten** bei Supabase, GitHub, Mail-Dienst und Domain-Anbieter einschalten. Die Mails von Supabase wirklich lesen: Dorthin kommen auch Meldungen über Pannen.
 
 ## 4. Eigene Adresse und eigener Mail-Versand
 Beides hängt zusammen: Für gute Mails brauchst du eine eigene Domain.
 
-- [ ] **Namen prüfen, bevor du die Domain kaufst:** „Oche“ im [Markenregister des DPMA](https://register.dpma.de) und bei [TMview](https://www.tmdn.org/tmview) suchen, dazu in den App-Stores. „Oche“ ist ein gängiges Dart-Wort (die Abwurflinie), andere Apps können ähnlich heißen. Im Zweifel fachlich klären.
-- [ ] **Domain kaufen.** Das hat noch einen Vorteil: In der jetzigen Adresse steht dein GitHub-Name.
-- [ ] **Mail-Dienst mit der Domain verbinden.** Gmail ist nur für den Test mit Freunden gedacht. Resend erlaubt gratis 3.000 Mails im Monat, höchstens 100 am Tag ([Quelle](https://resend.com/pricing)). So geht der Wechsel: `konten-setup.md`, Schritt 3.
-- [ ] `mail_dienst` und `mail_kopien_tage` in `betreiber.json` eintragen. Resend hebt Daten 30 Tage auf. Bleibst du bei Gmail, lösche regelmäßig den Ordner „Gesendet“.
+- [ ] **Domain kaufen**, erst wenn der Name geprüft ist (Schritt 0). Das hat noch einen Vorteil: In der jetzigen Adresse steht dein GitHub-Name.
+- [ ] **Mail-Dienst mit der Domain verbinden.** **Kein privates Gmail für die öffentliche App:** Dafür gibt es nach unserer Recherche keinen Vertrag zur Auftragsverarbeitung. Gmail ist nur für den Test mit Freunden gedacht. Resend erlaubt gratis 3.000 Mails im Monat, höchstens 100 am Tag ([Quelle](https://resend.com/pricing)). So geht der Wechsel: `konten-setup.md`, Schritt 3.
+- [ ] `mail_dienst` und `mail_kopien_tage` in `betreiber.json` eintragen. Resend hebt Daten 30 Tage auf. Solange du mit Gmail testest, lösche regelmäßig den Ordner „Gesendet“.
 - [ ] Vertrag des Mail-Dienstes ablegen, dann `mail_vertrag_geprueft` auf `true`.
 - [ ] **Limits erhöhen:** Supabase → Authentication → Rate Limits. Mit eigenem Mail-Dienst sind anfangs 30 Mails pro Stunde erlaubt ([Quelle](https://supabase.com/docs/guides/auth/auth-smtp)).
 
@@ -71,7 +104,7 @@ Automatisch getestet ist nur Chrome. Diese Punkte bitte auf **einem iPhone (Safa
 | Flugmodus aus, anmelden: für den Code zur Mail-App wechseln und zurück | Eingabefeld für den Code ist noch da | ☐ | ☐ |
 | Auf dem zweiten Handy anmelden | Gleicher Stand | ☐ | ☐ |
 | Freund per QR-Bild dazuholen, Match beenden | Ergebnis wartet beim Freund auf „Start“ | ☐ | ☐ |
-| Mikrofon im Spiel antippen, „sechzig“ sagen | 60 wird erkannt, oder ein klarer Hinweis erscheint | ☐ | ☐ |
+| Mikrofon im Spiel antippen, Hinweis bestätigen, „sechzig“ sagen | 60 wird erkannt, oder ein klarer Hinweis erscheint | ☐ | ☐ |
 | Ansager einschalten, eigene Ansage aufnehmen und abspielen | Du hörst beides | ☐ | ☐ |
 | „Alle meine Daten exportieren“, Datei wieder einlesen | Datei lässt sich sichern und einlesen | ☐ | ☐ |
 | Zurück-Geste in Menü, Blatt und Spiel | Immer ein Schritt, das Spiel fragt nach | ☐ | ☐ |
@@ -89,6 +122,7 @@ Automatisch getestet ist nur Chrome. Diese Punkte bitte auf **einem iPhone (Safa
 ## 7. Danach im Blick behalten
 - [ ] Einmal pro Woche ins Supabase-Dashboard schauen: Nutzerzahl, Fehler, Mail-Versand. Wird viel Unsinn angemeldet, unter Settings → Authentication → Bot and Abuse Protection ein CAPTCHA einrichten. **Achtung:** Nicht einfach einschalten – die App kann das noch nicht und niemand könnte sich mehr anmelden. Vorher muss die App angepasst werden, und die Datenschutzerklärung auch.
 - [ ] Mails an deine Kontaktadresse innerhalb eines Monats beantworten, vor allem Fragen zu Daten.
+- [ ] **Neue Nutzungsbedingungen** gelten für bestehende Konten nur mit Zustimmung. Wer schon vor dieser Version ein Konto hatte, hat ihnen noch nicht zugestimmt.
 - [ ] Neue Funktion, neuer Anbieter oder neuer Tarif? Erst die Datenschutzerklärung anpassen.
 - [ ] **Soll Oche Geld verdienen?** GitHub Pages ist nicht für Online-Geschäfte oder kommerzielle Dienste gedacht ([Quelle](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)). Dann brauchst du einen anderen Hoster und neue Rechtstexte.
 

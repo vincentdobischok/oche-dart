@@ -29,6 +29,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
 import recht  # noqa: E402
+from recht import appname  # noqa: E402
 
 HERE = Path(__file__).resolve().parent            # dev/pwa (Vorlagen)
 ROOT = HERE.parent.parent                         # Repo-Root = ausgelieferte PWA
@@ -310,7 +311,7 @@ def transform(html, fontcss, url=''):
                   for n in sorted(set(re.findall(r'url\(fonts/([^)]+-latin\.woff2)\)', fontcss)))
                   if re.match(r'(BarlowCondensed-(700|800)|Barlow-(500|600))-latin', n))
     ogurl = f'<meta property="og:url" content="{url}">\n<meta property="og:image" content="{url}icon-512.png">\n<link rel="canonical" href="{url}">\n' if url else ''
-    head = HEAD_BLOCK.format(theme=THEME, fontcss=fontcss, preload=pre, desc=DESC, ogurl=ogurl)
+    head = appname.setze(HEAD_BLOCK).format(theme=THEME, fontcss=fontcss, preload=pre, desc=DESC, ogurl=ogurl)
     # Farb-Ersatz direkt nach dem Stylesheet der App
     css = re.search(r'<style>(.*?)</style>\n?', html, re.S)
     if css:
@@ -327,7 +328,8 @@ def transform(html, fontcss, url=''):
 
     # Body-Script vor dem letzten </body>
     idx = html.lower().rfind('</body>')
-    html = (html[:idx] + BODY_BLOCK + html[idx:]) if idx >= 0 else html + BODY_BLOCK
+    body = appname.setze(BODY_BLOCK)
+    html = (html[:idx] + body + html[idx:]) if idx >= 0 else html + body
     return html.replace('[[csp]]', csp(html), 1)
 
 
@@ -362,7 +364,7 @@ def main():
 
     b = recht.lade(a.betreiber)
     html = a.src.read_text(encoding='utf-8')
-    (ziel / 'manifest.webmanifest').write_text((HERE / 'manifest.webmanifest').read_text(encoding='utf-8'), encoding='utf-8')
+    (ziel / 'manifest.webmanifest').write_text(appname.setze((HERE / 'manifest.webmanifest').read_text(encoding='utf-8')), encoding='utf-8')
     fontcss = ensure_fonts(html, a.refresh_fonts)
     out = transform(html, fontcss, b['adresse_der_app'])
     (ziel / 'index.html').write_text(out, encoding='utf-8')

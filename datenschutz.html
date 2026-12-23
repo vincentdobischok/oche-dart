@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-r0+lJ8zrJAxSStbMnKTvpSpGwaeRCvRJkW89JDPyiCg='; style-src 'sha256-XBbPibtpjwWDvS2j3vhM9AvzQX3U73mXTF+MNhAlPas='; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-r0+lJ8zrJAxSStbMnKTvpSpGwaeRCvRJkW89JDPyiCg='; style-src 'sha256-fBIktAvYE/Yrumfy2IjggEEGm7yObhcZcPK5knEe1A8='; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Datenschutzerklärung – Oche</title>
 <meta name="robots" content="noindex">
@@ -57,7 +57,7 @@ nav a{ display:inline-flex; align-items:center; min-height:48px; }
 nav .back{ font-weight:600; margin-right:auto; }
 a{ color:var(--link); text-underline-offset:3px; border-radius:4px; }
 a:focus-visible{ outline:2px solid var(--link); outline-offset:3px; }
-h1{ font:800 34px/1.1 'Barlow Condensed','Arial Narrow',system-ui,sans-serif; text-transform:uppercase; hyphens:auto; margin-bottom:12px; }
+h1{ font:800 clamp(27px,8.4vw,34px)/1.1 'Barlow Condensed','Arial Narrow',system-ui,sans-serif; text-transform:uppercase; hyphens:auto; margin-bottom:12px; }
 h2{ font:700 23px/1.2 'Barlow Condensed','Arial Narrow',system-ui,sans-serif; margin:28px 0 8px; }
 p,ul,address{ margin:0 0 12px; font-style:normal; } ul{ padding-left:22px; } li{ margin-bottom:8px; }
 .lead{ font-size:18px; font-weight:500; } .small{ font-size:15px; color:var(--fg2); }
@@ -74,7 +74,7 @@ p,ul,address{ margin:0 0 12px; font-style:normal; } ul{ padding-left:22px; } li{
 <main lang="de">
 <p class="draft">Entwurf, noch nicht rechtlich geprüft.</p>
 <h1>Datenschutzerklärung</h1>
-<p class="lead">Kurz gesagt: Ohne Konto bleibt alles, was du in Oche spielst, auf deinem Gerät. Ein Konto ist freiwillig. Oche hat keine Werbung und kein Tracking.</p>
+<p class="lead">Kurz gesagt: Ohne Konto bleibt alles, was du in Oche spielst, auf deinem Gerät. Zwei Ausnahmen: Beim Laden der App sieht GitHub deine IP-Adresse, und die Spracheingabe nutzt den Dienst deines Browsers. Ein Konto ist freiwillig. Oche hat keine Werbung und kein Tracking.</p>
 
 
 <h2>1. Wer ist verantwortlich?</h2>
@@ -91,7 +91,7 @@ p,ul,address{ margin:0 0 12px; font-style:normal; } ul{ padding-left:22px; } li{
 </ul>
 
 <h2>3. Aufruf der App (GitHub Pages)</h2>
-<p>Die Dateien von Oche liegen bei GitHub Pages, einem Dienst von GitHub (GitHub, Inc., USA, und GitHub B.V., Niederlande). Rufst du Oche auf, überträgt dein Browser deine IP-Adresse und technische Angaben wie Uhrzeit, aufgerufene Datei und Browser-Version. GitHub speichert die IP-Adresse nach eigenen Angaben aus Sicherheitsgründen. Wir bekommen diese Protokolle nicht zu sehen.</p>
+<p>Die Dateien von Oche liegen bei GitHub Pages, einem Dienst von GitHub (GitHub, Inc., USA, und GitHub B.V., Niederlande). Rufst du Oche auf, überträgt dein Browser deine IP-Adresse und technische Angaben wie Uhrzeit, aufgerufene Datei und Browser-Version. GitHub speichert die IP-Adresse nach eigenen Angaben aus Sicherheitsgründen. Nach unserem Verständnis ist GitHub dafür selbst verantwortlich. Wir bekommen diese Protokolle nicht zu sehen.</p>
 <ul>
 <li><b>Wofür?</b> Um dir die App zu liefern und den Betrieb sicher zu halten. Darin liegt unser berechtigtes Interesse.</li>
 <li><b>Rechtsgrundlage:</b> Art. 6 Abs. 1 Buchstabe f DSGVO.</li>
@@ -100,7 +100,7 @@ p,ul,address{ margin:0 0 12px; font-style:normal; } ul{ padding-left:22px; } li{
 </ul>
 
 <h2>4. Konto (freiwillig)</h2>
-<p>Mit einem Konto ist dein Stand auf allen deinen Geräten gleich. Du musst mindestens 16 Jahre alt sein oder die Zustimmung deiner Eltern haben. Dein Alter speichern wir nicht.</p>
+<p>Mit einem Konto ist dein Stand auf allen deinen Geräten gleich. Du musst mindestens 16 Jahre alt sein. Dein Alter speichern wir nicht.</p>
 <p>Wir speichern dafür auf einem Server:</p>
 <ul>
 <li>deine E-Mail-Adresse, wann das Konto angelegt und bestätigt wurde und wann du dich zuletzt angemeldet hast,</li>
@@ -110,12 +110,12 @@ p,ul,address{ margin:0 0 12px; font-style:normal; } ul{ padding-left:22px; } li{
 <li>Zähler, zum Beispiel wie oft du in der letzten Stunde gespeichert hast. Sie schützen den Server vor Missbrauch.</li>
 </ul>
 <ul>
-<li><b>Rechtsgrundlage:</b> Wir brauchen E-Mail-Adresse, Benutzername und Spielstand, um dir das Konto bereitzustellen (Art. 6 Abs. 1 Buchstabe b DSGVO). Anmeldedaten und Zähler verarbeiten wir, um Konten und Server zu schützen; das ist unser berechtigtes Interesse (Art. 6 Abs. 1 Buchstabe f DSGVO).</li>
+<li><b>Rechtsgrundlage:</b> Wir brauchen E-Mail-Adresse, Benutzername und Spielstand, um dir das Konto bereitzustellen (Art. 6 Abs. 1 Buchstabe b DSGVO). Bist du noch nicht volljährig und kommt deshalb kein wirksamer Vertrag zustande, stützen wir uns auf unser berechtigtes Interesse, dir das gewünschte Konto mit wenigen Daten bereitzustellen (Buchstabe f). Anmeldedaten und Zähler verarbeiten wir, um Konten und Server zu schützen; das ist unser berechtigtes Interesse (Art. 6 Abs. 1 Buchstabe f DSGVO).</li>
 <li><b>Musst du das angeben?</b> Nein. Ohne E-Mail-Adresse gibt es aber kein Konto. Spielen kannst du trotzdem.</li>
 <li><b>Wie lange?</b> Bis du dein Konto löschst. Das geht jederzeit selbst: „Einstellungen“ → „Konto“ → „Verwalten“ → „Konto löschen“. E-Mail-Adresse, Benutzername, Spielstand, Anmeldungen, Zähler und Matches mit Freunden werden dann sofort aus der Datenbank gelöscht. Forderst du einen Code an und gibst ihn nie ein, bleibt deine Adresse gespeichert, bis wir sie von Hand löschen. Schreib uns dafür eine E-Mail.</li>
 <li><b>Protokolle und Sicherungen:</b> Der Server-Anbieter führt technische Protokolle (zum Beispiel IP-Adresse, Uhrzeit, aufgerufene Funktion). Aufbewahrung: <span class="gap">[wird noch ergänzt]</span></li>
 </ul>
-<p><b>Unser Server-Anbieter</b> ist Supabase. Supabase verarbeitet die Daten in unserem Auftrag. Die Datenbank liegt in dieser Region: <span class="gap">[wird noch ergänzt]</span>. Technische Protokolle können auch in anderen Ländern verarbeitet werden, zum Beispiel in den USA. Dafür gelten Standardvertragsklauseln der EU-Kommission (Beschluss 2021/914). Den Vertrag kannst du bei <a href="https://supabase.com/legal/dpa" rel="noopener noreferrer">Supabase</a> nachlesen.</p>
+<p><b>Unser Server-Anbieter</b> ist Supabase (Supabase Pte. Ltd., Singapur). Supabase verarbeitet die Daten in unserem Auftrag. Die Datenbank liegt in dieser Region: <span class="gap">[wird noch ergänzt]</span>. Protokolle und Daten für Betrieb und Support können auch in anderen Ländern verarbeitet werden, vor allem in Singapur und den USA. Supabase setzt dafür weitere Dienstleister ein (<a href="https://supabase.com/legal/subprocessors" rel="noopener noreferrer">Liste</a>). Dafür gelten Standardvertragsklauseln der EU-Kommission (Beschluss 2021/914). Den Vertrag kannst du bei <a href="https://supabase.com/legal/dpa" rel="noopener noreferrer">Supabase</a> nachlesen.</p>
 <p><b>Versand der Codes:</b> Die E-Mail mit deinem Code verschicken wir über Gmail (Google). Der Dienst erhält dafür deine E-Mail-Adresse und den Inhalt der Nachricht. Dabei können Daten in den USA verarbeitet werden. Kopien der verschickten E-Mails löschen wir spätestens nach <span class="gap">[wird noch ergänzt]</span> Tagen. Rechtsgrundlage ist Art. 6 Abs. 1 Buchstabe b DSGVO.</p>
 
 <h2>5. Matches mit Freunden (freiwillig, nur mit Konto)</h2>
@@ -127,35 +127,41 @@ p,ul,address{ margin:0 0 12px; font-style:normal; } ul{ padding-left:22px; } li{
 </ul>
 
 <h2>6. Namen von Mitspielern</h2>
-<p>Du kannst Namen von Leuten eintragen, mit denen du spielst. Nimm am besten Vornamen oder Spitznamen und frag vorher. Ohne Konto bleiben die Namen auf deinem Gerät. Mit Konto gehören sie zu deinem Spielstand und liegen auch auf dem Server, damit deine Statistik überall gleich ist. Das ist unser und dein berechtigtes Interesse (Art. 6 Abs. 1 Buchstabe f DSGVO). Steht dein Name in Oche und möchtest du das nicht, sprich die Person an oder schreib uns.</p>
+<p>Du kannst Namen von Leuten eintragen, mit denen du spielst. Nimm am besten Vornamen oder Spitznamen und frag vorher. Gespeichert werden der Name und die Ergebnisse der gemeinsamen Spiele. Wir haben diese Namen nicht von der genannten Person, sondern von dem Spieler, der sie eingetragen hat. Ohne Konto bleiben die Namen auf deinem Gerät. Mit Konto gehören sie zu deinem Spielstand und liegen auch auf dem Server, damit deine Statistik überall gleich ist. Das ist unser und dein berechtigtes Interesse (Art. 6 Abs. 1 Buchstabe f DSGVO). Sie werden mit dem Spielstand oder dem Konto gelöscht. Steht dein Name in Oche und möchtest du das nicht, sprich die Person an oder schreib uns. Die Rechte in Punkt 10 hast du auch dann.</p>
 
 <h2>7. Mikrofon und Sprache</h2>
 <ul>
-<li><b>Spracheingabe:</b> Sie startet nur, wenn du das Mikrofon-Symbol antippst und deinem Browser den Zugriff erlaubst. Die Aufnahme verarbeitet dann der Sprachdienst deines Browsers. Je nach Browser wird sie dazu an dessen Anbieter geschickt, zum Beispiel an Google oder Apple, auch in die USA. Oche selbst bekommt nur den erkannten Text und schickt ihn nirgendwohin. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 Buchstabe a DSGVO). Du kannst sie jederzeit für die Zukunft zurücknehmen: Nutze die Funktion nicht mehr und entzieh deinem Browser den Zugriff auf das Mikrofon.</li>
+<li><b>Spracheingabe:</b> Sie startet nur, wenn du das Mikrofon-Symbol antippst und deinem Browser den Zugriff erlaubst. Vor dem ersten Mal zeigt Oche dir dazu einen Hinweis. Die Aufnahme verarbeitet dann der Sprachdienst deines Browsers. Je nach Browser wird sie dazu an dessen Anbieter geschickt, zum Beispiel an Google oder Apple, auch in die USA. Oche selbst bekommt nur den erkannten Text und schickt ihn nirgendwohin. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 Buchstabe a DSGVO). Du kannst sie jederzeit für die Zukunft zurücknehmen: Tippe unter „Einstellungen“ → „Daten“ bei „Spracheingabe“ auf „Zurücknehmen“. Was bis dahin verarbeitet wurde, bleibt rechtmäßig. Wie lange der Anbieter Aufnahmen aufbewahrt, legt er selbst fest.</li>
 <li><b>Ansager:</b> Schaltest du ihn ein, liest eine Stimme deines Geräts oder Browsers Punkte und Namen vor. Manche Stimmen arbeiten online. Dann erhält der Anbieter der Stimme diesen kurzen Text. Rechtsgrundlage ist auch hier deine Einwilligung. Du nimmst sie zurück, indem du den Ansager ausschaltest.</li>
 <li><b>Eigene Ansagen:</b> Deine Aufnahmen bleiben auf deinem Gerät.</li>
 </ul>
 
-<h2>8. Was Oche nicht macht</h2>
+<h2>8. Wenn du uns schreibst</h2>
+<p>Schreibst du uns eine E-Mail, verarbeiten wir deine Adresse und deine Nachricht, um zu antworten. Das ist unser berechtigtes Interesse (Art. 6 Abs. 1 Buchstabe f DSGVO). Geht es um deine Datenschutz-Rechte, sind wir gesetzlich zur Antwort verpflichtet (Buchstabe c). Die Nachricht liegt bei unserem E-Mail-Anbieter. Wir löschen sie, wenn dein Anliegen erledigt ist und wir sie nicht mehr als Nachweis brauchen.</p>
+
+<h2>9. Was Oche nicht macht</h2>
 <p>Keine Werbung, keine Analyse-Dienste, keine Cookies, keine Inhalte von fremden Seiten. Auch die Schriften liegen bei Oche selbst. Wir verkaufen keine Daten. Entscheidungen, die für dich rechtliche Folgen haben, trifft Oche nicht automatisch, und es bildet auch keine Persönlichkeitsprofile.</p>
 
-<h2>9. Deine Rechte</h2>
+<h2>10. Deine Rechte</h2>
 <p>Du hast das Recht auf</p>
 <ul>
 <li>Auskunft über deine Daten (Art. 15 DSGVO),</li>
 <li>Berichtigung (Art. 16) und Löschung (Art. 17),</li>
 <li>Einschränkung der Verarbeitung (Art. 18),</li>
 <li>eine Kopie deiner Daten in einem gängigen Format (Art. 20),</li>
-<li>Widerruf einer Einwilligung für die Zukunft (Art. 7 Abs. 3).</li>
+<li>Widerruf einer Einwilligung für die Zukunft (Art. 7 Abs. 3). Was davor passiert ist, bleibt rechtmäßig.</li>
 </ul>
 <p>Vieles geht direkt in Oche: „Alle meine Daten exportieren“, „Alles von diesem Gerät löschen“ und „Konto löschen“. Für alles andere schreib uns eine E-Mail. Wir antworten innerhalb eines Monats.</p>
 <p class="box"><b>Widerspruch:</b> Verarbeiten wir Daten wegen eines berechtigten Interesses (Art. 6 Abs. 1 Buchstabe f DSGVO), kannst du aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit widersprechen (Art. 21 DSGVO). Eine E-Mail genügt.</p>
 <p>Du kannst dich auch bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO), zum Beispiel bei der Behörde an deinem Wohnort.</p>
+
+<h2>11. Änderungen</h2>
+<p>Ändert sich etwas an Oche oder an den Diensten dahinter, passen wir diese Seite an. Es gilt die Fassung, die hier steht.</p>
 </main>
 <main lang="en">
 <p class="draft">Draft, not yet legally reviewed.</p>
 <h1>Privacy policy</h1>
-<p class="lead">In short: without an account, everything you play in Oche stays on your device. An account is optional. Oche has no ads and no tracking.</p>
+<p class="lead">In short: without an account, everything you play in Oche stays on your device. There are two exceptions: when the app loads, GitHub sees your IP address, and voice input uses your browser’s service. An account is optional. Oche has no ads and no tracking.</p>
 
 
 <h2>1. Who is responsible?</h2>
@@ -172,7 +178,7 @@ p,ul,address{ margin:0 0 12px; font-style:normal; } ul{ padding-left:22px; } li{
 </ul>
 
 <h2>3. Opening the app (GitHub Pages)</h2>
-<p>Oche’s files are hosted on GitHub Pages, a service of GitHub (GitHub, Inc., USA, and GitHub B.V., Netherlands). When you open Oche, your browser sends your IP address and technical details such as the time, the requested file and the browser version. GitHub states that it stores the IP address for security purposes. We do not get to see these logs.</p>
+<p>Oche’s files are hosted on GitHub Pages, a service of GitHub (GitHub, Inc., USA, and GitHub B.V., Netherlands). When you open Oche, your browser sends your IP address and technical details such as the time, the requested file and the browser version. GitHub states that it stores the IP address for security purposes. As we understand it, GitHub itself is responsible for this. We do not get to see these logs.</p>
 <ul>
 <li><b>What for?</b> To deliver the app to you and keep it secure. This is our legitimate interest.</li>
 <li><b>Legal basis:</b> Art. 6(1)(f) GDPR.</li>
@@ -181,7 +187,7 @@ p,ul,address{ margin:0 0 12px; font-style:normal; } ul{ padding-left:22px; } li{
 </ul>
 
 <h2>4. Account (optional)</h2>
-<p>With an account your progress is the same on all your devices. You must be at least 16 years old or have your parents’ consent. We do not store your age.</p>
+<p>With an account your progress is the same on all your devices. You must be at least 16 years old. We do not store your age.</p>
 <p>For this we store on a server:</p>
 <ul>
 <li>your email address, when the account was created and confirmed, and when you last signed in,</li>
@@ -191,12 +197,12 @@ p,ul,address{ margin:0 0 12px; font-style:normal; } ul{ padding-left:22px; } li{
 <li>counters, for example how often you saved in the last hour. They protect the server from abuse.</li>
 </ul>
 <ul>
-<li><b>Legal basis:</b> we need your email address, username and progress to provide the account (Art. 6(1)(b) GDPR). We process sign-in data and counters to protect accounts and the server; this is our legitimate interest (Art. 6(1)(f) GDPR).</li>
+<li><b>Legal basis:</b> we need your email address, username and progress to provide the account (Art. 6(1)(b) GDPR). If you are not yet an adult and there is therefore no valid contract, we rely on our legitimate interest in providing the account you asked for with little data (point (f)). We process sign-in data and counters to protect accounts and the server; this is our legitimate interest (Art. 6(1)(f) GDPR).</li>
 <li><b>Do you have to provide this?</b> No. But without an email address there is no account. You can still play.</li>
 <li><b>How long?</b> Until you delete your account. You can do that yourself at any time: “Settings” → “Account” → “Manage” → “Delete account”. Your email address, username, progress, sign-ins, counters and matches with friends are then deleted from the database immediately. If you request a code and never enter it, your address stays stored until we delete it by hand. Send us an email to ask for this.</li>
 <li><b>Logs and backups:</b> the server provider keeps technical logs (for example IP address, time, function called). Kept for: <span class="gap">[will be added]</span></li>
 </ul>
-<p><b>Our server provider</b> is Supabase. Supabase processes the data on our behalf. The database is located in this region: <span class="gap">[will be added]</span>. Technical logs may also be processed in other countries, for example in the USA. The European Commission’s standard contractual clauses (Decision 2021/914) apply to this. You can read the agreement at <a href="https://supabase.com/legal/dpa" rel="noopener noreferrer">Supabase</a>.</p>
+<p><b>Our server provider</b> is Supabase (Supabase Pte. Ltd., Singapore). Supabase processes the data on our behalf. The database is located in this region: <span class="gap">[will be added]</span>. Logs and data for operations and support may also be processed in other countries, mainly in Singapore and the USA. Supabase uses further service providers for this (<a href="https://supabase.com/legal/subprocessors" rel="noopener noreferrer">list</a>). The European Commission’s standard contractual clauses (Decision 2021/914) apply to this. You can read the agreement at <a href="https://supabase.com/legal/dpa" rel="noopener noreferrer">Supabase</a>.</p>
 <p><b>Sending the codes:</b> we send the email with your code via Gmail (Google). The service receives your email address and the content of the message for this purpose. Data may be processed in the USA. We delete copies of sent emails after <span class="gap">[will be added]</span> days at the latest. The legal basis is Art. 6(1)(b) GDPR.</p>
 
 <h2>5. Matches with friends (optional, account only)</h2>
@@ -208,30 +214,36 @@ p,ul,address{ margin:0 0 12px; font-style:normal; } ul{ padding-left:22px; } li{
 </ul>
 
 <h2>6. Names of other players</h2>
-<p>You can enter the names of people you play with. First names or nicknames are best, and please ask first. Without an account the names stay on your device. With an account they are part of your progress and are also stored on the server, so that your stats are the same everywhere. This is our and your legitimate interest (Art. 6(1)(f) GDPR). If your name is in Oche and you do not want that, talk to the person or write to us.</p>
+<p>You can enter the names of people you play with. First names or nicknames are best, and please ask first. We store the name and the results of the games played together. We do not have these names from the person named, but from the player who entered them. Without an account the names stay on your device. With an account they are part of your progress and are also stored on the server, so that your stats are the same everywhere. This is our and your legitimate interest (Art. 6(1)(f) GDPR). They are deleted together with the progress or the account. If your name is in Oche and you do not want that, talk to the person or write to us. You have the rights in point 10 in this case too.</p>
 
 <h2>7. Microphone and speech</h2>
 <ul>
-<li><b>Voice input:</b> it only starts when you tap the microphone icon and allow your browser to use it. Your browser’s speech service then processes the recording. Depending on the browser, it is sent to that provider, for example Google or Apple, including in the USA. Oche itself only receives the recognised text and does not send it anywhere. The legal basis is your consent (Art. 6(1)(a) GDPR). You can withdraw it for the future at any time: stop using the feature and remove the browser’s microphone permission.</li>
+<li><b>Voice input:</b> it only starts when you tap the microphone icon and allow your browser to use it. Before the first time, Oche shows you a notice about this. Your browser’s speech service then processes the recording. Depending on the browser, it is sent to that provider, for example Google or Apple, including in the USA. Oche itself only receives the recognised text and does not send it anywhere. The legal basis is your consent (Art. 6(1)(a) GDPR). You can withdraw it for the future at any time: under “Settings” → “Data”, tap “Withdraw” next to “Voice input”. What was processed until then remains lawful. The provider decides how long it keeps recordings.</li>
 <li><b>Caller:</b> if you switch it on, a voice of your device or browser reads out scores and names. Some voices work online. The provider of the voice then receives this short text. The legal basis is again your consent. You withdraw it by switching the caller off.</li>
 <li><b>Your own calls:</b> your recordings stay on your device.</li>
 </ul>
 
-<h2>8. What Oche does not do</h2>
+<h2>8. If you write to us</h2>
+<p>If you send us an email, we process your address and your message in order to reply. This is our legitimate interest (Art. 6(1)(f) GDPR). If it is about your data protection rights, we are legally obliged to reply (point (c)). The message is stored with our email provider. We delete it when your request is settled and we no longer need it as evidence.</p>
+
+<h2>9. What Oche does not do</h2>
 <p>No ads, no analytics services, no cookies, no content from other sites. The fonts are hosted by Oche itself too. We do not sell data. Oche does not make automated decisions with legal consequences for you and does not build personality profiles.</p>
 
-<h2>9. Your rights</h2>
+<h2>10. Your rights</h2>
 <p>You have the right to</p>
 <ul>
 <li>access your data (Art. 15 GDPR),</li>
 <li>have it corrected (Art. 16) and deleted (Art. 17),</li>
 <li>restrict its processing (Art. 18),</li>
 <li>receive a copy of your data in a common format (Art. 20),</li>
-<li>withdraw consent for the future (Art. 7(3)).</li>
+<li>withdraw consent for the future (Art. 7(3)). What happened before that remains lawful.</li>
 </ul>
 <p>Much of this works directly in Oche: “Export all my data”, “Delete everything from this device” and “Delete account”. For everything else, send us an email. We reply within one month.</p>
 <p class="box"><b>Right to object:</b> where we process data because of a legitimate interest (Art. 6(1)(f) GDPR), you can object at any time on grounds relating to your particular situation (Art. 21 GDPR). An email is enough.</p>
 <p>You can also complain to a data protection authority (Art. 77 GDPR), for example the one where you live.</p>
+
+<h2>11. Changes</h2>
+<p>If something about Oche or the services behind it changes, we update this page. The version shown here applies.</p>
 </main>
 <nav class="end">
 <a class="back" href="./"><span class="l-de" lang="de">Zurück zu Oche</span> <span class="l-en" lang="en">Back to Oche</span></a>

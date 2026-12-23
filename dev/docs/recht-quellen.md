@@ -1,23 +1,29 @@
 # Quellen zu Impressum und Datenschutzerklärung
 
-Stand der Prüfung: 23. Dezember 2026. Geprüft heißt: Der Text wurde an der genannten Originalseite nachgelesen. Das ersetzt keine Rechtsberatung.
+Stand der Prüfung: 23. Dezember 2026. Alle Rechtsgrundlagen in den Texten sind Entwürfe. Geprüft heißt: Der Text wurde an der genannten Originalseite nachgelesen. Das ersetzt keine Rechtsberatung.
 Die Seiten selbst stehen in `dev/pwa/recht/`, die Angaben des Betreibers in `dev/pwa/betreiber.json`.
 
 ## Noch nicht am Original geprüft
-`www.gesetze-im-internet.de` war beim Schreiben nicht erreichbar. Diese Aussagen bitte beim Prüfen der Texte nachsehen lassen:
+`www.gesetze-im-internet.de` war beim Schreiben nicht erreichbar. Kein deutsches Gesetz wurde deshalb im Original gelesen (DDG, TDDDG, BGB, BDSG, MStV). Diese Aussagen bitte beim Prüfen der Texte nachsehen lassen:
 
 | Aussage | Wo sie steht | Was belegt ist |
 |---|---|---|
 | § 5 DDG ist die richtige Vorschrift fürs Impressum und verlangt Name, Anschrift und E-Mail | Impressum | Nur die EU-Grundlage: Art. 5 der Richtlinie 2000/31/EG verlangt Name, geografische Anschrift und Kontaktangaben einschließlich E-Mail |
-| Ob § 5 DDG für eine kostenlose, private App überhaupt gilt | – | Offen. Die Texte gehen vorsichtshalber davon aus. |
-| Ob eine Telefonnummer nötig ist | Impressum (freiwilliges Feld) | Offen |
+| Ob § 5 DDG für eine kostenlose, private App überhaupt gilt | – | Umstritten. Die Texte gehen vorsichtshalber davon aus. |
+| § 18 Abs. 1 MStV verlangt Name und Anschrift auch bei nicht geschäftlichen Angeboten für alle | Impressum | Nur aus Suchauszügen (Leitfäden der Medienanstalten) |
+| Ob neben der E-Mail ein zweiter schneller Kontaktweg nötig ist | Impressum (freiwillige Felder `telefon`, `zweiter_kontakt`) | [EuGH C-298/07](https://eur-lex.europa.eu/legal-content/DE/TXT/HTML/?uri=CELEX:62007CJ0298): zweiter Weg ja, Telefon nicht zwingend. Gilt für geschäftliche Anbieter; ob auch hier, ist offen. |
+| Postfach reicht nicht; reine Weiterleitungsadresse ist riskant (OLG München, 29 U 8/17) | `veroeffentlichung.md` | Aus der Recherche übernommen, Urteil nicht im Original gelesen |
+| Haftung, Kündigung, Änderung, Rechtswahl nach §§ 305 ff. BGB | Nutzungsbedingungen, Punkte 8 bis 11 | Nur die EU-Grundlage: [Richtlinie 93/13/EWG](https://eur-lex.europa.eu/legal-content/DE/TXT/HTML/?uri=CELEX:31993L0013), Anhang (keine Zustimmung nach Belieben, Kündigung ohne Frist nur aus schwerwiegendem Grund). Haftungstext folgt dem üblichen Muster. |
+| Ob 16- und 17-Jährige den Konto-Vertrag allein schließen können (§ 107 BGB) | Datenschutz, Punkt 4; Nutzungsbedingungen, Punkt 3 | Umstritten. Deshalb nennt der Text ergänzend das berechtigte Interesse. |
+| Ob GitHub selbst verantwortlich oder Auftragsverarbeiter ist | Datenschutz, Punkt 3 („nach unserem Verständnis“) | Umstritten. Für ein kostenloses Konto wurde kein Vertrag zur Auftragsverarbeitung gefunden. |
+| Hinweise zu DSA, Barrierefreiheit, Verbraucherschlichtung, Widerruf | bewusst nicht in den Texten | Nach der Recherche nicht nötig, solange Oche kostenlos, klein und ohne Werbung ist |
 | § 25 Abs. 2 Nr. 2 TDDDG: keine Einwilligung für unbedingt erforderliches Speichern auf dem Gerät | Datenschutz, Punkt 2 | Nur die EU-Grundlage: Art. 5 Abs. 3 der Richtlinie 2002/58/EG |
 | Ob das gemerkte Farbschema, der Fehlerbericht und die Sicherungen „unbedingt erforderlich“ sind | Datenschutz, Punkt 2 | Einschätzung, von einer fachkundigen Person prüfen lassen |
 | Kein Datenschutzbeauftragter nötig (§ 38 BDSG) | Datenschutz, Punkt 1 sagt nur „nicht benannt“ | Offen |
 | Spracherkennung schickt Aufnahmen je nach Browser an Google oder Apple | Datenschutz, Punkt 7 | Nicht an deren Originalseiten geprüft. Im Code belegt: Oche nutzt nur die Schnittstelle des Browsers und nur nach Antippen. |
 | Manche Vorlese-Stimmen arbeiten online | Datenschutz, Punkt 7 | Nicht am Original geprüft. Im Code belegt: Der Ansager übergibt Punkte und Namen an die Stimme des Browsers. |
 | Gmail: Verarbeitung in den USA, Kopien unter „Gesendet“, ob ein Vertrag zur Auftragsverarbeitung für ein privates Gmail-Konto möglich ist | Datenschutz, Punkt 4 | Nicht geprüft. Für eine öffentliche App spricht das für einen eigenen Mail-Dienst mit Vertrag. |
-| Einwilligung durch Antippen reicht für Mikrofon und Ansager | Datenschutz, Punkt 7 | Einschätzung |
+| Einwilligung über den Hinweis vor der ersten Spracheingabe und durch Einschalten des Ansagers | Datenschutz, Punkt 7 | Einschätzung. Bei unter 16-Jährigen wäre die Zustimmung der Eltern nötig; der Hinweis rät ihnen deshalb zur Eingabe per Hand. |
 | Vertrag als Rechtsgrundlage bei Jugendlichen ab 16 | Datenschutz, Punkt 4 | Art. 8 DSGVO regelt nur die Einwilligung; Absatz 3 lässt das Vertragsrecht der Länder unberührt. Fachlich prüfen lassen. |
 
 ## Offene Tatsachen (kann nur der Betreiber sagen)
@@ -56,6 +62,10 @@ Die Seiten selbst stehen in `dev/pwa/recht/`, die Angaben des Betreibers in `dev
 | Sicherungen: Free keine, Pro täglich mit 7 Tagen | Pricing, [Backups](https://supabase.com/docs/guides/platform/backups) |
 | Free-Projekte werden nach etwa 7 Tagen mit wenig Aktivität pausiert, 1 Jahr lang wiederherstellbar; bezahlte nicht | [Free project pausing](https://supabase.com/docs/guides/platform/free-project-pausing) |
 | Anmelde-Protokoll in der Datenbank ist abschaltbar | [Auth audit logs](https://supabase.com/docs/guides/auth/audit-logs) |
+
+| Vertragspartner ist Supabase Pte. Ltd., Singapur; Übermittlung nach Singapur und in die USA mit Standardvertragsklauseln (keine Aussage zum EU-US-Datenschutzrahmen, deshalb steht davon nichts im Text) | [Terms](https://supabase.com/terms), Punkt 1; [Fragen zu Übermittlungen](https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq) |
+| Kunden sichern zu, Supabase beruflich und nicht als Verbraucher zu nutzen | Terms, Punkt 3 e |
+| Supabase sichert Projekte laut DPA täglich; im Tarif Free sind Sicherungen nur nicht abrufbar | DPA, Anhang „Availability and backup“ |
 
 ### Resend (nur falls später genutzt)
 | Aussage | Quelle |

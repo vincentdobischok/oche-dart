@@ -4,6 +4,7 @@
 cd "$(dirname "$0")/../.."
 fail=0
 python3 dev/pwa/recht.py || fail=1
+if [ "$(python3 dev/tools/appname.py)" = Oche ]; then echo 'OFFEN  name in dev/app-name.json: „Oche“ ist als Marke anderer eingetragen, neuen Namen festlegen'; fail=1; fi
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 if python3 dev/tools/build.py --out "$T/artifact.html" >/dev/null && python3 dev/pwa/build-pwa.py --src "$T/pwa-src.html" --out "$T/pwa" >/dev/null; then
   for f in index.html sw.js manifest.webmanifest impressum.html datenschutz.html nutzungsbedingungen.html; do

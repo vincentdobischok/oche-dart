@@ -55,7 +55,7 @@ Mit eigenem SMTP erlaubt Supabase anfangs 30 Mails pro Stunde ([Quelle](https://
 ## 4. E-Mail-Texte ändern
 **Authentication → Emails → Templates**. Diese beiden Vorlagen ändern: **Confirm sign up** (erste Anmeldung) und **Magic Link** (jede weitere). In beiden:
 
-- Betreff: `Dein Oche-Code: {{ .Token }}`
+- Betreff: `Dein Oche-Code`
 - Text:
 
 ```html
@@ -65,6 +65,8 @@ Mit eigenem SMTP erlaubt Supabase anfangs 30 Mails pro Stunde ([Quelle](https://
 ```
 
 Wichtig: Kein `{{ .ConfirmationURL }}` stehen lassen. Links öffnen auf dem iPhone außerhalb der installierten App, und manche Mail-Programme rufen sie vorab auf, dann ist der Code verbraucht.
+
+Hat die App einen neuen Namen (`dev/app-name.json`)? Dann zeigt `python3 dev/tools/appname.py --mail` beide Vorlagen und den Absendernamen passend dazu.
 
 ## 5. Zugang in die App eintragen
 Im Dashboard unter **Project Settings → API Keys** den **Publishable Key** kopieren (beginnt mit `sb_publishable_`), die Projekt-Adresse steht unter **Data API** bzw. **Connect**. Beides kommt in `dev/src/config.json`:

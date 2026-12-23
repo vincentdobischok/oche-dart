@@ -7,6 +7,7 @@ Aufruf:  python3 dev/tools/build.py [--out PFAD]
 Alle Pfade sind relativ zu diesem Skript.
 """
 import argparse, base64, hashlib, json, os, pathlib, re, sys
+import appname
 
 DEV = pathlib.Path(__file__).resolve().parent.parent
 SRC, DATA = DEV / 'src', DEV / 'data'
@@ -90,7 +91,7 @@ def build(pwa=False):
     # Letzte Kontrolle: kein geheimer Schlüssel irgendwo in den Quellen (Wert nie ausgeben)
     if re.search(r'sb_secret_[A-Za-z0-9]', js) or any(jwt_role(m) not in (None, 'anon') for m in re.findall(r'eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+', js)):
         sys.exit('GEHEIMER Schlüssel in den Quellen gefunden. Er darf nie in die App. Bitte entfernen und im Supabase-Dashboard erneuern.')
-    return f'''<!DOCTYPE html>
+    return appname.setze(f'''<!DOCTYPE html>
 <html lang="de">
 <head>
 <title>Oche – Dart-Training</title>
@@ -113,7 +114,7 @@ def build(pwa=False):
 </script>
 </body>
 </html>
-'''
+''')
 
 
 if __name__ == '__main__':
