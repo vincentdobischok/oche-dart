@@ -151,7 +151,7 @@ function freshState() {
       dblMode: 'exact', askGuests: true, autoDart: true, caller: 'off', callerLang: 'auto', lang: 'auto', langTs: 0, callerVoice: '', moments: true, sfx: false, cb: false },
       placement: null, lastBackupAt: 0, backupN: 0, backupSnooze: 0, hintInstall: 0, hintAutoDart: 0,
       // Phase C: Onboarding (ob 0 = noch offen), Neuigkeiten, Ziel aus dem Onboarding, Spielstärke, Bot-Vorgabe, Coach-Hinweise im ersten Spiel,
-      // Tagesplan (F05), eigenes Ziel (F14), zuletzt gezeigter Wochenreport (F06), letztes Match („Wie letztes Mal“, UX-11)
+      // Tagesplan (F05), eigenes Ziel (F14), zuletzt gezeigter Wochenreport (F06), letztes Match („Nochmal wie zuletzt“, UX-11)
       ob: 0, news: NEWS_VER, goal: '', lvl: '', botAvg: 0, coachTips: 0, plan: null, target: null, wk: '', lastMatch: null,
       lad: 0, ladTs: 0, ladU: null,   // Phase D: Bot-Leiter; ladTs = Zeitpunkt des letzten Aufstiegs, ladU = [Stufe, ladTs] eines zurückgenommenen Siegs
       reAt: 0 },   // Phase E: Angebot zum Überspringen zuletzt weggetippt

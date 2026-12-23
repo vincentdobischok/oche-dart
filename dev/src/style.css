@@ -1546,7 +1546,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 .gm-tiles{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s3); }
 .gh-tx{ flex:1; min-width:0; }
 .gh-tx b{ display:block; font:700 19px/1.05 var(--f-display); text-transform:uppercase; letter-spacing:.02em; overflow-wrap:anywhere; }
-.gh-tx small{ display:block; font:500 13px/1.3 var(--f-ui); color:var(--chalk-2); margin-top:3px; }
+.gh-tx small{ text-wrap:balance; display:block; font:500 13px/1.3 var(--f-ui); color:var(--chalk-2); margin-top:3px; }
 .gm-hero, .gm-line, .gm-bar{ display:flex; align-items:center; gap:var(--s3); width:100%; text-align:left; transition:transform var(--t-fast); }
 .gm-hero .mt-ic, .gm-line .mt-ic, .gm-bar .mt-ic{ flex:none; margin:0; }
 .gm-hero{ position:relative; overflow:hidden; min-height:112px; padding:var(--s4) 124px var(--s4) var(--s4); border-radius:var(--r-lg); box-shadow:var(--sh-card);
@@ -1577,7 +1577,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 .train-g.prep .train-list{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s3); background:none; border:0; border-radius:0; box-shadow:none; overflow:visible; }
 .train-g.prep .train-item{ position:relative; flex-direction:column; align-items:flex-start; gap:8px; padding:12px; border:1px solid color-mix(in srgb, var(--mc) 35%, var(--line)); border-radius:var(--r-lg); box-shadow:var(--sh-card); }
 .train-g.prep .train-item:active{ transform:scale(.98); }
-.train-g.prep .ti-body{ width:100%; }
+.train-g.prep .ti-body{ width:100%; overflow-wrap:anywhere; }
 .train-g.prep .train-list .ti-best{ max-width:none; white-space:nowrap; position:absolute; top:12px; right:12px; }
 .train-g.prep .ti-best > .icon{ display:none; }
 /* Schritt 2: gewähltes Spiel mit Weg zurück zur Auswahl */
@@ -1589,7 +1589,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
   .train-g.prep .train-item b{ font-size:17px; } .train-g.prep .ti-best em{ display:none; }
   .gm-hero{ padding-right:104px; } .gm-hero .chalk-board{ width:124px; height:124px; }
 }
-@media (max-width: 350px){ .train-g:not(.prep) .train-list .ti-best{ max-width:32%; } .train-g .train-item .ti-best span{ font-size:16px; } .gm-bar{ flex-wrap:wrap; } .gm-bar .gh-tx{ flex-basis:60%; } .gm-chg{ flex:1 1 100%; justify-content:center; } .train-g.prep .train-item b{ font-size:16px; } }
+@media (max-width: 350px){ .train-g:not(.prep) .train-list .ti-best{ max-width:32%; } .train-g .train-item .ti-best span{ font-size:16px; } .gm-chg{ padding:0 9px; } .gm-chg span{ display:none; } .train-g.prep .train-item b{ font-size:16px; } }
 /* Telefon quer: Leiste flach, damit mehr vom Inhalt zu sehen ist */
 @media (orientation: landscape) and (max-height: 500px){
   .bottom-nav{ padding:4px 4px calc(4px + var(--safe-b)); }

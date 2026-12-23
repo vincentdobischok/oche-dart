@@ -1617,7 +1617,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 .gm-tiles{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s3); }
 .gh-tx{ flex:1; min-width:0; }
 .gh-tx b{ display:block; font:700 19px/1.05 var(--f-display); text-transform:uppercase; letter-spacing:.02em; overflow-wrap:anywhere; }
-.gh-tx small{ display:block; font:500 13px/1.3 var(--f-ui); color:var(--chalk-2); margin-top:3px; }
+.gh-tx small{ text-wrap:balance; display:block; font:500 13px/1.3 var(--f-ui); color:var(--chalk-2); margin-top:3px; }
 .gm-hero, .gm-line, .gm-bar{ display:flex; align-items:center; gap:var(--s3); width:100%; text-align:left; transition:transform var(--t-fast); }
 .gm-hero .mt-ic, .gm-line .mt-ic, .gm-bar .mt-ic{ flex:none; margin:0; }
 .gm-hero{ position:relative; overflow:hidden; min-height:112px; padding:var(--s4) 124px var(--s4) var(--s4); border-radius:var(--r-lg); box-shadow:var(--sh-card);
@@ -1648,7 +1648,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 .train-g.prep .train-list{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s3); background:none; border:0; border-radius:0; box-shadow:none; overflow:visible; }
 .train-g.prep .train-item{ position:relative; flex-direction:column; align-items:flex-start; gap:8px; padding:12px; border:1px solid color-mix(in srgb, var(--mc) 35%, var(--line)); border-radius:var(--r-lg); box-shadow:var(--sh-card); }
 .train-g.prep .train-item:active{ transform:scale(.98); }
-.train-g.prep .ti-body{ width:100%; }
+.train-g.prep .ti-body{ width:100%; overflow-wrap:anywhere; }
 .train-g.prep .train-list .ti-best{ max-width:none; white-space:nowrap; position:absolute; top:12px; right:12px; }
 .train-g.prep .ti-best > .icon{ display:none; }
 /* Schritt 2: gewähltes Spiel mit Weg zurück zur Auswahl */
@@ -1660,7 +1660,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
   .train-g.prep .train-item b{ font-size:17px; } .train-g.prep .ti-best em{ display:none; }
   .gm-hero{ padding-right:104px; } .gm-hero .chalk-board{ width:124px; height:124px; }
 }
-@media (max-width: 350px){ .train-g:not(.prep) .train-list .ti-best{ max-width:32%; } .train-g .train-item .ti-best span{ font-size:16px; } .gm-bar{ flex-wrap:wrap; } .gm-bar .gh-tx{ flex-basis:60%; } .gm-chg{ flex:1 1 100%; justify-content:center; } .train-g.prep .train-item b{ font-size:16px; } }
+@media (max-width: 350px){ .train-g:not(.prep) .train-list .ti-best{ max-width:32%; } .train-g .train-item .ti-best span{ font-size:16px; } .gm-chg{ padding:0 9px; } .gm-chg span{ display:none; } .train-g.prep .train-item b{ font-size:16px; } }
 /* Telefon quer: Leiste flach, damit mehr vom Inhalt zu sehen ist */
 @media (orientation: landscape) and (max-height: 500px){
   .bottom-nav{ padding:4px 4px calc(4px + var(--safe-b)); }
@@ -1958,7 +1958,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 <script>
 {
 'use strict';
-const APP_BUILD = 'db85140448';
+const APP_BUILD = '7ef5745818';
 const ACCT_CFG = {"url": "https://xonzuiaqfwdfbkljsale.supabase.co", "key": "sb_publishable_GG_J5BMRRrcMqiq3INbQmQ_xP5ZWd1t"}, ACCT_ON = !!(ACCT_CFG.url && ACCT_CFG.key);
 /* ===== Daten: 300 Level (aus levels.json) ===== */
 const LEVELS = [
@@ -2615,7 +2615,7 @@ const I18N = {
     'empty.games': 'Noch keine Spiele gespeichert.',
     'qp.eyebrow': 'Schnell spielen',
     'qp.none': 'Lege ein Match an – beim nächsten Mal reicht dann ein Tipp.',
-    'qp.again': 'Wie letztes Mal',
+    'qp.again': 'Nochmal',
     'qp.other': 'Anderes Match',
     'qp.setup': 'Match einrichten',
     'path.eyebrow': 'Dein Weg',
@@ -4600,7 +4600,7 @@ Object.assign(I18N.en, {
   'empty.games': 'No games saved yet.',
   'qp.eyebrow': 'Quick play',
   'qp.none': 'Set up a match – next time a single tap will do.',
-  'qp.again': 'Same as last time',
+  'qp.again': 'Same again',
   'qp.other': 'Different match',
   'qp.setup': 'Set up match',
   'path.eyebrow': 'Your journey',
@@ -5425,7 +5425,7 @@ function freshState() {
       dblMode: 'exact', askGuests: true, autoDart: true, caller: 'off', callerLang: 'auto', lang: 'auto', langTs: 0, callerVoice: '', moments: true, sfx: false, cb: false },
       placement: null, lastBackupAt: 0, backupN: 0, backupSnooze: 0, hintInstall: 0, hintAutoDart: 0,
       // Phase C: Onboarding (ob 0 = noch offen), Neuigkeiten, Ziel aus dem Onboarding, Spielstärke, Bot-Vorgabe, Coach-Hinweise im ersten Spiel,
-      // Tagesplan (F05), eigenes Ziel (F14), zuletzt gezeigter Wochenreport (F06), letztes Match („Wie letztes Mal“, UX-11)
+      // Tagesplan (F05), eigenes Ziel (F14), zuletzt gezeigter Wochenreport (F06), letztes Match („Nochmal wie zuletzt“, UX-11)
       ob: 0, news: NEWS_VER, goal: '', lvl: '', botAvg: 0, coachTips: 0, plan: null, target: null, wk: '', lastMatch: null,
       lad: 0, ladTs: 0, ladU: null,   // Phase D: Bot-Leiter; ladTs = Zeitpunkt des letzten Aufstiegs, ladU = [Stufe, ladTs] eines zurückgenommenen Siegs
       reAt: 0 },   // Phase E: Angebot zum Überspringen zuletzt weggetippt
@@ -8687,6 +8687,7 @@ const AC_ACT = {
    ========================================================= */
 let route = 'home';
 let playStep = 'pick';   // Phase I: „Spielen“ in zwei Schritten – 'pick' = Spielauswahl, 'setup' = Spieler und Regeln
+let goT = -1e4;      // letzter Wechsel zu, in oder von „Spielen“ (Doppel-Tipp, siehe ui3.js)
 let G = null;        // laufendes Spiel
 let RES = null;      // letztes Ergebnis
 let statsPeriod = '30';
@@ -8742,6 +8743,7 @@ function go(r, opts = {}) {
   closeLayer();
   if (r === 'mpsetup') r = 'play';
   if (r === 'play') playStep = opts.pick ? 'pick' : 'setup';   // Direkteinstiege landen beim gewählten Spiel, der Tab bei der Auswahl
+  if (r === 'play' || route === 'play') goT = performance.now();
   route = r;
   const v = $('#view');
   if (!opts.keepScroll) v.scrollTop = 0;
@@ -10695,7 +10697,7 @@ function openMatchSetup(vs, keep) {
   const lm = S.profile.lastMatch;
   const keepGm = MPS && MPS.gm && MPS.gm !== 'botlad' ? MPS.gm : 'x01', keepPo = MPS && MPS.po;
   MPS = { vs: vs === 'bot' ? 'bot' : 'mp', players: [{ nm: meName(), k: 'me' }], start: 501, dOut: 'on', dIn: 'off', fmt: 'ft', legs: 3, sets: 0, startMode: 'rnd', more: false, gm: keepGm, po: keepPo || poDefaults() };
-  // Regeln vom letzten Mal übernehmen, Spieler nicht (dafür gibt es „Wie letztes Mal“)
+  // Regeln vom letzten Mal übernehmen, Spieler nicht (dafür gibt es „Nochmal wie zuletzt“)
   if (lm) for (const k of ['start', 'dOut', 'dIn', 'fmt', 'legs', 'sets', 'startMode']) MPS[k] = lm[k];
   if (MPS.vs === 'bot') MPS.players.push(mkBotPlayer(lastBotAvg(), null, false));
   if (!keep) { closeLayer(); go('play'); }
@@ -12975,7 +12977,7 @@ function openPick(at) {
 /* Schritt 2: das gewählte Spiel, antippen führt zurück zur Auswahl */
 function gmBar() {
   const m = MPS.gm;
-  return `<button class="gm-bar ${pmCls(m)}" data-act="play.pick" data-gm="${m}" aria-label="${esc(t('gm.changeAria', { name: pmName(m) }))}"><span class="mt-ic">${icon(gmIcon(m))}</span><span class="gh-tx"><b>${esc(pmName(m))}</b><small>${esc(gmSub(m))}</small></span><span class="gm-chg">${icon('swap')}${esc(t('gm.change'))}</span></button>`;
+  return `<button class="gm-bar ${pmCls(m)}" data-act="play.pick" data-gm="${m}" aria-label="${esc(t('gm.changeAria', { name: pmName(m) }))}"><span class="mt-ic">${icon(gmIcon(m))}</span><span class="gh-tx"><b>${esc(pmName(m))}</b><small>${esc(gmSub(m))}</small></span><span class="gm-chg">${icon('swap')}<span>${esc(t('gm.change'))}</span></span></button>`;
 }
 function poSeg(key, options) {
   const cur = MPS.po[MPS.gm][key];
@@ -13829,7 +13831,7 @@ function partyDetailHtml(s) {
 const soloLast = m => S.lastTrain[m] ? `<span>${esc(loc(S.lastTrain[m]))}</span><em>${esc(t('home.last', { v: '' }).replace(/[:\s]+$/, ''))}</em>` : '';
 
 const D_ACT = {
-  'mp.gm': m => { if (GM_LIST.includes(m)) openPartySetup(m); },
+  'mp.gm': m => { if (!GM_LIST.includes(m)) return; openPartySetup(m); const b = $('#view .gm-bar'); if (b) b.focus({ preventScroll: true }); },
   'play.pick': () => openPick(MPS && MPS.gm),
   'pm.opt': kv => {
     if (!MPS || !MPS.po || !MPS.po[MPS.gm]) return;
@@ -14627,7 +14629,7 @@ const LP_MS = 350, LP_MOVE = 10;
 let lpS = null, lpSuppress = 0;
 /* Abschicken-Aktionen: versehentliches Doppel-Tippen (Doppelklick bzw. < 100 ms) nur einmal werten */
 const ONCE_ACTS = new Set(['g.chip', 'g.ok', 'g.bust', 'g.qcheck', 'g.qnext', 'startLevel', 'setupGo', 'res.again', 'res.next', 'res.fix', 'doImport', 'resetData', 'backupExport', 'backupFile', 'mp.start', 'mp.rematch', 'mp.botOk', 'mp.add', 'mp.bull', 'play.last', 'prof.create', 'plan.go', 'tip.go', 'goal.save', 'ob.finish', 'share.go', 'ics.save']);
-let lastOnce = { k: '', t: 0 };
+let lastOnce = { k: '', t: 0 }, tapXY = { x: -99, y: -99 };
 /* Klick direkt nach einem Long-Press (oder nach Wischen) verwerfen – egal wohin er fällt:
    öffnet der Long-Press als 3. Dart den Doppel-Dialog, darf der Klick beim Loslassen dort nichts auswählen. */
 document.addEventListener('click', e => {
@@ -14636,6 +14638,11 @@ document.addEventListener('click', e => {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
   if (!b || b.disabled) return;
+  // Spielen in zwei Schritten: der zweite Tipp eines Doppel-Tipps träfe schon den nächsten Schritt (z. B. „Gegen Bot“ unter der X01-Karte) → verwerfen
+  if (e.detail > 0) {
+    if (performance.now() - goT < 300 && Math.hypot(e.clientX - tapXY.x, e.clientY - tapXY.y) < 24) return;
+    tapXY = { x: e.clientX, y: e.clientY };
+  }
   if (ONCE_ACTS.has(b.dataset.act)) {
     const k = b.dataset.act + '|' + (b.dataset.arg || ''), t = performance.now();
     if (e.detail > 1 || (k === lastOnce.k && t - lastOnce.t < 100)) return;

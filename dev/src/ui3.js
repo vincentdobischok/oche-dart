@@ -555,7 +555,7 @@ const LP_MS = 350, LP_MOVE = 10;
 let lpS = null, lpSuppress = 0;
 /* Abschicken-Aktionen: versehentliches Doppel-Tippen (Doppelklick bzw. < 100 ms) nur einmal werten */
 const ONCE_ACTS = new Set(['g.chip', 'g.ok', 'g.bust', 'g.qcheck', 'g.qnext', 'startLevel', 'setupGo', 'res.again', 'res.next', 'res.fix', 'doImport', 'resetData', 'backupExport', 'backupFile', 'mp.start', 'mp.rematch', 'mp.botOk', 'mp.add', 'mp.bull', 'play.last', 'prof.create', 'plan.go', 'tip.go', 'goal.save', 'ob.finish', 'share.go', 'ics.save']);
-let lastOnce = { k: '', t: 0 };
+let lastOnce = { k: '', t: 0 }, tapXY = { x: -99, y: -99 };
 /* Klick direkt nach einem Long-Press (oder nach Wischen) verwerfen – egal wohin er fällt:
    öffnet der Long-Press als 3. Dart den Doppel-Dialog, darf der Klick beim Loslassen dort nichts auswählen. */
 document.addEventListener('click', e => {
@@ -564,6 +564,11 @@ document.addEventListener('click', e => {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
   if (!b || b.disabled) return;
+  // Spielen in zwei Schritten: der zweite Tipp eines Doppel-Tipps träfe schon den nächsten Schritt (z. B. „Gegen Bot“ unter der X01-Karte) → verwerfen
+  if (e.detail > 0) {
+    if (performance.now() - goT < 300 && Math.hypot(e.clientX - tapXY.x, e.clientY - tapXY.y) < 24) return;
+    tapXY = { x: e.clientX, y: e.clientY };
+  }
   if (ONCE_ACTS.has(b.dataset.act)) {
     const k = b.dataset.act + '|' + (b.dataset.arg || ''), t = performance.now();
     if (e.detail > 1 || (k === lastOnce.k && t - lastOnce.t < 100)) return;

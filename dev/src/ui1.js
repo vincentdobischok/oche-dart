@@ -3,6 +3,7 @@
    ========================================================= */
 let route = 'home';
 let playStep = 'pick';   // Phase I: „Spielen“ in zwei Schritten – 'pick' = Spielauswahl, 'setup' = Spieler und Regeln
+let goT = -1e4;      // letzter Wechsel zu, in oder von „Spielen“ (Doppel-Tipp, siehe ui3.js)
 let G = null;        // laufendes Spiel
 let RES = null;      // letztes Ergebnis
 let statsPeriod = '30';
@@ -58,6 +59,7 @@ function go(r, opts = {}) {
   closeLayer();
   if (r === 'mpsetup') r = 'play';
   if (r === 'play') playStep = opts.pick ? 'pick' : 'setup';   // Direkteinstiege landen beim gewählten Spiel, der Tab bei der Auswahl
+  if (r === 'play' || route === 'play') goT = performance.now();
   route = r;
   const v = $('#view');
   if (!opts.keepScroll) v.scrollTop = 0;

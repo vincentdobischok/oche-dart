@@ -386,3 +386,11 @@ Nur in der PWA und erst sichtbar, wenn `dev/src/config.json` ausgefüllt ist. Bi
 - Cricket, Killer und Konter-Check boten mit nur einem Spieler „Allein spielen“ an (gesperrter Knopf).
 
 **Tests:** `dev/test/phase_i.js`.
+
+**Behoben (unabhängige Prüfung)**
+- Ein Doppel-Tipp auf ein Spiel bediente schon das Setup darunter: X01 sprang auf „Gegen Bot“ und verlor die Mitspieler, die Bot-Leiter startete im Querformat sofort ein Duell.
+- Tastatur und Screenreader: Nach der Spielwahl steht der Fokus auf dem gewählten Spiel statt am Seitenanfang.
+- Der Knopf auf „Start“ heißt wie auf „Spielen“: „Nochmal“ statt „Wie letztes Mal“.
+- 320 px: „Anderes Spiel“ ist dort nur ein Symbol, damit mehr vom Setup zu sehen ist. Große Schrift: „Einstufungstest“ ragt nicht mehr aus der Kachel.
+
+**Tests:** `dev/test/qa_phase_i.js`; `dev/test/fixtures/phase_i_cfgs.json` hält die Spiel-Konfigurationen von vor Phase I fest.

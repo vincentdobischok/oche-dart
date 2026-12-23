@@ -16,7 +16,7 @@ function openMatchSetup(vs, keep) {
   const lm = S.profile.lastMatch;
   const keepGm = MPS && MPS.gm && MPS.gm !== 'botlad' ? MPS.gm : 'x01', keepPo = MPS && MPS.po;
   MPS = { vs: vs === 'bot' ? 'bot' : 'mp', players: [{ nm: meName(), k: 'me' }], start: 501, dOut: 'on', dIn: 'off', fmt: 'ft', legs: 3, sets: 0, startMode: 'rnd', more: false, gm: keepGm, po: keepPo || poDefaults() };
-  // Regeln vom letzten Mal übernehmen, Spieler nicht (dafür gibt es „Wie letztes Mal“)
+  // Regeln vom letzten Mal übernehmen, Spieler nicht (dafür gibt es „Nochmal wie zuletzt“)
   if (lm) for (const k of ['start', 'dOut', 'dIn', 'fmt', 'legs', 'sets', 'startMode']) MPS[k] = lm[k];
   if (MPS.vs === 'bot') MPS.players.push(mkBotPlayer(lastBotAvg(), null, false));
   if (!keep) { closeLayer(); go('play'); }

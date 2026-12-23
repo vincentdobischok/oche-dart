@@ -152,7 +152,7 @@ function openPick(at) {
 /* Schritt 2: das gewählte Spiel, antippen führt zurück zur Auswahl */
 function gmBar() {
   const m = MPS.gm;
-  return `<button class="gm-bar ${pmCls(m)}" data-act="play.pick" data-gm="${m}" aria-label="${esc(t('gm.changeAria', { name: pmName(m) }))}"><span class="mt-ic">${icon(gmIcon(m))}</span><span class="gh-tx"><b>${esc(pmName(m))}</b><small>${esc(gmSub(m))}</small></span><span class="gm-chg">${icon('swap')}${esc(t('gm.change'))}</span></button>`;
+  return `<button class="gm-bar ${pmCls(m)}" data-act="play.pick" data-gm="${m}" aria-label="${esc(t('gm.changeAria', { name: pmName(m) }))}"><span class="mt-ic">${icon(gmIcon(m))}</span><span class="gh-tx"><b>${esc(pmName(m))}</b><small>${esc(gmSub(m))}</small></span><span class="gm-chg">${icon('swap')}<span>${esc(t('gm.change'))}</span></span></button>`;
 }
 function poSeg(key, options) {
   const cur = MPS.po[MPS.gm][key];
@@ -1006,7 +1006,7 @@ function partyDetailHtml(s) {
 const soloLast = m => S.lastTrain[m] ? `<span>${esc(loc(S.lastTrain[m]))}</span><em>${esc(t('home.last', { v: '' }).replace(/[:\s]+$/, ''))}</em>` : '';
 
 const D_ACT = {
-  'mp.gm': m => { if (GM_LIST.includes(m)) openPartySetup(m); },
+  'mp.gm': m => { if (!GM_LIST.includes(m)) return; openPartySetup(m); const b = $('#view .gm-bar'); if (b) b.focus({ preventScroll: true }); },
   'play.pick': () => openPick(MPS && MPS.gm),
   'pm.opt': kv => {
     if (!MPS || !MPS.po || !MPS.po[MPS.gm]) return;

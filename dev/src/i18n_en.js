@@ -893,7 +893,7 @@ Object.assign(I18N.en, {
   'empty.games': 'No games saved yet.',
   'qp.eyebrow': 'Quick play',
   'qp.none': 'Set up a match – next time a single tap will do.',
-  'qp.again': 'Same as last time',
+  'qp.again': 'Same again',
   'qp.other': 'Different match',
   'qp.setup': 'Set up match',
   'path.eyebrow': 'Your journey',

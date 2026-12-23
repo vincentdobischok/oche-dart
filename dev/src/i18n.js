@@ -258,7 +258,7 @@ const I18N = {
     'empty.games': 'Noch keine Spiele gespeichert.',
     'qp.eyebrow': 'Schnell spielen',
     'qp.none': 'Lege ein Match an – beim nächsten Mal reicht dann ein Tipp.',
-    'qp.again': 'Wie letztes Mal',
+    'qp.again': 'Nochmal',
     'qp.other': 'Anderes Match',
     'qp.setup': 'Match einrichten',
     'path.eyebrow': 'Dein Weg',
