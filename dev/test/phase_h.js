@@ -337,8 +337,8 @@ const jwt = role => 'eyJhbGciOiJIUzI1NiJ9.' + Buffer.from(JSON.stringify({ role 
     const nw = await dev({ url: URL1I }); await seed(nw); await nw.evaluate(() => { T.getS().profile.news = 7; T.getS().profile.wk = ''; T.commit(); }); await nw.reload(); await wait(nw, 500); ok('„Was ist neu“: Konto, Phase I, J, K und neuer Name, nur das Neue', await nw.locator('.news-list li').count() === 8 && (await nw.locator('.news-list').innerText()).includes('Konto – freiwillig')); 
     ok('„Was ist neu“: Symbol vorhanden', await nw.evaluate(() => { const u = [...document.querySelectorAll('.news-list use')]; return u.length === 8 && u.every(x => !!document.querySelector(x.getAttribute('href'))); })); await nw.screenshot({ path: SHOT + 'neu.png' });
     await nw.reload(); await wait(nw, 500); ok('„Was ist neu“ kommt nicht noch einmal', await nw.locator('.news-list').count() === 0);
-    await nw.evaluate(() => { T.getS().profile.news = 8; T.commit(); }); await nw.reload(); await wait(nw, 500); ok('„Was ist neu“ nach Konto-Neuigkeit (8): nur Phase I, J und K', await nw.locator('.news-list li').count() === 6 && !(await nw.locator('.news-list').innerText()).includes('Konto – freiwillig'));
-    await nw.reload(); await wait(nw, 500); ok('„Was ist neu“ (8) genau einmal', await nw.locator('.news-list').count() === 0 && await nw.evaluate(() => T.getS().profile.news) === 11);
+    await nw.evaluate(() => { T.getS().profile.news = 8; T.commit(); }); await nw.reload(); await wait(nw, 500); ok('„Was ist neu“ nach Konto-Neuigkeit (8): nur Phase I, J, K und neuer Name', await nw.locator('.news-list li').count() === 7 && !(await nw.locator('.news-list').innerText()).includes('Konto – freiwillig'));
+    await nw.reload(); await wait(nw, 500); ok('„Was ist neu“ (8) genau einmal', await nw.locator('.news-list').count() === 0 && await nw.evaluate(() => T.getS().profile.news) === 12);
     await nw.evaluate(() => { T.closeLayer(); T.ACT.about(); }); await wait(nw, 100); ok('Datenschutztext passt zum Konto', (await nw.locator('.sheet').innerText()).includes('Supabase')); await nw.context().close();
   }
 
