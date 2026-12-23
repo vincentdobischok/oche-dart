@@ -24,7 +24,7 @@ const MODES = ['bobs', 'drill', 'atc', 'ladder', 'random', 'score100'];
     return { ctx, p };
   };
   const sel = (a, arg) => (arg != null ? `[data-act="${a}"][data-arg="${arg}"]` : `[data-act="${a}"]`) + ':not(.scrim):visible';
-  const act = async (p, a, arg) => { try { await p.locator(sel(a, arg)).first().click({ timeout: 6000 }); } catch (e) { await p.screenshot({ path: SHOT + 'FEHLER.png' }); throw e; } await wait(p, 110); };
+  const act = async (p, a, arg) => { try { await p.locator(sel(a, arg)).first().click({ timeout: 6000 }); } catch (e) { await p.screenshot({ path: SHOT + 'FEHLER.png' }); throw e; } await wait(p, a === 'nav' || a === 'mp.gm' ? 320 : 110); };   // nach dem Wechsel außerhalb des Doppel-Tipp-Schutzes (300 ms) tippen
   const route = p => p.evaluate(() => T.getRoute());
   const S = p => p.evaluate(() => T.getS());
   const demo = async (p, o = {}) => { await p.evaluate(DEMO, o); await p.reload(); await wait(p, 450); };

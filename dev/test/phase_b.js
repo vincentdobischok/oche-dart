@@ -270,9 +270,9 @@ const MOCKS = () => {
     const { ctx, p } = await newPage();
     await startMatch(p, [{ nm: 'Du', k: 'me' }, { nm: 'Bot', k: 'bot', avg: 50 }]);
     await act(p, 'g.chip', '100');
-    for (let i = 0; i < 40 && await p.evaluate(() => T.getG().st.cur) !== 0; i++) await wait(p, 100);
+    for (let i = 0; i < 40 && await p.evaluate(() => T.getG().st.cur !== 0 || !!T.getG().ui.hold); i++) await wait(p, 100);
     const n = await p.evaluate(() => T.getG().events.length);
-    await act(p, 'g.undo');
+    await act(p, 'g.del');   // Bot fertig, ich bin dran: Die Rück-Taste ohne Eingabe nimmt zurück (vorher hing es am Takt, welches Feld gerade zu sehen war)
     ok('Match-Undo: eigene Aufnahme samt Bot zurück', await p.evaluate(() => T.getG().events.length) === 0 && /Wiederherstellen/.test(await toastTxt(p)));
     await p.locator('#layer .toast button').click(); await wait(p, 300);
     ok('Match-Wiederherstellen: alle Events wieder da', await p.evaluate(() => T.getG().events.length) === n, String(n));
