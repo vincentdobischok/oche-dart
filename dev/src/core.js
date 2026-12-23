@@ -5,7 +5,7 @@ const STORE_KEY = 'oche.v1';
 const GAME_KEY = 'oche.v1.game';
 /* Phase C: Schlüssel des aktiven Profils (C3). Hauptprofil = STORE_KEY, weitere Profile = STORE_KEY + '.p.' + id */
 let PKEY = STORE_KEY;
-const NEWS_VER = 10;   // „Was ist neu“: Version der zuletzt gezeigten Neuigkeiten (3 = Phase C, 4 = D, 5 = E, 6 = F, 7 = G, 8 = Konto/Phase H nur PWA, 9 = Phase I, 10 = Phase J). Fest, unabhängig von der Konfiguration
+const NEWS_VER = 11;   // „Was ist neu“: Version der zuletzt gezeigten Neuigkeiten (3 = Phase C, 4 = D, 5 = E, 6 = F, 7 = G, 8 = Konto/Phase H nur PWA, 9 = Phase I, 10 = Phase J, 11 = Phase K). Fest, unabhängig von der Konfiguration
 const BOGEYS = [159, 162, 163, 165, 166, 168, 169];
 const IMPOSSIBLE_VISITS = [163, 166, 169, 172, 173, 175, 176, 178, 179];
 const SUM_CHIPS = [26, 40, 41, 45, 60, 81, 85, 100, 140, 180];   // 2 Reihen à 5
@@ -155,7 +155,8 @@ function freshState() {
       ob: 0, news: NEWS_VER, goal: '', lvl: '', botAvg: 0, coachTips: 0, plan: null, target: null, wk: '', lastMatch: null,
       lad: 0, ladTs: 0, ladU: null,   // Phase D: Bot-Leiter; ladTs = Zeitpunkt des letzten Aufstiegs, ladU = [Stufe, ladTs] eines zurückgenommenen Siegs
       reAt: 0,     // Phase E: Angebot zum Überspringen zuletzt weggetippt
-      lastGame: null },   // Phase J: zuletzt gestartetes Spiel außer X01-Matches (die stehen in lastMatch; X01 hier nur allein); es gilt der Eintrag mit dem späteren ts, siehe lastPlay()
+      lastGame: null,   // Phase J: zuletzt gestartetes Spiel außer X01-Matches (die stehen in lastMatch; X01 hier nur allein); es gilt der Eintrag mit dem späteren ts, siehe lastPlay()
+      tech: { hand: 'r', handTs: 0, done: {}, off: 0 } },   // Phase K: Technik-Schule (Wurfhand, erledigte Lektionen, Hinweis auf Start ausgeblendet), siehe school.js
     /*<pwa>*/...(typeof ACCT_ON !== 'undefined' && ACCT_ON ? { sv: 0 } : {}),   // Phase H2: Version des Konto-Stands, die hier schon enthalten ist (siehe account.js)
     /*</pwa>*/tipRef: {},    // F13: Bezugswert je Coach-Tipp {id: [ts, wert, erledigt]}
     levels: {}, sessions: [], agg: {}, records: {}, tipsShown: {}, lastTrain: {},
@@ -326,6 +327,23 @@ function cleanLastGame(x) {
 }
 /* Beim Zusammenführen gilt das später gestartete Spiel; fehlt es auf einer Seite (ältere App-Version), bleibt das der anderen */
 const laterOf = (a, b) => !a ? b || null : !b ? a : b.ts > a.ts ? b : a;
+/* Phase K: Fortschritt der Technik-Schule. done {Lektion: ±Zeit}: positiv = erledigt, negativ = wieder geöffnet. Unbekannte Lektionen einer neueren
+   App-Version bleiben stehen, damit ein Abgleich mit diesem Gerät sie nicht löscht (höchstens 40, die jüngsten). */
+function cleanTech(x) {
+  const o = { hand: 'r', handTs: 0, done: {}, off: 0 };
+  if (!isObj(x)) return o;
+  if (x.hand === 'l') o.hand = 'l';
+  o.handTs = cleanTs(x.handTs); o.off = cleanTs(x.off);
+  if (isObj(x.done)) Object.keys(x.done).filter(k => /^[a-z0-9]{2,12}$/.test(k) && numN(x.done[k]) != null && cleanTs(Math.abs(x.done[k])) && Object.prototype.hasOwnProperty.call(x.done, k))
+    .sort((a, b) => Math.abs(x.done[b]) - Math.abs(x.done[a]) || (a < b ? -1 : 1)).slice(0, 40).sort().forEach(k => { o.done[k] = Math.round(x.done[k]); });
+  return o;
+}
+/* Vereinigen: je Lektion der spätere Eintrag, Wurfhand der letzten Wahl */
+function mergeTech(a, b) {
+  const h = b.handTs > a.handTs ? b : a, done = { ...a.done };
+  for (const k in b.done) if (!(k in done) || Math.abs(b.done[k]) > Math.abs(done[k])) done[k] = b.done[k];
+  return cleanTech({ hand: h.hand, handTs: h.handTs, done, off: Math.max(a.off, b.off) });
+}
 /* Gäste-Bilanz begrenzen: die 40 zuletzt gespielten */
 function vsgTrim(g) { const k = Object.keys(g); if (k.length > 40) k.sort((a, b) => g[a].ts - g[b].ts).slice(0, k.length - 40).forEach(n => delete g[n]); }
 function migrate(d) {
@@ -370,6 +388,7 @@ function migrate(d) {
   if (typeof p.wk === 'string' && DAY_RE.test(p.wk)) out.profile.wk = p.wk;
   out.profile.lastMatch = cleanLastMatch(p.lastMatch);
   out.profile.lastGame = cleanLastGame(p.lastGame);
+  out.profile.tech = cleanTech(p.tech);
   // Phase D: Bot-Leiter (Anzahl geschlagener Gegner 0–6)
   out.profile.lad = clamp(Math.round(num(p.lad)), 0, 6);
   out.profile.ladTs = Math.max(0, num(p.ladTs));
@@ -626,6 +645,7 @@ function mergeStates(A, B) {
   if (sl) { o.profile.settings.lang = sl.lang; o.profile.settings.langTs = sl.langTs; }
   // „Nochmal wie zuletzt“: das später gestartete Spiel
   for (const k of ['lastMatch', 'lastGame']) { const x = laterOf(o.profile[k], od.profile[k]); o.profile[k] = x ? JSON.parse(JSON.stringify(x)) : null; }
+  o.profile.tech = mergeTech(cleanTech(o.profile.tech), cleanTech(od.profile.tech));
   // Einstufung: der neuere Test gilt
   if (od.profile.placement && (!o.profile.placement || od.profile.placement.ts > o.profile.placement.ts)) o.profile.placement = { ...od.profile.placement };
   // Phase C: Onboarding/Neuigkeiten gelten als erledigt, sobald eine Seite sie erledigt hat

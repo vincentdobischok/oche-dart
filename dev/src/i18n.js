@@ -1289,15 +1289,15 @@ const tS = (key, vars) => stored(() => t(key, vars));
 /* Schlüssel, deren deutsche Fassung in gespeicherten Texten vorkommt. Platzhalter sind Zahlen, außer den hier genannten. */
 const LOC_KEYS = ['u.sum', 'u.marks', 'u.hits', 'u.progress', 'u.longestRun', 'u.countAtLeast', 'u.checkouts', 'u.darts', 'u.roundsSurvived', 'u.pts', 'u.avg', 'u.upto', 'u.oe', 'u.pct', 'cp.lvl',
   'st.f.ft', 'st.f.bo', 'st.f.sets', 'st.vsbot', 'st.nplayers', 'st.r.winner', 'st.r.win', 'st.r.loss', 'st.r.winN', 'st.r.lostTo', 'st.r.mpr', 'st.x01', 'st.atc', 'st.drill', 'st.bobs', 'st.ladder', 'st.random', 'st.score', 'st.quiz',
-  'st.warmup', 'st.place', 'st.atc.t', 'st.drill.t', 'st.random.t', 'st.score.t', 'st.quiz.t', 'st.wu.20', 'st.wu.19', 'st.wu.d16', 'st.wu.d20', 'st.wu.bull', 'st.leg1', 'st.d16', 'st.mylevel', 'pt.leg', 'pt.dbl',
+  'st.warmup', 'st.place', 'sch.exT', 'sch.tgt', 'st.atc.t', 'st.drill.t', 'st.random.t', 'st.score.t', 'st.quiz.t', 'st.wu.20', 'st.wu.19', 'st.wu.d16', 'st.wu.d20', 'st.wu.bull', 'st.leg1', 'st.d16', 'st.mylevel', 'pt.leg', 'pt.dbl',
   'pl.win', 'pl.lose', 'pl.draw', 'pl.loseN', 'pl.ab', 'p.lives', 'p.out', 'ko.ftN', 'u.mpr', 'ko.sum', 'lad.stage', 'cr.std', 'cr.ct', 'ck.any', 'ck.single', 'ck.double', 'ck.triple', 'ck.rnd', 'ck.skip', 'vs.coDarts', 'p.round',
   'pm.konter', 'pm.droute', 'bot.kneipe', 'bot.verein', 'bot.liga', 'bot.semi', 'bot.profi', 'bot.welt'];
-const LOC_NAME = { 'st.r.winner': 'name', 'st.r.lostTo': 'name', 'pl.lose': 'name', 'pl.loseN': 'name', 'st.f.sets': 'a', 'ko.sum': 'a' };
+const LOC_NAME = { 'st.r.winner': 'name', 'st.r.lostTo': 'name', 'pl.lose': 'name', 'pl.loseN': 'name', 'st.f.sets': 'a', 'ko.sum': 'a', 'sch.exT': 'name' };
 let LOC_P = null;
 const LOC_C = new Map();
 function locPatterns() {
   const D = I18N.de, out = [];
-  for (const k of LOC_KEYS.concat(Object.keys(D).filter(x => x.startsWith('lv.')))) {
+  for (const k of LOC_KEYS.concat(Object.keys(D).filter(x => x.startsWith('lv.') || /^sch\.[a-z]+\.t$/.test(x)))) {
     for (const [s, one] of [[D[k + '.one'], 1], [D[k]], [D[k + '.other']]]) {
       if (!s) continue;
       const vars = [];
@@ -1328,7 +1328,7 @@ function locOf(s) {
     const m = p.re.exec(s);
     if (!m) continue;
     const v = p.one ? { n: 1 } : {};
-    p.vars.forEach((x, i) => { const y = m[i + 1]; v[x] = LOC_NAME[p.k] === x ? (p.k === 'st.f.sets' || p.k === 'ko.sum' ? locOf(y) : y.split(' & ').map(locName).join(' & ')) : x === 'n' && /^\d+$/.test(y) ? +y : locNum(y); });
+    p.vars.forEach((x, i) => { const y = m[i + 1]; v[x] = LOC_NAME[p.k] === x ? (p.k === 'st.f.sets' || p.k === 'ko.sum' || p.k === 'sch.exT' ? locOf(y) : y.split(' & ').map(locName).join(' & ')) : x === 'n' && /^\d+$/.test(y) ? +y : locNum(y); });
     return t(p.k, v);
   }
   // Beim Speichern auf 40 Zeichen gekürzt: „… · Treffer übers“, „Niederlage · Name gewin“

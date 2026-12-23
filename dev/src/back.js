@@ -15,7 +15,7 @@
 const BK = { on: false, i: 0, top: 0, hand: true, to: null, t: null, miss: 0, q: false };
 const bkBox = () => !!$('#layer > .sheet, #layer > .dlg');
 function bkDepth() {
-  const d = route === 'home' ? 0 : route === 'welcome' ? (OB ? OB.step : 0) : route === 'game' ? (G ? 2 + (G.ui.big || G.ui.ask ? 1 : 0) : 0) : route === 'result' || (route === 'play' && playStep !== 'pick') ? 2 : 1;
+  const d = route === 'home' ? 0 : route === 'welcome' ? (OB ? OB.step : 0) : route === 'school' ? schDepth() : route === 'game' ? (G ? (G.cfg.mode === 'tech' ? schDepth() + 1 : 2) + (G.ui.big || G.ui.ask ? 1 : 0) : 0) : route === 'result' && RES && RES.cfg.mode === 'tech' ? schDepth() + 1 : route === 'result' || (route === 'play' && playStep !== 'pick') ? 2 : 1;
   return d + (bkBox() ? 1 : 0);
 }
 const bkIdx = () => { const s = history.state; return isObj(s) && Number.isInteger(s.oche) && s.oche >= 0 && s.oche < 20 ? s.oche : null; };
@@ -25,6 +25,8 @@ function bkStep() {
   else if (route === 'game' && G) { if (G.ui.big) ACT['g.big'](); else if (G.ui.ask) cancelAsk(); else askAbort(); }
   else if (route === 'welcome') { if (OB && OB.step > 0) ACT['ob.back'](); }
   else if (route === 'play' && playStep !== 'pick') openPick(MPS && MPS.gm);
+  else if (route === 'school') schBack();
+  else if (route === 'result' && RES && RES.cfg.mode === 'tech') schReturn(RES.cfg.params.k);
   else if (route === 'result' && RES && RES.cfg.type !== 'match' && RES.cfg.type !== 'party' && RES.cfg.mode !== 'placement') go(RES.cfg.src === 'level' ? 'path' : 'train');
   else if (route !== 'home') go('home');
 }

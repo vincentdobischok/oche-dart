@@ -52,7 +52,7 @@ function map3(L, R, A, both) {
   }
   return o;
 }
-const PROF_SPECIAL = ['xp', 'settings', 'lad', 'ladTs', 'ladU', 'ob', 'news', 'coachTips', 'lastGame'];
+const PROF_SPECIAL = ['xp', 'settings', 'lad', 'ladTs', 'ladU', 'ob', 'news', 'coachTips', 'lastGame', 'tech'];
 /* „Nochmal wie zuletzt“ (Phase J): Ältere App-Versionen mit demselben Konto kennen lastGame nicht und schreiben den Stand ohne das Feld zurück.
    Ein fehlender Eintrag löscht deshalb nie, das später gestartete Spiel gilt. Nur Zurücksetzen/Import löscht: Dann zählt von der anderen Seite
    nur ein Spiel, das nach dem letzten gemeinsamen Stand begonnen hat. */
@@ -62,9 +62,24 @@ function lastGame3(L, R, A) {
   const fresh = x => x && x.ts > at ? x : null;
   return laterOf(rl ? l : rr ? fresh(l) : l, rr ? r : rl ? fresh(r) : r);
 }
+/* Technik-Schule (Phase K), gleiche Regel: Fehlt der Fortschritt auf einer Seite (ältere App-Version), löscht das nichts. Nach Zurücksetzen/Import
+   auf einer Seite kommt von der anderen nur dazu, was dort seit dem gemeinsamen Stand geändert wurde. */
+function tech3(L, R, A) {
+  const rl = L.resetAt > A.resetAt, rr = R.resetAt > A.resetAt, l = L.profile.tech, r = R.profile.tech, a = A.profile.tech;
+  if (rl && rr) return L.resetAt >= R.resetAt ? l : r;
+  const fresh = x => {
+    const o = cleanTech(null);
+    if (x.handTs > a.handTs) { o.hand = x.hand; o.handTs = x.handTs; }
+    if (x.off > a.off) o.off = x.off;
+    for (const k in x.done) if (Math.abs(x.done[k]) > Math.abs(a.done[k] || 0)) o.done[k] = x.done[k];
+    return o;
+  };
+  return mergeTech(rr ? fresh(l) : l, rl ? fresh(r) : r);
+}
 /* L = lokal, R = Server, A = letzter gemeinsamer Stand. Alle drei bleiben unverändert. */
 function merge3(L0, R0, A0) {
-  const lg = lastGame3(copyState(L0), copyState(R0), copyState(A0)), o = merge3All(L0, R0, A0);
+  const three = [copyState(L0), copyState(R0), copyState(A0)], lg = lastGame3(...three), te = tech3(...three), o = merge3All(L0, R0, A0);
+  o.profile.tech = te;
   o.profile.lastGame = lg ? JSON.parse(JSON.stringify(lg)) : null;
   return o;
 }

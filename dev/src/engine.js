@@ -431,7 +431,8 @@ const FREE_META = {
   score100: { get name() { return t('st.score'); }, icon: 'chart' },
   quiz: { get name() { return t('st.quiz'); }, icon: 'brain' },
   warmup: { get name() { return t('st.warmup'); }, icon: 'flame' },
-  placement: { get name() { return t('st.place'); }, icon: 'scale' }
+  placement: { get name() { return t('st.place'); }, icon: 'scale' },
+  tech: { get name() { return t('sch.title'); }, icon: 'flag' }   // Phase K: Übungen der Technik-Schule
 };
 /* Titel stehen auch in Verlauf und laufendem Spiel: immer in der kanonischen Fassung (stored), Anzeige über loc() */
 function freeCfg(mode, o = {}) { return stored(() => freeCfgOf(mode, o)); }
@@ -462,6 +463,7 @@ function freeCfgOf(mode, o) {
       { type: 'double_hits', title: t('st.wu.d20'), params: { target: 'D20', darts: 6, input: 'hit_miss' } },
       { type: 'target_hits', title: t('st.wu.bull'), params: { target: 'BULL', darts: 3, scoring: 'marks', input: 'hit_bull' } }
     ] } };
+    case 'tech': return techCfg(base, o.k);
     case 'placement': {
       const leg = title => ({ type: 'leg', title, params: { start: 501, maxDarts: 0, doubleOut: true, input: 'visit' } });
       // legacy: laufender Test aus älteren Versionen (1 Leg + 10 Darts auf D16) wird unverändert zu Ende gespielt

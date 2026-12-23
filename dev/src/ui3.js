@@ -545,16 +545,16 @@ const ACT = {
   'set.lang': l => chooseLang(l),
   'g.qcheck': () => quizCheck(),
   'g.qnext': () => quizNext(),
-  'res.again': () => { const c = RES.cfg; startGame(c.br ? bridgeCfg(c.br.n) : c.mode === 'placement' ? freeCfg('placement', { target: c.params.target }) : c.src === 'level' ? levelCfg(c.n) : freeCfg(c.mode, c.mode === 'random' ? { range: c.params.range } : c.mode === 'quiz' ? { range: c.params.range } : c.mode === 'drill' ? { target: c.params.target, darts: c.params.darts } : c.mode === 'score100' ? { target: c.params.target, visits: c.params.visits } : c.mode === 'x01' ? { start: c.params.start } : {})); },
+  'res.again': () => { const c = RES.cfg; startGame(c.br ? bridgeCfg(c.br.n) : c.mode === 'placement' ? freeCfg('placement', { target: c.params.target }) : c.src === 'level' ? levelCfg(c.n) : freeCfg(c.mode, c.mode === 'random' ? { range: c.params.range } : c.mode === 'quiz' ? { range: c.params.range } : c.mode === 'drill' ? { target: c.params.target, darts: c.params.darts } : c.mode === 'score100' ? { target: c.params.target, visits: c.params.visits } : c.mode === 'x01' ? { start: c.params.start } : c.mode === 'tech' ? { k: c.params.k } : {})); },
   'res.next': () => { const n = RES.cfg.n + 1; go('path'); setTimeout(() => openLevel(n), 60); },
   'res.fix': () => resultFix()
 };
-Object.assign(ACT, MP_ACT, STATS_ACT, SYS_ACT, AUDIO_ACT, PROF_ACT, C_ACT, D_ACT, E_ACT/*<pwa>*/, AC_ACT, FR_ACT/*</pwa>*/);   // ui3.js wird zuletzt eingebunden (siehe dev/tools/build.py)
+Object.assign(ACT, MP_ACT, STATS_ACT, SYS_ACT, AUDIO_ACT, PROF_ACT, C_ACT, D_ACT, E_ACT, SCH_ACT/*<pwa>*/, AC_ACT, FR_ACT/*</pwa>*/);   // ui3.js wird zuletzt eingebunden (siehe dev/tools/build.py)
 /* Long-Press-Zustand (Triple per Halten) */
 const LP_MS = 350, LP_MOVE = 10;
 let lpS = null, lpSuppress = 0;
 /* Abschicken-Aktionen: versehentliches Doppel-Tippen (Doppelklick bzw. < 100 ms) nur einmal werten */
-const ONCE_ACTS = new Set(['g.chip', 'g.ok', 'g.bust', 'g.qcheck', 'g.qnext', 'startLevel', 'setupGo', 'res.again', 'res.next', 'res.fix', 'doImport', 'resetData', 'backupExport', 'backupFile', 'mp.start', 'mp.rematch', 'mp.botOk', 'mp.add', 'mp.bull', 'play.last', 'prof.create', 'plan.go', 'tip.go', 'goal.save', 'ob.finish', 'share.go', 'ics.save'/*<pwa>*/, 'fr.ok', 'fr.yes', 'fr.no', 'fr.code'/*</pwa>*/]);
+const ONCE_ACTS = new Set(['g.chip', 'g.ok', 'g.bust', 'g.qcheck', 'g.qnext', 'startLevel', 'setupGo', 'res.again', 'res.next', 'res.fix', 'sch.start', 'sch.done', 'sch.nextL', 'doImport', 'resetData', 'backupExport', 'backupFile', 'mp.start', 'mp.rematch', 'mp.botOk', 'mp.add', 'mp.bull', 'play.last', 'prof.create', 'plan.go', 'tip.go', 'goal.save', 'ob.finish', 'share.go', 'ics.save'/*<pwa>*/, 'fr.ok', 'fr.yes', 'fr.no', 'fr.code'/*</pwa>*/]);
 let lastOnce = { k: '', t: 0 }, tapXY = { x: -99, y: -99 };
 /* Klick direkt nach einem Long-Press (oder nach Wischen) verwerfen – egal wohin er fällt:
    öffnet der Long-Press als 3. Dart den Doppel-Dialog, darf der Klick beim Loslassen dort nichts auswählen. */

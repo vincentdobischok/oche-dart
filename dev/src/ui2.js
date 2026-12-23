@@ -82,6 +82,7 @@ function cleanGameCfg0(c, begun) {
       cfg.params[c.mode === 'random' ? 'starts' : 'nums'] = list;
       return cfg;
     }
+    case 'tech': return lessonOf(P.k) ? freeCfg('tech', { k: P.k }) : null;
     case 'placement': return freeCfg('placement', Array.isArray(P.stages) && P.stages.length === 2 ? { legacy: true } : { target: P.target });
     default: return freeCfg(c.mode);
   }
@@ -105,6 +106,7 @@ function restoreGame(snap) {
     G.ui.big = !!snap.big;
     replay();
     if (isObj(snap.ask)) restoreAsk(snap.ask);
+    if (cfg.mode === 'tech') schStack(cfg.params.k);
     return true;
   } catch (e) { G = null; restoreFailed = true; return false; }
 }
@@ -123,6 +125,7 @@ function eyebrowOf(c) {
   if (c.src === 'level') return c.boss ? t('lvl.eb.boss', { n: c.n }) : t('lvl.eb', { a: c.n, b: isMaster(c.n) ? t('master.name') : t('lvl.chapter', { n: chapterOf(c.n) + 1 }) });
   if (c.br) return t('br.eyebrow', { n: c.br.n, goal: bridgeGoal(c) });
   if (c.mode === 'x01') return t('g.x01.eb', { start: c.params.start, a: todayLegs() + 1 });
+  if (c.mode === 'tech') return t('sch.title');
   return t('train.title');
 }
 function todayLegs() {
@@ -914,7 +917,7 @@ async function askAbort() {
     buttons: [{ label: t('ab.keep'), value: false, kind: 'primary' }, { label: t('ab.match.ok'), value: true, kind: 'danger' }]
   } : {
     title: lvlGame ? t('ab.level') : t('ab.train'),
-    text: lvlGame ? (has ? t('ab.level.t') : t('ab.level.none')) : (has ? t('ab.train.t') : t('ab.train.none')),
+    text: lvlGame ? (has ? t('ab.level.t') : t('ab.level.none')) : (!has ? t('ab.train.none') : t(G.cfg.mode === 'tech' ? 'sch.ab.t' : 'ab.train.t')),
     buttons: [{ label: t('ab.keep'), value: false, kind: 'primary' }, { label: lvlGame ? t('cancel') : (has ? t('ab.save') : t('ab.end')), value: true, kind: 'danger' }]
   });
   if (r) finishGame(true);
@@ -965,7 +968,7 @@ function finishGame(aborted) {
   clearTimeout(G.finishing); G.finishing = null;
   if (G.cfg.type === 'match' || G.cfg.type === 'party') clearBotTimers();
   const c = G.cfg, st = G.st, log = st.log;
-  if (aborted && (G.events.length === 0 || ((c.type === 'match' || c.type === 'party') && log.darts === 0 && !st.hist.length))) { clearGame(); G = null; go(c.src === 'level' ? 'path' : 'train'); return; }
+  if (aborted && (G.events.length === 0 || ((c.type === 'match' || c.type === 'party') && log.darts === 0 && !st.hist.length))) { clearGame(); G = null; if (c.mode === 'tech') schReturn(c.params.k); else go(c.src === 'level' ? 'path' : 'train'); return; }
   // Stand aus einem anderen Tab vor der Sicherung einmischen, sonst ginge er bei „Letzte Eingabe korrigieren“ verloren
   takeOtherTab();
   const snapshot = JSON.stringify(S);
@@ -1035,7 +1038,7 @@ function finishGame(aborted) {
     if (c.mode === 'bot' && b) sess.bk = Math.round(b.avg);
   }
   S.sessions.push(sess);
-  if (c.src === 'free' && !aborted) S.lastTrain[c.mode] = label;
+  if (c.src === 'free' && !aborted && c.mode !== 'tech') S.lastTrain[c.mode] = label;
   if (c.mode === 'placement' && !aborted) {
     // Ø über alle Legs des Tests (Punkte ÷ Darts), Doppelquote auf das gewählte Doppel
     const legs = st.subs.filter(x => x.visits), dh = st.subs.find(x => x.throws), tg = c.params.target || 'D16';
@@ -1044,7 +1047,7 @@ function finishGame(aborted) {
     S.profile.placement = { avg, d16: tg === 'D16' ? dq : null, dbl: tg, dq, start: placementLevel(avg), ts: now };
     R.placement = S.profile.placement;
   }
-  R.tips = pickTips(c, R, sess);
+  R.tips = c.mode === 'tech' ? [] : pickTips(c, R, sess);
   commit();
   R.undo = [sess.id, S.updatedAt];
   const si = streakInfo();
@@ -1074,6 +1077,7 @@ function resultLabel(c, st, v, aborted) {
     case 'score100': return v != null ? t('u.avg', { n: fmt(v) }) : '–';
     case 'quiz': return (v ?? st.answers.filter(a => a.ok).length) + '/10';
     case 'warmup': return t('u.darts', { n: log.darts });
+    case 'tech': return techLabel(c, st);
     case 'placement': return S.profile.placement ? t('cp.lvl', { n: S.profile.placement.start }) : '–';
   }
   return '';
@@ -1112,6 +1116,7 @@ function resultTiles(R) {
       return tile(t('w.avg3'), fmt(R.value)) + tile('60+', v.filter(s => s >= 60).length) + tile('100+', v.filter(s => s >= 100).length) + tile(t('res.low'), v.filter(s => s < 26).length);
     }
     case 'quiz': return tile(t('w.correct'), `${st.answers.filter(a => a.ok).length}<small>/${st.answers.length}</small>`) + tile(t('w.proRoutes'), st.answers.filter(a => a.pro).length) + tile(t('w.range'), `${c.params.range[0]}–${c.params.range[1]}`) + tile(t('w.rec'), esc(rec('quiz')));
+    case 'tech': return techTiles(c, st);
     case 'warmup': {
       const m = i => st.stg[i] ? st.stg[i].v : '–';
       return tile(t('res.m20'), m(0)) + tile(t('res.m19'), m(1)) + tile('D16 / D20', `${m(2)}<small> / </small>${m(3)}`) + tile(t('res.mb'), m(4));
@@ -1155,7 +1160,7 @@ function viewResult() {
       ? `<div class="btn-row"><button class="btn secondary" data-act="res.again">${icon('refresh')}${t('res.retry')}</button>${next ? `<button class="btn primary" data-act="res.next">${t('res.next', { n: icon('chev') })}</button>` : `<button class="btn primary" data-act="nav" data-arg="path">${t('res.path')}</button>`}</div>`
       : `<div class="btn-row"><button class="btn secondary" data-act="nav" data-arg="path">${t('res.path')}</button><button class="btn primary" data-act="res.again">${icon('refresh')}${t('res.retry')}</button></div>`;
   } else {
-    actions = `<div class="btn-row"><button class="btn secondary" data-act="nav" data-arg="${c.mode === 'placement' ? 'home' : 'train'}">${t('rec.done')}</button><button class="btn primary" data-act="res.again">${icon('refresh')}${c.mode === 'x01' ? t('res.nextLeg') : t('res.retry')}</button></div>`;
+    actions = `<div class="btn-row">${c.mode === 'tech' ? `<button class="btn secondary" data-act="sch.ret" data-arg="${esc(c.params.k)}">${esc(techBack())}</button>` : `<button class="btn secondary" data-act="nav" data-arg="${c.mode === 'placement' ? 'home' : 'train'}">${t('rec.done')}</button>`}<button class="btn primary" data-act="res.again">${icon('refresh')}${c.mode === 'x01' ? t('res.nextLeg') : t('res.retry')}</button></div>`;
   }
   const fix = !R.aborted && R.game && R.game.events.length ? `<button class="btn ghost" data-act="res.fix">${icon('undo')}${t('res.fix')}</button>` : '';
   const vals = R.st && R.st.log && Array.isArray(R.st.log.sv) ? R.st.log.sv.map(v => v.b ? -1 : v.s) : [];
@@ -1174,6 +1179,7 @@ function viewResult() {
     ${recs ? `<section class="card"><span class="eyebrow">${t('res.rec')}</span><div class="rec-list">${recs}</div></section>` : ''}
     ${plCard}
     ${phaseEResult(R)}
+    ${c.mode === 'tech' ? techCard(c.params.k) : ''}
     ${tips}
     <div class="res-actions">${actions}${share}${fix}</div>
   </div>`;

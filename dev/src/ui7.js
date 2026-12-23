@@ -9,7 +9,7 @@
 const noIntro = () => !!window.__ocheNoIntro;
 
 /* ---------- Modusfarben (C9) ---------- */
-const MODE_COLOR = { x01: 'x01', mp: 'x01', bot: 'x01', match: 'x01', level: 'train', score100: 'train', warmup: 'train', placement: 'train', quiz: 'train',
+const MODE_COLOR = { x01: 'x01', mp: 'x01', bot: 'x01', match: 'x01', level: 'train', score100: 'train', warmup: 'train', tech: 'train', placement: 'train', quiz: 'train',
   checkout: 'atc', ladder: 'atc', random: 'atc', doubles: 'atc', atc: 'atc', drill: 'atc', bobs: 'atc', cricket: 'cricket',
   clock: 'atc', halveit: 'party', shanghai: 'party', killer: 'party', party: 'party', konter: 'konter', droute: 'route', botlad: 'x01' };
 const modeCls = m => 'm-' + (MODE_COLOR[m] || 'train');
@@ -144,9 +144,11 @@ function coachTour() {
 /* „Was ist neu“ (einmal für bestehende Nutzer) */
 function newsHtml(prev) {
   const it = (ic, k) => `<li>${icon(ic)}<span><b>${esc(t('news.' + k))}</b>${esc(t('news.' + k + '.sub'))}</span></li>`;
-  // Phase J immer; Phase I bis 8; Konto (nur PWA) bis 7, G bis 6; F, E, D und C nur für alle, die sie noch nicht gesehen haben (news < 6, < 5, < 4 bzw. < 3)
+  // Phase K immer; Phase J bis 10; Phase I bis 8; Konto (nur PWA) bis 7, G bis 6; F, E, D und C nur für alle, die sie noch nicht gesehen haben (news < 6, < 5, < 4 bzw. < 3)
+  const k11 = it('flag', 'school');
   let j = it('refresh', 'again');
   /*<pwa>*/j = it('back', BK.on ? 'back' : 'again') + (ACCT_ON ? it('users', 'friend') : '');/*</pwa>*/
+  if ((prev || 0) >= 10) j = '';
   const i = (prev || 0) < 9 ? it('path', 'tab') + it('target', 'pick') + it('dumbbell', 'groups') : '';
   const g = (prev || 0) < 7 ? it('users', 'vs') : '';
   let h = '';
@@ -156,7 +158,7 @@ function newsHtml(prev) {
   const d = (prev || 0) < 4 ? it('grid', 'modes') + it('swap', 'train') + it('ladder', 'lad') : '';
   const c = (prev || 0) < 3 ? it('home', 'nav') + it('calendar', 'plan') + it('users', 'prof') + it('chart', 'stats') + it('flag', 'goal') + it('sun', 'look') : '';
   return `<span class="eyebrow">${esc(t('news.eyebrow'))}</span><h2>${esc(t('news.title'))}</h2>
-    <ul class="news-list">${j}${i}${h}${g}${f}${e}${d}${c}</ul>
+    <ul class="news-list">${k11}${j}${i}${h}${g}${f}${e}${d}${c}</ul>
     <div class="stack"><button class="btn primary" data-act="closeSheet">${esc(t('news.ok'))}</button></div>`;
 }
 /* Nach dem Zeichnen des Start-Screens: höchstens ein Sheet (Neuigkeiten vor Wochenreport) */
@@ -204,7 +206,7 @@ function helpHtml(k) {
   /*<pwa>*/if (k === 'nav' && BK.on) tx += '\n' + acT('help.back');/*</pwa>*/
   const paras = tx.split('\n').filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('');
   return `<span class="eyebrow">${esc(t('help.eyebrow'))}</span><h2>${esc(t('help.' + k))}</h2><div class="help-text">${paras}</div>
-    <div class="stack"><button class="btn ghost" data-act="closeSheet">${esc(t('close'))}</button></div>`;
+    <div class="stack">${k === 'school' ? `<button class="btn primary" data-act="sch.open">${icon('flag')}${esc(t('help.school.go'))}</button><button class="btn secondary" data-act="sch.faults">${icon('info')}${esc(t('help.school.f'))}</button>` : ''}<button class="btn ghost" data-act="closeSheet">${esc(t('close'))}</button></div>`;
 }
 const glossBtn = k => `<button class="gl-btn" data-act="gloss" data-arg="${k}" aria-label="${esc(t('gl.aria', { name: t('gl.' + k) }))}">${icon('info')}</button>`;
 

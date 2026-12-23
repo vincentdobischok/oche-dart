@@ -4,7 +4,7 @@
 let statsTab = 'over';
 let statsMode = null;
 const MODE_NAMES = { x01: '501 / 301', get level() { return t('w.level'); }, get atc() { return t('st.atc'); }, get drill() { return t('st.drill'); }, get bobs() { return t('st.bobs'); }, get ladder() { return t('st.ladder'); }, get random() { return t('tr.co'); },
-  get score100() { return t('st.score'); }, get quiz() { return t('st.quiz'); }, get warmup() { return t('st.warmup'); }, get placement() { return t('w.placement'); }, get mp() { return t('w.mp'); }, get bot() { return t('play.bot'); },
+  get score100() { return t('st.score'); }, get quiz() { return t('st.quiz'); }, get warmup() { return t('st.warmup'); }, get placement() { return t('w.placement'); }, get tech() { return t('sch.title'); }, get mp() { return t('w.mp'); }, get bot() { return t('play.bot'); },
   get cricket() { return t('pm.cricket'); }, get clock() { return t('pm.clock'); }, get halveit() { return t('pm.halveit'); }, get shanghai() { return t('pm.shanghai'); }, get killer() { return t('pm.killer'); }, get konter() { return t('pm.konter'); }, get droute() { return t('pm.droute'); } };
 const pctS = (v, d = 0) => v == null ? '–' : fmt(v, d) + '<small>%</small>';
 function statsTabs() {
@@ -70,7 +70,7 @@ const MODE_GROUPS = [
     [t('w.best'), d.x.vmax != null ? d.x.vmax + '<small>/10</small>' : '–'], [t('car.avgRight'), d.x.vn ? fmt(d.x.vs / d.x.vn) + '<small>/10</small>' : '–']] },
   { id: 'mp', get name() { return t('w.mp'); }, modes: ['mp'], tiles: d => matchTiles(d) },
   { id: 'bot', get name() { return t('play.bot'); }, modes: ['bot'], tiles: d => matchTiles(d) },
-  { id: 'other', get name() { return t('car.other'); }, modes: ['warmup', 'placement'], tiles: d => [[t('w.rounds'), fmtI(d.x.n)], [t('w.darts'), fmtI(d.sm.d)],
+  { id: 'other', get name() { return t('car.other'); }, modes: ['warmup', 'placement', 'tech'], tiles: d => [[t('w.rounds'), fmtI(d.x.n)], [t('w.darts'), fmtI(d.sm.d)],
     [t('w.placement'), S.profile.placement ? `${t('w.level')} ` + S.profile.placement.start : '–'], [t('car.plAvg'), S.profile.placement ? fmt(S.profile.placement.avg) : '–']] }
 ];
 function matchTiles(d) {

@@ -98,6 +98,7 @@ function renderView() {
     case 'train': html = viewTrain(); break;
     case 'stats': html = viewStats(); break;
     case 'settings': html = viewSettings(); break;
+    case 'school': html = viewSchool(); break;
     case 'play': html = playStep === 'pick' ? viewPlayPick() : viewMpSetup(); break;
     case 'welcome': html = viewWelcome(); break;
     case 'game': html = G ? viewGame() : viewHome(); break;
@@ -111,7 +112,7 @@ function renderView() {
     const m = document.createElement('div'); m.className = 'play-main';
     [...v.childNodes].forEach(n => n !== d && m.appendChild(n)); v.insertBefore(m, d);
   }
-  const tab = route === 'settings' ? 'home' : route;
+  const tab = route === 'settings' ? 'home' : route === 'school' ? 'train' : route;
   $$('#nav button').forEach(b => b.dataset.arg === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   const after = AFTER[route];
   if (after) after();
@@ -274,6 +275,7 @@ function viewHome() {
     ${danger ? `<section class="card danger-card" role="status">${icon('flame')}<div><b>${esc(t('danger.title', { n: si.cur }))}</b><p>${esc(t('danger.text', { n: Math.max(0, goal - (ts.d || 0)) }))}</p></div></section>` : ''}
     ${play ? quickPlayCard() : ''}
     ${planCard()}
+    ${schHome()}
     ${installCard()}${backupCard()}${/*<pwa>*/acHint() + /*</pwa>*/''}
     ${levelCard()}
     ${goalCard()}
@@ -502,6 +504,7 @@ function viewTrain() {
   return `
   <header class="topbar"><div class="title"><span class="eyebrow">${esc(t('train.eyebrow'))}</span><h1>${esc(t('train.title'))}</h1></div></header>
   <div class="page">
+    ${schTrain()}
     ${TRAIN_GROUPS.map(([g, ids]) => `<section class="train-g ${g}" aria-labelledby="tg-${g}"><div class="section-h"><h2 id="tg-${g}">${esc(t('train.g.' + g))}</h2></div>
     <div class="train-list">${ids.map(trainItem).join('')}</div></section>`).join('')}
   </div>`;
@@ -677,7 +680,7 @@ function viewSettings() {
     <div class="set-group-h"><h2>${esc(t('set.g.help'))}</h2></div>
     <section class="card help-card">
       <div class="help-list">
-        ${[['nav', 'home'], ['x01', 'target'], ['dq', 'ring'], ['match', 'users'], ['cricket', 'grid'], ['clock', 'clock'], ['halveit', 'half'], ['shanghai', 'layers'], ['killer', 'cross'], ['konter', 'swap'], ['droute', 'route'], ...VS_MODES.map(m => [m, PARTY_META[m].icon]), ['botlad', 'ladder'], ['ranks', 'trophy'], ['gloss', 'info']].map(([k, ic]) => `<button class="help-row" data-act="help" data-arg="${k}">${icon(ic)}<span>${esc(t(k === 'gloss' ? 'help.gloss' : 'help.' + k))}</span>${icon('chev')}</button>`).join('')}
+        ${[['nav', 'home'], ['school', 'flag'], ['x01', 'target'], ['dq', 'ring'], ['match', 'users'], ['cricket', 'grid'], ['clock', 'clock'], ['halveit', 'half'], ['shanghai', 'layers'], ['killer', 'cross'], ['konter', 'swap'], ['droute', 'route'], ...VS_MODES.map(m => [m, PARTY_META[m].icon]), ['botlad', 'ladder'], ['ranks', 'trophy'], ['gloss', 'info']].map(([k, ic]) => `<button class="help-row" data-act="help" data-arg="${k}">${icon(ic)}<span>${esc(t(k === 'gloss' ? 'help.gloss' : 'help.' + k))}</span>${icon('chev')}</button>`).join('')}
       </div>
       <div class="stack" style="margin-top:10px">
         <button class="btn ghost small" data-act="about">${icon('info')}${esc(t('about.title'))}</button>
