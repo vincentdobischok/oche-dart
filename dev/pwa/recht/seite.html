@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="[[csp]]">
+<meta name="referrer" content="no-referrer">
+<title>[[titel]]</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<meta name="theme-color" content="#0D1110" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3EFE6" media="(prefers-color-scheme: light)">
+<style>
+[[fonts]]
+:root{ color-scheme:light; --bg:#F3EFE6; --fg:#1C2420; --fg2:#4A524D; --line:#CFC8B8; --card:#FFFFFF; --link:#8A5200; --warn:#F8E0DC; --warnl:#B3261E; }
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){ color-scheme:dark; --bg:#0D1110; --fg:#EEE9DD; --fg2:#B9B8AE; --line:#3A4440; --card:#161B19; --link:#F6CD6E; --warn:#2E1714; --warnl:#F06A5D; } }
+:root[data-theme="dark"]{ color-scheme:dark; --bg:#0D1110; --fg:#EEE9DD; --fg2:#B9B8AE; --line:#3A4440; --card:#161B19; --link:#F6CD6E; --warn:#2E1714; --warnl:#F06A5D; }
+*{ box-sizing:border-box; margin:0; padding:0; }
+html{ background:var(--bg); -webkit-text-size-adjust:100%; }
+body{ font:400 17px/1.55 'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif; color:var(--fg); max-width:44rem; margin:0 auto; overflow-wrap:break-word;
+  padding:calc(8px + env(safe-area-inset-top,0px)) calc(18px + env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px)); }
+html[data-l="de"] main[lang="en"], html[data-l="en"] main[lang="de"], html[data-l="de"] .l-en, html[data-l="en"] .l-de{ display:none; }
+nav{ display:flex; flex-wrap:wrap; gap:4px 18px; align-items:center; border-bottom:1px solid var(--line); margin-bottom:20px; }
+nav.end{ border-bottom:0; border-top:1px solid var(--line); margin:28px 0 0; }
+nav a{ display:inline-flex; align-items:center; min-height:48px; }
+nav .back{ font-weight:600; margin-right:auto; }
+a{ color:var(--link); text-underline-offset:3px; border-radius:4px; }
+a:focus-visible{ outline:2px solid var(--link); outline-offset:3px; }
+h1{ font:800 34px/1.1 'Barlow Condensed','Arial Narrow',system-ui,sans-serif; text-transform:uppercase; hyphens:auto; margin-bottom:12px; }
+h2{ font:700 23px/1.2 'Barlow Condensed','Arial Narrow',system-ui,sans-serif; margin:28px 0 8px; }
+p,ul,address{ margin:0 0 12px; font-style:normal; } ul{ padding-left:22px; } li{ margin-bottom:8px; }
+.lead{ font-size:18px; font-weight:500; } .small{ font-size:15px; color:var(--fg2); }
+.box{ border:1px solid var(--line); background:var(--card); border-radius:12px; padding:12px 14px; }
+.draft{ background:var(--warn); border-left:4px solid var(--warnl); border-radius:8px; padding:10px 14px; font-weight:600; margin-bottom:18px; }
+.gap{ background:var(--warn); border-bottom:2px dashed var(--warnl); padding:0 6px; border-radius:4px; }
+</style>
+</head>
+<body>
+<nav>
+<a class="back" href="./"><span class="l-de" lang="de">Zurück zu Oche</span> <span class="l-en" lang="en">Back to Oche</span></a>
+<a class="lang" data-l="en" href="?lang=en" lang="en"><span class="l-de">English</span></a><a class="lang" data-l="de" href="?lang=de" lang="de"><span class="l-en">Deutsch</span></a>
+</nav>
+<main lang="de">
+[[entwurf_de]]
+[[de]]
+</main>
+<main lang="en">
+[[entwurf_en]]
+[[en]]
+</main>
+<nav class="end">
+<a class="back" href="./"><span class="l-de" lang="de">Zurück zu Oche</span> <span class="l-en" lang="en">Back to Oche</span></a>
+<a class="other" href="[[andere]].html"><span class="l-de" lang="de">[[andere_de]]</span> <span class="l-en" lang="en">[[andere_en]]</span></a>
+</nav>
+<script>
+(function () {
+  /* Sprache und Hell/Dunkel wie in der App (stehen im Link), sonst wie im Browser. Ohne Skript sind beide Sprachen zu sehen. */
+  var d = document.documentElement, q = new URLSearchParams(location.search), th = q.get('theme');
+  var l = q.get('lang') || (/^de\b/i.test(navigator.language || 'de') ? 'de' : 'en');
+  l = l === 'en' ? 'en' : 'de';
+  if (th !== 'light' && th !== 'dark') th = '';
+  d.lang = l; d.setAttribute('data-l', l); if (th) d.setAttribute('data-theme', th);
+  document.title = l === 'en' ? '[[titel_en]]' : '[[titel]]';
+  var each = function (s, f) { Array.prototype.forEach.call(document.querySelectorAll(s), f); };
+  /* Wechsel zwischen den Seiten ersetzt den Eintrag im Verlauf: „Zurück“ führt immer direkt in die App */
+  var swap = function (a, href) { a.href = href; a.addEventListener('click', function (e) { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); location.replace(a.href); }); };
+  each('a.lang', function (a) { var x = a.getAttribute('data-l'); if (x === l) a.style.display = 'none'; swap(a, '?lang=' + x + (th ? '&theme=' + th : '')); });
+  each('a.other', function (a) { swap(a, a.getAttribute('href') + '?lang=' + l + (th ? '&theme=' + th : '')); });
+  each('a.back', function (a) { a.addEventListener('click', function (e) {
+    var r = null; try { r = sessionStorage.getItem('oche.ret'); } catch (x) {}
+    if (r && history.length > 1) { e.preventDefault(); history.back(); }
+  }); });
+})();
+</script>
+</body>
+</html>

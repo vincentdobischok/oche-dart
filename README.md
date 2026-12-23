@@ -24,17 +24,21 @@ Installierbare Version der Dart-Trainings-App. Läuft nach dem ersten Öffnen ko
 4. Beim nächsten Öffnen mit Internet lädt die App die neue Version im Hintergrund. Oben erscheint
    **„Neue Version – tippen zum Aktualisieren“**, aber nie während eines laufenden Spiels.
 
+Vor der öffentlichen Freigabe: `dev/tools/release_check.sh` und die Checkliste `dev/docs/veroeffentlichung.md`.
+
 Optional für `dev/pwa/build-pwa.py`: `--src <pfad>` für eine andere Quelldatei, `--refresh-fonts`, um die Schriften neu zu laden.
 Manifest-Screenshots neu erzeugen: `node dev/tools/shots.js`.
 
 ## Deine Daten
 
-- Alle Trainingsdaten liegen **nur auf diesem Gerät** (im Speicher der App bzw. des Browsers). Es gibt keine Cloud und keinen Server.
+- Ohne Konto liegen alle Trainingsdaten **nur auf diesem Gerät** (im Speicher der App bzw. des Browsers). Mit dem freiwilligen Konto liegt der Stand
+  des Profils zusätzlich auf einem Server (Supabase) und ist auf allen Geräten gleich. Einrichtung: `dev/docs/konten-setup.md`.
 - App löschen oder Website-Daten leeren heißt: Daten weg.
 - **Backup:** In der App unter **Einstellungen → Daten → Backup speichern**. Je nach Gerät öffnet sich das Teilen-Menü
   (Dateien, Mail, AirDrop) oder die Datei wird heruntergeladen. Die App erinnert daran, wenn länger kein Backup gemacht wurde.
   Zurückspielen unter **Einstellungen → Daten → Datei wählen** (oder Text einfügen). Vor Import und Zurücksetzen legt die App
   eine Sicherung an, die sich über **Rückgängig** sofort wiederherstellen lässt.
+- **Alles exportieren oder löschen:** Einstellungen → Daten. Ein Konto löschst du unter Einstellungen → Konto → Verwalten.
 - iPhone und Android sind getrennte Speicher. Zum Umziehen auf ein anderes Gerät nimmst du Backup und Import.
 - Im normalen Safari-Tab kann iOS Website-Daten nach 7 Tagen ohne Nutzung löschen. Deshalb Oche zum Home-Bildschirm hinzufügen.
 
@@ -43,6 +47,7 @@ Manifest-Screenshots neu erzeugen: `node dev/tools/shots.js`.
 | Datei | Zweck |
 |---|---|
 | `index.html` | App (gebaut, nicht direkt bearbeiten) |
+| `impressum.html`, `datenschutz.html` | Rechtsseiten (gebaut aus `dev/pwa/recht/` und `dev/pwa/betreiber.json`; zurzeit Entwürfe) |
 | `manifest.webmanifest` | Name, Icons, Shortcuts, Screenshots (Vorlage: `dev/pwa/manifest.webmanifest`) |
 | `sw.js` | Service Worker (Offline-Cache, Updates; Vorlage: `dev/pwa/sw.js`) |
 | `icon.svg`, `icon-*.png`, `apple-touch-icon.png`, `favicon-32.png` | Icons |

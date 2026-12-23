@@ -1,0 +1,22 @@
+{
+  "name": "",
+  "strasse": "",
+  "plz_ort": "",
+  "land": "",
+  "email": "",
+  "telefon": "",
+  "adresse_der_app": "",
+  "server_region": "",
+  "supabase_tarif": "",
+  "mail_dienst": "Gmail (Google)",
+  "mail_kopien_tage": "",
+  "stand": "",
+  "erledigt": {
+    "konten_h4_sql_ausgefuehrt": false,
+    "supabase_vertrag_geprueft": false,
+    "mail_vertrag_geprueft": false,
+    "rechtstexte_geprueft": false,
+    "auf_echten_geraeten_getestet": false
+  },
+  "freigegeben": false
+}

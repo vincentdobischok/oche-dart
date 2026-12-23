@@ -186,7 +186,14 @@ Quellen: docs/review/ux.md (UX-xx), features.md (Fxx), tech.md (Txx). Der Nutzer
   - **Abfragen:** nur bei offenem Code-Dialog im kurzen Takt, sonst beim Öffnen und beim Zurückkehren in die App. Fehlt das SQL, fragt die App 12 Stunden lang nicht von selbst nach.
   - **Daten:** keine neuen Felder im Spielstand, `v` bleibt 1. Ältere Versionen zeigen übernommene Partien wie jede andere.
   - **Restrisiko:** Ein Gastgeber kann falsche, aber mögliche Würfe eintragen. Schutz: Der Freund sieht Ergebnis und Average und kann ablehnen.
-- **H4 (später):** Datenschutzerklärung, Impressum, Freigabe für alle.
+- **H4 Vorbereitung für alle (gebaut, Freigabe offen):** Die App ist für jeden gedacht; die Anschrift im Impressum bleibt vorerst eine Lücke.
+  - Regeln: Betreiberangaben stehen nur in `dev/pwa/betreiber.json` (außerhalb von `dev/src`, damit sich das Artifact nicht ändert). „Entwurf“ auf den Rechtsseiten verschwindet erst, wenn nichts mehr offen **und** freigegeben ist (`recht.py`, `release_check.sh`).
+  - Inline-Skripte der PWA sind per Hash in der Content-Security-Policy freigegeben (`build-pwa.py` rechnet sie aus). Neue Netzziele, Skripte oder Einbettungen brauchen dort eine Änderung **und** eine in der Datenschutzerklärung. Keine Inline-Handler (`onclick=`), kein `eval`.
+  - `light-dark()` nur mit Farben und nur in Regeln der obersten Ebene; der Build erzeugt daraus den Ersatz für ältere Browser und bricht sonst ab.
+  - Neue Daten auf Gerät oder Server: `lgCollect()`/`export_account()`, `lgWipe()`/Kaskade und `dev/pwa/recht/datenschutz.*.html` mitziehen.
+  - Rechtsseiten öffnen im selben Fenster; `oche.ret` (sessionStorage) merkt sich den Rückweg.
+  - SQL: `konten_h4.sql` hängt Bremsen vor die vorhandenen Funktionen. Reihenfolge `konten.sql` → `konten_h3.sql` → `konten_h4.sql`. HTTP 429 heißt für die App immer „später noch einmal“, nie „verwerfen“.
+  - Offen: `dev/docs/veroeffentlichung.md` (Betreiber), CAPTCHA gegen Massen-Anmeldungen, Prüfung auf echten Geräten.
 
 ## Phase I – Navigation und Übersicht
 - **Ziel (Nutzerwunsch):** Der Pfad ist von überall mit einem Tipp erreichbar, die Spiele stehen übersichtlich auf einem eigenen Screen, das Training ist nach dem sortiert, was man verbessern will. Ersetzt die Navigation aus C2 und die Modus-Leiste aus D/G.

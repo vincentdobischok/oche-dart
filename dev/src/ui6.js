@@ -97,7 +97,7 @@ window.addEventListener('storage', e => {
     if (!G && route !== 'game' && route !== 'result') render();
     return;
   }
-  /*<pwa>*/if (e.key === AC_KEY) { acOtherTab(); return; }/*</pwa>*/
+  /*<pwa>*/if (e.key === AC_KEY) { acOtherTab(); return; } if (e.key === LG_WIPE) { if (e.newValue) location.reload(); return; }/*</pwa>*/
   if (e.key !== PKEY || e.newValue == null) return;
   let d;
   try { d = migrate(JSON.parse(e.newValue)); } catch (err) { return; }
@@ -208,6 +208,7 @@ function undoToast(msg) {
 async function importText(raw) {
   let d;
   try { d = JSON.parse(String(raw || '').trim()); } catch (e) { toast(t('data.invalid')); return; }
+  /*<pwa>*/const all = lgSplit(d); if (all) d = all.cur;/*</pwa>*/
   if (!isObj(d) || !isObj(d.profile) || !isObj(d.levels)) { toast(t('data.invalid')); return; }
   const ok = await ask({ title: t('data.importAsk.title'), text: t('data.importAsk.text'), buttons: [{ label: t('data.importAsk.ok'), value: true, kind: 'primary' }, { label: t('cancel'), value: false, kind: 'ghost' }] });
   if (!ok) return;
@@ -216,6 +217,7 @@ async function importText(raw) {
   S = keepSv(migrate(d), pre);
   if (pre.profile.settings.langTs > S.profile.settings.langTs) keepLang(S, pre);   // zuletzt gewählte Sprache gilt, wie beim Zusammenführen
   compact(); S.resetAt = resetNow(Math.max(pre.resetAt, S.resetAt)); importOpen = false; commit(); applyTheme(); render();
+  /*<pwa>*/if (all) await lgRest(all);/*</pwa>*/
   undoToast(t('data.imported'));
 }
 function pickBackupFile() {
@@ -286,7 +288,7 @@ function aboutHtml() {
   return `<span class="eyebrow">Oche</span><h2>${esc(t('about.title'))}</h2>
     <div class="about">
       <div class="set-row"><span>${esc(t('about.version'))}</span><b class="num">${esc(APP_BUILD)}</b></div>
-      <h3>${esc(t('about.privacy'))}</h3><p>${esc(IS_ARTIFACT ? t('about.privacy.artifact') : /*<pwa>*/ACCT_ON ? acT('privacy') : /*</pwa>*/t('about.privacy.pwa'))}</p>
+      <h3>${esc(t('about.privacy'))}</h3><p>${esc(IS_ARTIFACT ? t('about.privacy.artifact') : /*<pwa>*/ACCT_ON ? acT('privacy') : /*</pwa>*/t('about.privacy.pwa'))}</p>${/*<pwa>*/lgFoot() + /*</pwa>*/''}
       <h3>${esc(t('about.licenses'))}</h3><p>${esc(t('about.licenses.text'))}${IS_ARTIFACT ? '' : ` <a href="fonts/OFL.txt" target="_blank" rel="noopener">${esc(t('about.ofl'))}</a>`}</p>
     </div>
     <div class="stack"><button class="btn ghost" data-act="closeSheet">${esc(t('about.close'))}</button></div>`;

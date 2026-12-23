@@ -1,0 +1,100 @@
+# Oche veröffentlichen – Checkliste
+
+Oche läuft schon. Bevor du die Adresse öffentlich bewirbst, fehlen noch ein paar Dinge, die nur du erledigen kannst. Arbeite die Liste von oben nach unten ab.
+
+**Wo stehe ich?** `dev/tools/release_check.sh` zeigt jederzeit, was noch offen ist. Solange etwas fehlt, steht auf den Rechtsseiten „Entwurf“.
+
+## 1. Eigene Angaben eintragen
+Datei `dev/pwa/betreiber.json` öffnen und zwischen die Anführungszeichen schreiben:
+
+- [ ] `name`, `strasse`, `plz_ort`, `land`: eine Anschrift, unter der dich Post erreicht. Sie ist danach für jeden im Internet sichtbar.
+- [ ] `email`: eine Adresse, die du regelmäßig liest. Am besten eine neue nur für Oche.
+- [ ] `telefon`: freiwillig. Leer lassen geht.
+- [ ] `stand`: Datum der Datenschutzerklärung, zum Beispiel `1. Februar 2027`.
+
+Danach `dev/tools/build_all.sh` ausführen und die Änderungen committen.
+
+Willst du deine Privatadresse nicht zeigen? Frag bei der Rechtsprüfung (Schritt 3) nach Möglichkeiten. Ein Postfach reicht vermutlich nicht.
+
+## 2. Supabase einrichten
+- [ ] **Neues Skript ausführen:** Dashboard → SQL Editor → New query → ganzen Inhalt von `dev/supabase/konten_h4.sql` einfügen → Run. Es bremst Missbrauch und räumt beim Löschen gründlicher auf. Vorhandene Daten bleiben. Danach in `betreiber.json` `konten_h4_sql_ausgefuehrt` auf `true` setzen.
+- [ ] **Region nachsehen:** Project Settings → General (oder Infrastructure). Den Namen bei `server_region` eintragen, zum Beispiel `Frankfurt, Deutschland (eu-central-1)`. Liegt das Projekt nicht in der EU, sag vor der Veröffentlichung Bescheid: Die Region lässt sich nicht mehr ändern, man muss in ein neues Projekt umziehen. Das geht jetzt mit wenigen Nutzern noch leicht.
+- [ ] **Tarif wählen** und bei `supabase_tarif` `free` oder `pro` eintragen:
+
+| | Free | Pro |
+|---|---|---|
+| Preis | 0 $ | ab 25 $ im Monat |
+| Pausiert bei wenig Nutzung | ja, nach etwa 7 Tagen | nein |
+| Automatische Sicherungen | keine | täglich, 7 Tage aufbewahrt |
+
+  Quelle: [supabase.com/pricing](https://supabase.com/pricing) und [Free project pausing](https://supabase.com/docs/guides/platform/free-project-pausing), Dezember 2026. Bei einer Pause läuft Oche weiter, nur Konten gehen nicht. Vor der Pause kommt eine Mail von Supabase, aufwecken kannst du es im Dashboard. Für den Anfang reicht Free.
+- [ ] **Vertrag zur Auftragsverarbeitung:** [supabase.com/legal/dpa](https://supabase.com/legal/dpa) lesen und als PDF ablegen. Er gehört zu den Nutzungsbedingungen. Frag bei der Rechtsprüfung, ob das so reicht. Dann `supabase_vertrag_geprueft` auf `true`.
+- [ ] **Anmelde-Protokoll ausschalten:** Authentication → Audit Logs → „Write audit logs to the database“ aus. Dann stehen E-Mail-Adressen nicht doppelt in der Datenbank.
+
+## 3. Rechtstexte prüfen lassen
+- [ ] `impressum.html` und `datenschutz.html` samt `dev/docs/recht-quellen.md` einer fachkundigen Person geben (Anwalt für IT-Recht, Verbraucherzentrale oder Datenschutz-Beratung). In `recht-quellen.md` steht, welche Aussagen noch ungeprüft sind.
+- [ ] Änderungen in `dev/pwa/recht/` eintragen, immer deutsch **und** englisch. Dann `rechtstexte_geprueft` auf `true`.
+
+## 4. Eigene Adresse und eigener Mail-Versand
+Beides hängt zusammen: Für gute Mails brauchst du eine eigene Domain.
+
+- [ ] **Namen prüfen, bevor du die Domain kaufst:** „Oche“ im [Markenregister des DPMA](https://register.dpma.de) und bei [TMview](https://www.tmdn.org/tmview) suchen, dazu in den App-Stores. „Oche“ ist ein gängiges Dart-Wort (die Abwurflinie), andere Apps können ähnlich heißen. Im Zweifel fachlich klären.
+- [ ] **Domain kaufen.** Das hat noch einen Vorteil: In der jetzigen Adresse steht dein GitHub-Name.
+- [ ] **Mail-Dienst mit der Domain verbinden.** Gmail ist nur für den Test mit Freunden gedacht. Resend erlaubt gratis 3.000 Mails im Monat, höchstens 100 am Tag ([Quelle](https://resend.com/pricing)). So geht der Wechsel: `konten-setup.md`, Schritt 3.
+- [ ] `mail_dienst` und `mail_kopien_tage` in `betreiber.json` eintragen. Resend hebt Daten 30 Tage auf. Bleibst du bei Gmail, lösche regelmäßig den Ordner „Gesendet“.
+- [ ] Vertrag des Mail-Dienstes ablegen, dann `mail_vertrag_geprueft` auf `true`.
+- [ ] **Limits erhöhen:** Supabase → Authentication → Rate Limits. Mit eigenem Mail-Dienst sind anfangs 30 Mails pro Stunde erlaubt ([Quelle](https://supabase.com/docs/guides/auth/auth-smtp)).
+
+### Umzug auf die eigene Domain – Vorsicht, Daten!
+Spielstände liegen im Browser und gehören zur Adresse. Unter der neuen Adresse startet Oche leer. Deshalb:
+
+1. **Zuerst ankündigen.** Alle, die schon spielen, melden sich an **oder** speichern „Einstellungen → Daten → Alle meine Daten exportieren“.
+2. **Die alte Adresse nicht abschalten.** Leg für die neue Domain ein zweites GitHub-Repo mit derselben App an und verbinde die Domain dort. Trag sie nicht im alten Repo ein: Dann leitet GitHub die alte Adresse vermutlich um, und niemand kommt mehr an seine Daten.
+3. Auf der neuen Adresse anmelden oder die Datei über „Datei wählen“ einlesen. Prüfen: Stimmen Level und Anzahl der Spiele?
+4. App vom Home-Bildschirm entfernen – aber erst jetzt – und von der neuen Adresse neu installieren.
+5. In Supabase unter Authentication → URL Configuration die Site URL ändern.
+6. `adresse_der_app` in `betreiber.json` eintragen, zum Beispiel `https://deine-domain.de/`. Dann zeigt ein geteilter Link auch ein Bild.
+7. Die alte Adresse mindestens drei Monate stehen lassen.
+
+Eigene Ansagen (Aufnahmen) sind nur in der Export-Datei enthalten, nicht im Konto.
+
+## 5. Auf echten Handys testen
+Automatisch getestet ist nur Chrome. Diese Punkte bitte auf **einem iPhone (Safari)** und **einem Android-Handy (Chrome)** abhaken, wenn möglich auch in Firefox.
+
+| Schritt | Erwartung | iPhone | Android |
+|---|---|---|---|
+| Adresse öffnen | Begrüßung mit Farben und richtiger Schrift, unten „Impressum · Datenschutz“ | ☐ | ☐ |
+| Einrichten, dann „Impressum“ antippen, zurück | Du bist wieder in Oche | ☐ | ☐ |
+| Zum Home-Bildschirm hinzufügen, von dort starten | Vollbild ohne Browserleiste | ☐ | ☐ |
+| In der installierten App: Einstellungen → Datenschutz → „Zurück zu Oche“ | Wieder in den Einstellungen | ☐ | ☐ |
+| Flugmodus an, App neu starten, ein Leg 501 spielen, „Datenschutz“ öffnen | Alles geht | ☐ | ☐ |
+| Flugmodus aus, anmelden: für den Code zur Mail-App wechseln und zurück | Eingabefeld für den Code ist noch da | ☐ | ☐ |
+| Auf dem zweiten Handy anmelden | Gleicher Stand | ☐ | ☐ |
+| Freund per QR-Bild dazuholen, Match beenden | Ergebnis wartet beim Freund auf „Start“ | ☐ | ☐ |
+| Mikrofon im Spiel antippen, „sechzig“ sagen | 60 wird erkannt, oder ein klarer Hinweis erscheint | ☐ | ☐ |
+| Ansager einschalten, eigene Ansage aufnehmen und abspielen | Du hörst beides | ☐ | ☐ |
+| „Alle meine Daten exportieren“, Datei wieder einlesen | Datei lässt sich sichern und einlesen | ☐ | ☐ |
+| Zurück-Geste in Menü, Blatt und Spiel | Immer ein Schritt, das Spiel fragt nach | ☐ | ☐ |
+| 20 Minuten spielen | Bildschirm bleibt an, nichts hängt | ☐ | ☐ |
+| Mit einem Testkonto „Konto löschen“ | Unter Authentication → Users ist der Nutzer weg | ☐ | ☐ |
+
+- [ ] Alles abgehakt: `auf_echten_geraeten_getestet` auf `true`.
+
+Ältere Geräte: Oche braucht mindestens Safari 16.2, Chrome 111 oder Firefox 113 (Annahme aus den benutzten Funktionen, nicht auf solchen Geräten getestet).
+
+## 6. Freigeben
+- [ ] `freigegeben` in `betreiber.json` auf `true` setzen, `dev/tools/build_all.sh` ausführen, committen.
+- [ ] `dev/tools/release_check.sh` meldet „ALLES ERLEDIGT“. Erst dann veröffentlichen und bewerben.
+
+## 7. Danach im Blick behalten
+- [ ] Einmal pro Woche ins Supabase-Dashboard schauen: Nutzerzahl, Fehler, Mail-Versand. Wird viel Unsinn angemeldet, unter Settings → Authentication → Bot and Abuse Protection ein CAPTCHA einrichten. **Achtung:** Nicht einfach einschalten – die App kann das noch nicht und niemand könnte sich mehr anmelden. Vorher muss die App angepasst werden, und die Datenschutzerklärung auch.
+- [ ] Mails an deine Kontaktadresse innerhalb eines Monats beantworten, vor allem Fragen zu Daten.
+- [ ] Neue Funktion, neuer Anbieter oder neuer Tarif? Erst die Datenschutzerklärung anpassen.
+- [ ] **Soll Oche Geld verdienen?** GitHub Pages ist nicht für Online-Geschäfte oder kommerzielle Dienste gedacht ([Quelle](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)). Dann brauchst du einen anderen Hoster und neue Rechtstexte.
+
+## Lizenzen
+- **Schriften:** Barlow und Barlow Condensed, SIL Open Font License 1.1. Sie dürfen mit der App ausgeliefert werden, wenn der Lizenztext dabei ist. Er liegt in `fonts/OFL.txt` und ist unter „Über Oche“ und im Impressum verlinkt.
+- **Töne:** Die App erzeugt sie selbst, es gibt keine Tondateien.
+- **Symbole und Zeichnungen:** stehen als eigener Code im Projekt, ohne Hinweis auf eine fremde Sammlung.
+- **Fremde Programmbibliotheken:** keine.
+- **Eigener Code:** Im Repo steht keine Lizenz. Ist das Repo öffentlich, darf man den Code ansehen, aber nicht ohne Weiteres weiterverwenden. Willst du das anders, brauchst du eine LICENSE-Datei.

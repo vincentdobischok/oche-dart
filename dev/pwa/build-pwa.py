@@ -11,15 +11,24 @@ Idempotent: alles, was das Skript einfuegt, steht zwischen
 Die Google-Fonts werden lokal unter fonts/ vorgehalten; aendert sich die
 Google-Fonts-URL im Quell-HTML, laedt das Skript die woff2-Dateien neu.
 
-Aufruf:  python3 dev/pwa/build-pwa.py [--src PFAD] [--refresh-fonts]
+Phase H4: strenge Content-Security-Policy (GitHub Pages kann keine Header setzen, deshalb als meta; die Skripte sind per Hash freigegeben),
+Referrer-Policy, Beschreibung und Vorschau-Angaben, Rechtsseiten (recht.py) und ein Farb-Ersatz fuer Browser ohne light-dark().
+
+Aufruf:  python3 dev/pwa/build-pwa.py [--src PFAD] [--refresh-fonts] [--out ORDNER] [--betreiber DATEI]
+--out baut in einen anderen Ordner und kopiert Schriften und Icons dazu (fuer Tests und release_check.sh).
 """
 import argparse
 import hashlib
 import json
 import re
+import shutil
 import sys
 import urllib.request
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.dont_write_bytecode = True
+import recht  # noqa: E402
 
 HERE = Path(__file__).resolve().parent            # dev/pwa (Vorlagen)
 ROOT = HERE.parent.parent                         # Repo-Root = ausgelieferte PWA
@@ -37,8 +46,19 @@ ICONS = ['icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
 
 # ---------------------------------------------------------------- Bausteine
 
+DESC = 'Kostenlose Dart-App: Punkte zählen für 501, Cricket und mehr, mit 300 Trainings-Leveln, Technik-Schule und Statistik. Ohne Werbung, auch offline.'
+
 HEAD_BLOCK = """<!-- pwa:head -->
-<link rel="manifest" href="manifest.webmanifest">
+<meta http-equiv="Content-Security-Policy" content="[[csp]]">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="{desc}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Oche">
+<meta property="og:title" content="Oche – Dart-Training">
+<meta property="og:description" content="{desc}">
+<meta property="og:locale" content="de_DE">
+<meta property="og:locale:alternate" content="en_GB">
+{ogurl}<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -68,6 +88,7 @@ HEAD_BLOCK = """<!-- pwa:head -->
 """
 
 BODY_BLOCK = """<!-- pwa:body -->
+<noscript><p style="padding:24px;font:18px/1.5 system-ui,sans-serif">Oche braucht JavaScript. Bitte schalte es im Browser ein. – Oche needs JavaScript. Please turn it on in your browser.<br><a href="impressum.html">Impressum / Legal notice</a> · <a href="datenschutz.html">Datenschutz / Privacy</a></p></noscript>
 <script id="pwa-boot">
 (function () {
   /* Daten moeglichst dauerhaft speichern (iOS/Android raeumen sonst schneller auf) */
@@ -209,7 +230,70 @@ def strip_previous(html):
     return re.sub(r'<!-- pwa:(head|body) -->.*?<!-- /pwa:\1 -->\n?', '', html, flags=re.S)
 
 
-def transform(html, fontcss):
+def csp(html):
+    """So streng wie mit einer Einzeldatei moeglich: nur die eigenen Skripte (Hash), Netz nur zum eigenen Konto-Server.
+    style-src braucht 'unsafe-inline', weil die App style-Attribute setzt; Skripte sind davon nicht betroffen."""
+    skripte = re.findall(r'<script\b[^>]*>(.*?)</script>', html, re.S)
+    m = re.search(r'const ACCT_CFG = (\{[^\n]*?\}), ACCT_ON', html)
+    api = (json.loads(m.group(1)).get('url') or '') if m else ''
+    return '; '.join(["default-src 'none'", 'script-src ' + ' '.join(recht.sha(x) for x in skripte), "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "font-src 'self'",
+                      ("connect-src 'self' " + api).strip(), "media-src 'self' blob:", "worker-src 'self'", "child-src 'self'", "manifest-src 'self'", "frame-src 'none'", "object-src 'none'", "base-uri 'none'", "form-action 'none'"])
+
+
+def light_dark(wert, i):
+    """light-dark(A, B) → A (i=0) oder B (i=1), auch mehrfach und mit Klammern in den Werten"""
+    aus = ''
+    while (p := wert.find('light-dark(')) >= 0:
+        k, teile, q = 1, [''], p + 11
+        while k:
+            c = wert[q]
+            k += (c == '(') - (c == ')')
+            if k == 1 and c == ',':
+                teile.append('')
+            elif k:
+                teile[-1] += c
+            q += 1
+        if len(teile) != 2:
+            sys.exit('light-dark() mit mehr als zwei Teilen: ' + wert[:80])
+        aus += wert[:p] + teile[i].strip()
+        wert = wert[q:]
+    return aus + wert
+
+
+def farb_ersatz(css):
+    """Safari vor 17.5, Chrome vor 123 und Firefox vor 120 kennen light-dark() nicht und zeigten sonst keine Farben. Fuer sie dieselben Regeln noch einmal
+    einzeln fuer hell und dunkel. Nur Regeln der obersten Ebene; steht light-dark() woanders, bricht der Build ab."""
+    css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
+    regeln, i, n_stellen = [], 0, 0
+    while (a := css.find('{', i)) >= 0:
+        k, q = 1, a + 1
+        while k:
+            k += (css[q] == '{') - (css[q] == '}')
+            q += 1
+        sel, body = css[i:a].strip().split(';')[-1].strip(), css[a + 1:q - 1]
+        i = q
+        if 'light-dark(' not in body:
+            continue
+        if sel.startswith('@'):
+            sys.exit('light-dark() in einer verschachtelten Regel: ' + sel)
+        teile = [d.strip() for d in body.split(';') if 'light-dark(' in d]
+        n_stellen += sum(d.count('light-dark(') for d in teile)
+        # --sh-*: light-dark() nimmt nur Farben, keine Schatten; diese Werte sind ueberall ungueltig (kein Schatten) und bleiben es auch hier
+        teile = [d for d in teile if not d.startswith('--sh-')]
+        if teile:
+            regeln.append((sel, teile))
+
+    def zu(sel, bed):
+        return ','.join(x.strip().replace(':root', ':root' + bed, 1) if x.strip().startswith(':root') else f':where(:root{bed}) {x.strip()}' for x in sel.split(','))
+
+    def block(bed, w):
+        return '\n'.join(f"{zu(sel, bed)}{{{';'.join(light_dark(d, w) for d in t)}}}" for sel, t in regeln)
+    if css.count('light-dark(') != n_stellen:
+        sys.exit('light-dark(): nicht alle Stellen erkannt')
+    return f"@supports not (color:light-dark(#000,#fff)){{\n{block('', 0)}\n@media (prefers-color-scheme:dark){{\n{block(':where(:not([data-theme=light]))', 1)}\n}}\n{block(':where([data-theme=dark])', 1)}\n}}\n"
+
+
+def transform(html, fontcss, url=''):
     html = strip_previous(html)
     # claude:search-Meta entfernen
     html = re.sub(r'[ \t]*<meta\s+name=["\']claude:search["\'][^>]*>[ \t]*\n?', '', html, flags=re.I)
@@ -225,7 +309,12 @@ def transform(html, fontcss):
     pre = ''.join(f'<link rel="preload" href="fonts/{n}" as="font" type="font/woff2" crossorigin>\n'
                   for n in sorted(set(re.findall(r'url\(fonts/([^)]+-latin\.woff2)\)', fontcss)))
                   if re.match(r'(BarlowCondensed-(700|800)|Barlow-(500|600))-latin', n))
-    head = HEAD_BLOCK.format(theme=THEME, fontcss=fontcss, preload=pre)
+    ogurl = f'<meta property="og:url" content="{url}">\n<meta property="og:image" content="{url}icon-512.png">\n<link rel="canonical" href="{url}">\n' if url else ''
+    head = HEAD_BLOCK.format(theme=THEME, fontcss=fontcss, preload=pre, desc=DESC, ogurl=ogurl)
+    # Farb-Ersatz direkt nach dem Stylesheet der App
+    css = re.search(r'<style>(.*?)</style>\n?', html, re.S)
+    if css:
+        html = html[:css.end()] + '<!-- pwa:head -->\n<style id="pwa-farben">\n' + farb_ersatz(css.group(1)) + '</style>\n<!-- /pwa:head -->\n' + html[css.end():]
 
     # nach dem viewport-Meta einfuegen, sonst vor </head>
     m = re.search(r'<meta\s+name=["\']viewport["\'][^>]*>\s*\n?', html, flags=re.I)
@@ -239,14 +328,14 @@ def transform(html, fontcss):
     # Body-Script vor dem letzten </body>
     idx = html.lower().rfind('</body>')
     html = (html[:idx] + BODY_BLOCK + html[idx:]) if idx >= 0 else html + BODY_BLOCK
-    return html
+    return html.replace('[[csp]]', csp(html), 1)
 
 
-def update_sw(version):
-    sw = ROOT / 'sw.js'
+def update_sw(version, out):
+    sw = out / 'sw.js'
     src = (HERE / 'sw.js').read_text(encoding='utf-8')
     fonts = sorted(f'./fonts/{p.name}' for p in FONT_DIR.glob('*.woff2'))
-    assets = ['./', './index.html', './manifest.webmanifest'] + [f'./{i}' for i in ICONS if (ROOT / i).exists()] + fonts
+    assets = ['./', './index.html', './manifest.webmanifest'] + [f'./{s}.html' for s in recht.SEITEN] + [f'./{i}' for i in ICONS if (ROOT / i).exists()] + fonts + ['./fonts/OFL.txt']
     new, n1 = re.subn(r"^const VERSION = .*?;$", f"const VERSION = '{version}';", src, count=1, flags=re.M)
     new, n2 = re.subn(r"^const ASSETS = \[.*?\];$", 'const ASSETS = ' + json.dumps(assets, indent=2).replace('"', "'") + ';',
                       new, count=1, flags=re.M | re.S)
@@ -260,20 +349,36 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--src', type=Path, default=DEFAULT_SRC)
     ap.add_argument('--refresh-fonts', action='store_true')
+    ap.add_argument('--out', type=Path, default=ROOT)
+    ap.add_argument('--betreiber', type=Path, default=None)
     a = ap.parse_args()
+    ziel = a.out.resolve()
+    if ziel != ROOT:
+        (ziel / 'fonts').mkdir(parents=True, exist_ok=True)
+        for f in [p for p in FONT_DIR.iterdir() if p.suffix in ('.woff2', '.txt')]:
+            shutil.copyfile(f, ziel / 'fonts' / f.name)
+        for i in ICONS:
+            shutil.copyfile(ROOT / i, ziel / i)
 
+    b = recht.lade(a.betreiber)
     html = a.src.read_text(encoding='utf-8')
-    (ROOT / 'manifest.webmanifest').write_text((HERE / 'manifest.webmanifest').read_text(encoding='utf-8'), encoding='utf-8')
+    (ziel / 'manifest.webmanifest').write_text((HERE / 'manifest.webmanifest').read_text(encoding='utf-8'), encoding='utf-8')
     fontcss = ensure_fonts(html, a.refresh_fonts)
-    out = transform(html, fontcss)
-    (ROOT / 'index.html').write_text(out, encoding='utf-8')
-
+    out = transform(html, fontcss, b['adresse_der_app'])
+    (ziel / 'index.html').write_text(out, encoding='utf-8')
     h = hashlib.sha256(out.encode('utf-8'))
-    for p in sorted(FONT_DIR.glob('*.woff2')) + [ROOT / i for i in ICONS if (ROOT / i).exists()] + [ROOT / 'manifest.webmanifest']:
+    for name, seite in recht.seiten(b, fontcss).items():
+        (ziel / name).write_text(seite, encoding='utf-8')
+        h.update(seite.encode('utf-8'))
+
+    for p in sorted(FONT_DIR.glob('*.woff2')) + [FONT_DIR / 'OFL.txt'] + [ROOT / i for i in ICONS if (ROOT / i).exists()] + [ziel / 'manifest.webmanifest']:
         h.update(p.read_bytes())
     version = h.hexdigest()[:12]
-    n = update_sw(version)
+    n = update_sw(version, ziel)
     print(f'OK: index.html ({len(out)//1024} KB), sw.js VERSION={version}, {n} Dateien im Precache')
+    rest = recht.offen(b)
+    if rest and ziel == ROOT:
+        print(f'Hinweis: Vor der Veröffentlichung sind noch {len(rest)} Punkte offen (dev/tools/release_check.sh).')
 
 
 if __name__ == '__main__':

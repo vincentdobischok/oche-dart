@@ -1817,6 +1817,12 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 .ac-row .btn{ flex:none; width:auto; padding:0 16px; }
 .ac-sheet .stack .ac-small{ margin:-4px 0 4px; }
 .ac-welcome{ display:flex; justify-content:center; }
+.lg-foot{ display:flex; justify-content:center; align-items:center; gap:4px; margin-top:var(--s2); color:var(--chalk-3); font-size:14px; }
+.lg-foot a{ display:inline-flex; align-items:center; min-height:44px; padding:0 10px; color:var(--chalk-2); text-decoration:underline; text-underline-offset:3px; border-radius:var(--r-sm); }
+.lg-foot a:focus-visible{ outline:2px solid var(--brass); outline-offset:-4px; }
+.lg-data{ margin-top:var(--s3); padding-top:var(--s4); border-top:1px solid var(--line); }
+.lg-data .ac-small{ margin:6px 0 14px; } .lg-data .ac-small:last-child{ margin-bottom:0; } .lg-data .btn{ width:100%; }
+.ac-age{ color:var(--chalk-2); }
 .fr-sheet .stack{ margin-top:var(--s3); }
 .fr-sheet label.eyebrow{ display:block; margin-bottom:8px; }
 .fr-code{ display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:var(--s3) var(--s4); margin:var(--s2) 0; }

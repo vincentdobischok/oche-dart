@@ -298,7 +298,7 @@ function viewHome() {
       ${a != null ? `<div class="trend-row"><span class="big num">${fmt(a)}</span>${delta != null ? `<span class="pill ${delta >= 0 ? 'up' : 'down'}">${icon(delta >= 0 ? 'up' : 'down')}${delta >= 0 ? '+' : '−'}${fmt(Math.abs(delta))} ${esc(t('home.vsPrev'))}</span>` : ''}</div>${sparkline(dailyAvgSeries(30))}`
         : `<div class="empty-inline">${chalkBoard()}<p class="empty-note">${esc(t('empty.trend'))}</p><button class="btn secondary small" data-act="setup" data-arg="x01">${icon('play')}${esc(t('empty.trend.btn'))}</button></div>`}
     </section>
-    ${tip ? `<section class="card tip-card ${tip.fu ? 'coach fu' : ''}">${icon('info')}<div>${tip.fu ? `<span class="t">${esc(t('fu.title'))}</span>` : ''}<p>${esc(tip.text)}</p>${tip.fu ? `<button class="link-btn" data-act="tip.ok" data-arg="${esc(tip.id)}">${icon('check')}${esc(t('fu.ok'))}</button>` : tipBtn(tip.id)}</div></section>` : ''}
+    ${tip ? `<section class="card tip-card ${tip.fu ? 'coach fu' : ''}">${icon('info')}<div>${tip.fu ? `<span class="t">${esc(t('fu.title'))}</span>` : ''}<p>${esc(tip.text)}</p>${tip.fu ? `<button class="link-btn" data-act="tip.ok" data-arg="${esc(tip.id)}">${icon('check')}${esc(t('fu.ok'))}</button>` : tipBtn(tip.id)}</div></section>` : ''}${/*<pwa>*/lgFoot() + /*</pwa>*/''}
   </div>`;
 }
 function modeTile(arg, mc, ic, name, last, sub) {
@@ -646,7 +646,7 @@ function viewSettings() {
         ${importOpen ? `<textarea id="importTa" aria-label="${t('data.import.aria')}" placeholder="${t('data.import.ph')}"></textarea><button class="btn primary small" data-act="doImport">${esc(t('data.importAsk.ok'))}</button>` : ''}
         <button class="btn ghost small" data-act="exportToggle" aria-pressed="${exportOpen}">${esc(t('data.copyText'))}</button>
         ${exportOpen ? `<textarea id="exportTa" readonly aria-label="${t('data.export.aria')}">${esc(JSON.stringify(S))}</textarea><button class="btn primary small" data-act="copyExport">${t('w.copy')}</button>` : ''}
-        <button class="btn danger small" data-act="resetData">${esc(t('data.reset'))}</button>
+        <button class="btn danger small" data-act="resetData">${esc(t('data.reset'))}</button>${/*<pwa>*/lgData() + /*</pwa>*/''}
       </div>
     </section>
     <div class="set-group-h"><h2>${esc(t('set.game'))}</h2></div>
@@ -685,7 +685,7 @@ function viewSettings() {
       <div class="stack" style="margin-top:10px">
         <button class="btn ghost small" data-act="about">${icon('info')}${esc(t('about.title'))}</button>
         ${errLog().length ? `<button class="btn ghost small" data-act="copyErrlog">${esc(t('err.copy'))}</button>` : ''}
-      </div>
+      </div>${/*<pwa>*/lgFoot() + /*</pwa>*/''}
     </section>
     <p class="faint" style="font-size:13px;text-align:center">${t('set.foot', { length: LEVELS.length, a: esc(APP_BUILD) })}</p>
   </div>`;

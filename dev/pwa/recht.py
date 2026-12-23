@@ -1,0 +1,100 @@
+"""Rechtsseiten der PWA: baut impressum.html und datenschutz.html aus dev/pwa/recht/ und den Angaben in dev/pwa/betreiber.json.
+Texte je Sprache: <seite>.de.html und <seite>.en.html. Platzhalter: {{feld}}; {{#feld}}…{{/feld}} nur mit Inhalt, {{^feld}}…{{/feld}} nur ohne.
+Fehlt eine Angabe, steht dort deutlich „wird noch ergänzt“. Der Hinweis „Entwurf“ verschwindet erst, wenn nichts mehr offen und „freigegeben“ gesetzt ist.
+Was noch fehlt, sagt offen(); dev/tools/release_check.sh bricht damit ab."""
+import base64
+import hashlib
+import html
+import json
+import re
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SEITEN = {'impressum': ('Impressum', 'Legal notice'), 'datenschutz': ('Datenschutzerklärung', 'Privacy policy')}
+PFLICHT = {'name': 'Name des Betreibers', 'strasse': 'Straße und Hausnummer', 'plz_ort': 'PLZ und Ort', 'land': 'Land', 'email': 'E-Mail-Adresse', 'server_region': 'Region des Supabase-Projekts',
+           'supabase_tarif': 'Supabase-Tarif („free“ oder „pro“)', 'mail_dienst': 'Dienst für den E-Mail-Versand', 'mail_kopien_tage': 'Tage, nach denen Kopien der Code-Mails gelöscht werden', 'stand': 'Datum der Datenschutzerklärung'}
+FREIWILLIG = {'telefon', 'adresse_der_app'}
+ERLEDIGT = {'konten_h4_sql_ausgefuehrt': 'dev/supabase/konten_h4.sql im Supabase-Projekt ausgeführt', 'supabase_vertrag_geprueft': 'Auftragsverarbeitung mit Supabase geprüft und abgelegt',
+            'mail_vertrag_geprueft': 'Auftragsverarbeitung mit dem E-Mail-Dienst geprüft und abgelegt', 'rechtstexte_geprueft': 'Impressum und Datenschutzerklärung von einer fachkundigen Person geprüft',
+            'auf_echten_geraeten_getestet': 'Testplan auf echten Geräten abgehakt'}
+
+
+def sha(s):
+    return "'sha256-" + base64.b64encode(hashlib.sha256(s.encode('utf-8')).digest()).decode() + "'"
+
+
+def lade(pfad=None):
+    pfad = Path(pfad) if pfad else HERE / 'betreiber.json'
+    try:
+        b = json.loads(pfad.read_text(encoding='utf-8'))
+    except (OSError, ValueError) as e:
+        raise SystemExit(f'{pfad}: nicht lesbar ({e})')
+    if not isinstance(b, dict) or not isinstance(b.get('erledigt'), dict):
+        raise SystemExit(f'{pfad}: falscher Aufbau')
+    soll = set(PFLICHT) | FREIWILLIG
+    if set(b) - {'erledigt', 'freigegeben'} != soll or set(b['erledigt']) != set(ERLEDIGT):
+        raise SystemExit(f'{pfad}: Felder fehlen oder sind unbekannt')
+    if any(not isinstance(b[k], str) for k in soll) or any(not isinstance(v, bool) for v in [b.get('freigegeben'), *b['erledigt'].values()]):
+        raise SystemExit(f'{pfad}: Texte in Anführungszeichen, Haken als true oder false')
+    b = {k: v.strip() if isinstance(v, str) else v for k, v in b.items()}
+    if b['email'] and not re.fullmatch(r'[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}', b['email']):
+        raise SystemExit(f'{pfad}: "email" sieht nicht richtig aus')
+    if b['adresse_der_app'] and not re.fullmatch(r'https://[A-Za-z0-9.-]+(/[A-Za-z0-9._~-]+)*/', b['adresse_der_app']):
+        raise SystemExit(f'{pfad}: "adresse_der_app" muss mit https:// beginnen und mit / enden')
+    if b['supabase_tarif'] not in ('', 'free', 'pro'):
+        raise SystemExit(f'{pfad}: "supabase_tarif" muss "free" oder "pro" sein')
+    if b['mail_kopien_tage'] and not re.fullmatch(r'\d{1,3}', b['mail_kopien_tage']):
+        raise SystemExit(f'{pfad}: "mail_kopien_tage" muss eine Zahl sein')
+    return b
+
+
+def offen(b):
+    return [f'{k}: {t}' for k, t in PFLICHT.items() if not b[k]] + [f'erledigt.{k}: {t}' for k, t in ERLEDIGT.items() if not b['erledigt'][k]] + ([] if b['freigegeben'] else ['freigegeben: noch nicht auf true gesetzt'])
+
+
+def fuellen(txt, b, lang):
+    v = {k: x for k, x in b.items() if isinstance(x, str)}
+    v.update(h4='1' if b['erledigt']['konten_h4_sql_ausgefuehrt'] else '', tarif=b['supabase_tarif'], tarif_free='1' if b['supabase_tarif'] == 'free' else '', tarif_pro='1' if b['supabase_tarif'] == 'pro' else '')
+    for art, k in re.findall(r'\{\{([#^])(\w+)\}\}', txt):
+        txt = re.sub(r'\{\{' + re.escape(art) + k + r'\}\}(.*?)\{\{/' + k + r'\}\}', lambda m: m.group(1) if bool(v[k]) == (art == '#') else '', txt, count=1, flags=re.S)
+    fehlt = 'will be added' if lang == 'en' else 'wird noch ergänzt'
+    namen = {'name': ('Name', 'name'), 'strasse': ('Straße und Hausnummer', 'street and number'), 'plz_ort': ('PLZ und Ort', 'postcode and town'), 'land': ('Land', 'country'), 'email': ('E-Mail-Adresse', 'email address')}
+
+    def wert(m):
+        k = m.group(1)
+        if k == 'email' and v[k]:
+            e = html.escape(v[k])
+            return f'<a href="mailto:{e}">{e}</a>'
+        if v[k]:
+            return html.escape(v[k])
+        n = namen.get(k)
+        return f'<span class="gap">[{n[lang == "en"] + ": " if n else ""}{fehlt}]</span>'
+    txt = re.sub(r'\{\{(\w+)\}\}', wert, txt)
+    if '{{' in txt:
+        raise SystemExit('Rechtstexte: Platzhalter nicht aufgelöst')
+    return txt
+
+
+def seiten(b, fontcss):
+    """→ {dateiname: html}"""
+    aus, entwurf = {}, bool(offen(b))
+    schale = (HERE / 'recht' / 'seite.html').read_text(encoding='utf-8')
+    for s, (de, en) in SEITEN.items():
+        o = 'datenschutz' if s == 'impressum' else 'impressum'
+        w = {'titel': f'{de} – Oche', 'titel_en': f'{en} – Oche', 'fonts': fontcss.strip(), 'andere': o, 'andere_de': SEITEN[o][0], 'andere_en': SEITEN[o][1],
+             'entwurf_de': '<p class="draft">Entwurf, noch nicht rechtlich geprüft.</p>' if entwurf else '', 'entwurf_en': '<p class="draft">Draft, not yet legally reviewed.</p>' if entwurf else ''}
+        for l in ('de', 'en'):
+            w[l] = fuellen((HERE / 'recht' / f'{s}.{l}.html').read_text(encoding='utf-8').strip(), b, l)
+        h = re.sub(r'\[\[(\w+)\]\]', lambda m: w[m.group(1)] if m.group(1) in w else m.group(0), schale)
+        js, css = re.search(r'<script>(.*?)</script>', h, re.S).group(1), re.search(r'<style>(.*?)</style>', h, re.S).group(1)
+        h = h.replace('[[csp]]', f"default-src 'none'; script-src {sha(js)}; style-src {sha(css)}; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'")
+        aus[s + '.html'] = h
+    return aus
+
+
+if __name__ == '__main__':
+    import sys
+    rest = offen(lade(sys.argv[1] if len(sys.argv) > 1 else None))
+    for r in rest:
+        print('OFFEN  ' + r)
+    sys.exit(1 if rest else 0)

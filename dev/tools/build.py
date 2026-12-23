@@ -13,7 +13,7 @@ SRC, DATA = DEV / 'src', DEV / 'data'
 
 # Reihenfolge der Quelldateien. Wichtig: ui3.js kommt zuletzt, weil es ACT aus
 # MP_ACT (ui4.js) und STATS_ACT (ui5.js) zusammensetzt und danach start() aufruft.
-JS_ORDER = ['i18n.js', 'i18n_en.js', 'i18n_school.js', 'core.js', 'engine.js', 'bot.js', 'levelgen.js', 'modes.js', 'profiles.js', 'merge3.js', 'i18n_acct.js', 'account.js', 'qr.js', 'friend.js', 'ui1.js', 'ui2.js', 'ui4.js', 'ui5.js', 'ui6.js', 'audio.js', 'ui7.js', 'ui8.js', 'ui9.js', 'school_fig.js', 'school.js', 'back.js', 'ui3.js']
+JS_ORDER = ['i18n.js', 'i18n_en.js', 'i18n_school.js', 'core.js', 'engine.js', 'bot.js', 'levelgen.js', 'modes.js', 'profiles.js', 'merge3.js', 'i18n_acct.js', 'account.js', 'qr.js', 'friend.js', 'legal.js', 'ui1.js', 'ui2.js', 'ui4.js', 'ui5.js', 'ui6.js', 'audio.js', 'ui7.js', 'ui8.js', 'ui9.js', 'school_fig.js', 'school.js', 'back.js', 'ui3.js']
 # Zugang zum Konto-Server (Phase H): einzige Stelle ist dev/src/config.json. Leer = Konto-Funktion aus, kein Netzwerkaufruf.
 # OCHE_ACCT_CONFIG=<Datei> ersetzt sie nur für Tests (dann ist auch http://127.0.0.1 erlaubt).
 CONFIG = SRC / 'config.json'

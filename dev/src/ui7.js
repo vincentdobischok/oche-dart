@@ -60,7 +60,7 @@ function viewWelcome() {
         ${obOpt('ob.goal', 'train', OB.goal, 'path', t('ob.goal.train'), t('ob.goal.train.sub'))}
         ${obOpt('ob.goal', 'play', OB.goal, 'users', t('ob.goal.play'), t('ob.goal.play.sub'))}
         ${obOpt('ob.goal', 'bot', OB.goal, 'cpu', t('ob.goal.bot'), t('ob.goal.bot.sub'))}
-      </div>`;
+      </div>${/*<pwa>*/lgFoot() + /*</pwa>*/''}`;
   } else if (s === 1) {
     const rec = obRecLevel(OB.lvl), bot = OB.lvl ? OB_LVLS[OB.lvl].bot : null;
     body = `<h2 class="ob-q">${esc(t('ob.q2'))}</h2><p class="ob-sub">${esc(t('ob.q2.sub'))}</p>

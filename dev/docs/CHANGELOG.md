@@ -450,3 +450,15 @@ Nur in der PWA und erst sichtbar, wenn `dev/src/config.json` ausgefüllt ist. Bi
 - Test `qa_phase_f.js`: Der Testtreiber verbrauchte in der Pause vor dem Ergebnis je nach Rechnertakt verschieden viele Zufallszahlen und schlug deshalb auch auf älteren Ständen fehl. Er wartet die Pause jetzt ab.
 
 **Test:** `dev/test/qa_phase_k.js`.
+
+## Phase H4 – Vorbereitung für eine öffentliche App
+Nur PWA und Server; das Artifact bleibt gleich.
+- **Impressum und Datenschutzerklärung** als eigene Seiten (`impressum.html`, `datenschutz.html`), deutsch und englisch, hell/dunkel, offline. Erreichbar vom Start-Screen, aus dem Onboarding, den Einstellungen, „Über Oche“ und dem Konto-Blatt; zurück geht es genau dorthin, wo man war. Es sind Entwürfe: Fehlende Angaben und der Hinweis „Entwurf“ sind deutlich zu sehen. `dev/tools/release_check.sh` schlägt fehl, solange etwas offen ist.
+- **Eigene Daten:** „Alle meine Daten exportieren“ (alle Profile, Aufnahmen, Gerätedaten und alles aus dem Konto, ohne Anmelde-Schlüssel) und wieder einlesen, „Alles von diesem Gerät löschen“. „Daten exportieren“ im Konto-Blatt gab bisher nur den Stand des aktiven Profils aus.
+- **Anmelden:** Mindestalter 16 und Link zur Datenschutzerklärung stehen vor „Code senden“. Das Alter wird nicht gespeichert, bestehende Konten bleiben.
+- **Sicherheit:** Content-Security-Policy (nur eigene Skripte, Netz nur zum eigenen Konto-Server), kein Referrer. `dev/supabase/konten_h4.sql`: Schreibbremse, Bremse und Regeln für Benutzernamen, Datenauskunft, Anmelde-Protokoll wird mitgelöscht, nie bestätigte Adressen verschwinden nach 7 Tagen. Die App läuft mit und ohne das Skript.
+- **Meldungen:** Bremst der Server, sagt die App „Abgleich macht kurz Pause“ und sendet später erneut. Eigene Meldung, wenn zu viele Codes angefordert wurden.
+- **Ältere Browser** (Safari vor 17.5, Chrome vor 123, Firefox vor 120) zeigen jetzt die richtigen Farben. Hinweis, wenn JavaScript aus ist. Beschreibung und Vorschau-Angaben für geteilte Links.
+- **Dokumente:** `veroeffentlichung.md` (Checkliste), `recht-quellen.md` (Belege und ungeprüfte Aussagen).
+
+**Tests:** `dev/test/phase_h4.js`, `dev/test/sql_konten_h4.sh`.

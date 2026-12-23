@@ -5,6 +5,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- pwa:head -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p79qXbETuFC9DRfcySzVHqy0TXOWpDfVuHt4gDyZeLM=' 'sha256-i39D+SMkCp8isdguiIbrTPnglgHp3/88nfNU2OAMj88='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://xonzuiaqfwdfbkljsale.supabase.co; media-src 'self' blob:; worker-src 'self'; child-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Kostenlose Dart-App: Punkte zählen für 501, Cricket und mehr, mit 300 Trainings-Leveln, Technik-Schule und Statistik. Ohne Werbung, auch offline.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Oche">
+<meta property="og:title" content="Oche – Dart-Training">
+<meta property="og:description" content="Kostenlose Dart-App: Punkte zählen für 501, Cricket und mehr, mit 300 Trainings-Leveln, Technik-Schule und Statistik. Ohne Werbung, auch offline.">
+<meta property="og:locale" content="de_DE">
+<meta property="og:locale:alternate" content="en_GB">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -1888,6 +1897,12 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 .ac-row .btn{ flex:none; width:auto; padding:0 16px; }
 .ac-sheet .stack .ac-small{ margin:-4px 0 4px; }
 .ac-welcome{ display:flex; justify-content:center; }
+.lg-foot{ display:flex; justify-content:center; align-items:center; gap:4px; margin-top:var(--s2); color:var(--chalk-3); font-size:14px; }
+.lg-foot a{ display:inline-flex; align-items:center; min-height:44px; padding:0 10px; color:var(--chalk-2); text-decoration:underline; text-underline-offset:3px; border-radius:var(--r-sm); }
+.lg-foot a:focus-visible{ outline:2px solid var(--brass); outline-offset:-4px; }
+.lg-data{ margin-top:var(--s3); padding-top:var(--s4); border-top:1px solid var(--line); }
+.lg-data .ac-small{ margin:6px 0 14px; } .lg-data .ac-small:last-child{ margin-bottom:0; } .lg-data .btn{ width:100%; }
+.ac-age{ color:var(--chalk-2); }
 .fr-sheet .stack{ margin-top:var(--s3); }
 .fr-sheet label.eyebrow{ display:block; margin-bottom:8px; }
 .fr-code{ display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:var(--s3) var(--s4); margin:var(--s2) 0; }
@@ -1965,6 +1980,44 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 @media (orientation: landscape) and (max-height: 500px){ .sf-grid{ grid-template-columns:repeat(4, minmax(0,1fr)); } }
 
 </style>
+<!-- pwa:head -->
+<style id="pwa-farben">
+@supports not (color:light-dark(#000,#fff)){
+:root{--bg:        #F2F4F3;--bg-glow:   #FFFFFF;--surface-1: #FFFFFF;--surface-2: #ECEEEC;--surface-3: #DEE2DF;--line:      #DADEDB;--line-strong: #B4BBB6;--chalk:     #151918;--chalk-2:   #454D49;--chalk-3:   #59615C;--brass:     #8C5A00;--brass-hi:  #734A00;--brass-soft:#FBEFD2;--gold:      #E0A11B;--gold-hi:   #F0B73A;--hit:       #15734A;--hit-soft:  #DDF0E5;--miss:      #B3261E;--miss-soft: #F8E0DC;--scrim:     rgb(20 16 8 / .3);--m-x01:  #A3560A;--m-x01-soft:  #FDEBD5;--m-train:#1F7A4D;--m-train-soft:#DFF2E7;--m-cricket:#2361A8;--m-cricket-soft:#E0ECF9;--m-atc:  #0E7477;--m-atc-soft:  #DBF1F0;--m-party:#A63D2F;--m-party-soft:#FBE6E0;--m-konter:#6B4FB0;--m-konter-soft:#EEE8FA;--m-route:#5E6414;--m-route-soft:#EFF0D6;--pc-1: #9A6700;--pc-2: #2F6DB5;--pc-3: #23845A;--pc-4: #C2522F;--pc-5: #127D7A;--pc-6: #7754B8;--pc-7: #7D6A3A;--pc-8: #B4457A;--on-pc: #FFFFFF}
+:where(:root) .mult-row button[aria-pressed="true"].d{color:#fff}
+:where(:root) .mult-row button[aria-pressed="true"].t{color:#fff}
+:where(:root) .key.lp-t{color:#fff !important}
+:where(:root) .dq-darts i.h{color:#fff}
+:root[data-cb="1"]{--pc-1: #9A6700;--pc-2: #0072B2;--pc-3: #4A4F4C;--pc-4: #A8457E;--pc-5: #007A5A;--pc-6: #B3470A;--pc-7: #6B5B95;--pc-8: #7D6A3A;--hit:       #1F5FB8;--hit-soft:  #DCE8F8;--miss:      #A84B00;--miss-soft: #F8E6D6}
+:where(:root) .od-keys i.hold{color:#fff}
+:where(:root) .ck-track i.now{color:#fff}
+:where(:root) .sf{--sfb:#8E958F;--sfb2:#BFC4BE;--sfsk:#E3C9A4;--sfh:#4B514D}
+:where(:root) .sf-flt{fill:#A8362C}
+@media (prefers-color-scheme:dark){
+:root:where(:not([data-theme=light])){--bg:        #0D1110;--bg-glow:   #1A1D17;--surface-1: #151A18;--surface-2: #1C2220;--surface-3: #252C29;--line:      #2B3330;--line-strong: #3A4440;--chalk:     #EEE9DD;--chalk-2:   #B3B7AE;--chalk-3:   #8A918A;--brass:     #E9B44C;--brass-hi:  #F6CD6E;--brass-soft:#2E2716;--gold:      #E9B44C;--gold-hi:   #F6CD6E;--hit:       #44C487;--hit-soft:  #132A1F;--miss:      #F06A5D;--miss-soft: #2E1714;--scrim:     rgb(0 0 0 / .55);--m-x01:  #F2A541;--m-x01-soft:  #2F2213;--m-train:#5CC98F;--m-train-soft:#13281D;--m-cricket:#6FA8E8;--m-cricket-soft:#14213A;--m-atc:  #4CC3C0;--m-atc-soft:  #102A2A;--m-party:#F08A6E;--m-party-soft:#2E1A15;--m-konter:#B79BE8;--m-konter-soft:#221B33;--m-route:#C9C46A;--m-route-soft:#23240F;--pc-1: #E9B44C;--pc-2: #6FA8E8;--pc-3: #5CC98F;--pc-4: #F08A6E;--pc-5: #4CC3C0;--pc-6: #B79BE8;--pc-7: #CDB88A;--pc-8: #E88FB4;--on-pc: #10130F}
+:where(:root:where(:not([data-theme=light]))) .mult-row button[aria-pressed="true"].d{color:#08160F}
+:where(:root:where(:not([data-theme=light]))) .mult-row button[aria-pressed="true"].t{color:#1E0806}
+:where(:root:where(:not([data-theme=light]))) .key.lp-t{color:#1E0806 !important}
+:where(:root:where(:not([data-theme=light]))) .dq-darts i.h{color:#08160F}
+:root:where(:not([data-theme=light]))[data-cb="1"]{--pc-1: #E69F00;--pc-2: #56B4E9;--pc-3: #F0E442;--pc-4: #CC79A7;--pc-5: #2BB58A;--pc-6: #E86A2B;--pc-7: #D0D0D0;--pc-8: #9C9C9C;--hit:       #6FA8FF;--hit-soft:  #14213A;--miss:      #FF9F43;--miss-soft: #33210F}
+:where(:root:where(:not([data-theme=light]))) .od-keys i.hold{color:#1E0806}
+:where(:root:where(:not([data-theme=light]))) .ck-track i.now{color:#08161A}
+:where(:root:where(:not([data-theme=light]))) .sf{--sfb:#8B938D;--sfb2:#59615C;--sfsk:#D8BC94;--sfh:#C9CEC8}
+:where(:root:where(:not([data-theme=light]))) .sf-flt{fill:#E0665B}
+}
+:root:where([data-theme=dark]){--bg:        #0D1110;--bg-glow:   #1A1D17;--surface-1: #151A18;--surface-2: #1C2220;--surface-3: #252C29;--line:      #2B3330;--line-strong: #3A4440;--chalk:     #EEE9DD;--chalk-2:   #B3B7AE;--chalk-3:   #8A918A;--brass:     #E9B44C;--brass-hi:  #F6CD6E;--brass-soft:#2E2716;--gold:      #E9B44C;--gold-hi:   #F6CD6E;--hit:       #44C487;--hit-soft:  #132A1F;--miss:      #F06A5D;--miss-soft: #2E1714;--scrim:     rgb(0 0 0 / .55);--m-x01:  #F2A541;--m-x01-soft:  #2F2213;--m-train:#5CC98F;--m-train-soft:#13281D;--m-cricket:#6FA8E8;--m-cricket-soft:#14213A;--m-atc:  #4CC3C0;--m-atc-soft:  #102A2A;--m-party:#F08A6E;--m-party-soft:#2E1A15;--m-konter:#B79BE8;--m-konter-soft:#221B33;--m-route:#C9C46A;--m-route-soft:#23240F;--pc-1: #E9B44C;--pc-2: #6FA8E8;--pc-3: #5CC98F;--pc-4: #F08A6E;--pc-5: #4CC3C0;--pc-6: #B79BE8;--pc-7: #CDB88A;--pc-8: #E88FB4;--on-pc: #10130F}
+:where(:root:where([data-theme=dark])) .mult-row button[aria-pressed="true"].d{color:#08160F}
+:where(:root:where([data-theme=dark])) .mult-row button[aria-pressed="true"].t{color:#1E0806}
+:where(:root:where([data-theme=dark])) .key.lp-t{color:#1E0806 !important}
+:where(:root:where([data-theme=dark])) .dq-darts i.h{color:#08160F}
+:root:where([data-theme=dark])[data-cb="1"]{--pc-1: #E69F00;--pc-2: #56B4E9;--pc-3: #F0E442;--pc-4: #CC79A7;--pc-5: #2BB58A;--pc-6: #E86A2B;--pc-7: #D0D0D0;--pc-8: #9C9C9C;--hit:       #6FA8FF;--hit-soft:  #14213A;--miss:      #FF9F43;--miss-soft: #33210F}
+:where(:root:where([data-theme=dark])) .od-keys i.hold{color:#1E0806}
+:where(:root:where([data-theme=dark])) .ck-track i.now{color:#08161A}
+:where(:root:where([data-theme=dark])) .sf{--sfb:#8B938D;--sfb2:#59615C;--sfsk:#D8BC94;--sfh:#C9CEC8}
+:where(:root:where([data-theme=dark])) .sf-flt{fill:#E0665B}
+}
+</style>
+<!-- /pwa:head -->
 </head>
 <body>
 <!-- Icon-Sprite (24er-ViewBox, Strich 2px) -->
@@ -2034,7 +2087,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 <script>
 {
 'use strict';
-const APP_BUILD = '8019b13f4c';
+const APP_BUILD = 'bd6d28b791';
 const ACCT_CFG = {"url": "https://xonzuiaqfwdfbkljsale.supabase.co", "key": "sb_publishable_GG_J5BMRRrcMqiq3INbQmQ_xP5ZWd1t"}, ACCT_ON = !!(ACCT_CFG.url && ACCT_CFG.key);
 /* ===== Daten: 300 Level (aus levels.json) ===== */
 const LEVELS = [
@@ -8562,9 +8615,9 @@ Object.assign(I18N.de, {
   'ac.data.yes': 'Ja, mit meinem Konto verbinden', 'ac.data.yes.s': 'Wird mit deinem Konto zusammengeführt. Vorher wird eine Sicherung angelegt.', 'ac.data.no': 'Nein, eigenes Profil anlegen', 'ac.data.no.s': 'Die Daten auf diesem Gerät bleiben, wie sie sind.',
   'ac.else.h': 'Schon verbunden', 'ac.else.p': 'Dein Konto gehört auf diesem Gerät zum Profil „{prof}“.', 'ac.else.go': 'Zu diesem Profil wechseln',
   'ac.linked': 'Angemeldet als {name}', 'ac.wait': 'Einen Moment …', 'ac.fail.h': 'Das hat nicht geklappt', 'ac.retry': 'Erneut versuchen',
-  'ac.me.mail': 'E-Mail', 'ac.me.name': 'Benutzername', 'ac.me.change': 'Ändern', 'ac.me.sync': 'Abgleich', 'ac.me.now': 'Jetzt abgleichen', 'ac.me.export': 'Daten exportieren', 'ac.me.pre': 'Stand vor dem Verbinden speichern', 'ac.me.other': 'Mit anderem Konto anmelden', 'ac.me.out': 'Abmelden', 'ac.me.del': 'Konto löschen',
+  'ac.me.mail': 'E-Mail', 'ac.me.name': 'Benutzername', 'ac.me.change': 'Ändern', 'ac.me.sync': 'Abgleich', 'ac.me.now': 'Jetzt abgleichen', 'ac.me.export': 'Alle meine Daten exportieren', 'ac.me.pre': 'Stand vor dem Verbinden speichern', 'ac.me.other': 'Mit anderem Konto anmelden', 'ac.me.out': 'Abmelden', 'ac.me.del': 'Konto löschen',
   'ac.out.h': 'Abmelden', 'ac.out.p': 'Sollen Level und Statistik auf diesem Gerät bleiben? Im Konto bleiben sie in jedem Fall.', 'ac.out.keep': 'Abmelden, Daten behalten', 'ac.out.wipe': 'Abmelden und Daten vom Gerät löschen', 'ac.out.dirty': 'Achtung: Die letzten Änderungen sind noch nicht im Konto. Wenn du sie jetzt vom Gerät löschst, sind sie weg.', 'ac.out.wipe2': 'Trotzdem löschen', 'ac.out.done': 'Abgemeldet',
-  'ac.del.h': 'Konto löschen?', 'ac.del.p': 'E-Mail-Adresse, Benutzername und der Spielstand im Konto werden endgültig gelöscht. Die Daten auf diesem Gerät bleiben. Exportiere sie vorher, wenn du sichergehen willst.', 'ac.del.go': 'Endgültig löschen', 'ac.del.done': 'Konto gelöscht. Deine Daten auf diesem Gerät bleiben.',
+  'ac.del.h': 'Konto löschen?', 'ac.del.p': 'E-Mail-Adresse, Benutzername, der Spielstand im Konto und offene Matches mit Freunden werden endgültig gelöscht. Die Daten auf diesem Gerät bleiben. Exportiere sie vorher, wenn du sichergehen willst.', 'ac.del.go': 'Endgültig löschen', 'ac.del.done': 'Konto gelöscht. Deine Daten auf diesem Gerät bleiben.',
   'ac.st.ok': 'Synchronisiert', 'ac.st.pending': 'Wird synchronisiert …', 'ac.st.off': 'Offline – wird später synchronisiert', 'ac.st.err': 'Server nicht erreichbar – neuer Versuch folgt', 'ac.st.lost': 'Bitte neu anmelden', 'ac.st.big': 'Spielstand zu groß zum Abgleichen', 'ac.st.upd': 'Bitte Oche aktualisieren, dann geht der Abgleich weiter',
   'ac.lost': 'Dein Konto ist abgemeldet. Deine Daten sind auf dem Gerät gespeichert.', 'ac.reset': 'Auf einem anderen Gerät zurückgesetzt oder importiert – Stand übernommen',
   'ac.e.mail': 'Diese E-Mail-Adresse sieht nicht richtig aus.', 'ac.e.codefmt': 'Der Code besteht nur aus Ziffern (6 bis 10). Gib ihn vollständig ein.', 'ac.e.send': 'Die E-Mail konnte nicht verschickt werden. Versuch es später noch einmal.', 'ac.e.code': 'Der Code ist falsch oder abgelaufen. Prüfe ihn oder lass dir einen neuen senden.', 'ac.e.rate': 'Zu viele Versuche. Warte kurz und probier es dann noch einmal.', 'ac.e.off': 'Du bist offline. Zum Anmelden brauchst du Internet.', 'ac.e.net': 'Der Server ist gerade nicht erreichbar. Versuch es später noch einmal, spielen kannst du trotzdem.',
@@ -8584,6 +8637,12 @@ Object.assign(I18N.de, {
   'ac.fr.l.full': 'Bei {name} warten schon zu viele Matches, dieses zählt nur hier', 'ac.fr.l.bad': 'Das Ergebnis für {name} konnte nicht gesendet werden, das Match zählt nur hier', 'ac.fr.l.gone': 'Matches mit Freunden sind gerade nicht verfügbar, das Match zählt nur hier', 'ac.fr.l.ab': 'Abgebrochene Matches werden nicht an Freunde gesendet.', 'ac.fr.late': 'Dein Freund hat das Match schon übernommen. Die Korrektur zählt nur bei dir.',
   'ac.fr.e.gone': 'Matches mit Freunden sind noch nicht eingerichtet. Alles andere funktioniert wie gewohnt.', 'ac.fr.e.off': 'Du bist offline. Dafür brauchst du Internet.', 'ac.fr.e.code': 'Der Code ist falsch, abgelaufen oder schon benutzt. Lass dir einen neuen zeigen.', 'ac.fr.e.fmt': 'Der Code hat 8 Ziffern. Gib ihn vollständig ein.', 'ac.fr.e.self': 'Das ist dein eigener Code. Den gibt dein Freund auf seinem Handy ein.', 'ac.fr.e.rate': 'Zu viele Versuche. Warte ein paar Minuten und probier es dann noch einmal.',
   'ac.fr.e.noname': 'Lege zuerst in deinem Konto einen Benutzernamen fest.', 'ac.fr.e.full': 'Du spielst schon bei sehr vielen Freunden mit. Beende zuerst eine Freigabe.', 'ac.fr.e.old': 'Der Code ist abgelaufen.',
+  'ac.lg.impressum': 'Impressum', 'ac.lg.datenschutz': 'Datenschutz', 'ac.lg.aria': 'Rechtliches',
+  'ac.lg.all': 'Alle meine Daten exportieren', 'ac.lg.all.s': 'Eine Datei mit allen Profilen, eigenen Aufnahmen und – wenn du angemeldet bist – allem aus deinem Konto. Du kannst sie über „Datei wählen“ wieder einlesen.', 'ac.lg.all.s0': 'Eine Datei mit allen Profilen und eigenen Aufnahmen. Du kannst sie über „Datei wählen“ wieder einlesen.', 'ac.lg.load': 'Daten werden gesammelt …', 'ac.lg.saved': 'Alle Daten exportiert', 'ac.lg.part': 'Exportiert, aber ohne die Daten aus dem Konto: Der Server war nicht erreichbar oder du bist abgemeldet.', 'ac.lg.miss': 'Nicht abgerufen: Server nicht erreichbar oder abgemeldet', 'ac.lg.fail': 'Das hat nicht geklappt. Versuch es bitte noch einmal.',
+  'ac.lg.file': 'Alle Daten, die Oche auf diesem Gerät und im Konto über dich speichert. Anmelde-Schlüssel fehlen absichtlich. Wieder einlesen: Einstellungen, Daten, „Datei wählen“.',
+  'ac.lg.wipe': 'Alles von diesem Gerät löschen', 'ac.lg.wipe.s': 'Entfernt alle Profile, Einstellungen, Sicherungen und Aufnahmen.', 'ac.lg.wipe.s1': 'Ein Konto löschst du unter „Konto“.', 'ac.lg.wipe.h': 'Alles auf diesem Gerät löschen?', 'ac.lg.wipe.p': 'Alle Profile, Statistiken, Einstellungen, Sicherungen und Aufnahmen werden gelöscht. Das lässt sich nicht rückgängig machen.', 'ac.lg.wipe.acct': 'Alle Profile, Statistiken, Einstellungen, Sicherungen und Aufnahmen auf diesem Gerät werden gelöscht, und du wirst abgemeldet. Dein Konto und der Spielstand darin bleiben. Das lässt sich nicht rückgängig machen.', 'ac.lg.wipe.go': 'Endgültig löschen', 'ac.lg.wiped': 'Alles gelöscht. Oche startet neu.',
+  'ac.mail.age': 'Für ein Konto musst du mindestens 16 Jahre alt sein. Bist du jünger, spiel einfach ohne Konto oder frag deine Eltern, ob sie zustimmen.',
+  'ac.st.slow': 'Abgleich macht kurz Pause – geht gleich weiter', 'ac.e.mailrate': 'Zu viele Codes angefordert. Warte eine Minute. Klappt es dann noch nicht, versuch es in einer Stunde wieder.',
   'ac.privacy': 'Oche hat kein Tracking und keine Werbung. Ohne Konto bleiben alle Trainingsdaten auf diesem Gerät. Mit Konto speichert Oche deine E-Mail-Adresse, deinen Benutzernamen und deinen Spielstand bei Supabase, damit er auf allen Geräten gleich ist. Spielst du bei einem Freund mit, liegt das Ergebnis dort, bis du es annimmst oder ablehnst, höchstens 30 Tage; Annahmen und Absagen werden nach 14 Tagen gelöscht. Du kannst das Konto jederzeit in der App löschen. Nur wenn du die Spracheingabe antippst, verarbeitet der Sprachdienst deines Browsers (z. B. Apple oder Google) die Aufnahme. Der Hoster (GitHub Pages) verarbeitet beim Laden deine IP-Adresse.'
 });
 Object.assign(I18N.en, {
@@ -8605,9 +8664,9 @@ Object.assign(I18N.en, {
   'ac.data.yes': 'Yes, connect to my account', 'ac.data.yes.s': 'It is merged with your account. A backup is made first.', 'ac.data.no': 'No, create a separate profile', 'ac.data.no.s': 'The data on this device stays as it is.',
   'ac.else.h': 'Already connected', 'ac.else.p': 'On this device your account belongs to the profile “{prof}”.', 'ac.else.go': 'Switch to this profile',
   'ac.linked': 'Signed in as {name}', 'ac.wait': 'One moment …', 'ac.fail.h': 'That did not work', 'ac.retry': 'Try again',
-  'ac.me.mail': 'Email', 'ac.me.name': 'Username', 'ac.me.change': 'Change', 'ac.me.sync': 'Sync', 'ac.me.now': 'Sync now', 'ac.me.export': 'Export data', 'ac.me.pre': 'Save the state from before connecting', 'ac.me.other': 'Sign in with another account', 'ac.me.out': 'Sign out', 'ac.me.del': 'Delete account',
+  'ac.me.mail': 'Email', 'ac.me.name': 'Username', 'ac.me.change': 'Change', 'ac.me.sync': 'Sync', 'ac.me.now': 'Sync now', 'ac.me.export': 'Export all my data', 'ac.me.pre': 'Save the state from before connecting', 'ac.me.other': 'Sign in with another account', 'ac.me.out': 'Sign out', 'ac.me.del': 'Delete account',
   'ac.out.h': 'Sign out', 'ac.out.p': 'Should levels and stats stay on this device? They stay in your account either way.', 'ac.out.keep': 'Sign out, keep data', 'ac.out.wipe': 'Sign out and delete data from device', 'ac.out.dirty': 'Careful: your latest changes are not in your account yet. If you delete them from this device now, they are gone.', 'ac.out.wipe2': 'Delete anyway', 'ac.out.done': 'Signed out',
-  'ac.del.h': 'Delete account?', 'ac.del.p': 'Your email address, username and the progress in your account are deleted for good. The data on this device stays. Export it first if you want to be safe.', 'ac.del.go': 'Delete for good', 'ac.del.done': 'Account deleted. Your data on this device stays.',
+  'ac.del.h': 'Delete account?', 'ac.del.p': 'Your email address, username, the progress in your account and open matches with friends are deleted for good. The data on this device stays. Export it first if you want to be safe.', 'ac.del.go': 'Delete for good', 'ac.del.done': 'Account deleted. Your data on this device stays.',
   'ac.st.ok': 'Synced', 'ac.st.pending': 'Syncing …', 'ac.st.off': 'Offline – will sync later', 'ac.st.err': 'Server not reachable – will try again', 'ac.st.lost': 'Please sign in again', 'ac.st.big': 'Progress is too large to sync', 'ac.st.upd': 'Please update Oche to continue syncing',
   'ac.lost': 'Your account was signed out. Your data is saved on this device.', 'ac.reset': 'Reset or imported on another device – progress updated',
   'ac.e.mail': 'This email address does not look right.', 'ac.e.codefmt': 'The code is 6 to 10 digits long. Please enter all of it.', 'ac.e.send': 'The email could not be sent. Please try again later.', 'ac.e.code': 'The code is wrong or has expired. Check it or request a new one.', 'ac.e.rate': 'Too many attempts. Wait a moment and try again.', 'ac.e.off': 'You are offline. You need internet to sign in.', 'ac.e.net': 'The server cannot be reached right now. Try again later, you can still play.',
@@ -8627,6 +8686,12 @@ Object.assign(I18N.en, {
   'ac.fr.l.full': 'Too many matches are already waiting for {name}, this one only counts here', 'ac.fr.l.bad': 'The result for {name} could not be sent, the match only counts here', 'ac.fr.l.gone': 'Matches with friends are not available right now, the match only counts here', 'ac.fr.l.ab': 'Aborted matches are not sent to friends.', 'ac.fr.late': 'Your friend has already accepted the match. The correction only counts for you.',
   'ac.fr.e.gone': 'Matches with friends are not set up yet. Everything else works as usual.', 'ac.fr.e.off': 'You are offline. You need internet for this.', 'ac.fr.e.code': 'The code is wrong, expired or already used. Ask for a new one.', 'ac.fr.e.fmt': 'The code has 8 digits. Please enter all of it.', 'ac.fr.e.self': 'This is your own code. Your friend enters it on their phone.', 'ac.fr.e.rate': 'Too many attempts. Wait a few minutes and try again.',
   'ac.fr.e.noname': 'First choose a username in your account.', 'ac.fr.e.full': 'You are already playing with a lot of friends. End a permission first.', 'ac.fr.e.old': 'The code has expired.',
+  'ac.lg.impressum': 'Legal notice', 'ac.lg.datenschutz': 'Privacy', 'ac.lg.aria': 'Legal',
+  'ac.lg.all': 'Export all my data', 'ac.lg.all.s': 'One file with all profiles, your own recordings and, if you are signed in, everything from your account. You can load it again with “Choose file”.', 'ac.lg.all.s0': 'One file with all profiles and your own recordings. You can load it again with “Choose file”.', 'ac.lg.load': 'Collecting your data …', 'ac.lg.saved': 'All data exported', 'ac.lg.part': 'Exported, but without the data from your account: the server could not be reached or you are signed out.', 'ac.lg.miss': 'Not retrieved: server not reachable or signed out', 'ac.lg.fail': 'That did not work. Please try again.',
+  'ac.lg.file': 'All data Oche stores about you on this device and in your account. Sign-in keys are left out on purpose. To load it again: Settings, Data, “Choose file”.',
+  'ac.lg.wipe': 'Delete everything from this device', 'ac.lg.wipe.s': 'Removes all profiles, settings, backups and recordings.', 'ac.lg.wipe.s1': 'You delete an account under “Account”.', 'ac.lg.wipe.h': 'Delete everything on this device?', 'ac.lg.wipe.p': 'All profiles, stats, settings, backups and recordings are deleted. This cannot be undone.', 'ac.lg.wipe.acct': 'All profiles, stats, settings, backups and recordings on this device are deleted, and you are signed out. Your account and the progress in it stay. This cannot be undone.', 'ac.lg.wipe.go': 'Delete for good', 'ac.lg.wiped': 'Everything deleted. Oche starts afresh.',
+  'ac.mail.age': 'You must be at least 16 years old to have an account. If you are younger, just play without an account or ask your parents whether they agree.',
+  'ac.st.slow': 'Sync is taking a short break – it will continue soon', 'ac.e.mailrate': 'Too many codes requested. Wait a minute. If it still does not work, try again in an hour.',
   'ac.privacy': 'Oche has no tracking and no ads. Without an account all training data stays on this device. With an account Oche stores your email address, your username and your progress with Supabase, so it is the same on all your devices. If you join a friend’s match, the result is kept there until you accept or decline it, for 30 days at most; answered results are deleted after 14 days. You can delete the account in the app at any time. Only if you tap voice input does your browser’s speech service (e.g. Apple or Google) process the recording. The host (GitHub Pages) processes your IP address when the app loads.'
 });
 
@@ -8748,7 +8813,7 @@ const acCode = r => isObj(r.j) ? String(r.j.error_code || r.j.code || r.j.error 
 function acErr(r) {
   if (r.err) return 'e.' + r.err;
   const c = acCode(r);
-  if (r.st === 429) return 'e.rate';
+  if (r.st === 429) return c === 'over_email_send_rate_limit' ? 'e.mailrate' : 'e.rate';
   if (r.st >= 500) return 'e.net';
   if (c === 'otp_expired') return 'e.code';
   if (c === 'email_address_invalid' || c === 'validation_failed') return 'e.mail';
@@ -8849,8 +8914,9 @@ function acPlan(ms, o) {
 function acTouch() { if (ACCT_ON && acOn()) { if (AC.st === 'ok') acStatus('pending'); acPlan(window.__ocheSyncDelay || 4000); } }
 function acFailed(r) {
   if (r.err === 'lost') { acLostNow(); return; }
-  AC.fail++;
-  acStatus(r.err === 'off' || navigator.onLine === false ? 'off' : 'err');
+  const slow = r.st === 429;                           // Schreibbremse des Servers (konten_h4.sql): nichts verloren, nur später
+  AC.fail = slow ? Math.max(AC.fail + 1, 3) : AC.fail + 1;
+  acStatus(slow ? 'slow' : r.err === 'off' || navigator.onLine === false ? 'off' : 'err');
   acPlan(window.__ocheSyncRetry || [8000, 20000, 60000, 300000][Math.min(AC.fail - 1, 3)], { pull: true });
 }
 function acLostNow() {
@@ -8865,7 +8931,7 @@ function acSync(o = {}) {
   if (AC.run) { AC.again = Math.max(AC.again, o.pull ? 2 : 1); return AC.run; }
   clearTimeout(AC.timer); AC.timer = null;
   AC.run = Promise.resolve(acLock('sync', () => acSyncRun(o))).catch(e => { logError(e && e.message, e && e.stack); AC.fail++; acStatus('err'); })
-    .then(() => { AC.run = null; const g = AC.again; AC.again = 0; if (g && AC.st !== 'err' && AC.st !== 'off') acPlan(300, { pull: g > 1 }); });
+    .then(() => { AC.run = null; const g = AC.again; AC.again = 0; if (g && !['err', 'off', 'slow'].includes(AC.st)) acPlan(300, { pull: g > 1 }); });
   return AC.run;
 }
 async function acSyncRun(o) {
@@ -9034,7 +9100,7 @@ function acHtml() {
   const cancel = acBtn('ghost', 'ac.cancel', acT('cancel')), back = acOn() ? acBtn('ghost', 'ac.back', acT('cancel')) : '';
   switch (AC.step) {
     case 'mail': return `${head('mail.h')}${p('mail.p')}${acField('acMail', acT('mail.l'), AC.mail, `type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" enterkeyhint="send" placeholder="${esc(acT('mail.ph'))}"`)}
-      ${msg}<div class="stack">${acBtn('primary', 'ac.send', acT('mail.go'))}${back || close}</div><p class="faint ac-small">${esc(acT('mail.note'))}</p>`;
+      ${msg}<p class="ac-small ac-age">${esc(acT('mail.age'))}</p><p class="faint ac-small">${esc(acT('mail.note'))}</p>${lgFoot()}<div class="stack">${acBtn('primary', 'ac.send', acT('mail.go'))}${back || close}</div>`;
     case 'code': { const n = acLeft(); return `${head('code.h')}${p('code.p', { mail: (acLoad().pl || {}).e || AC.mail })}${acField('acCode', acT('code.l'), AC.code, 'type="text" class="ac-code num" inputmode="numeric" autocomplete="one-time-code" maxlength="24" enterkeyhint="go"')}
       ${msg}<div class="stack">${acBtn('primary', 'ac.verify', acT('code.go'))}<button class="btn secondary" id="acAgain" data-act="ac.again" ${n || AC.busy ? 'disabled' : ''} aria-label="${esc(acT('code.again'))}"><span aria-hidden="true">${esc(acAgainTxt(n))}</span></button><span class="sr" id="acAgainSr" role="status"></span>${acBtn('ghost', 'ac.othermail', acT('code.mail'))}${back}</div>`; }
     case 'name': return `${head('name.h')}${p('name.p')}${acField('acName', acT('name.l'), AC.name, 'type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" enterkeyhint="done"')}
@@ -9047,7 +9113,7 @@ function acHtml() {
     case 'wait': return `${head('title')}${p('wait')}<div class="stack">${close}</div>`;
     case 'fail': return `${head('fail.h')}${msg}<div class="stack">${acBtn('primary', 'ac.resume', acT('retry'))}${cancel}</div>`;
     case 'out': return `${head('out.h')}${p('out.p')}${AC.warn ? `<p class="ac-msg" role="alert">${esc(acT('out.dirty'))}</p>` : ''}<div class="stack">${acBtn('primary', 'ac.outkeep', acT('out.keep'))}${acBtn('danger', 'ac.outwipe', acT(AC.warn ? 'out.wipe2' : 'out.wipe'))}${acBtn('ghost', 'ac.me', acT('cancel'))}</div>`;
-    case 'del': return `${head('del.h')}${p('del.p')}${msg}<div class="stack">${acBtn('secondary', 'backupExport', acT('me.export'))}${acBtn('danger', 'ac.dodel', acT('del.go'))}${acBtn('ghost', 'ac.me', acT('cancel'))}</div>`;
+    case 'del': return `${head('del.h')}${p('del.p')}${msg}<div class="stack">${acBtn('secondary', 'lg.export', acT('me.export'))}${acBtn('danger', 'ac.dodel', acT('del.go'))}${acBtn('ghost', 'ac.me', acT('cancel'))}</div>`;
   }
   let pre = null;
   try { pre = localStorage.getItem(acPreKey()); } catch (e) { pre = null; }
@@ -9055,9 +9121,9 @@ function acHtml() {
     <div class="ac-me"><div class="set-row"><span>${esc(acT('me.name'))}<small class="set-sub">${esc(l ? acName(l) : '')}</small></span><button class="btn secondary small" data-act="ac.editname">${esc(acT('me.change'))}</button></div>
     <div class="set-row"><span class="ac-mail">${esc(acT('me.mail'))}<small class="set-sub">${esc(l ? l.e : '')}</small></span></div>
     <div class="set-row"><span>${esc(acT('me.sync'))}</span>${syncBadge()}</div></div>${msg}
-    <div class="stack"><button class="btn secondary" data-act="fr.open">${icon('users')}${esc(acT('fr.eyebrow'))}</button><button class="btn secondary" data-act="ac.sync">${icon('refresh')}${esc(acT('me.now'))}</button><button class="btn secondary" data-act="backupExport">${esc(acT('me.export'))}</button>
+    <div class="stack"><button class="btn secondary" data-act="fr.open">${icon('users')}${esc(acT('fr.eyebrow'))}</button><button class="btn secondary" data-act="ac.sync">${icon('refresh')}${esc(acT('me.now'))}</button><button class="btn secondary" data-act="lg.export">${esc(acT('me.export'))}</button>
     ${pre ? `<button class="btn ghost" data-act="ac.pre">${esc(acT('me.pre'))}</button>` : ''}
-    <button class="btn secondary" data-act="ac.other">${esc(acT('me.other'))}</button><button class="btn secondary" data-act="ac.out">${esc(acT('me.out'))}</button><button class="btn danger" data-act="ac.del">${esc(acT('me.del'))}</button>${close}</div>`;
+    <button class="btn secondary" data-act="ac.other">${esc(acT('me.other'))}</button><button class="btn secondary" data-act="ac.out">${esc(acT('me.out'))}</button><button class="btn danger" data-act="ac.del">${esc(acT('me.del'))}</button>${close}</div>${lgFoot()}`;
 }
 const acSheetOpen = () => !!$('#layer .ac-sheet');
 function acReadInputs() { for (const [k, id] of [['mail', 'acMail'], ['code', 'acCode'], ['name', 'acName']]) { const e = $('#' + id); if (e) AC[k] = e.value; } }
@@ -9155,7 +9221,7 @@ async function acSetName() {
   const r = await acRest(w, 'POST', 'rpc/set_username', { p_name: n });
   if (r.err === 'lost') { acShow('mail', { msg: 'e.lost' }); return; }
   if (!r.ok || !isObj(r.j)) { acShow('name', { msg: acErr(r) }); return; }
-  if (!r.j.ok) { acShow('name', { msg: ['taken', 'reserved', 'invalid'].includes(r.j.reason) ? 'e.' + r.j.reason : 'e.unknown' }); return; }
+  if (!r.j.ok) { acShow('name', { msg: ['taken', 'reserved', 'invalid', 'rate'].includes(r.j.reason) ? 'e.' + r.j.reason : 'e.unknown' }); return; }
   acUpd(d => { const o = acWho(d, w); if (o) o.n = n; });
   if (AC.edit) { AC.edit = false; acShow('me', { note: 'name.ok' }); if (route === 'settings') render(); return; }
   acDecide();
@@ -10025,6 +10091,161 @@ const FR_ACT = {
 };
 
 
+
+/* =========================================================
+   RECHTLICHES UND EIGENE DATEN (Phase H4, nur PWA)
+   Impressum und Datenschutzerklärung sind eigene Seiten neben index.html (Vorlagen in dev/pwa/recht/, Bau in build-pwa.py). Sie öffnen im selben
+   Fenster, damit auch die installierte App ohne Browser-Tab auskommt. Vorher merkt sich die App in sessionStorage „oche.ret“, wo man war;
+   beim Zurückkommen (Knopf auf der Seite oder Zurück-Taste) steht man wieder dort. Eine eingetippte E-Mail-Adresse bleibt nur in diesem Fenster.
+   „Alle meine Daten“: alles, was Oche auf dem Gerät und im Konto über einen speichert, in einer Datei. Anmelde-Schlüssel sind nie dabei.
+   ========================================================= */
+const LG_RET = 'oche.ret', LG_WIPE = 'oche.wipe', LG_APP = 'oche-daten';
+function lgLink(page) {
+  const th = S.profile.settings.theme;
+  return `<a href="${page}.html?lang=${LANG === 'en' ? 'en' : 'de'}${th === 'light' || th === 'dark' ? '&amp;theme=' + th : ''}" data-act="lg.go">${esc(acT('lg.' + page))}</a>`;
+}
+const lgFoot = () => `<nav class="lg-foot" aria-label="${esc(acT('lg.aria'))}">${lgLink('impressum')}<span aria-hidden="true">·</span>${lgLink('datenschutz')}</nav>`;
+/* Einstellungen → Daten */
+const lgData = () => `
+        <div class="lg-data"><button class="btn secondary small" data-act="lg.export">${icon('copy')}${esc(acT('lg.all'))}</button><p class="faint ac-small">${esc(acT(ACCT_ON ? 'lg.all.s' : 'lg.all.s0'))}</p>
+        <button class="btn danger small" data-act="lg.wipe">${esc(acT('lg.wipe'))}</button><p class="faint ac-small">${esc(acT('lg.wipe.s') + (ACCT_ON ? ' ' + acT('lg.wipe.s1') : ''))}</p></div>`;
+function lgGo(arg, b, e) {
+  if (e && (e.ctrlKey || e.metaKey || e.shiftKey)) return;      // eigener Tab: hier bleibt alles stehen
+  const ac = acSheetOpen();
+  if (ac) acReadInputs();
+  try { sessionStorage.setItem(LG_RET, JSON.stringify({ r: route, s: ac ? 'ac' : $('#layer .about') ? 'about' : '', m: ac ? AC.mail : '', y: $('#view').scrollTop })); } catch (e2) { /* dann eben zurück auf den Start-Screen */ }
+}
+function lgStart() {
+  window.addEventListener('pageshow', e => { if (e.persisted) try { sessionStorage.removeItem(LG_RET); } catch (e2) { /* egal */ } });
+  let r = null;
+  try { r = JSON.parse(sessionStorage.getItem(LG_RET) || 'null'); sessionStorage.removeItem(LG_RET); } catch (e) { r = null; }
+  if (!isObj(r) || G) return;
+  if (r.w) { toast(esc(acT('lg.wiped')), null, 5000); return; }
+  if (S.profile.ob && r.r === 'settings') go('settings');
+  if (r.s === 'about') ACT.about();
+  else if (r.s === 'ac' && ACCT_ON) { AC.mail = str(r.m, 254); acOpen(); }
+  $('#view').scrollTop = num(r.y);
+}
+
+/* ---------- Alle Daten exportieren ---------- */
+const lgParse = x => { try { return JSON.parse(x); } catch (e) { return x; } };
+const lgNoKeys = v => Array.isArray(v) ? v.map(lgNoKeys) : isObj(v) ? Object.fromEntries(Object.entries(v).filter(([k]) => k !== 's').map(([k, x]) => [k, lgNoKeys(x)])) : v;
+async function lgServer(id) {
+  const r = await acRest(id, 'POST', 'rpc/export_account', {});
+  if (r.ok && isObj(r.j) && r.j.ok) { delete r.j.ok; return r.j; }
+  if (r.st !== 404) return null;
+  // Server ohne konten_h4.sql: Name und Spielstand einzeln holen; offene Matches kommen aus friend_sync
+  const u = acLink(id).u, p = await acRest(id, 'GET', 'profiles?select=username&id=eq.' + u), g = await acRest(id, 'GET', 'game_states?select=version,data&version=gt.0');
+  if (!p.ok || !g.ok || !Array.isArray(p.j) || !Array.isArray(g.j)) return null;
+  const f = await acRest(id, 'POST', 'rpc/friend_sync', {});
+  return { username: p.j[0] || null, progress: g.j[0] || null, friends: f.ok ? f.j : null };
+}
+async function lgCollect() {
+  const all = { app: LG_APP, v: 1, created: new Date().toISOString(), build: APP_BUILD, info: acT('lg.file'), profiles: [], device: {}, recordings: null, accounts: [] };
+  if (!otherTab) saveLocal();
+  const keys = new Set(PROF.list.map(p => profKey(p.id)));
+  for (const p of PROF.list) {
+    let st = p.id === PROF.cur ? S : null;
+    if (!st) try { st = lgParse(localStorage.getItem(profKey(p.id))); } catch (e) { st = null; }
+    all.profiles.push({ id: p.id, name: profName(p), active: p.id === PROF.cur, state: st });
+  }
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith('oche.') || keys.has(k)) continue;
+      const v = lgParse(localStorage.getItem(k));
+      all.device[k] = k === AC_KEY ? lgNoKeys(v) : v;
+    }
+  } catch (e) { /* Speicher gesperrt: dann liegt dort auch nichts */ }
+  if (REC.on && REC.keys.size) {
+    const items = [];
+    for (const id of REC.keys) { const r = await recGet(id); if (r && r.blob) items.push({ id, type: r.blob.type || r.type || '', data: b64(await r.blob.arrayBuffer()) }); }
+    all.recordings = { app: 'oche-calls', v: 1, items };
+  }
+  let miss = false;
+  const L = ACCT_ON ? acLoad().links : {};
+  for (const id in L) {
+    const sv = L[id].s ? await lgServer(id) : null;
+    if (!sv) miss = true;
+    all.accounts.push({ profile: id, email: L[id].e, username: L[id].n, server: sv, ...(sv ? {} : { error: acT('lg.miss') }) });
+  }
+  return { all, miss };
+}
+let lgBusy = false;
+async function lgExport() {
+  if (lgBusy) return;
+  lgBusy = true;
+  try {
+    if (ACCT_ON && Object.values(acLoad().links).some(l => l.s)) toast(esc(acT('lg.load')));
+    const { all, miss } = await lgCollect();
+    const r = await saveFile(`oche-alle-daten-${dayKey()}.json`, JSON.stringify(all), acT('lg.all'));
+    if (r === 'abort') return;
+    toast(esc(acT(!r ? 'lg.fail' : miss ? 'lg.part' : 'lg.saved')), null, miss ? 8000 : 4000);
+  } catch (e) { logError(e && e.message, e && e.stack); toast(esc(acT('lg.fail'))); }
+  finally { lgBusy = false; }
+}
+
+/* ---------- … und wieder einlesen (z. B. nach dem Umzug auf eine neue Adresse) ---------- */
+const lgOk = p => isObj(p) && isObj(p.state) && isObj(p.state.profile) && isObj(p.state.levels);
+function lgSplit(d) {
+  if (!isObj(d) || d.app !== LG_APP || !Array.isArray(d.profiles)) return null;
+  const ps = d.profiles.slice(0, PROF_MAX).filter(lgOk), cur = ps.find(p => p.active === true) || ps[0];
+  return cur ? { cur: cur.state, rest: ps.filter(p => p !== cur), rec: d.recordings } : null;
+}
+async function lgRest(a) {
+  for (const p of a.rest) {
+    const st = migrate(p.state); st.sv = 0; compact(st);
+    const base = cleanName(p.name) || t('prof.unnamed');
+    let nm = base, same = false;
+    for (const q of PROF.list) {
+      let x = null;
+      try { x = q.id === PROF.cur ? S : lgParse(localStorage.getItem(profKey(q.id))); } catch (e) { x = null; }
+      if (isObj(x) && x.updatedAt === st.updatedAt && st.updatedAt) same = true;      // schon einmal eingelesen
+    }
+    if (same) continue;
+    const has = n => PROF.list.some(q => profName(q).toLowerCase() === n.toLowerCase());
+    for (let i = 2; has(nm) && i < 20; i++) nm = base.slice(0, 17) + ' ' + i;
+    const id = createProfile(nm);
+    if (!id) break;                                             // Grund steht in der Meldung (Speicher voll, zu viele Profile)
+    st.profile.name = nm;
+    try { localStorage.setItem(profKey(id), JSON.stringify(st)); }
+    catch (e) { try { localStorage.removeItem(profKey(id)); } catch (e2) { /* egal */ } PROF.list = PROF.list.filter(q => q.id !== id); saveProfiles(); toast(esc(t('prof.saveFail'))); break; }
+  }
+  const r = a.rec;
+  if (REC.on && isObj(r) && Array.isArray(r.items)) for (const it of r.items.slice(0, CALL_IDS.length)) {
+    if (!isObj(it) || !CALL_IDS.includes(it.id) || REC.keys.has(it.id) || typeof it.data !== 'string' || it.data.length > 2e6) continue;
+    try {
+      const type = typeof it.type === 'string' && /^audio\/[\w.+-]+(;[\w=.+-]+)?$/.test(it.type) ? it.type : 'audio/webm';
+      await recPut(it.id, { blob: new Blob([Uint8Array.from(atob(it.data), c => c.charCodeAt(0))], { type }), type, ts: Date.now() });
+    } catch (e) { /* einzelne Aufnahme unlesbar */ }
+  }
+  if (route === 'settings') render();
+}
+
+/* ---------- Alles von diesem Gerät löschen ---------- */
+async function lgWipe() {
+  if (lgBusy) return;
+  const L = () => ACCT_ON ? Object.values(acLoad().links).filter(l => l.s) : [], no = { label: t('cancel'), value: false, kind: 'primary' };
+  if (!await ask({ title: acT('lg.wipe.h'), text: acT(L().length ? 'lg.wipe.acct' : 'lg.wipe.p'), buttons: [no, { label: acT('lg.wipe.go'), value: true, kind: 'danger' }] })) return;
+  lgBusy = true;
+  try {
+    if (acOn() && acDirty()) {
+      await withTimeout(acSync(), 6000);
+      if (acDirty() && !await ask({ title: acT('lg.wipe.h'), text: acT('out.dirty'), buttons: [no, { label: acT('out.wipe2'), value: true, kind: 'danger' }] })) return;
+    }
+    clearTimeout(AC.timer);
+    await withTimeout(Promise.all(L().map(l => acHttp('POST', '/auth/v1/logout?scope=local', { tok: l.s.a, ms: 3000 }))), 3000);
+    if (REC.on) try { await withTimeout(recTx('readwrite', st => { st.clear(); }), 3000); REC.db.close(); indexedDB.deleteDatabase('oche-calls'); } catch (e) { /* Aufnahmen gab es nicht */ }
+    for (const st of [localStorage, sessionStorage]) for (const k of Object.keys(st)) if (k.startsWith('oche.')) st.removeItem(k);
+    localStorage.setItem(LG_WIPE, '1'); localStorage.removeItem(LG_WIPE);      // andere offene Fenster: neu laden, statt den alten Stand zurückzuschreiben
+    sessionStorage.setItem(LG_RET, '{"w":1}');
+    location.reload();
+  } catch (e) { logError(e && e.message, e && e.stack); toast(esc(acT('lg.fail'))); }
+  finally { lgBusy = false; }
+}
+const LG_ACT = { 'lg.go': lgGo, 'lg.export': () => lgExport(), 'lg.wipe': () => lgWipe() };
+
+
 /* =========================================================
    ROUTING & GRUNDGERÜST
    ========================================================= */
@@ -10325,7 +10546,7 @@ function viewHome() {
       ${a != null ? `<div class="trend-row"><span class="big num">${fmt(a)}</span>${delta != null ? `<span class="pill ${delta >= 0 ? 'up' : 'down'}">${icon(delta >= 0 ? 'up' : 'down')}${delta >= 0 ? '+' : '−'}${fmt(Math.abs(delta))} ${esc(t('home.vsPrev'))}</span>` : ''}</div>${sparkline(dailyAvgSeries(30))}`
         : `<div class="empty-inline">${chalkBoard()}<p class="empty-note">${esc(t('empty.trend'))}</p><button class="btn secondary small" data-act="setup" data-arg="x01">${icon('play')}${esc(t('empty.trend.btn'))}</button></div>`}
     </section>
-    ${tip ? `<section class="card tip-card ${tip.fu ? 'coach fu' : ''}">${icon('info')}<div>${tip.fu ? `<span class="t">${esc(t('fu.title'))}</span>` : ''}<p>${esc(tip.text)}</p>${tip.fu ? `<button class="link-btn" data-act="tip.ok" data-arg="${esc(tip.id)}">${icon('check')}${esc(t('fu.ok'))}</button>` : tipBtn(tip.id)}</div></section>` : ''}
+    ${tip ? `<section class="card tip-card ${tip.fu ? 'coach fu' : ''}">${icon('info')}<div>${tip.fu ? `<span class="t">${esc(t('fu.title'))}</span>` : ''}<p>${esc(tip.text)}</p>${tip.fu ? `<button class="link-btn" data-act="tip.ok" data-arg="${esc(tip.id)}">${icon('check')}${esc(t('fu.ok'))}</button>` : tipBtn(tip.id)}</div></section>` : ''}${lgFoot() + ''}
   </div>`;
 }
 function modeTile(arg, mc, ic, name, last, sub) {
@@ -10673,7 +10894,7 @@ function viewSettings() {
         ${importOpen ? `<textarea id="importTa" aria-label="${t('data.import.aria')}" placeholder="${t('data.import.ph')}"></textarea><button class="btn primary small" data-act="doImport">${esc(t('data.importAsk.ok'))}</button>` : ''}
         <button class="btn ghost small" data-act="exportToggle" aria-pressed="${exportOpen}">${esc(t('data.copyText'))}</button>
         ${exportOpen ? `<textarea id="exportTa" readonly aria-label="${t('data.export.aria')}">${esc(JSON.stringify(S))}</textarea><button class="btn primary small" data-act="copyExport">${t('w.copy')}</button>` : ''}
-        <button class="btn danger small" data-act="resetData">${esc(t('data.reset'))}</button>
+        <button class="btn danger small" data-act="resetData">${esc(t('data.reset'))}</button>${lgData() + ''}
       </div>
     </section>
     <div class="set-group-h"><h2>${esc(t('set.game'))}</h2></div>
@@ -10712,7 +10933,7 @@ function viewSettings() {
       <div class="stack" style="margin-top:10px">
         <button class="btn ghost small" data-act="about">${icon('info')}${esc(t('about.title'))}</button>
         ${errLog().length ? `<button class="btn ghost small" data-act="copyErrlog">${esc(t('err.copy'))}</button>` : ''}
-      </div>
+      </div>${lgFoot() + ''}
     </section>
     <p class="faint" style="font-size:13px;text-align:center">${t('set.foot', { length: LEVELS.length, a: esc(APP_BUILD) })}</p>
   </div>`;
@@ -12928,7 +13149,7 @@ window.addEventListener('storage', e => {
     if (!G && route !== 'game' && route !== 'result') render();
     return;
   }
-  if (e.key === AC_KEY) { acOtherTab(); return; }
+  if (e.key === AC_KEY) { acOtherTab(); return; } if (e.key === LG_WIPE) { if (e.newValue) location.reload(); return; }
   if (e.key !== PKEY || e.newValue == null) return;
   let d;
   try { d = migrate(JSON.parse(e.newValue)); } catch (err) { return; }
@@ -13039,6 +13260,7 @@ function undoToast(msg) {
 async function importText(raw) {
   let d;
   try { d = JSON.parse(String(raw || '').trim()); } catch (e) { toast(t('data.invalid')); return; }
+  const all = lgSplit(d); if (all) d = all.cur;
   if (!isObj(d) || !isObj(d.profile) || !isObj(d.levels)) { toast(t('data.invalid')); return; }
   const ok = await ask({ title: t('data.importAsk.title'), text: t('data.importAsk.text'), buttons: [{ label: t('data.importAsk.ok'), value: true, kind: 'primary' }, { label: t('cancel'), value: false, kind: 'ghost' }] });
   if (!ok) return;
@@ -13047,6 +13269,7 @@ async function importText(raw) {
   S = keepSv(migrate(d), pre);
   if (pre.profile.settings.langTs > S.profile.settings.langTs) keepLang(S, pre);   // zuletzt gewählte Sprache gilt, wie beim Zusammenführen
   compact(); S.resetAt = resetNow(Math.max(pre.resetAt, S.resetAt)); importOpen = false; commit(); applyTheme(); render();
+  if (all) await lgRest(all);
   undoToast(t('data.imported'));
 }
 function pickBackupFile() {
@@ -13117,7 +13340,7 @@ function aboutHtml() {
   return `<span class="eyebrow">Oche</span><h2>${esc(t('about.title'))}</h2>
     <div class="about">
       <div class="set-row"><span>${esc(t('about.version'))}</span><b class="num">${esc(APP_BUILD)}</b></div>
-      <h3>${esc(t('about.privacy'))}</h3><p>${esc(IS_ARTIFACT ? t('about.privacy.artifact') : ACCT_ON ? acT('privacy') : t('about.privacy.pwa'))}</p>
+      <h3>${esc(t('about.privacy'))}</h3><p>${esc(IS_ARTIFACT ? t('about.privacy.artifact') : ACCT_ON ? acT('privacy') : t('about.privacy.pwa'))}</p>${lgFoot() + ''}
       <h3>${esc(t('about.licenses'))}</h3><p>${esc(t('about.licenses.text'))}${IS_ARTIFACT ? '' : ` <a href="fonts/OFL.txt" target="_blank" rel="noopener">${esc(t('about.ofl'))}</a>`}</p>
     </div>
     <div class="stack"><button class="btn ghost" data-act="closeSheet">${esc(t('about.close'))}</button></div>`;
@@ -13555,7 +13778,7 @@ function viewWelcome() {
         ${obOpt('ob.goal', 'train', OB.goal, 'path', t('ob.goal.train'), t('ob.goal.train.sub'))}
         ${obOpt('ob.goal', 'play', OB.goal, 'users', t('ob.goal.play'), t('ob.goal.play.sub'))}
         ${obOpt('ob.goal', 'bot', OB.goal, 'cpu', t('ob.goal.bot'), t('ob.goal.bot.sub'))}
-      </div>`;
+      </div>${lgFoot() + ''}`;
   } else if (s === 1) {
     const rec = obRecLevel(OB.lvl), bot = OB.lvl ? OB_LVLS[OB.lvl].bot : null;
     body = `<h2 class="ob-q">${esc(t('ob.q2'))}</h2><p class="ob-sub">${esc(t('ob.q2.sub'))}</p>
@@ -16519,7 +16742,7 @@ const ACT = {
   'res.next': () => { const n = RES.cfg.n + 1; go('path'); setTimeout(() => openLevel(n), 60); },
   'res.fix': () => resultFix()
 };
-Object.assign(ACT, MP_ACT, STATS_ACT, SYS_ACT, AUDIO_ACT, PROF_ACT, C_ACT, D_ACT, E_ACT, SCH_ACT, AC_ACT, FR_ACT);   // ui3.js wird zuletzt eingebunden (siehe dev/tools/build.py)
+Object.assign(ACT, MP_ACT, STATS_ACT, SYS_ACT, AUDIO_ACT, PROF_ACT, C_ACT, D_ACT, E_ACT, SCH_ACT, AC_ACT, FR_ACT, LG_ACT);   // ui3.js wird zuletzt eingebunden (siehe dev/tools/build.py)
 /* Long-Press-Zustand (Triple per Halten) */
 const LP_MS = 350, LP_MOVE = 10;
 let lpS = null, lpSuppress = 0;
@@ -16680,7 +16903,7 @@ function start(hotData) {
   initDownloads();
   recInit();
   startShortcut();
-  acStart();
+  lgStart(); acStart();
 }
 if (window.claude?.hot?.ready) window.claude.hot.ready(start);
 else start(window.claude?.hot?.data ?? {});
@@ -16688,6 +16911,7 @@ else start(window.claude?.hot?.data ?? {});
 }
 </script>
 <!-- pwa:body -->
+<noscript><p style="padding:24px;font:18px/1.5 system-ui,sans-serif">Oche braucht JavaScript. Bitte schalte es im Browser ein. – Oche needs JavaScript. Please turn it on in your browser.<br><a href="impressum.html">Impressum / Legal notice</a> · <a href="datenschutz.html">Datenschutz / Privacy</a></p></noscript>
 <script id="pwa-boot">
 (function () {
   /* Daten moeglichst dauerhaft speichern (iOS/Android raeumen sonst schneller auf) */

@@ -115,7 +115,7 @@ const acCode = r => isObj(r.j) ? String(r.j.error_code || r.j.code || r.j.error 
 function acErr(r) {
   if (r.err) return 'e.' + r.err;
   const c = acCode(r);
-  if (r.st === 429) return 'e.rate';
+  if (r.st === 429) return c === 'over_email_send_rate_limit' ? 'e.mailrate' : 'e.rate';
   if (r.st >= 500) return 'e.net';
   if (c === 'otp_expired') return 'e.code';
   if (c === 'email_address_invalid' || c === 'validation_failed') return 'e.mail';
@@ -216,8 +216,9 @@ function acPlan(ms, o) {
 function acTouch() { if (ACCT_ON && acOn()) { if (AC.st === 'ok') acStatus('pending'); acPlan(window.__ocheSyncDelay || 4000); } }
 function acFailed(r) {
   if (r.err === 'lost') { acLostNow(); return; }
-  AC.fail++;
-  acStatus(r.err === 'off' || navigator.onLine === false ? 'off' : 'err');
+  const slow = r.st === 429;                           // Schreibbremse des Servers (konten_h4.sql): nichts verloren, nur später
+  AC.fail = slow ? Math.max(AC.fail + 1, 3) : AC.fail + 1;
+  acStatus(slow ? 'slow' : r.err === 'off' || navigator.onLine === false ? 'off' : 'err');
   acPlan(window.__ocheSyncRetry || [8000, 20000, 60000, 300000][Math.min(AC.fail - 1, 3)], { pull: true });
 }
 function acLostNow() {
@@ -232,7 +233,7 @@ function acSync(o = {}) {
   if (AC.run) { AC.again = Math.max(AC.again, o.pull ? 2 : 1); return AC.run; }
   clearTimeout(AC.timer); AC.timer = null;
   AC.run = Promise.resolve(acLock('sync', () => acSyncRun(o))).catch(e => { logError(e && e.message, e && e.stack); AC.fail++; acStatus('err'); })
-    .then(() => { AC.run = null; const g = AC.again; AC.again = 0; if (g && AC.st !== 'err' && AC.st !== 'off') acPlan(300, { pull: g > 1 }); });
+    .then(() => { AC.run = null; const g = AC.again; AC.again = 0; if (g && !['err', 'off', 'slow'].includes(AC.st)) acPlan(300, { pull: g > 1 }); });
   return AC.run;
 }
 async function acSyncRun(o) {
@@ -401,7 +402,7 @@ function acHtml() {
   const cancel = acBtn('ghost', 'ac.cancel', acT('cancel')), back = acOn() ? acBtn('ghost', 'ac.back', acT('cancel')) : '';
   switch (AC.step) {
     case 'mail': return `${head('mail.h')}${p('mail.p')}${acField('acMail', acT('mail.l'), AC.mail, `type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" enterkeyhint="send" placeholder="${esc(acT('mail.ph'))}"`)}
-      ${msg}<div class="stack">${acBtn('primary', 'ac.send', acT('mail.go'))}${back || close}</div><p class="faint ac-small">${esc(acT('mail.note'))}</p>`;
+      ${msg}<p class="ac-small ac-age">${esc(acT('mail.age'))}</p><p class="faint ac-small">${esc(acT('mail.note'))}</p>${lgFoot()}<div class="stack">${acBtn('primary', 'ac.send', acT('mail.go'))}${back || close}</div>`;
     case 'code': { const n = acLeft(); return `${head('code.h')}${p('code.p', { mail: (acLoad().pl || {}).e || AC.mail })}${acField('acCode', acT('code.l'), AC.code, 'type="text" class="ac-code num" inputmode="numeric" autocomplete="one-time-code" maxlength="24" enterkeyhint="go"')}
       ${msg}<div class="stack">${acBtn('primary', 'ac.verify', acT('code.go'))}<button class="btn secondary" id="acAgain" data-act="ac.again" ${n || AC.busy ? 'disabled' : ''} aria-label="${esc(acT('code.again'))}"><span aria-hidden="true">${esc(acAgainTxt(n))}</span></button><span class="sr" id="acAgainSr" role="status"></span>${acBtn('ghost', 'ac.othermail', acT('code.mail'))}${back}</div>`; }
     case 'name': return `${head('name.h')}${p('name.p')}${acField('acName', acT('name.l'), AC.name, 'type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" enterkeyhint="done"')}
@@ -414,7 +415,7 @@ function acHtml() {
     case 'wait': return `${head('title')}${p('wait')}<div class="stack">${close}</div>`;
     case 'fail': return `${head('fail.h')}${msg}<div class="stack">${acBtn('primary', 'ac.resume', acT('retry'))}${cancel}</div>`;
     case 'out': return `${head('out.h')}${p('out.p')}${AC.warn ? `<p class="ac-msg" role="alert">${esc(acT('out.dirty'))}</p>` : ''}<div class="stack">${acBtn('primary', 'ac.outkeep', acT('out.keep'))}${acBtn('danger', 'ac.outwipe', acT(AC.warn ? 'out.wipe2' : 'out.wipe'))}${acBtn('ghost', 'ac.me', acT('cancel'))}</div>`;
-    case 'del': return `${head('del.h')}${p('del.p')}${msg}<div class="stack">${acBtn('secondary', 'backupExport', acT('me.export'))}${acBtn('danger', 'ac.dodel', acT('del.go'))}${acBtn('ghost', 'ac.me', acT('cancel'))}</div>`;
+    case 'del': return `${head('del.h')}${p('del.p')}${msg}<div class="stack">${acBtn('secondary', 'lg.export', acT('me.export'))}${acBtn('danger', 'ac.dodel', acT('del.go'))}${acBtn('ghost', 'ac.me', acT('cancel'))}</div>`;
   }
   let pre = null;
   try { pre = localStorage.getItem(acPreKey()); } catch (e) { pre = null; }
@@ -422,9 +423,9 @@ function acHtml() {
     <div class="ac-me"><div class="set-row"><span>${esc(acT('me.name'))}<small class="set-sub">${esc(l ? acName(l) : '')}</small></span><button class="btn secondary small" data-act="ac.editname">${esc(acT('me.change'))}</button></div>
     <div class="set-row"><span class="ac-mail">${esc(acT('me.mail'))}<small class="set-sub">${esc(l ? l.e : '')}</small></span></div>
     <div class="set-row"><span>${esc(acT('me.sync'))}</span>${syncBadge()}</div></div>${msg}
-    <div class="stack"><button class="btn secondary" data-act="fr.open">${icon('users')}${esc(acT('fr.eyebrow'))}</button><button class="btn secondary" data-act="ac.sync">${icon('refresh')}${esc(acT('me.now'))}</button><button class="btn secondary" data-act="backupExport">${esc(acT('me.export'))}</button>
+    <div class="stack"><button class="btn secondary" data-act="fr.open">${icon('users')}${esc(acT('fr.eyebrow'))}</button><button class="btn secondary" data-act="ac.sync">${icon('refresh')}${esc(acT('me.now'))}</button><button class="btn secondary" data-act="lg.export">${esc(acT('me.export'))}</button>
     ${pre ? `<button class="btn ghost" data-act="ac.pre">${esc(acT('me.pre'))}</button>` : ''}
-    <button class="btn secondary" data-act="ac.other">${esc(acT('me.other'))}</button><button class="btn secondary" data-act="ac.out">${esc(acT('me.out'))}</button><button class="btn danger" data-act="ac.del">${esc(acT('me.del'))}</button>${close}</div>`;
+    <button class="btn secondary" data-act="ac.other">${esc(acT('me.other'))}</button><button class="btn secondary" data-act="ac.out">${esc(acT('me.out'))}</button><button class="btn danger" data-act="ac.del">${esc(acT('me.del'))}</button>${close}</div>${lgFoot()}`;
 }
 const acSheetOpen = () => !!$('#layer .ac-sheet');
 function acReadInputs() { for (const [k, id] of [['mail', 'acMail'], ['code', 'acCode'], ['name', 'acName']]) { const e = $('#' + id); if (e) AC[k] = e.value; } }
@@ -522,7 +523,7 @@ async function acSetName() {
   const r = await acRest(w, 'POST', 'rpc/set_username', { p_name: n });
   if (r.err === 'lost') { acShow('mail', { msg: 'e.lost' }); return; }
   if (!r.ok || !isObj(r.j)) { acShow('name', { msg: acErr(r) }); return; }
-  if (!r.j.ok) { acShow('name', { msg: ['taken', 'reserved', 'invalid'].includes(r.j.reason) ? 'e.' + r.j.reason : 'e.unknown' }); return; }
+  if (!r.j.ok) { acShow('name', { msg: ['taken', 'reserved', 'invalid', 'rate'].includes(r.j.reason) ? 'e.' + r.j.reason : 'e.unknown' }); return; }
   acUpd(d => { const o = acWho(d, w); if (o) o.n = n; });
   if (AC.edit) { AC.edit = false; acShow('me', { note: 'name.ok' }); if (route === 'settings') render(); return; }
   acDecide();

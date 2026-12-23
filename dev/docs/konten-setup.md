@@ -18,6 +18,13 @@ Damit ein Freund mit eigenem Konto auf deinem Handy mitspielen kann:
 
 Ohne diesen Schritt läuft alles andere normal. „Freund mit Konto“ meldet dann nur, dass es noch nicht eingerichtet ist.
 
+### 1c. Schutz für viele Nutzer (Phase H4)
+1. **SQL Editor** → **New query**, den ganzen Inhalt von `dev/supabase/konten_h4.sql` einfügen → **Run**.
+2. Das bremst Missbrauch (sehr viele Schreibvorgänge, Ausprobieren von Namen), sperrt Namen wie „Admin“ oder „Support“, gibt auf Wunsch alle Daten eines Kontos aus und löscht beim Löschen auch das Anmelde-Protokoll. Vorhandene Daten und Namen bleiben.
+3. **Reihenfolge:** immer `konten.sql`, dann `konten_h3.sql`, dann `konten_h4.sql`. Führst du eines davon noch einmal aus, danach auch die folgenden.
+
+Ohne diesen Schritt läuft die App wie bisher.
+
 ## 2. Anmeldung einstellen
 1. **Authentication → URL Configuration**: Site URL = `https://vincentdobischok.github.io/oche-dart/`
 2. **Authentication → Sign In / Providers → Email**: eingeschaltet lassen, „Confirm email“ an. Neue Anmeldungen („Allow new users to sign up“) müssen erlaubt sein. Code-Länge: 6 Ziffern.
@@ -85,4 +92,4 @@ Im Dashboard unter **Project Settings → API Keys** den **Publishable Key** kop
 ## Gut zu wissen
 - Supabase kann Gratis-Projekte nach etwa 7 Tagen mit wenig Aktivität pausieren ([Quelle](https://supabase.com/docs/guides/platform/free-project-pausing)). Die App läuft dann normal weiter und gleicht später ab. Aufwecken: im Dashboard auf **Resume**.
 - Verlass dich nicht auf Backups beim Anbieter: Der Stand liegt zusätzlich auf jedem Gerät, und jeder kann ihn in der App exportieren.
-- Vor der öffentlichen Freigabe fehlen noch Datenschutzerklärung und Impressum (Phase H4).
+- Bevor du Oche öffentlich bewirbst: `dev/docs/veroeffentlichung.md` abarbeiten. Impressum und Datenschutzerklärung sind bisher Entwürfe mit Lücken.

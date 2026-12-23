@@ -105,6 +105,8 @@ async function mock() {
         return send(200, { ok: true, version: cur + 1 });
       }
       if (u.pathname === '/rest/v1/rpc/delete_account') { delete M.users[id]; delete M.prof[id]; delete M.state[id]; for (const k in M.sess) if (M.sess[k].uid === id && k !== me.sid) delete M.sess[k]; else if (M.sess[k].uid === id) M.sess[k].cur = M.sess[k].prev = null; return send(200, { ok: true }); }
+      // Phase H4 (konten_h4.sql): nur da, wenn die Suite es einschaltet – sonst antwortet der Server wie ohne das Skript
+      if (u.pathname === '/rest/v1/rpc/export_account' && M.h4) return send(200, { ok: true, account: { id, email: M.users[id] }, sign_ins: [{ ip: '192.0.2.7' }], username: M.prof[id] ? { username: M.prof[id] } : null, progress: M.state[id] ? { version: M.state[id].version, data: M.state[id].data } : null, friends: {} });
       if (u.pathname.startsWith('/rest/v1/rpc/friend_') && !M.noFriend) return send(200, jsonb(friend(M, id, u.pathname.slice(20), j || {}, uuid)));
       send(404, { code: 'PGRST202', message: 'not found' });
     });
