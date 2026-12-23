@@ -88,7 +88,7 @@ HEAD_BLOCK = """<!-- pwa:head -->
 """
 
 BODY_BLOCK = """<!-- pwa:body -->
-<noscript><p style="padding:24px;font:18px/1.5 system-ui,sans-serif">Oche braucht JavaScript. Bitte schalte es im Browser ein. – Oche needs JavaScript. Please turn it on in your browser.<br><a href="impressum.html">Impressum / Legal notice</a> · <a href="datenschutz.html">Datenschutz / Privacy</a></p></noscript>
+<noscript><p style="padding:24px;font:18px/1.5 system-ui,sans-serif">Oche braucht JavaScript. Bitte schalte es im Browser ein. – Oche needs JavaScript. Please turn it on in your browser.<br><a href="impressum.html">Impressum / Legal notice</a> · <a href="datenschutz.html">Datenschutz / Privacy</a> · <a href="nutzungsbedingungen.html">Nutzungsbedingungen / Terms</a></p></noscript>
 <script id="pwa-boot">
 (function () {
   /* Daten moeglichst dauerhaft speichern (iOS/Android raeumen sonst schneller auf) */

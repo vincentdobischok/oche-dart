@@ -1,4 +1,4 @@
-"""Rechtsseiten der PWA: baut impressum.html und datenschutz.html aus dev/pwa/recht/ und den Angaben in dev/pwa/betreiber.json.
+"""Rechtsseiten der PWA: baut impressum.html, datenschutz.html und nutzungsbedingungen.html aus dev/pwa/recht/ und den Angaben in dev/pwa/betreiber.json.
 Texte je Sprache: <seite>.de.html und <seite>.en.html. Platzhalter: {{feld}}; {{#feld}}…{{/feld}} nur mit Inhalt, {{^feld}}…{{/feld}} nur ohne.
 Fehlt eine Angabe, steht dort deutlich „wird noch ergänzt“. Der Hinweis „Entwurf“ verschwindet erst, wenn nichts mehr offen und „freigegeben“ gesetzt ist.
 Was noch fehlt, sagt offen(); dev/tools/release_check.sh bricht damit ab."""
@@ -10,13 +10,17 @@ import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SEITEN = {'impressum': ('Impressum', 'Legal notice'), 'datenschutz': ('Datenschutzerklärung', 'Privacy policy')}
+SEITEN = {'impressum': ('Impressum', 'Legal notice'), 'datenschutz': ('Datenschutzerklärung', 'Privacy policy'), 'nutzungsbedingungen': ('Nutzungsbedingungen', 'Terms of use')}
 PFLICHT = {'name': 'Name des Betreibers', 'strasse': 'Straße und Hausnummer', 'plz_ort': 'PLZ und Ort', 'land': 'Land', 'email': 'E-Mail-Adresse', 'server_region': 'Region des Supabase-Projekts',
-           'supabase_tarif': 'Supabase-Tarif („free“ oder „pro“)', 'mail_dienst': 'Dienst für den E-Mail-Versand', 'mail_kopien_tage': 'Tage, nach denen Kopien der Code-Mails gelöscht werden', 'stand': 'Datum der Datenschutzerklärung'}
-FREIWILLIG = {'telefon', 'adresse_der_app'}
+           'supabase_tarif': 'Supabase-Tarif („free“ oder „pro“)', 'mail_dienst': 'Dienst für den E-Mail-Versand', 'mail_kopien_tage': 'Tage, nach denen Kopien der Code-Mails gelöscht werden', 'stand': 'Datum der Rechtstexte'}
+# Privatperson oder Einzelunternehmen: was leer bleibt, erscheint nicht
+FREIWILLIG = {'geschaeftsbezeichnung', 'co_zeile', 'telefon', 'zweiter_kontakt', 'ust_id', 'wirtschafts_id', 'adresse_der_app'}
 ERLEDIGT = {'konten_h4_sql_ausgefuehrt': 'dev/supabase/konten_h4.sql im Supabase-Projekt ausgeführt', 'supabase_vertrag_geprueft': 'Auftragsverarbeitung mit Supabase geprüft und abgelegt',
-            'mail_vertrag_geprueft': 'Auftragsverarbeitung mit dem E-Mail-Dienst geprüft und abgelegt', 'rechtstexte_geprueft': 'Impressum und Datenschutzerklärung von einer fachkundigen Person geprüft',
+            'mail_vertrag_geprueft': 'Auftragsverarbeitung mit dem E-Mail-Dienst geprüft und abgelegt', 'rechtstexte_geprueft': 'Impressum, Datenschutzerklärung und Nutzungsbedingungen von einer fachkundigen Person geprüft',
             'auf_echten_geraeten_getestet': 'Testplan auf echten Geräten abgehakt'}
+
+
+ANSCHRIFT = '{{name}}{{#geschaeftsbezeichnung}}<br>{{geschaeftsbezeichnung}}{{/geschaeftsbezeichnung}}{{#co_zeile}}<br>{{co_zeile}}{{/co_zeile}}<br>{{strasse}}<br>{{plz_ort}}<br>{{land}}'
 
 
 def sha(s):
@@ -39,6 +43,10 @@ def lade(pfad=None):
     b = {k: v.strip() if isinstance(v, str) else v for k, v in b.items()}
     if b['email'] and not re.fullmatch(r'[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}', b['email']):
         raise SystemExit(f'{pfad}: "email" sieht nicht richtig aus')
+    if b['ust_id'] and not re.fullmatch(r'DE\d{9}', b['ust_id'].replace(' ', '')):
+        raise SystemExit(f'{pfad}: "ust_id" ist die Umsatzsteuer-ID (DE und 9 Ziffern), nicht die Steuernummer')
+    if b['wirtschafts_id'] and not re.fullmatch(r'DE\d{9}(-\d{5})?', b['wirtschafts_id'].replace(' ', '')):
+        raise SystemExit(f'{pfad}: "wirtschafts_id" ist die Wirtschafts-ID (DE, 9 Ziffern, eventuell -00001), nicht die Steuernummer')
     if b['adresse_der_app'] and not re.fullmatch(r'https://[A-Za-z0-9.-]+(/[A-Za-z0-9._~-]+)*/', b['adresse_der_app']):
         raise SystemExit(f'{pfad}: "adresse_der_app" muss mit https:// beginnen und mit / enden')
     if b['supabase_tarif'] not in ('', 'free', 'pro'):
@@ -80,11 +88,10 @@ def seiten(b, fontcss):
     aus, entwurf = {}, bool(offen(b))
     schale = (HERE / 'recht' / 'seite.html').read_text(encoding='utf-8')
     for s, (de, en) in SEITEN.items():
-        o = 'datenschutz' if s == 'impressum' else 'impressum'
-        w = {'titel': f'{de} – Oche', 'titel_en': f'{en} – Oche', 'fonts': fontcss.strip(), 'andere': o, 'andere_de': SEITEN[o][0], 'andere_en': SEITEN[o][1],
+        w = {'titel': f'{de} – Oche', 'titel_en': f'{en} – Oche', 'fonts': fontcss.strip(), 'andere': ''.join(f'<a class="other" href="{o}.html"><span class="l-de" lang="de">{d}</span> <span class="l-en" lang="en">{e}</span></a>\n' for o, (d, e) in SEITEN.items() if o != s).strip(),
              'entwurf_de': '<p class="draft">Entwurf, noch nicht rechtlich geprüft.</p>' if entwurf else '', 'entwurf_en': '<p class="draft">Draft, not yet legally reviewed.</p>' if entwurf else ''}
         for l in ('de', 'en'):
-            w[l] = fuellen((HERE / 'recht' / f'{s}.{l}.html').read_text(encoding='utf-8').strip(), b, l)
+            w[l] = fuellen((HERE / 'recht' / f'{s}.{l}.html').read_text(encoding='utf-8').strip().replace('{{anschrift}}', ANSCHRIFT), b, l)
         h = re.sub(r'\[\[(\w+)\]\]', lambda m: w[m.group(1)] if m.group(1) in w else m.group(0), schale)
         js, css = re.search(r'<script>(.*?)</script>', h, re.S).group(1), re.search(r'<style>(.*?)</style>', h, re.S).group(1)
         h = h.replace('[[csp]]', f"default-src 'none'; script-src {sha(js)}; style-src {sha(css)}; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'")

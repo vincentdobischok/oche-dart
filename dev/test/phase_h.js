@@ -318,7 +318,7 @@ const jwt = role => 'eyJhbGciOiJIUzI1NiJ9.' + Buffer.from(JSON.stringify({ role 
     // Import
     await p.evaluate(() => { const o = JSON.stringify(T.getS()); T.closeLayer(); const s = JSON.parse(o); s.sv = 999; s.profile.xp = 5; T.importText(JSON.stringify(s)); }); await wait(p, 150); await p.locator('.dlg .btn.primary').click(); await synced(p); ok('Import wird übernommen (Version aus der Datei zählt nicht)', M.of('besitz@example.com').profile.xp === 5 && (await S(p)).sv < 999);
     // Konto löschen
-    await p.evaluate(() => { T.closeLayer(); T.acOpen(); }); await wait(p, 100); await cl(p, 'ac.del'); ok('Löschen: Bestätigung mit Export', await p.locator('.ac-sheet [data-act="backupExport"]').isVisible() && !!M.of('besitz@example.com')); await p.screenshot({ path: SHOT + 'loeschen.png' });
+    await p.evaluate(() => { T.closeLayer(); T.acOpen(); }); await wait(p, 100); await cl(p, 'ac.del'); ok('Löschen: Bestätigung mit Export', await p.locator('.ac-sheet [data-act="lg.export"]').isVisible() && !!M.of('besitz@example.com')); await p.screenshot({ path: SHOT + 'loeschen.png' });
     M.down = 503; await cl(p, 'ac.dodel'); await until(p, () => !T.AC.busy && T.AC.msg); ok('Löschen bei Serverpause: Meldung, nichts verändert', await p.evaluate(() => T.acOn())); M.down = 0; const ng = await games(p), id = M.uid('besitz@example.com');
     await cl(p, 'ac.dodel'); await until(p, () => !T.acLink()); ok('Konto gelöscht: Server leer, Gerät behält Daten', !M.users[id] && !M.state[id] && !M.prof[id] && await games(p) === ng); const c1 = M.log.length; await play(p, 1); await wait(p, 400); ok('Danach kein Netzwerkaufruf mehr', M.log.length === c1);
     await p.context().close();

@@ -1,7 +1,7 @@
 /*<pwa>*/
 /* =========================================================
    RECHTLICHES UND EIGENE DATEN (Phase H4, nur PWA)
-   Impressum und Datenschutzerklärung sind eigene Seiten neben index.html (Vorlagen in dev/pwa/recht/, Bau in build-pwa.py). Sie öffnen im selben
+   Impressum, Datenschutzerklärung und Nutzungsbedingungen sind eigene Seiten neben index.html (Vorlagen in dev/pwa/recht/, Bau in build-pwa.py). Sie öffnen im selben
    Fenster, damit auch die installierte App ohne Browser-Tab auskommt. Vorher merkt sich die App in sessionStorage „oche.ret“, wo man war;
    beim Zurückkommen (Knopf auf der Seite oder Zurück-Taste) steht man wieder dort. Eine eingetippte E-Mail-Adresse bleibt nur in diesem Fenster.
    „Alle meine Daten“: alles, was Oche auf dem Gerät und im Konto über einen speichert, in einer Datei. Anmelde-Schlüssel sind nie dabei.
@@ -11,7 +11,7 @@ function lgLink(page) {
   const th = S.profile.settings.theme;
   return `<a href="${page}.html?lang=${LANG === 'en' ? 'en' : 'de'}${th === 'light' || th === 'dark' ? '&amp;theme=' + th : ''}" data-act="lg.go">${esc(acT('lg.' + page))}</a>`;
 }
-const lgFoot = () => `<nav class="lg-foot" aria-label="${esc(acT('lg.aria'))}">${lgLink('impressum')}<span aria-hidden="true">·</span>${lgLink('datenschutz')}</nav>`;
+const lgFoot = () => `<nav class="lg-foot" aria-label="${esc(acT('lg.aria'))}">${lgLink('impressum')}<span aria-hidden="true">·</span>${lgLink('datenschutz')}<span aria-hidden="true">·</span>${lgLink('nutzungsbedingungen')}</nav>`;
 /* Einstellungen → Daten */
 const lgData = () => `
         <div class="lg-data"><button class="btn secondary small" data-act="lg.export">${icon('copy')}${esc(acT('lg.all'))}</button><p class="faint ac-small">${esc(acT(ACCT_ON ? 'lg.all.s' : 'lg.all.s0'))}</p>
