@@ -1284,6 +1284,7 @@ button.stat-chip{ cursor:pointer; }
 .quick-play .qp-who{ color:var(--chalk-2); font-size:14px; margin:2px 0 var(--s3); overflow-wrap:anywhere; }
 .quick-play .eyebrow{ display:flex; align-items:center; gap:6px; color:var(--mc); }
 .quick-play .eyebrow .icon{ width:16px; height:16px; }
+.quick-play .btn{ padding-inline:8px; gap:6px; font-size:17px; }
 .mode-tile{
   min-height:104px; text-align:left; padding:12px; border-radius:var(--r-lg); background:var(--surface-1); border:1px solid var(--line);
   display:flex; flex-direction:column; gap:4px; transition:transform var(--t-fast); position:relative; overflow:hidden;
@@ -1457,11 +1458,11 @@ button.chapter{ width:calc(100% - 2 * var(--s4)); text-align:left; color:inherit
 .vs-seg{ margin-bottom:0; }
 .vs-seg button{ display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; font-size:15px; }
 .vs-seg .icon{ width:18px; height:18px; }
-.last-btn{ display:flex; align-items:center; gap:12px; width:100%; min-height:64px; padding:10px 12px; text-align:left; border-radius:var(--r-lg); background:var(--m-x01-soft); border:1px solid color-mix(in srgb, var(--m-x01) 35%, transparent); }
-.last-btn > .icon:first-child{ color:var(--m-x01); }
+.last-btn{ display:flex; align-items:center; gap:12px; width:100%; min-height:64px; padding:10px 12px; text-align:left; border-radius:var(--r-lg); background:var(--mc-soft); border:1px solid color-mix(in srgb, var(--mc) 35%, transparent); }
+.last-btn > .icon:first-child{ color:var(--mc); }
 .last-btn span{ flex:1; min-width:0; }
 .last-btn b{ display:block; font:700 19px/1.1 var(--f-display); text-transform:uppercase; letter-spacing:.02em; }
-.last-btn small{ display:block; font-size:13px; color:var(--chalk-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.last-btn small{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; font-size:13px; line-height:1.35; color:var(--chalk-2); overflow:hidden; overflow-wrap:anywhere; }
 .prow .pdot, .bull-row .pdot{ width:32px; height:32px; border-radius:50%; display:grid; place-items:center; flex:none; margin:0 4px; background:var(--pc, var(--surface-3)); color:var(--on-pc); font:700 16px/1 var(--f-display); }
 .prow .pdot .icon, .bull-row .pdot .icon{ width:18px; height:18px; }
 .prow[class*=" pc"]{ box-shadow:3px 0 0 var(--pc) inset; }
@@ -1978,7 +1979,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 <script>
 {
 'use strict';
-const APP_BUILD = '276cc79756';
+const APP_BUILD = 'b915aa9eda';
 const ACCT_CFG = {"url": "https://xonzuiaqfwdfbkljsale.supabase.co", "key": "sb_publishable_GG_J5BMRRrcMqiq3INbQmQ_xP5ZWd1t"}, ACCT_ON = !!(ACCT_CFG.url && ACCT_CFG.key);
 /* ===== Daten: 300 Level (aus levels.json) ===== */
 const LEVELS = [
@@ -2634,10 +2635,10 @@ const I18N = {
     'empty.chart': 'Noch keine Scoring-Aufnahmen.',
     'empty.games': 'Noch keine Spiele gespeichert.',
     'qp.eyebrow': 'Schnell spielen',
-    'qp.none': 'Lege ein Match an – beim nächsten Mal reicht dann ein Tipp.',
+    'qp.none': 'Such dir ein Spiel aus – beim nächsten Mal reicht dann ein Tipp.',
     'qp.again': 'Nochmal',
-    'qp.other': 'Anderes Match',
-    'qp.setup': 'Match einrichten',
+    'qp.other': 'Anderes Spiel',
+    'qp.setup': 'Spiel aussuchen',
     'path.eyebrow': 'Dein Weg',
     'path.title': 'Level-Pfad',
     'path.rec': 'Level {from}–{to} · empfohlen ab Ø {a}',
@@ -2699,6 +2700,7 @@ const I18N = {
     'play.friends': 'Mit Freunden',
     'play.bot': 'Gegen Bot',
     'play.last': 'Nochmal wie zuletzt',
+    'play.lastLad': 'Dieser Gegner ist wieder gesperrt – such dir einen aus',
     'play.lastGone': 'Nicht mehr alle Mitspieler vorhanden – bitte Spieler prüfen',
     'mp.me': 'Du · zählt für deine Statistik',
     'mp.prof': 'Profil · zählt für seine Statistik',
@@ -3059,6 +3061,8 @@ const I18N = {
     'gm.change': 'Anderes Spiel',
     'gm.changeAria': '{name} – anderes Spiel wählen',
     'gm.back': 'Zurück zur Spielauswahl',
+    'news.again': 'Nochmal wie zuletzt',
+    'news.again.sub': ' – jetzt für alle Spiele, mit denselben Regeln und Mitspielern.',
     'news.tab': 'Pfad in der Leiste unten',
     'news.tab.sub': ' – von überall mit einem Tipp zu deinem nächsten Level.',
     'news.pick': 'Spielen in zwei Schritten',
@@ -3817,6 +3821,8 @@ Object.assign(I18N.en, {
   'gm.change': 'Change game',
   'gm.changeAria': '{name} – choose a different game',
   'gm.back': 'Back to game selection',
+  'news.again': 'Same again',
+  'news.again.sub': ' – now for every game, with the same rules and players.',
   'news.tab': 'Path in the bottom bar',
   'news.tab.sub': ' – one tap to your next level from anywhere.',
   'news.pick': 'Play in two steps',
@@ -4619,10 +4625,10 @@ Object.assign(I18N.en, {
   'empty.chart': 'No scoring visits yet.',
   'empty.games': 'No games saved yet.',
   'qp.eyebrow': 'Quick play',
-  'qp.none': 'Set up a match – next time a single tap will do.',
+  'qp.none': 'Pick a game – next time a single tap will do.',
   'qp.again': 'Same again',
-  'qp.other': 'Different match',
-  'qp.setup': 'Set up match',
+  'qp.other': 'Different game',
+  'qp.setup': 'Pick a game',
   'path.eyebrow': 'Your journey',
   'path.title': 'Level path',
   'path.rec': 'Levels {from}–{to} · suggested from {a} average',
@@ -4683,6 +4689,7 @@ Object.assign(I18N.en, {
   'play.friends': 'With friends',
   'play.bot': 'Play a bot',
   'play.last': 'Same again',
+  'play.lastLad': 'That opponent is locked again – pick another one',
   'play.lastGone': 'Not all players are still here – please check the line-up',
   'mp.me': 'You · counts towards your stats',
   'mp.prof': 'Profile · counts towards their stats',
@@ -5139,6 +5146,7 @@ Object.assign(I18N.en, {
   'lad.upNext': 'Next opponent: {name}',
   'lad.toLadder': 'To the bot ladder',
   'lad.stage': 'Bot ladder · Step {n}',
+  'lad.step': 'Step {n}',
   'lad.progress': '{n}/6 beaten',
   'lad.s1': 'Loose throw, shaky doubles',
   'lad.s2': 'Solid 20s, nervous at doubles',
@@ -5166,7 +5174,7 @@ Object.assign(I18N.en, {
   'help.droute': 'Doubles route rules',
   'help.botlad': 'Bot ladder',
   'help.nav': 'Finding your way around',
-  'help.nav.p': 'Home: your daily plan, your next level and shortcuts to the games.\nPath: 300 levels from beginner to nearly pro. Every level tells you what to practise and when you have passed it.\nPlay: pick the game first, then your opponents or a bot and the rules. “Same again” starts your last X01 match with one tap.\nPractice: drills sorted by what you want to improve – scoring, doubles, checkout, accuracy and match practice. Warm-up and placement test come first.\nStats: your trend, your records and every game you have played.',
+  'help.nav.p': 'Home: your daily plan, your next level and shortcuts to the games.\nPath: 300 levels from beginner to nearly pro. Every level tells you what to practise and when you have passed it.\nPlay: pick the game first, then your opponents or a bot and the rules. “Same again” starts your last game with the same rules and players.\nPractice: drills sorted by what you want to improve – scoring, doubles, checkout, accuracy and match practice. Warm-up and placement test come first.\nStats: your trend, your records and every game you have played.',
   'help.cricket.p': 'You play on 15, 16, 17, 18, 19, 20 and the bull. Single = 1 mark, double = 2, treble = 3; outer bull 1, bull 2.\n3 marks close a number. Further hits on it score points (the number\'s value, 25 for the bull) as long as at least one opponent still has it open.\nStandard: you get the points yourself. The winner is the first to close every number with at least as many points as every opponent.\nCut-throat: the points go to the opponents who still have the number open. The winner is the first to close everything with no more points than any opponent.\nRound limit: after that, points decide (cut-throat: the fewest), then marks if level, otherwise it\'s a draw.\nMPR = marks per round (3 darts). Only marks that close or score are counted.',
   'help.clock.p': 'Hit the numbers 1 to 20 in order (or 20 → 1, or at random), with the bull at the end if you like. 3 darts per visit.\nAny: every segment of the number counts (single, double, treble). Singles: only the singles. Doubles: only the number\'s double, then the bull (50). Trebles: only the treble, then the bull (50).\nHits skip ahead (only with “Any”): a double moves you 2 numbers on, a treble 3 – you never jump past the bull.\nWith several players, whoever finishes first wins. Solo, the number of darts counts. Personal bests are kept separately for each set of rules: with or without bull, with or without skipping.',
   'help.halveit.p': 'Nine rounds with fixed targets: 15, 16, any double, 17, 18, any treble, 19, 20, bull.\nEvery hit on the target scores its value (double twice, treble three times; outer bull 25, bull 50). Everyone starts on 0.\nIf you don\'t hit the target once in a visit, your score is halved (odd numbers are rounded up).\nAfter the bull round the highest score wins; level scores are a draw.',
@@ -5299,7 +5307,7 @@ const STORE_KEY = 'oche.v1';
 const GAME_KEY = 'oche.v1.game';
 /* Phase C: Schlüssel des aktiven Profils (C3). Hauptprofil = STORE_KEY, weitere Profile = STORE_KEY + '.p.' + id */
 let PKEY = STORE_KEY;
-const NEWS_VER = 9;   // „Was ist neu“: Version der zuletzt gezeigten Neuigkeiten (3 = Phase C, 4 = D, 5 = E, 6 = F, 7 = G, 8 = Konto/Phase H nur PWA, 9 = Phase I). Fest, unabhängig von der Konfiguration: Nutzer mit 7 oder 8 sehen Phase I genau einmal
+const NEWS_VER = 10;   // „Was ist neu“: Version der zuletzt gezeigten Neuigkeiten (3 = Phase C, 4 = D, 5 = E, 6 = F, 7 = G, 8 = Konto/Phase H nur PWA, 9 = Phase I, 10 = Phase J). Fest, unabhängig von der Konfiguration
 const BOGEYS = [159, 162, 163, 165, 166, 168, 169];
 const IMPOSSIBLE_VISITS = [163, 166, 169, 172, 173, 175, 176, 178, 179];
 const SUM_CHIPS = [26, 40, 41, 45, 60, 81, 85, 100, 140, 180];   // 2 Reihen à 5
@@ -5448,7 +5456,8 @@ function freshState() {
       // Tagesplan (F05), eigenes Ziel (F14), zuletzt gezeigter Wochenreport (F06), letztes Match („Nochmal wie zuletzt“, UX-11)
       ob: 0, news: NEWS_VER, goal: '', lvl: '', botAvg: 0, coachTips: 0, plan: null, target: null, wk: '', lastMatch: null,
       lad: 0, ladTs: 0, ladU: null,   // Phase D: Bot-Leiter; ladTs = Zeitpunkt des letzten Aufstiegs, ladU = [Stufe, ladTs] eines zurückgenommenen Siegs
-      reAt: 0 },   // Phase E: Angebot zum Überspringen zuletzt weggetippt
+      reAt: 0,     // Phase E: Angebot zum Überspringen zuletzt weggetippt
+      lastGame: null },   // Phase J: zuletzt gestartetes Spiel außer X01-Matches (die stehen in lastMatch; X01 hier nur allein); es gilt der Eintrag mit dem späteren ts, siehe lastPlay()
     ...(typeof ACCT_ON !== 'undefined' && ACCT_ON ? { sv: 0 } : {}),   // Phase H2: Version des Konto-Stands, die hier schon enthalten ist (siehe account.js)
     tipRef: {},    // F13: Bezugswert je Coach-Tipp {id: [ts, wert, erledigt]}
     levels: {}, sessions: [], agg: {}, records: {}, tipsShown: {}, lastTrain: {},
@@ -5577,18 +5586,47 @@ function cleanTarget(x) {
     ts: num(x.ts), base: numN(x.base) };
 }
 function cleanLastMatch(x) {
-  if (!isObj(x) || !Array.isArray(x.players) || x.players.length < 2 || x.players.length > 8) return null;
+  const players = isObj(x) ? cleanLastPl(x.players, 2, 8) : null;
+  if (!players) return null;
+  return { vs: x.vs === 'bot' ? 'bot' : 'mp', players, start: [301, 501, 701].includes(x.start) ? x.start : 501, dOut: x.dOut === 'off' ? 'off' : 'on', dIn: x.dIn === 'on' ? 'on' : 'off',
+    fmt: x.fmt === 'bo' ? 'bo' : 'ft', legs: clamp(Math.round(num(x.legs, 3)), 1, 7), sets: [0, 3, 5].includes(x.sets) ? x.sets : 0, startMode: ['rnd', 'fix', 'bull'].includes(x.startMode) ? x.startMode : 'rnd', ts: num(x.ts) };
+}
+function cleanLastPl(list, min, max) {
+  if (!Array.isArray(list) || list.length < min || list.length > max) return null;
   const players = [];
-  for (const p of x.players) {
+  for (const p of list) {
     if (!isObj(p) || !['me', 'guest', 'bot', 'prof'].includes(p.k)) return null;
     const o = { k: p.k, nm: cleanName(p.nm) || 'Spieler' };
     if (p.k === 'bot') { o.avg = clamp(num(p.avg, 60), BOT_MIN_AVG, BOT_MAX_AVG); o.dq = numN(p.dq) != null ? clamp(p.dq, 3, 60) : null; o.my = !!p.my; }
     if (p.k === 'prof') { if (typeof p.pid !== 'string' || !/^[a-z0-9]{4,12}$/.test(p.pid)) return null; o.pid = p.pid; }
     players.push(o);
   }
-  return { vs: x.vs === 'bot' ? 'bot' : 'mp', players, start: [301, 501, 701].includes(x.start) ? x.start : 501, dOut: x.dOut === 'off' ? 'off' : 'on', dIn: x.dIn === 'on' ? 'on' : 'off',
-    fmt: x.fmt === 'bo' ? 'bo' : 'ft', legs: clamp(Math.round(num(x.legs, 3)), 1, 7), sets: [0, 3, 5].includes(x.sets) ? x.sets : 0, startMode: ['rnd', 'fix', 'bull'].includes(x.startMode) ? x.startMode : 'rnd', ts: num(x.ts) };
+  return players;
 }
+/* Phase J: „Nochmal wie zuletzt“ für alle Spiele. m = Spiel (GM_LIST), players wie in lastMatch (allein: nur „me“), o = Regeln in der Form
+   der Setup-Knöpfe (MPS.po). Passt etwas nicht, gilt der ganze Eintrag als leer – nie mit stillschweigend geänderten Regeln starten. */
+const LAST_OPTS = {
+  x01: { start: [301, 501] }, botlad: { i: [0, 1, 2, 3, 4, 5] },
+  cricket: { v: ['std', 'ct'], rounds: [0, 15, 20, 25] }, clock: { v: ['any', 'single', 'double', 'triple'], order: ['up', 'down', 'rnd'], bull: ['on', 'off'], skip: ['off', 'on'] },
+  halveit: {}, shanghai: { rounds: [7, 10, 20] }, killer: { lives: [3, 5] }, konter: { fmt: ['rounds', 'ft'], n: [3, 5, 7, 10, 15], maxD: [6, 9, 12] },
+  droute: { tpl: ['std', 'd18', 'd12', 'own'], rounds: [5, 10, 20] }, bobs: {}, drill: { target: ALL_DOUBLES, darts: [15, 30, 60] }, atc: {}, ladder: {},
+  random: { range: ['2-40', '41-80', '61-100', '101-170'] }, score100: { target: [20, 19], visits: [10, 33] }
+};
+function cleanLastGame(x) {
+  if (!isObj(x) || typeof x.m !== 'string' || !Object.prototype.hasOwnProperty.call(LAST_OPTS, x.m) || !(num(x.ts) > 0)) return null;
+  const m = x.m, one = m === 'x01' || m === 'botlad', d = LAST_OPTS[m], o = {}, X = isObj(x.o) ? x.o : {};
+  const players = cleanLastPl(x.players, one || isVs(m) ? 1 : PM_MIN[m], one ? 1 : pmMax(m));
+  if (!players || players.filter(p => p.k === 'me').length !== 1) return null;
+  for (const k in d) { if (!d[k].includes(X[k])) return null; o[k] = X[k]; }
+  if (m === 'konter' && !(o.fmt === 'ft' ? [3, 5, 7] : [5, 10, 15]).includes(o.n)) return null;
+  if (m === 'droute' && o.tpl === 'own') {
+    if (!Array.isArray(X.own) || !X.own.length || X.own.length > ROUTE_MAX || !X.own.every(t => ALL_DOUBLES.includes(t))) return null;
+    o.own = X.own.slice();
+  }
+  return { m, vs: x.vs === 'bot' ? 'bot' : 'mp', players, o, startMode: ['rnd', 'fix', 'bull'].includes(x.startMode) ? x.startMode : 'rnd', ts: x.ts };
+}
+/* Beim Zusammenführen gilt das später gestartete Spiel; fehlt es auf einer Seite (ältere App-Version), bleibt das der anderen */
+const laterOf = (a, b) => !a ? b || null : !b ? a : b.ts > a.ts ? b : a;
 /* Gäste-Bilanz begrenzen: die 40 zuletzt gespielten */
 function vsgTrim(g) { const k = Object.keys(g); if (k.length > 40) k.sort((a, b) => g[a].ts - g[b].ts).slice(0, k.length - 40).forEach(n => delete g[n]); }
 function migrate(d) {
@@ -5632,6 +5670,7 @@ function migrate(d) {
   out.profile.target = cleanTarget(p.target);
   if (typeof p.wk === 'string' && DAY_RE.test(p.wk)) out.profile.wk = p.wk;
   out.profile.lastMatch = cleanLastMatch(p.lastMatch);
+  out.profile.lastGame = cleanLastGame(p.lastGame);
   // Phase D: Bot-Leiter (Anzahl geschlagener Gegner 0–6)
   out.profile.lad = clamp(Math.round(num(p.lad)), 0, 6);
   out.profile.ladTs = Math.max(0, num(p.ladTs));
@@ -5886,6 +5925,8 @@ function mergeStates(A, B) {
   // Sprache: die zuletzt getroffene Wahl gilt (auch wenn der andere Stand insgesamt neuer ist)
   const sA = A.profile.settings, sB = B.profile.settings, sl = (sB.langTs || 0) > (sA.langTs || 0) ? sB : (sB.langTs || 0) < (sA.langTs || 0) ? sA : null;
   if (sl) { o.profile.settings.lang = sl.lang; o.profile.settings.langTs = sl.langTs; }
+  // „Nochmal wie zuletzt“: das später gestartete Spiel
+  for (const k of ['lastMatch', 'lastGame']) { const x = laterOf(o.profile[k], od.profile[k]); o.profile[k] = x ? JSON.parse(JSON.stringify(x)) : null; }
   // Einstufung: der neuere Test gilt
   if (od.profile.placement && (!o.profile.placement || od.profile.placement.ts > o.profile.placement.ts)) o.profile.placement = { ...od.profile.placement };
   // Phase C: Onboarding/Neuigkeiten gelten als erledigt, sobald eine Seite sie erledigt hat
@@ -7890,9 +7931,23 @@ function map3(L, R, A, both) {
   }
   return o;
 }
-const PROF_SPECIAL = ['xp', 'settings', 'lad', 'ladTs', 'ladU', 'ob', 'news', 'coachTips'];
+const PROF_SPECIAL = ['xp', 'settings', 'lad', 'ladTs', 'ladU', 'ob', 'news', 'coachTips', 'lastGame'];
+/* „Nochmal wie zuletzt“ (Phase J): Ältere App-Versionen mit demselben Konto kennen lastGame nicht und schreiben den Stand ohne das Feld zurück.
+   Ein fehlender Eintrag löscht deshalb nie, das später gestartete Spiel gilt. Nur Zurücksetzen/Import löscht: Dann zählt von der anderen Seite
+   nur ein Spiel, das nach dem letzten gemeinsamen Stand begonnen hat. */
+function lastGame3(L, R, A) {
+  const rl = L.resetAt > A.resetAt, rr = R.resetAt > A.resetAt, l = L.profile.lastGame, r = R.profile.lastGame, at = A.profile.lastGame ? A.profile.lastGame.ts : 0;
+  if (rl && rr) return L.resetAt >= R.resetAt ? l : r;
+  const fresh = x => x && x.ts > at ? x : null;
+  return laterOf(rl ? l : rr ? fresh(l) : l, rr ? r : rl ? fresh(r) : r);
+}
 /* L = lokal, R = Server, A = letzter gemeinsamer Stand. Alle drei bleiben unverändert. */
 function merge3(L0, R0, A0) {
+  const lg = lastGame3(copyState(L0), copyState(R0), copyState(A0)), o = merge3All(L0, R0, A0);
+  o.profile.lastGame = lg ? JSON.parse(JSON.stringify(lg)) : null;
+  return o;
+}
+function merge3All(L0, R0, A0) {
   const L = copyState(L0), R = copyState(R0), A = copyState(A0);
   // Seit A auf beiden Seiten zurückgesetzt/importiert: der spätere Stand gilt allein. Nur auf einer Seite: Dieser Stand gilt, dazu kommt,
   // was die andere Seite seit A neu gespielt hat (rst = Seite, die zurückgesetzt hat; was dort seit A fehlt, ist gelöscht).
@@ -7985,6 +8040,9 @@ function mergeFirst(L0, R0) {
 
 /* Texte der Konto-Funktion (Phase H, nur PWA). Zugriff über acT('…') in account.js. */
 Object.assign(I18N.de, {
+  'news.back': 'Zurück-Taste und „Nochmal wie zuletzt“', 'news.back.sub': ' – die Zurück-Taste oder -Geste geht jetzt einen Schritt zurück, statt die App zu schließen. Und „Nochmal wie zuletzt“ gibt es für alle Spiele, mit denselben Regeln und Mitspielern.',
+  'news.friend': 'Freund mit Konto', 'news.friend.sub': ' – hol beim Einrichten eines Spiels einen Freund per Code oder QR-Bild dazu. Bestätigt er das Ergebnis, zählt das Match auch in seiner Statistik.',
+  'ac.help.back': 'Zurück: Die Zurück-Taste oder -Geste geht immer einen Schritt zurück, auf „Start“ verlässt sie die App. Im Spiel fragt sie vorher nach.',
   'news.acct': 'Konto', 'news.acct.sub': ' – freiwillig: anmelden per E-Mail und Code, dann ist dein Stand auf allen Geräten gleich. Ohne Konto bleibt alles wie bisher.',
   'ac.title': 'Konto', 'ac.eyebrow': 'Oche-Konto', 'ac.close': 'Schließen', 'ac.cancel': 'Abbrechen',
   'ac.row.none': 'Freiwillig: gleicher Stand auf allen Geräten', 'ac.row.out': 'Abgemeldet', 'ac.row.lost': 'Bitte neu anmelden', 'ac.login': 'Anmelden', 'ac.manage': 'Verwalten',
@@ -7994,7 +8052,7 @@ Object.assign(I18N.de, {
   'ac.welcome': 'Schon ein Konto? Anmelden',
   'ac.mail.h': 'Anmelden', 'ac.mail.p': 'Du bekommst einen Code per E-Mail, kein Passwort nötig. Gibt es noch kein Konto, wird es dabei angelegt.', 'ac.mail.l': 'E-Mail-Adresse', 'ac.mail.ph': 'name@beispiel.de', 'ac.mail.go': 'Code senden',
   'ac.mail.note': 'Gespeichert werden deine E-Mail-Adresse, dein Benutzername und dein Spielstand. Andere sehen deine E-Mail-Adresse nicht.',
-  'ac.code.h': 'Code eingeben', 'ac.code.p': 'Der Code ist unterwegs an {mail}. Schau auch im Spam-Ordner nach.', 'ac.code.l': 'Code aus der E-Mail', 'ac.code.go': 'Anmelden', 'ac.code.again': 'Code erneut senden', 'ac.code.wait': 'Erneut senden in {n} s', 'ac.code.sent': 'Neuer Code ist unterwegs', 'ac.code.mail': 'Andere E-Mail-Adresse',
+  'ac.code.h': 'Code eingeben', 'ac.code.p': 'Der Code ist unterwegs an {mail}. Schau auch im Spam-Ordner nach.', 'ac.code.l': 'Code aus der E-Mail', 'ac.code.go': 'Anmelden', 'ac.code.again': 'Code erneut senden', 'ac.code.wait': 'Erneut senden in {n} s', 'ac.code.sent': 'Neuer Code ist unterwegs', 'ac.code.ready': 'Du kannst den Code jetzt erneut senden.', 'ac.code.mail': 'Andere E-Mail-Adresse',
   'ac.name.h': 'Benutzername', 'ac.name.p': 'So sehen dich Freunde, wenn ihr zusammen spielt. Du kannst ihn jederzeit ändern.', 'ac.name.l': 'Benutzername', 'ac.name.rule': '3–20 Zeichen: Buchstaben A–Z, Ziffern und _ . -', 'ac.name.go': 'Speichern', 'ac.name.ok': 'Benutzername gespeichert',
   'ac.data.h': 'Sind das deine Daten?', 'ac.data.p.one': 'Im Profil „{prof}“ liegt auf diesem Gerät schon 1 Spiel.', 'ac.data.p.other': 'Im Profil „{prof}“ liegen auf diesem Gerät schon {n} Spiele.', 'ac.data.warn': 'Dieses Profil gehört zum Konto „{name}“. Verbinde es nur, wenn die Spiele wirklich dir gehören.',
   'ac.data.yes': 'Ja, mit meinem Konto verbinden', 'ac.data.yes.s': 'Wird mit deinem Konto zusammengeführt. Vorher wird eine Sicherung angelegt.', 'ac.data.no': 'Nein, eigenes Profil anlegen', 'ac.data.no.s': 'Die Daten auf diesem Gerät bleiben, wie sie sind.',
@@ -8007,7 +8065,7 @@ Object.assign(I18N.de, {
   'ac.lost': 'Dein Konto ist abgemeldet. Deine Daten sind auf dem Gerät gespeichert.', 'ac.reset': 'Auf einem anderen Gerät zurückgesetzt oder importiert – Stand übernommen',
   'ac.e.mail': 'Diese E-Mail-Adresse sieht nicht richtig aus.', 'ac.e.codefmt': 'Der Code besteht nur aus Ziffern (6 bis 10). Gib ihn vollständig ein.', 'ac.e.send': 'Die E-Mail konnte nicht verschickt werden. Versuch es später noch einmal.', 'ac.e.code': 'Der Code ist falsch oder abgelaufen. Prüfe ihn oder lass dir einen neuen senden.', 'ac.e.rate': 'Zu viele Versuche. Warte kurz und probier es dann noch einmal.', 'ac.e.off': 'Du bist offline. Zum Anmelden brauchst du Internet.', 'ac.e.net': 'Der Server ist gerade nicht erreichbar. Versuch es später noch einmal, spielen kannst du trotzdem.',
   'ac.e.notauth': 'An diese Adresse kann noch kein Code gesendet werden.', 'ac.e.closed': 'Neue Konten sind gerade nicht möglich.', 'ac.e.unknown': 'Das hat nicht geklappt. Versuch es bitte noch einmal.', 'ac.e.lost': 'Die Anmeldung ist abgelaufen. Bitte melde dich neu an.', 'ac.e.taken': 'Der Name ist schon vergeben.', 'ac.e.reserved': 'Dieser Name ist nicht erlaubt.', 'ac.e.invalid': 'Bitte 3–20 Zeichen: Buchstaben A–Z, Ziffern und _ . -', 'ac.e.store': 'Der Speicher auf diesem Gerät ist voll. Die Sicherung konnte nicht angelegt werden, es wurde nichts verändert.',
-  'ac.fr.eyebrow': 'Matches mit Freunden', 'ac.fr.btn': 'Freund mit Konto', 'ac.fr.short': 'Konto', 'ac.fr.tag': 'Freund mit Konto', 'ac.fr.tag.off': 'Gast · Freigabe abgelaufen',
+  'ac.fr.eyebrow': 'Matches mit Freunden', 'ac.fr.btn': 'Freund mit Konto', 'ac.fr.short': 'Konto', 'ac.fr.tag': 'Freund mit Konto', 'ac.fr.tag.off': 'Gast · Freigabe abgelaufen', 'ac.fr.lastOff': 'Freigabe abgelaufen: {name} spielt nur als Gast mit – oder neu verbinden',
   'ac.fr.host.h': 'Freund dazuholen', 'ac.fr.host.p': 'Dein Freund gibt den Code in Oche auf dem eigenen Handy ein oder scannt das Bild mit der Kamera.', 'ac.fr.host.login': 'Mit einem Konto kannst du Freunde mitspielen lassen, und das Match zählt auch in ihrer Statistik. Dafür müsst ihr beide angemeldet sein.',
   'ac.fr.host.c': 'Code', 'ac.fr.host.left': 'Noch {t} Minuten gültig', 'ac.fr.host.wait': 'Warte auf die Bestätigung …', 'ac.fr.host.off': 'Keine Verbindung – neuer Versuch folgt', 'ac.fr.host.new': 'Neuer Code', 'ac.fr.host.live': 'Schon bestätigt:',
   'ac.fr.host.ios': 'Auf dem iPhone öffnet das Bild den Browser statt der installierten App. Mit installierter App gibt dein Freund den Code besser dort ein: Spielen → „Bei einem Freund mitspielen“, ganz unten.', 'ac.fr.qr': 'QR-Code mit dem Einladungs-Link', 'ac.fr.added': '{name} spielt mit',
@@ -8025,6 +8083,9 @@ Object.assign(I18N.de, {
   'ac.privacy': 'Oche hat kein Tracking und keine Werbung. Ohne Konto bleiben alle Trainingsdaten auf diesem Gerät. Mit Konto speichert Oche deine E-Mail-Adresse, deinen Benutzernamen und deinen Spielstand bei Supabase, damit er auf allen Geräten gleich ist. Spielst du bei einem Freund mit, liegt das Ergebnis dort, bis du es annimmst oder ablehnst, höchstens 30 Tage; Annahmen und Absagen werden nach 14 Tagen gelöscht. Du kannst das Konto jederzeit in der App löschen. Nur wenn du die Spracheingabe antippst, verarbeitet der Sprachdienst deines Browsers (z. B. Apple oder Google) die Aufnahme. Der Hoster (GitHub Pages) verarbeitet beim Laden deine IP-Adresse.'
 });
 Object.assign(I18N.en, {
+  'news.back': 'Back button and “Same again”', 'news.back.sub': ' – the back button or gesture now goes one step back instead of closing the app. And “Same again” works for every game, with the same rules and players.',
+  'news.friend': 'Friend with an account', 'news.friend.sub': ' – add a friend by code or QR image when you set up a game. Once they confirm the result, the match counts in their stats too.',
+  'ac.help.back': 'Back: the back button or gesture always goes one step back; on “Home” it leaves the app. During a game it asks first.',
   'news.acct': 'Account', 'news.acct.sub': ' – optional: sign in with your email and a code, and your progress is the same on all your devices. Without an account nothing changes.',
   'ac.title': 'Account', 'ac.eyebrow': 'Oche account', 'ac.close': 'Close', 'ac.cancel': 'Cancel',
   'ac.row.none': 'Optional: same progress on all devices', 'ac.row.out': 'Signed out', 'ac.row.lost': 'Please sign in again', 'ac.login': 'Sign in', 'ac.manage': 'Manage',
@@ -8034,7 +8095,7 @@ Object.assign(I18N.en, {
   'ac.welcome': 'Already have an account? Sign in',
   'ac.mail.h': 'Sign in', 'ac.mail.p': 'We send you a code by email, no password needed. If you have no account yet, one is created.', 'ac.mail.l': 'Email address', 'ac.mail.ph': 'name@example.com', 'ac.mail.go': 'Send code',
   'ac.mail.note': 'We store your email address, your username and your progress. Other people cannot see your email address.',
-  'ac.code.h': 'Enter the code', 'ac.code.p': 'The code is on its way to {mail}. Check your spam folder too.', 'ac.code.l': 'Code from the email', 'ac.code.go': 'Sign in', 'ac.code.again': 'Send code again', 'ac.code.wait': 'Send again in {n} s', 'ac.code.sent': 'A new code is on its way', 'ac.code.mail': 'Different email address',
+  'ac.code.h': 'Enter the code', 'ac.code.p': 'The code is on its way to {mail}. Check your spam folder too.', 'ac.code.l': 'Code from the email', 'ac.code.go': 'Sign in', 'ac.code.again': 'Send code again', 'ac.code.wait': 'Send again in {n} s', 'ac.code.sent': 'A new code is on its way', 'ac.code.ready': 'You can send the code again now.', 'ac.code.mail': 'Different email address',
   'ac.name.h': 'Username', 'ac.name.p': 'This is how friends see you when you play together. You can change it at any time.', 'ac.name.l': 'Username', 'ac.name.rule': '3–20 characters: letters A–Z, digits and _ . -', 'ac.name.go': 'Save', 'ac.name.ok': 'Username saved',
   'ac.data.h': 'Is this your data?', 'ac.data.p.one': 'The profile “{prof}” already has 1 game on this device.', 'ac.data.p.other': 'The profile “{prof}” already has {n} games on this device.', 'ac.data.warn': 'This profile belongs to the account “{name}”. Only connect it if the games are really yours.',
   'ac.data.yes': 'Yes, connect to my account', 'ac.data.yes.s': 'It is merged with your account. A backup is made first.', 'ac.data.no': 'No, create a separate profile', 'ac.data.no.s': 'The data on this device stays as it is.',
@@ -8047,7 +8108,7 @@ Object.assign(I18N.en, {
   'ac.lost': 'Your account was signed out. Your data is saved on this device.', 'ac.reset': 'Reset or imported on another device – progress updated',
   'ac.e.mail': 'This email address does not look right.', 'ac.e.codefmt': 'The code is 6 to 10 digits long. Please enter all of it.', 'ac.e.send': 'The email could not be sent. Please try again later.', 'ac.e.code': 'The code is wrong or has expired. Check it or request a new one.', 'ac.e.rate': 'Too many attempts. Wait a moment and try again.', 'ac.e.off': 'You are offline. You need internet to sign in.', 'ac.e.net': 'The server cannot be reached right now. Try again later, you can still play.',
   'ac.e.notauth': 'No code can be sent to this address yet.', 'ac.e.closed': 'New accounts are not possible right now.', 'ac.e.unknown': 'That did not work. Please try again.', 'ac.e.lost': 'Your sign-in has expired. Please sign in again.', 'ac.e.taken': 'This name is already taken.', 'ac.e.reserved': 'This name is not allowed.', 'ac.e.invalid': 'Please use 3–20 characters: letters A–Z, digits and _ . -', 'ac.e.store': 'The storage on this device is full. The backup could not be made, nothing was changed.',
-  'ac.fr.eyebrow': 'Matches with friends', 'ac.fr.btn': 'Friend with an account', 'ac.fr.short': 'Account', 'ac.fr.tag': 'Friend with an account', 'ac.fr.tag.off': 'Guest · permission expired',
+  'ac.fr.eyebrow': 'Matches with friends', 'ac.fr.btn': 'Friend with an account', 'ac.fr.short': 'Account', 'ac.fr.tag': 'Friend with an account', 'ac.fr.tag.off': 'Guest · permission expired', 'ac.fr.lastOff': 'Permission expired: {name} plays as a guest only – or connect again',
   'ac.fr.host.h': 'Add a friend', 'ac.fr.host.p': 'Your friend enters the code in Oche on their own phone or scans the picture with the camera.', 'ac.fr.host.login': 'With an account you can let friends play along, and the match counts in their stats too. You both need to be signed in.',
   'ac.fr.host.c': 'Code', 'ac.fr.host.left': 'Valid for {t} more minutes', 'ac.fr.host.wait': 'Waiting for confirmation …', 'ac.fr.host.off': 'No connection – will try again', 'ac.fr.host.new': 'New code', 'ac.fr.host.live': 'Already confirmed:',
   'ac.fr.host.ios': 'On an iPhone the picture opens the browser instead of the installed app. If your friend has the app installed, it is better to enter the code there: Play → “Join a friend’s match”, at the very bottom.', 'ac.fr.qr': 'QR code with the invitation link', 'ac.fr.added': '{name} is playing',
@@ -8470,7 +8531,7 @@ function acHtml() {
     case 'mail': return `${head('mail.h')}${p('mail.p')}${acField('acMail', acT('mail.l'), AC.mail, `type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" enterkeyhint="send" placeholder="${esc(acT('mail.ph'))}"`)}
       ${msg}<div class="stack">${acBtn('primary', 'ac.send', acT('mail.go'))}${back || close}</div><p class="faint ac-small">${esc(acT('mail.note'))}</p>`;
     case 'code': { const n = acLeft(); return `${head('code.h')}${p('code.p', { mail: (acLoad().pl || {}).e || AC.mail })}${acField('acCode', acT('code.l'), AC.code, 'type="text" class="ac-code num" inputmode="numeric" autocomplete="one-time-code" maxlength="24" enterkeyhint="go"')}
-      ${msg}<div class="stack">${acBtn('primary', 'ac.verify', acT('code.go'))}<button class="btn secondary" id="acAgain" data-act="ac.again" ${n || AC.busy ? 'disabled' : ''}>${esc(acAgainTxt(n))}</button>${acBtn('ghost', 'ac.othermail', acT('code.mail'))}${back}</div>`; }
+      ${msg}<div class="stack">${acBtn('primary', 'ac.verify', acT('code.go'))}<button class="btn secondary" id="acAgain" data-act="ac.again" ${n || AC.busy ? 'disabled' : ''} aria-label="${esc(acT('code.again'))}"><span aria-hidden="true">${esc(acAgainTxt(n))}</span></button><span class="sr" id="acAgainSr" role="status"></span>${acBtn('ghost', 'ac.othermail', acT('code.mail'))}${back}</div>`; }
     case 'name': return `${head('name.h')}${p('name.p')}${acField('acName', acT('name.l'), AC.name, 'type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" enterkeyhint="done"')}
       <p class="faint ac-small">${esc(acT('name.rule'))}</p>${msg}<div class="stack">${acBtn('primary', 'ac.setname', acT('name.go'))}${cancel}</div>`;
     case 'data': { const own1 = l ? `<p class="ac-msg">${esc(acT('data.warn', { name: acName(l) }))}</p>` : '';
@@ -8513,8 +8574,11 @@ function acWire(focus) {
   clearInterval(AC.tick);
   if (AC.step === 'code') AC.tick = setInterval(() => {
     const b = $('#acAgain'); if (!b) { clearInterval(AC.tick); return; }
-    const n = acLeft(); b.textContent = acAgainTxt(n); b.disabled = n > 0 || AC.busy;
-    if (!n) clearInterval(AC.tick);
+    // Der sichtbare Countdown ist für Screenreader ausgeblendet, der Knopf heißt immer gleich; am Ende genau eine Meldung
+    const n = acLeft(), tx = acAgainTxt(n), s = b.firstElementChild, off = n > 0 || AC.busy;
+    if (s.textContent !== tx) s.textContent = tx;
+    if (b.disabled !== off) b.disabled = off;
+    if (!n) { clearInterval(AC.tick); $('#acAgainSr').textContent = acT('code.ready'); }
   }, 500);
 }
 function acOpen() {
@@ -8915,6 +8979,13 @@ function frNick(n) { return n.toLowerCase() === meName().toLowerCase() || ME_NAM
 const frBy = nm => { const x = frLive().find(([, n]) => frNick(n).toLowerCase() === nm.toLowerCase()); return x ? { fr: x[0] } : {}; };
 /* Zusatzfelder eines Spielers beim Kopieren und Prüfen einer Konfiguration behalten */
 const frKeep = p => ACCT_ON && p && p.k === 'guest' && typeof p.fr === 'string' && AC_UID.test(p.fr) ? { fr: p.fr, ...(typeof p.fo === 'string' && AC_UID.test(p.fo) ? { fo: p.fo } : {}) } : {};
+/* „Nochmal wie zuletzt“: Mitspieler, deren Freigabe beim letzten Spiel noch galt und inzwischen abgelaufen oder beendet ist. Nur aus dem Gerätespeicher –
+   der Spielstand kennt bloß den Namen. Wer danach schon einmal bewusst als Gast gestartet ist, wird nicht wieder gefragt. */
+function frLastOff(g) {
+  if (!ACCT_ON || !acOn()) return [];
+  const gr = Object.values(frLoad().g), same = (x, p) => [x.n, frNick(x.n)].some(n => n.toLowerCase() === p.nm.toLowerCase());
+  return g.players.filter(p => p.k === 'guest' && !frBy(p.nm).fr && gr.some(x => same(x, p) && x.t > g.ts)).map(p => p.nm);
+}
 function frSub(p) { return !p.fr ? '' : frOk(p.fr) ? frT('tag') : frT('tag.off'); }
 function frAdd(g) {
   const x = frOk(g);
@@ -9245,7 +9316,7 @@ async function frDecline(id) {
 async function frEnd(g) {
   const r = await frCall('end', { p_grant: g });
   if (!r.ok) { toast(esc(acT(frErr(r))), null, 5000); return; }
-  frUpd(d => { const x = own(d.g, g); if (x) for (const k in d.g) if (d.g[k].n === x.n) d.g[k].t = 0; });
+  frUpd(d => { const x = own(d.g, g); if (x) for (const k in d.g) if (d.g[k].n === x.n) d.g[k].t = Math.min(d.g[k].t, Date.now() - 1); });   // nicht 0: „Nochmal wie zuletzt“ soll das Ende bemerken
   FR.in = FR.in.filter(x => x.g !== g); FR.out = FR.out.filter(x => x.g !== g);
   toast(esc(frT('ended'))); frRefresh(true);
 }
@@ -9268,7 +9339,7 @@ function frStart() {
 function frHash() {
   const m = /^#m=(\d{8})$/.exec(location.hash);
   if (!m) return;
-  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* egal */ }
+  try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* egal */ }
   try { localStorage.setItem(FR_CODE, JSON.stringify({ c: m[1], t: Date.now() })); } catch (e) { FR.link = m[1]; }
   frCodeGo();
 }
@@ -9533,6 +9604,7 @@ function routeChanged() {
     try { window.dispatchEvent(new CustomEvent('oche:route', { detail: route })); } catch (e) { /* alte Browser */ }
   }
   wakeSync();
+  bkSync();
 }
 function renderView() {
   const v = $('#view'), nav = $('#nav');
@@ -9766,15 +9838,14 @@ function levelCard() {
     ${showPlacement ? `<button class="link-btn" data-act="setup" data-arg="placement">${icon('scale')}${esc(t('home.placement'))}</button>` : ''}${rerateHtml()}
   </section>`;
 }
-/* „Schnell spielen“ (UX-04): letztes Match mit einem Tipp wiederholen */
+/* „Schnell spielen“ (UX-04): letztes Spiel mit einem Tipp wiederholen */
 function quickPlayCard(compact) {
-  const lm = S.profile.lastMatch;
-  if (compact && !lm) return '';
-  const who = lm ? lm.players.map(p => p.k === 'prof' && profById(p.pid) ? profName(profById(p.pid)) || p.nm : pn(p.k === 'me' ? { k: 'me', nm: meName() } : p)).join(' · ') : '';
-  return `<section class="card quick-play m-x01">
+  const g = lastInfo();
+  if (compact && !g) return '';
+  return `<section class="card quick-play ${g ? g.cls : 'm-x01'}">
     <div class="card-h"><span class="eyebrow">${icon('users')}${esc(t('qp.eyebrow'))}</span></div>
-    ${lm ? `<p class="qp-line"><b>${lm.start}</b> · ${esc(formatText({ fmt: lm.fmt, legs: lm.legs, sets: lm.sets }))}</p><p class="qp-who">${esc(who)}</p>` : `<p class="qp-who">${esc(t('qp.none'))}</p>`}
-    <div class="btn-row">${lm ? `<button class="btn primary" data-act="play.last">${icon('refresh')}${esc(t('qp.again'))}</button>` : ''}<button class="btn secondary" data-act="nav" data-arg="play" ${lm ? '' : 'style="grid-column:1/-1"'}>${icon('users')}${esc(lm ? t('qp.other') : t('qp.setup'))}</button></div>
+    ${g ? `<p class="qp-line"><b>${esc(g.name)}</b>${g.rules ? ` · ${esc(g.rules)}` : ''}</p><p class="qp-who">${esc(g.who)}</p>` : `<p class="qp-who">${esc(t('qp.none'))}</p>`}
+    <div class="btn-row">${g ? `<button class="btn primary" data-act="play.last">${icon('refresh')}${esc(t('qp.again'))}</button>` : ''}<button class="btn secondary" data-act="nav" data-arg="play" ${g ? '' : 'style="grid-column:1/-1"'}>${icon('users')}${esc(g ? t('qp.other') : t('qp.setup'))}</button></div>
   </section>`;
 }
 AFTER.home = () => {
@@ -10046,7 +10117,10 @@ function setupGo() {
     case 'warmup': cfg = freeCfg('warmup'); break;
     case 'placement': cfg = freeCfg('placement', { target: s.target }); break;
   }
-  if (cfg) startGame(cfg);
+  // „Nochmal wie zuletzt“: Spiele ja; Quiz, Aufwärmen und Einstufung sind keine
+  if (cfg && s.id === 'x01') noteLast('x01', { start: +s.start });
+  else if (cfg && VS_SETUP.includes(s.id)) noteLast(cfg.mode, { drill: { target: s.target, darts: +s.darts }, random: { range: s.range }, score100: { target: +s.target, visits: +s.visits } }[cfg.mode] || {});
+  if (cfg) { commit(); startGame(cfg); }
 }
 
 /* =========================================================
@@ -11486,8 +11560,34 @@ function playerColors(players) {
   let n = 0;
   return out.map(c => { if (c >= 0) return c + 1; while (used.has(n % 8) && used.size < 8) n++; const v = n % 8; used.add(v); n++; return v + 1; });
 }
+/* „Nochmal wie zuletzt“ (Phase J): lastMatch (X01-Match) oder lastGame (alles andere) – was später begonnen hat */
+function lastPlay() {
+  const m = S.profile.lastMatch, g = S.profile.lastGame;
+  return g && (!m || g.ts > m.ts) ? g : m;
+}
+const lastPl = list => list.map(p => ({ k: p.k, nm: p.nm, pid: p.pid, avg: p.avg, dq: p.dq, my: p.my }));   // nur diese Felder: keine Freund-Kennung (fr/fo) im Spielstand
+const lastTs = o => Math.max(Date.now(), o ? o.ts + 1 : 0);   // auch bei falsch gehender Uhr eines anderen Geräts gilt das eben gestartete Spiel
+/* Gestartetes Spiel merken; speichern muss der Aufrufer */
+function noteLast(m, o, players = [{ nm: meName(), k: 'me' }], vs = 'mp', startMode = 'rnd') {
+  const x = cleanLastGame({ m, o, players: lastPl(players), vs, startMode, ts: lastTs(S.profile.lastMatch) });
+  if (x) S.profile.lastGame = x;
+}
+/* Anzeige für „Start“ und „Spielen“: Farbe, Name, Regeln, Mitspieler */
+function lastInfo() {
+  const g = lastPlay();
+  if (!g) return null;
+  const nm = p => p.k === 'prof' && profById(p.pid) ? profName(profById(p.pid)) || p.nm : pn(p.k === 'me' ? { k: 'me', nm: meName() } : p);
+  let rules, who = g.players.length > 1 ? g.players.map(nm).join(' · ') : t('setup.vs.solo');
+  if (!g.m) rules = [g.start, formatText(g), g.dOut === 'off' ? t('w.sout') : '', g.dIn === 'on' ? t('w.din') : ''].filter(Boolean).join(' · ');
+  else if (g.m === 'x01') rules = String(g.o.start);
+  else if (g.m === 'botlad') { rules = t('lad.step', { n: g.o.i + 1 }); who = [nm(g.players[0]), BOT_LADDER[g.o.i].nm].join(' · '); }
+  else rules = partyVariant({ mode: g.m, params: partyParams(g.m, poToParams(g.m, g.o), g.players.length) });
+  const m = g.m || 'x01';
+  return { m, cls: pmCls(m), name: m === 'x01' ? 'X01' : pmName(m), rules, who };
+}
 function mpFromLast(lm) {
-  const players = [];
+  const players = [], po = MPS && MPS.po || poDefaults(), gm = lm.m || 'x01', R = gm === 'x01' ? lm : S.profile.lastMatch || {};
+  if (lm.m) po[gm] = { ...poDefaults()[gm], ...JSON.parse(JSON.stringify(lm.o)) };
   for (const p of lm.players) {
     if (p.k === 'me') players.push({ nm: meName(), k: 'me' });
     else if (p.k === 'prof') { const pr = profById(p.pid); if (pr && p.pid !== PROF.cur) players.push({ nm: profName(pr), k: 'prof', pid: p.pid }); }
@@ -11496,15 +11596,19 @@ function mpFromLast(lm) {
   }
   if (!players.some(p => p.k === 'me')) players.unshift({ nm: meName(), k: 'me' });
   uniqueBotNames(players);
-  return { vs: lm.vs, gm: 'x01', po: MPS && MPS.po || poDefaults(), players: players.slice(0, 8), start: lm.start, dOut: lm.dOut, dIn: lm.dIn, fmt: lm.fmt, legs: lm.legs, sets: lm.sets, startMode: lm.startMode, more: false };
+  return { vs: lm.vs, gm, po, players: players.slice(0, 8), start: R.start || 501, dOut: R.dOut || 'on', dIn: R.dIn || 'off', fmt: R.fmt || 'ft', legs: R.legs || 3, sets: R.sets || 0, startMode: lm.startMode, more: false };
 }
-/* „Nochmal wie zuletzt“: gleiches Match mit einem Tipp. Fehlt jemand (Profil gelöscht), erst die Spieler zeigen statt still zu dritt statt zu viert zu starten */
+/* „Nochmal wie zuletzt“: gleiches Spiel mit einem Tipp; was ausgelost wird (Killer-Zahlen, Checkouts …), wird neu ausgelost. Fehlt jemand (Profil gelöscht), erst die Spieler zeigen statt still zu dritt statt zu viert zu starten */
 function playLast() {
-  const lm = S.profile.lastMatch;
-  if (!lm) { openMatchSetup('mp'); return; }
-  MPS = mpFromLast(lm);
-  if (MPS.players.length < 2 || MPS.players.length < lm.players.length) { go('play'); toast(esc(t('play.lastGone'))); return; }
-  startMatchFromSetup();
+  const g = lastPlay();
+  if (!g) { openMatchSetup('mp'); return; }
+  if (g.m === 'x01') { noteLast('x01', g.o); commit(); startGame(freeCfg('x01', { start: g.o.start })); return; }
+  // Bot-Leiter: derselbe Gegner; ist er (z. B. nach einem zurückgenommenen Sieg) wieder gesperrt, die Leiter zeigen
+  if (g.m === 'botlad') { if (g.o.i > (S.profile.lad || 0)) { openPartySetup('botlad'); toast(esc(t('play.lastLad'))); } else startLadder(g.o.i); return; }
+  MPS = mpFromLast(g);
+  if (MPS.players.length < g.players.length) { go('play'); toast(esc(t('play.lastGone'))); return; }
+  const off = frLastOff(g); if (off.length) { go('play'); toast(esc(frT('lastOff', { name: off.join(', ') })), null, 5000); return; }
+    startMatchFromSetup();
 }
 function mkBotPlayer(avg, dq, my) {
   const p = { nm: '', k: 'bot', avg: Math.round(clamp(avg, BOT_MIN_AVG, BOT_MAX_AVG) * 10) / 10, dq: Math.round((dq == null ? botDqFor(avg) : dq) * 10) / 10, my: !!my };
@@ -11675,7 +11779,7 @@ function startMatchFromSetup(first) {
   if (s.players.length < 2) { toast(t('mp.min2')); return; }
   if (s.startMode === 'bull' && first == null) { openBullSheet(); return; }
   const now = Date.now();
-  S.profile.lastMatch = cleanLastMatch({ vs: s.vs, players: s.players.map(p => ({ k: p.k, nm: p.nm, pid: p.pid, avg: p.avg, dq: p.dq, my: p.my })), start: +s.start, dOut: s.dOut, dIn: s.dIn, fmt: s.fmt, legs: +s.legs, sets: +s.sets, startMode: s.startMode, ts: now });
+  S.profile.lastMatch = cleanLastMatch({ vs: s.vs, players: lastPl(s.players), start: +s.start, dOut: s.dOut, dIn: s.dIn, fmt: s.fmt, legs: +s.legs, sets: +s.sets, startMode: s.startMode, ts: lastTs(S.profile.lastGame) });
   for (const p of s.players) if (p.k === 'guest') {
     const g = S.vs.guests[p.nm] || (S.vs.guests[p.nm] = { n: 0, w: 0, p: 0, d: 0, hw: 0, hl: 0, ts: now });
     g.ts = now;
@@ -12508,7 +12612,7 @@ function startShortcut() {
   let p = null;
   try { p = new URLSearchParams(location.search).get('start'); } catch (e) { p = null; }
   if (!p) return;
-  try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* egal */ }
+  try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (e) { /* egal */ }
   if (G) return;                                   // laufendes Spiel geht vor
   if (p === 'x01') startGame(freeCfg('x01', { start: 501 }));
   else if (p === 'doubles') { go('train'); openSetup('doubles'); }
@@ -13019,8 +13123,10 @@ function coachTour() {
 /* „Was ist neu“ (einmal für bestehende Nutzer) */
 function newsHtml(prev) {
   const it = (ic, k) => `<li>${icon(ic)}<span><b>${esc(t('news.' + k))}</b>${esc(t('news.' + k + '.sub'))}</span></li>`;
-  // Phase I immer; Konto (nur PWA) bis 7, G bis 6; F, E, D und C nur für alle, die sie noch nicht gesehen haben (news < 6, < 5, < 4 bzw. < 3)
-  const i = it('path', 'tab') + it('target', 'pick') + it('dumbbell', 'groups');
+  // Phase J immer; Phase I bis 8; Konto (nur PWA) bis 7, G bis 6; F, E, D und C nur für alle, die sie noch nicht gesehen haben (news < 6, < 5, < 4 bzw. < 3)
+  let j = it('refresh', 'again');
+  j = it('back', BK.on ? 'back' : 'again') + (ACCT_ON ? it('users', 'friend') : '');
+  const i = (prev || 0) < 9 ? it('path', 'tab') + it('target', 'pick') + it('dumbbell', 'groups') : '';
   const g = (prev || 0) < 7 ? it('users', 'vs') : '';
   let h = '';
   if (ACCT_ON && (prev || 0) < 8) h = it('refresh', 'acct');
@@ -13029,7 +13135,7 @@ function newsHtml(prev) {
   const d = (prev || 0) < 4 ? it('grid', 'modes') + it('swap', 'train') + it('ladder', 'lad') : '';
   const c = (prev || 0) < 3 ? it('home', 'nav') + it('calendar', 'plan') + it('users', 'prof') + it('chart', 'stats') + it('flag', 'goal') + it('sun', 'look') : '';
   return `<span class="eyebrow">${esc(t('news.eyebrow'))}</span><h2>${esc(t('news.title'))}</h2>
-    <ul class="news-list">${i}${h}${g}${f}${e}${d}${c}</ul>
+    <ul class="news-list">${j}${i}${h}${g}${f}${e}${d}${c}</ul>
     <div class="stack"><button class="btn primary" data-act="closeSheet">${esc(t('news.ok'))}</button></div>`;
 }
 /* Nach dem Zeichnen des Start-Screens: höchstens ein Sheet (Neuigkeiten vor Wochenreport) */
@@ -13073,7 +13179,9 @@ function infoHtml(k) {
 function helpHtml(k) {
   if (k === 'gloss') return `<span class="eyebrow">${esc(t('help.eyebrow'))}</span><h2>${esc(t('help.gloss'))}</h2><div class="gloss">${GLOSS.map(glossItem).join('')}</div>
     <div class="stack"><button class="btn ghost" data-act="closeSheet">${esc(t('close'))}</button></div>`;
-  const paras = (('help.' + k + '.p') in I18N.de ? t('help.' + k + '.p') : '').split('\n').filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('');
+  let tx = ('help.' + k + '.p') in I18N.de ? t('help.' + k + '.p') : '';
+  if (k === 'nav' && BK.on) tx += '\n' + acT('help.back');
+  const paras = tx.split('\n').filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('');
   return `<span class="eyebrow">${esc(t('help.eyebrow'))}</span><h2>${esc(t('help.' + k))}</h2><div class="help-text">${paras}</div>
     <div class="stack"><button class="btn ghost" data-act="closeSheet">${esc(t('close'))}</button></div>`;
 }
@@ -13643,7 +13751,7 @@ Object.assign(I18N.de, {
   'lad.title': 'Bot-Leiter', 'lad.intro': 'Sechs Gegner, jeder ein Stück stärker. Schlag sie nacheinander – jeweils Best of 5 Legs, 501 Double-Out.',
   'lad.go': 'Herausfordern', 'lad.again': 'Nochmal', 'lad.beaten': 'geschlagen', 'lad.next': 'nächster Gegner', 'lad.locked': 'gesperrt',
   'lad.done': 'Alle sechs geschlagen – du bist oben angekommen.', 'lad.up': 'Stufe {n} geschafft!', 'lad.upNext': 'Nächster Gegner: {name}',
-  'lad.toLadder': 'Zur Bot-Leiter', 'lad.stage': 'Bot-Leiter · Stufe {n}', 'lad.progress': '{n}/6 geschlagen',
+  'lad.toLadder': 'Zur Bot-Leiter', 'lad.stage': 'Bot-Leiter · Stufe {n}', 'lad.progress': '{n}/6 geschlagen', 'lad.step': 'Stufe {n}',
   'lad.s1': 'Wirft locker, Doppel wackeln', 'lad.s2': 'Solide 20er, nervös auf Doppel', 'lad.s3': 'Konstanter Scorer',
   'lad.s4': 'Stark auf den Doppeln', 'lad.s5': 'Viele 100er, kühl im Finish', 'lad.s6': 'Fast fehlerfrei',
   'st.heat.match': 'Spiel', 'st.heat.train': 'Training', 'st.heat.trainNote': 'Doppel-Route (Trainingswert, getrennt von der Match-Doppelquote): {v}',
@@ -13672,7 +13780,7 @@ Object.assign(I18N.de, {
   'help.ladder.p': 'Start bei 121, 9 Darts pro Ziel, Double-Out. Gecheckt: Ziel +1. Nicht gecheckt: Ziel −1, aber nie unter 121. 10 Runden.\nBust setzt auf den Stand vor der Aufnahme zurück und kostet die ganze Aufnahme.\nGegeneinander: Jeder klettert auf seiner eigenen Leiter, geworfen wird Aufnahme um Aufnahme. Es gewinnt der höchste geschaffte Checkout, dann die Zahl der Checkouts.',
   'help.random.p': '10 zufällige Reste aus dem Bereich, je 6 Darts, Double-Out. Bust setzt auf den Stand vor der Aufnahme zurück und kostet die ganze Aufnahme.\nGegeneinander: Alle bekommen dieselben Zahlen in derselben Reihenfolge. Die meisten Checkouts gewinnen, dann die wenigsten Darts in den geschafften.',
   'help.score100.p': '33 oder 10 Aufnahmen auf die 20 oder die 19. Alles zählt, auch was daneben landet. Ergebnis ist der 3-Dart-Schnitt.\nGegeneinander: Gleiches Ziel und gleich viele Aufnahmen für alle. Die meisten Punkte gewinnen.',
-  'help.nav.p': 'Start: dein Tagesplan, dein nächstes Level und Abkürzungen zu den Spielen.\nPfad: 300 Level vom Anfänger bis kurz vor Profi. Jedes Level sagt dir, was du üben sollst und wann du es geschafft hast.\nSpielen: erst das Spiel auswählen, dann Mitspieler oder Bot und die Regeln. „Nochmal wie zuletzt“ startet dein letztes X01-Match mit einem Tipp.\nTraining: Übungen, sortiert nach dem, was du verbessern willst – Scoring, Doppel, Checkout, Treffsicherheit und Matchpraxis. Mit Aufwärmen und Einstufungstest geht es los.\nStatistik: dein Verlauf, deine Rekorde und alle gespielten Partien.',
+  'help.nav.p': 'Start: dein Tagesplan, dein nächstes Level und Abkürzungen zu den Spielen.\nPfad: 300 Level vom Anfänger bis kurz vor Profi. Jedes Level sagt dir, was du üben sollst und wann du es geschafft hast.\nSpielen: erst das Spiel auswählen, dann Mitspieler oder Bot und die Regeln. „Nochmal wie zuletzt“ startet dein letztes Spiel mit denselben Regeln und Mitspielern.\nTraining: Übungen, sortiert nach dem, was du verbessern willst – Scoring, Doppel, Checkout, Treffsicherheit und Matchpraxis. Mit Aufwärmen und Einstufungstest geht es los.\nStatistik: dein Verlauf, deine Rekorde und alle gespielten Partien.',
   'help.botlad.p': 'Sechs erfundene Gegner mit steigender Stärke. Jedes Duell ist ein Match über Best of 5 Legs, 501 Double-Out.\nGewinnst du, ist der nächste Gegner frei. Geschlagene Gegner kannst du jederzeit erneut fordern.\nDie Bots werfen jeden Dart auf echter Board-Geometrie, kalibriert auf Schnitt und Doppelquote.'
 });
 
@@ -13720,10 +13828,9 @@ const gmSub = m => t((m === 'x01' || isVs(m) ? 'gm.' : 'pm.') + m + '.sub');
 /* Schritt 1 (Phase I): alle Spiele auf einen Blick. Große Karte für X01, Kacheln für Klassiker und Party, Liste für die Trainingsduelle */
 const GM_GROUPS = [['classic', ['x01', 'cricket', 'botlad']], ['party', ['killer', 'halveit', 'shanghai', 'konter']], ['duel', ['clock', 'atc', 'drill', 'bobs', 'droute', 'ladder', 'random', 'score100']]];
 function lastMatchBtn() {
-  const lm = S.profile.lastMatch;
-  if (!lm) return '';
-  const who = lm.players.map(p => p.k === 'prof' && profById(p.pid) ? profName(profById(p.pid)) || p.nm : pn(p.k === 'me' ? { k: 'me', nm: meName() } : p)).join(' · ');
-  return `<button class="last-btn" data-act="play.last">${icon('refresh')}<span><b>${esc(t('play.last'))}</b><small>X01 · ${lm.start} · ${esc(formatText(lm))}</small><small>${esc(who)}</small></span>${icon('play')}</button>`;
+  const g = lastInfo();
+  if (!g) return '';
+  return `<button class="last-btn ${g.cls}" data-act="play.last">${icon('refresh')}<span><b>${esc(t('play.last'))}</b><small>${esc([g.name, g.rules].filter(Boolean).join(' · '))}</small><small>${esc(g.who)}</small></span>${icon('play')}</button>`;
 }
 function viewPlayPick() {
   const lad = S.profile.lad || 0;
@@ -13829,8 +13936,7 @@ function partyFoot() {
   </div>`;
 }
 /* Entwurf → Parameter (partyParams prüft alles) */
-function poToParams() {
-  const gm = MPS.gm, o = MPS.po[gm] || {};
+function poToParams(gm = MPS.gm, o = MPS.po[gm] || {}) {
   switch (gm) {
     case 'clock': return { v: o.v, order: o.order, bull: o.bull !== 'off', skip: o.skip === 'on' };
     case 'droute': return { tpl: o.tpl, rounds: o.rounds, routes: o.tpl === 'own' ? [o.own || []] : null };
@@ -13843,7 +13949,7 @@ function startPartyFromSetup(first) {
   const why = partyWhy();
   if (why) { toast(esc(why)); return; }
   // Phase G: allein immer das unveränderte Solo-Spiel
-  if (isVs(gm) && n === 1) { startGame(freeCfg(gm, partyParams(gm, poToParams(), 1))); return; }
+  if (isVs(gm) && n === 1) { noteLast(gm, s.po[gm], s.players, s.vs, s.startMode); commit(); startGame(freeCfg(gm, partyParams(gm, poToParams(), 1))); return; }
   if (s.startMode === 'bull' && first == null && n > 1) { openBullSheet(); return; }
   const players = s.players.map(p => {
     if (p.k === 'bot') { const cb = calibrateBot(p.avg, p.dq); return { nm: p.nm, k: 'bot', avg: p.avg, dq: p.dq, my: p.my, sig: cb.sig, sigD: cb.sigD }; }
@@ -13852,6 +13958,7 @@ function startPartyFromSetup(first) {
   const now = Date.now();
   for (const p of s.players) if (p.k === 'guest' && S.vs.guests[p.nm]) S.vs.guests[p.nm].ts = now;
   if (isVs(gm)) for (const p of s.players) if (p.k === 'guest' && S.vsg.guests[p.nm]) S.vsg.guests[p.nm].ts = now;
+  noteLast(gm, s.po[gm], s.players, s.vs, s.startMode); commit();
   const P = poToParams();
   P.first = first != null ? clamp(+first, 0, n - 1) : s.startMode === 'rnd' ? Math.floor(Math.random() * n) : 0;
   startGame(partyCfg(gm, players, P));
@@ -13904,6 +14011,7 @@ function ladderCard() {
 function startLadder(i) {
   const b = BOT_LADDER[i];
   if (!b || i > (S.profile.lad || 0)) return;
+  noteLast('botlad', { i }); commit();
   const cb = calibrateBot(b.avg, b.dq);
   const players = [{ nm: meName(), k: 'me' }, { nm: b.nm, k: 'bot', avg: b.avg, dq: b.dq, my: false, sig: cb.sig, sigD: cb.sigD }];
   startGame({ src: 'free', mode: 'bot', type: 'match', free: true, lad: i, title: tS('lad.stage', { n: i + 1 }), players,
@@ -14848,6 +14956,75 @@ const E_ACT = {
   'rerate.no': () => { S.profile.reAt = Date.now(); commit(); render(); }
 };
 
+
+/* =========================================================
+   ZURÜCK-TASTE UND -GESTE (Phase J, nur PWA)
+   Der Verlauf des Browsers bildet nur die Tiefe der App ab: Start 0, Tab-Seite 1, Setup/Spiel/Ergebnis 2, offenes Blatt +1. Jeder Eintrag trägt
+   seine Tiefe {oche: n}. Geht die App tiefer, kommen Einträge dazu; geht sie selbst zurück (Knopf, Tab), wird still zurückgeblättert – der Verlauf
+   wächst also nie über die tiefste Stelle. Kommt „Zurück“ von außen, geht die App genau EINEN Schritt zurück und gleicht den Verlauf wieder an.
+   „Vorwärts“ hat keine Bedeutung und wird still zurückgenommen. Auf „Start“ ohne offenes Blatt verlässt „Zurück“ die App wie gewohnt.
+   Im Artifact gibt es das nicht: Dort läuft die Seite in einem Sandbox-iframe, dessen Einträge im Verlauf der umgebenden Seite landen. Auch
+   eingebettet in eine fremde Seite bleibt es aus.
+   ========================================================= */
+const BK = { on: false, i: 0, to: null, t: null, miss: 0, q: false };
+const bkBox = () => !!$('#layer > .sheet, #layer > .dlg');
+function bkDepth() {
+  const d = route === 'home' ? 0 : route === 'welcome' ? (OB ? OB.step : 0) : route === 'game' ? (G ? 2 + (G.ui.big || G.ui.ask ? 1 : 0) : 0) : route === 'result' || (route === 'play' && playStep !== 'pick') ? 2 : 1;
+  return d + (bkBox() ? 1 : 0);
+}
+const bkIdx = () => { const s = history.state; return isObj(s) && Number.isInteger(s.oche) && s.oche >= 0 && s.oche < 20 ? s.oche : null; };
+/* Ein Schritt zurück – dieselben Wege wie Escape, Zurück-Pfeil und Beenden */
+function bkStep() {
+  if (bkBox()) closeLayer();                               // auch die Nachfrage im Spiel: zählt als „weiterspielen“
+  else if (route === 'game' && G) { if (G.ui.big) ACT['g.big'](); else if (G.ui.ask) cancelAsk(); else askAbort(); }
+  else if (route === 'welcome') { if (OB && OB.step > 0) ACT['ob.back'](); }
+  else if (route === 'play' && playStep !== 'pick') openPick(MPS && MPS.gm);
+  else if (route === 'result' && RES && RES.cfg.type !== 'match' && RES.cfg.type !== 'party' && RES.cfg.mode !== 'placement') go(RES.cfg.src === 'level' ? 'path' : 'train');
+  else if (route !== 'home') go('home');
+}
+/* Verlauf an die Tiefe der App angleichen */
+function bkNow() {
+  BK.q = false;
+  if (!BK.on || BK.to != null) return;                     // Blättern läuft noch: danach geht es weiter
+  const d = bkDepth();
+  try {
+    while (BK.i < d) { history.pushState({ oche: BK.i + 1 }, ''); BK.i++; }
+    if (BK.i > d) {
+      if (BK.miss > 2) { history.replaceState({ oche: d }, ''); BK.i = d; BK.miss = 0; return; }   // Browser blättert nicht: Eintrag umwidmen statt endlos versuchen
+      BK.to = d; history.go(d - BK.i);
+      clearTimeout(BK.t); BK.t = setTimeout(() => { if (BK.to == null) return; BK.to = null; BK.miss++; const i = bkIdx(); if (i != null) BK.i = i; bkNow(); }, 1000);
+    }
+  } catch (e) { BK.on = false; }                           // Verlauf gesperrt oder gedrosselt: App läuft ohne Zurück-Taste weiter
+}
+/* Gesammelt am Ende des Schritts: closeLayer() + go() ergeben zusammen nur eine Änderung */
+function bkSync() { if (BK.on && !BK.q) { BK.q = true; queueMicrotask(bkNow); } }
+function bkPop() {
+  let i = bkIdx();
+  const was = BK.i, own = BK.to;
+  if (i == null) {                                         // neuer Eintrag durch einen Link mit # (z. B. QR-Code): kein „Zurück“
+    if (ACCT_ON) frHash();                                 // Code lesen, bevor der Eintrag verlassen wird
+    BK.to = null; clearTimeout(BK.t); BK.i = was + 1;
+    try { history.replaceState({ oche: BK.i }, ''); } catch (e) { BK.on = false; }
+    bkNow(); return;
+  }
+  BK.i = i; BK.to = null; clearTimeout(BK.t);
+  if (own != null) BK.miss = 0;
+  if (i < (own != null ? own : was)) bkStep();
+  bkNow();
+}
+function bkStart() {
+  try { BK.on = !IS_ARTIFACT && window.top === window.self && typeof history.pushState === 'function'; } catch (e) { BK.on = false; }
+  if (!BK.on) return;
+  const i = bkIdx();
+  if (i == null) { try { history.replaceState({ oche: 0 }, ''); } catch (e) { BK.on = false; return; } }
+  BK.i = i || 0;                                           // nach dem Neuladen steht die Tiefe noch im Eintrag
+  window.addEventListener('popstate', bkPop);
+  window.addEventListener('hashchange', () => { if (bkIdx() == null) bkPop(); });
+  new MutationObserver(bkSync).observe($('#layer'), { childList: true });
+  bkSync();
+}
+
+
 /* =========================================================
    STATISTIK
    ========================================================= */
@@ -15519,6 +15696,7 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: light)').addEventListe
    START
    ========================================================= */
 function start(hotData) {
+  bkStart();   // vor dem ersten Zeichnen; angeglichen wird erst am Ende von start()
   if (!probeStorage()) setStoreState('none');
   const snap = (hotData && hotData.game) || (() => { try { return JSON.parse(localStorage.getItem(GAME_KEY) || 'null'); } catch (e) { return null; } })();
   loadProfiles();

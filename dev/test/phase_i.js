@@ -141,13 +141,13 @@ const GROUPS = { classic: ['x01', 'cricket', 'botlad'], party: ['killer', 'halve
   }
 
   /* ---------- 5. Was ist neu ---------- */
-  for (const [from, n] of [[7, 3], [8, 3], [6, 4]]) {
+  for (const [from, n] of [[7, 4], [8, 4], [6, 5]]) {
     const { ctx, p } = await open(URL_I);
     await p.evaluate(v => { const s = JSON.parse(localStorage.getItem('oche.v1')); s.profile.news = v; s.profile.wk = '2999-01-01'; localStorage.setItem('oche.v1', JSON.stringify(s)); }, from); await p.reload(); await wait(p, 500);
     const li = await p.locator('.news-list li').count(), tx = li ? await p.locator('.news-list').innerText() : '';
     ok(`Stand ${from}: Neuigkeiten der Phase I`, li === n && /Pfad in der Leiste/.test(tx) && /zwei Schritten/.test(tx) && !/Konto/.test(tx), li + ' ' + tx.slice(0, 60)); if (from === 7) await p.screenshot({ path: SHOT + 'neu.png' });
     await act(p, 'closeSheet'); await tab(p, 'path'); await tab(p, 'home'); await p.reload(); await wait(p, 500);
-    ok(`Stand ${from}: genau einmal`, await p.locator('.news-list').count() === 0 && await p.evaluate(() => T.getS().profile.news === 9 && T.NEWS_VER === 9)); await ctx.close();
+    ok(`Stand ${from}: genau einmal`, await p.locator('.news-list').count() === 0 && await p.evaluate(() => T.getS().profile.news === 10 && T.NEWS_VER === 10)); await ctx.close();
   }
 
   /* ---------- 6. Ansichten ---------- */

@@ -144,8 +144,10 @@ function coachTour() {
 /* „Was ist neu“ (einmal für bestehende Nutzer) */
 function newsHtml(prev) {
   const it = (ic, k) => `<li>${icon(ic)}<span><b>${esc(t('news.' + k))}</b>${esc(t('news.' + k + '.sub'))}</span></li>`;
-  // Phase I immer; Konto (nur PWA) bis 7, G bis 6; F, E, D und C nur für alle, die sie noch nicht gesehen haben (news < 6, < 5, < 4 bzw. < 3)
-  const i = it('path', 'tab') + it('target', 'pick') + it('dumbbell', 'groups');
+  // Phase J immer; Phase I bis 8; Konto (nur PWA) bis 7, G bis 6; F, E, D und C nur für alle, die sie noch nicht gesehen haben (news < 6, < 5, < 4 bzw. < 3)
+  let j = it('refresh', 'again');
+  /*<pwa>*/j = it('back', BK.on ? 'back' : 'again') + (ACCT_ON ? it('users', 'friend') : '');/*</pwa>*/
+  const i = (prev || 0) < 9 ? it('path', 'tab') + it('target', 'pick') + it('dumbbell', 'groups') : '';
   const g = (prev || 0) < 7 ? it('users', 'vs') : '';
   let h = '';
   /*<pwa>*/if (ACCT_ON && (prev || 0) < 8) h = it('refresh', 'acct');/*</pwa>*/
@@ -154,7 +156,7 @@ function newsHtml(prev) {
   const d = (prev || 0) < 4 ? it('grid', 'modes') + it('swap', 'train') + it('ladder', 'lad') : '';
   const c = (prev || 0) < 3 ? it('home', 'nav') + it('calendar', 'plan') + it('users', 'prof') + it('chart', 'stats') + it('flag', 'goal') + it('sun', 'look') : '';
   return `<span class="eyebrow">${esc(t('news.eyebrow'))}</span><h2>${esc(t('news.title'))}</h2>
-    <ul class="news-list">${i}${h}${g}${f}${e}${d}${c}</ul>
+    <ul class="news-list">${j}${i}${h}${g}${f}${e}${d}${c}</ul>
     <div class="stack"><button class="btn primary" data-act="closeSheet">${esc(t('news.ok'))}</button></div>`;
 }
 /* Nach dem Zeichnen des Start-Screens: höchstens ein Sheet (Neuigkeiten vor Wochenreport) */
@@ -198,7 +200,9 @@ function infoHtml(k) {
 function helpHtml(k) {
   if (k === 'gloss') return `<span class="eyebrow">${esc(t('help.eyebrow'))}</span><h2>${esc(t('help.gloss'))}</h2><div class="gloss">${GLOSS.map(glossItem).join('')}</div>
     <div class="stack"><button class="btn ghost" data-act="closeSheet">${esc(t('close'))}</button></div>`;
-  const paras = (('help.' + k + '.p') in I18N.de ? t('help.' + k + '.p') : '').split('\n').filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('');
+  let tx = ('help.' + k + '.p') in I18N.de ? t('help.' + k + '.p') : '';
+  /*<pwa>*/if (k === 'nav' && BK.on) tx += '\n' + acT('help.back');/*</pwa>*/
+  const paras = tx.split('\n').filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('');
   return `<span class="eyebrow">${esc(t('help.eyebrow'))}</span><h2>${esc(t('help.' + k))}</h2><div class="help-text">${paras}</div>
     <div class="stack"><button class="btn ghost" data-act="closeSheet">${esc(t('close'))}</button></div>`;
 }

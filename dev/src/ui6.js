@@ -297,7 +297,7 @@ function startShortcut() {
   let p = null;
   try { p = new URLSearchParams(location.search).get('start'); } catch (e) { p = null; }
   if (!p) return;
-  try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* egal */ }
+  try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (e) { /* egal */ }
   if (G) return;                                   // laufendes Spiel geht vor
   if (p === 'x01') startGame(freeCfg('x01', { start: 501 }));
   else if (p === 'doubles') { go('train'); openSetup('doubles'); }

@@ -52,9 +52,23 @@ function map3(L, R, A, both) {
   }
   return o;
 }
-const PROF_SPECIAL = ['xp', 'settings', 'lad', 'ladTs', 'ladU', 'ob', 'news', 'coachTips'];
+const PROF_SPECIAL = ['xp', 'settings', 'lad', 'ladTs', 'ladU', 'ob', 'news', 'coachTips', 'lastGame'];
+/* „Nochmal wie zuletzt“ (Phase J): Ältere App-Versionen mit demselben Konto kennen lastGame nicht und schreiben den Stand ohne das Feld zurück.
+   Ein fehlender Eintrag löscht deshalb nie, das später gestartete Spiel gilt. Nur Zurücksetzen/Import löscht: Dann zählt von der anderen Seite
+   nur ein Spiel, das nach dem letzten gemeinsamen Stand begonnen hat. */
+function lastGame3(L, R, A) {
+  const rl = L.resetAt > A.resetAt, rr = R.resetAt > A.resetAt, l = L.profile.lastGame, r = R.profile.lastGame, at = A.profile.lastGame ? A.profile.lastGame.ts : 0;
+  if (rl && rr) return L.resetAt >= R.resetAt ? l : r;
+  const fresh = x => x && x.ts > at ? x : null;
+  return laterOf(rl ? l : rr ? fresh(l) : l, rr ? r : rl ? fresh(r) : r);
+}
 /* L = lokal, R = Server, A = letzter gemeinsamer Stand. Alle drei bleiben unverändert. */
 function merge3(L0, R0, A0) {
+  const lg = lastGame3(copyState(L0), copyState(R0), copyState(A0)), o = merge3All(L0, R0, A0);
+  o.profile.lastGame = lg ? JSON.parse(JSON.stringify(lg)) : null;
+  return o;
+}
+function merge3All(L0, R0, A0) {
   const L = copyState(L0), R = copyState(R0), A = copyState(A0);
   // Seit A auf beiden Seiten zurückgesetzt/importiert: der spätere Stand gilt allein. Nur auf einer Seite: Dieser Stand gilt, dazu kommt,
   // was die andere Seite seit A neu gespielt hat (rst = Seite, die zurückgesetzt hat; was dort seit A fehlt, ist gelöscht).

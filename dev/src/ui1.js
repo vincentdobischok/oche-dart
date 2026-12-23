@@ -83,6 +83,7 @@ function routeChanged() {
     try { window.dispatchEvent(new CustomEvent('oche:route', { detail: route })); } catch (e) { /* alte Browser */ }
   }
   wakeSync();
+  /*<pwa>*/bkSync();/*</pwa>*/
 }
 function renderView() {
   const v = $('#view'), nav = $('#nav');
@@ -316,15 +317,14 @@ function levelCard() {
     ${showPlacement ? `<button class="link-btn" data-act="setup" data-arg="placement">${icon('scale')}${esc(t('home.placement'))}</button>` : ''}${rerateHtml()}
   </section>`;
 }
-/* „Schnell spielen“ (UX-04): letztes Match mit einem Tipp wiederholen */
+/* „Schnell spielen“ (UX-04): letztes Spiel mit einem Tipp wiederholen */
 function quickPlayCard(compact) {
-  const lm = S.profile.lastMatch;
-  if (compact && !lm) return '';
-  const who = lm ? lm.players.map(p => p.k === 'prof' && profById(p.pid) ? profName(profById(p.pid)) || p.nm : pn(p.k === 'me' ? { k: 'me', nm: meName() } : p)).join(' · ') : '';
-  return `<section class="card quick-play m-x01">
+  const g = lastInfo();
+  if (compact && !g) return '';
+  return `<section class="card quick-play ${g ? g.cls : 'm-x01'}">
     <div class="card-h"><span class="eyebrow">${icon('users')}${esc(t('qp.eyebrow'))}</span></div>
-    ${lm ? `<p class="qp-line"><b>${lm.start}</b> · ${esc(formatText({ fmt: lm.fmt, legs: lm.legs, sets: lm.sets }))}</p><p class="qp-who">${esc(who)}</p>` : `<p class="qp-who">${esc(t('qp.none'))}</p>`}
-    <div class="btn-row">${lm ? `<button class="btn primary" data-act="play.last">${icon('refresh')}${esc(t('qp.again'))}</button>` : ''}<button class="btn secondary" data-act="nav" data-arg="play" ${lm ? '' : 'style="grid-column:1/-1"'}>${icon('users')}${esc(lm ? t('qp.other') : t('qp.setup'))}</button></div>
+    ${g ? `<p class="qp-line"><b>${esc(g.name)}</b>${g.rules ? ` · ${esc(g.rules)}` : ''}</p><p class="qp-who">${esc(g.who)}</p>` : `<p class="qp-who">${esc(t('qp.none'))}</p>`}
+    <div class="btn-row">${g ? `<button class="btn primary" data-act="play.last">${icon('refresh')}${esc(t('qp.again'))}</button>` : ''}<button class="btn secondary" data-act="nav" data-arg="play" ${g ? '' : 'style="grid-column:1/-1"'}>${icon('users')}${esc(g ? t('qp.other') : t('qp.setup'))}</button></div>
   </section>`;
 }
 AFTER.home = () => {
@@ -596,7 +596,10 @@ function setupGo() {
     case 'warmup': cfg = freeCfg('warmup'); break;
     case 'placement': cfg = freeCfg('placement', { target: s.target }); break;
   }
-  if (cfg) startGame(cfg);
+  // „Nochmal wie zuletzt“: Spiele ja; Quiz, Aufwärmen und Einstufung sind keine
+  if (cfg && s.id === 'x01') noteLast('x01', { start: +s.start });
+  else if (cfg && VS_SETUP.includes(s.id)) noteLast(cfg.mode, { drill: { target: s.target, darts: +s.darts }, random: { range: s.range }, score100: { target: +s.target, visits: +s.visits } }[cfg.mode] || {});
+  if (cfg) { commit(); startGame(cfg); }
 }
 
 /* =========================================================

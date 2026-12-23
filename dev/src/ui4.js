@@ -35,8 +35,34 @@ function playerColors(players) {
   let n = 0;
   return out.map(c => { if (c >= 0) return c + 1; while (used.has(n % 8) && used.size < 8) n++; const v = n % 8; used.add(v); n++; return v + 1; });
 }
+/* „Nochmal wie zuletzt“ (Phase J): lastMatch (X01-Match) oder lastGame (alles andere) – was später begonnen hat */
+function lastPlay() {
+  const m = S.profile.lastMatch, g = S.profile.lastGame;
+  return g && (!m || g.ts > m.ts) ? g : m;
+}
+const lastPl = list => list.map(p => ({ k: p.k, nm: p.nm, pid: p.pid, avg: p.avg, dq: p.dq, my: p.my }));   // nur diese Felder: keine Freund-Kennung (fr/fo) im Spielstand
+const lastTs = o => Math.max(Date.now(), o ? o.ts + 1 : 0);   // auch bei falsch gehender Uhr eines anderen Geräts gilt das eben gestartete Spiel
+/* Gestartetes Spiel merken; speichern muss der Aufrufer */
+function noteLast(m, o, players = [{ nm: meName(), k: 'me' }], vs = 'mp', startMode = 'rnd') {
+  const x = cleanLastGame({ m, o, players: lastPl(players), vs, startMode, ts: lastTs(S.profile.lastMatch) });
+  if (x) S.profile.lastGame = x;
+}
+/* Anzeige für „Start“ und „Spielen“: Farbe, Name, Regeln, Mitspieler */
+function lastInfo() {
+  const g = lastPlay();
+  if (!g) return null;
+  const nm = p => p.k === 'prof' && profById(p.pid) ? profName(profById(p.pid)) || p.nm : pn(p.k === 'me' ? { k: 'me', nm: meName() } : p);
+  let rules, who = g.players.length > 1 ? g.players.map(nm).join(' · ') : t('setup.vs.solo');
+  if (!g.m) rules = [g.start, formatText(g), g.dOut === 'off' ? t('w.sout') : '', g.dIn === 'on' ? t('w.din') : ''].filter(Boolean).join(' · ');
+  else if (g.m === 'x01') rules = String(g.o.start);
+  else if (g.m === 'botlad') { rules = t('lad.step', { n: g.o.i + 1 }); who = [nm(g.players[0]), BOT_LADDER[g.o.i].nm].join(' · '); }
+  else rules = partyVariant({ mode: g.m, params: partyParams(g.m, poToParams(g.m, g.o), g.players.length) });
+  const m = g.m || 'x01';
+  return { m, cls: pmCls(m), name: m === 'x01' ? 'X01' : pmName(m), rules, who };
+}
 function mpFromLast(lm) {
-  const players = [];
+  const players = [], po = MPS && MPS.po || poDefaults(), gm = lm.m || 'x01', R = gm === 'x01' ? lm : S.profile.lastMatch || {};
+  if (lm.m) po[gm] = { ...poDefaults()[gm], ...JSON.parse(JSON.stringify(lm.o)) };
   for (const p of lm.players) {
     if (p.k === 'me') players.push({ nm: meName(), k: 'me' });
     else if (p.k === 'prof') { const pr = profById(p.pid); if (pr && p.pid !== PROF.cur) players.push({ nm: profName(pr), k: 'prof', pid: p.pid }); }
@@ -45,15 +71,19 @@ function mpFromLast(lm) {
   }
   if (!players.some(p => p.k === 'me')) players.unshift({ nm: meName(), k: 'me' });
   uniqueBotNames(players);
-  return { vs: lm.vs, gm: 'x01', po: MPS && MPS.po || poDefaults(), players: players.slice(0, 8), start: lm.start, dOut: lm.dOut, dIn: lm.dIn, fmt: lm.fmt, legs: lm.legs, sets: lm.sets, startMode: lm.startMode, more: false };
+  return { vs: lm.vs, gm, po, players: players.slice(0, 8), start: R.start || 501, dOut: R.dOut || 'on', dIn: R.dIn || 'off', fmt: R.fmt || 'ft', legs: R.legs || 3, sets: R.sets || 0, startMode: lm.startMode, more: false };
 }
-/* „Nochmal wie zuletzt“: gleiches Match mit einem Tipp. Fehlt jemand (Profil gelöscht), erst die Spieler zeigen statt still zu dritt statt zu viert zu starten */
+/* „Nochmal wie zuletzt“: gleiches Spiel mit einem Tipp; was ausgelost wird (Killer-Zahlen, Checkouts …), wird neu ausgelost. Fehlt jemand (Profil gelöscht), erst die Spieler zeigen statt still zu dritt statt zu viert zu starten */
 function playLast() {
-  const lm = S.profile.lastMatch;
-  if (!lm) { openMatchSetup('mp'); return; }
-  MPS = mpFromLast(lm);
-  if (MPS.players.length < 2 || MPS.players.length < lm.players.length) { go('play'); toast(esc(t('play.lastGone'))); return; }
-  startMatchFromSetup();
+  const g = lastPlay();
+  if (!g) { openMatchSetup('mp'); return; }
+  if (g.m === 'x01') { noteLast('x01', g.o); commit(); startGame(freeCfg('x01', { start: g.o.start })); return; }
+  // Bot-Leiter: derselbe Gegner; ist er (z. B. nach einem zurückgenommenen Sieg) wieder gesperrt, die Leiter zeigen
+  if (g.m === 'botlad') { if (g.o.i > (S.profile.lad || 0)) { openPartySetup('botlad'); toast(esc(t('play.lastLad'))); } else startLadder(g.o.i); return; }
+  MPS = mpFromLast(g);
+  if (MPS.players.length < g.players.length) { go('play'); toast(esc(t('play.lastGone'))); return; }
+  /*<pwa>*/const off = frLastOff(g); if (off.length) { go('play'); toast(esc(frT('lastOff', { name: off.join(', ') })), null, 5000); return; }
+  /*</pwa>*/  startMatchFromSetup();
 }
 function mkBotPlayer(avg, dq, my) {
   const p = { nm: '', k: 'bot', avg: Math.round(clamp(avg, BOT_MIN_AVG, BOT_MAX_AVG) * 10) / 10, dq: Math.round((dq == null ? botDqFor(avg) : dq) * 10) / 10, my: !!my };
@@ -224,7 +254,7 @@ function startMatchFromSetup(first) {
   if (s.players.length < 2) { toast(t('mp.min2')); return; }
   if (s.startMode === 'bull' && first == null) { openBullSheet(); return; }
   const now = Date.now();
-  S.profile.lastMatch = cleanLastMatch({ vs: s.vs, players: s.players.map(p => ({ k: p.k, nm: p.nm, pid: p.pid, avg: p.avg, dq: p.dq, my: p.my })), start: +s.start, dOut: s.dOut, dIn: s.dIn, fmt: s.fmt, legs: +s.legs, sets: +s.sets, startMode: s.startMode, ts: now });
+  S.profile.lastMatch = cleanLastMatch({ vs: s.vs, players: lastPl(s.players), start: +s.start, dOut: s.dOut, dIn: s.dIn, fmt: s.fmt, legs: +s.legs, sets: +s.sets, startMode: s.startMode, ts: lastTs(S.profile.lastGame) });
   for (const p of s.players) if (p.k === 'guest') {
     const g = S.vs.guests[p.nm] || (S.vs.guests[p.nm] = { n: 0, w: 0, p: 0, d: 0, hw: 0, hl: 0, ts: now });
     g.ts = now;

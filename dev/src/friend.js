@@ -77,6 +77,13 @@ function frNick(n) { return n.toLowerCase() === meName().toLowerCase() || ME_NAM
 const frBy = nm => { const x = frLive().find(([, n]) => frNick(n).toLowerCase() === nm.toLowerCase()); return x ? { fr: x[0] } : {}; };
 /* Zusatzfelder eines Spielers beim Kopieren und Prüfen einer Konfiguration behalten */
 const frKeep = p => ACCT_ON && p && p.k === 'guest' && typeof p.fr === 'string' && AC_UID.test(p.fr) ? { fr: p.fr, ...(typeof p.fo === 'string' && AC_UID.test(p.fo) ? { fo: p.fo } : {}) } : {};
+/* „Nochmal wie zuletzt“: Mitspieler, deren Freigabe beim letzten Spiel noch galt und inzwischen abgelaufen oder beendet ist. Nur aus dem Gerätespeicher –
+   der Spielstand kennt bloß den Namen. Wer danach schon einmal bewusst als Gast gestartet ist, wird nicht wieder gefragt. */
+function frLastOff(g) {
+  if (!ACCT_ON || !acOn()) return [];
+  const gr = Object.values(frLoad().g), same = (x, p) => [x.n, frNick(x.n)].some(n => n.toLowerCase() === p.nm.toLowerCase());
+  return g.players.filter(p => p.k === 'guest' && !frBy(p.nm).fr && gr.some(x => same(x, p) && x.t > g.ts)).map(p => p.nm);
+}
 function frSub(p) { return !p.fr ? '' : frOk(p.fr) ? frT('tag') : frT('tag.off'); }
 function frAdd(g) {
   const x = frOk(g);
@@ -407,7 +414,7 @@ async function frDecline(id) {
 async function frEnd(g) {
   const r = await frCall('end', { p_grant: g });
   if (!r.ok) { toast(esc(acT(frErr(r))), null, 5000); return; }
-  frUpd(d => { const x = own(d.g, g); if (x) for (const k in d.g) if (d.g[k].n === x.n) d.g[k].t = 0; });
+  frUpd(d => { const x = own(d.g, g); if (x) for (const k in d.g) if (d.g[k].n === x.n) d.g[k].t = Math.min(d.g[k].t, Date.now() - 1); });   // nicht 0: „Nochmal wie zuletzt“ soll das Ende bemerken
   FR.in = FR.in.filter(x => x.g !== g); FR.out = FR.out.filter(x => x.g !== g);
   toast(esc(frT('ended'))); frRefresh(true);
 }
@@ -430,7 +437,7 @@ function frStart() {
 function frHash() {
   const m = /^#m=(\d{8})$/.exec(location.hash);
   if (!m) return;
-  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* egal */ }
+  try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* egal */ }
   try { localStorage.setItem(FR_CODE, JSON.stringify({ c: m[1], t: Date.now() })); } catch (e) { FR.link = m[1]; }
   frCodeGo();
 }

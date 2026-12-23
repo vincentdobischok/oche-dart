@@ -5,7 +5,7 @@ const STORE_KEY = 'oche.v1';
 const GAME_KEY = 'oche.v1.game';
 /* Phase C: Schlüssel des aktiven Profils (C3). Hauptprofil = STORE_KEY, weitere Profile = STORE_KEY + '.p.' + id */
 let PKEY = STORE_KEY;
-const NEWS_VER = 9;   // „Was ist neu“: Version der zuletzt gezeigten Neuigkeiten (3 = Phase C, 4 = D, 5 = E, 6 = F, 7 = G, 8 = Konto/Phase H nur PWA, 9 = Phase I). Fest, unabhängig von der Konfiguration: Nutzer mit 7 oder 8 sehen Phase I genau einmal
+const NEWS_VER = 10;   // „Was ist neu“: Version der zuletzt gezeigten Neuigkeiten (3 = Phase C, 4 = D, 5 = E, 6 = F, 7 = G, 8 = Konto/Phase H nur PWA, 9 = Phase I, 10 = Phase J). Fest, unabhängig von der Konfiguration
 const BOGEYS = [159, 162, 163, 165, 166, 168, 169];
 const IMPOSSIBLE_VISITS = [163, 166, 169, 172, 173, 175, 176, 178, 179];
 const SUM_CHIPS = [26, 40, 41, 45, 60, 81, 85, 100, 140, 180];   // 2 Reihen à 5
@@ -154,7 +154,8 @@ function freshState() {
       // Tagesplan (F05), eigenes Ziel (F14), zuletzt gezeigter Wochenreport (F06), letztes Match („Nochmal wie zuletzt“, UX-11)
       ob: 0, news: NEWS_VER, goal: '', lvl: '', botAvg: 0, coachTips: 0, plan: null, target: null, wk: '', lastMatch: null,
       lad: 0, ladTs: 0, ladU: null,   // Phase D: Bot-Leiter; ladTs = Zeitpunkt des letzten Aufstiegs, ladU = [Stufe, ladTs] eines zurückgenommenen Siegs
-      reAt: 0 },   // Phase E: Angebot zum Überspringen zuletzt weggetippt
+      reAt: 0,     // Phase E: Angebot zum Überspringen zuletzt weggetippt
+      lastGame: null },   // Phase J: zuletzt gestartetes Spiel außer X01-Matches (die stehen in lastMatch; X01 hier nur allein); es gilt der Eintrag mit dem späteren ts, siehe lastPlay()
     /*<pwa>*/...(typeof ACCT_ON !== 'undefined' && ACCT_ON ? { sv: 0 } : {}),   // Phase H2: Version des Konto-Stands, die hier schon enthalten ist (siehe account.js)
     /*</pwa>*/tipRef: {},    // F13: Bezugswert je Coach-Tipp {id: [ts, wert, erledigt]}
     levels: {}, sessions: [], agg: {}, records: {}, tipsShown: {}, lastTrain: {},
@@ -283,18 +284,47 @@ function cleanTarget(x) {
     ts: num(x.ts), base: numN(x.base) };
 }
 function cleanLastMatch(x) {
-  if (!isObj(x) || !Array.isArray(x.players) || x.players.length < 2 || x.players.length > 8) return null;
+  const players = isObj(x) ? cleanLastPl(x.players, 2, 8) : null;
+  if (!players) return null;
+  return { vs: x.vs === 'bot' ? 'bot' : 'mp', players, start: [301, 501, 701].includes(x.start) ? x.start : 501, dOut: x.dOut === 'off' ? 'off' : 'on', dIn: x.dIn === 'on' ? 'on' : 'off',
+    fmt: x.fmt === 'bo' ? 'bo' : 'ft', legs: clamp(Math.round(num(x.legs, 3)), 1, 7), sets: [0, 3, 5].includes(x.sets) ? x.sets : 0, startMode: ['rnd', 'fix', 'bull'].includes(x.startMode) ? x.startMode : 'rnd', ts: num(x.ts) };
+}
+function cleanLastPl(list, min, max) {
+  if (!Array.isArray(list) || list.length < min || list.length > max) return null;
   const players = [];
-  for (const p of x.players) {
+  for (const p of list) {
     if (!isObj(p) || !['me', 'guest', 'bot', 'prof'].includes(p.k)) return null;
     const o = { k: p.k, nm: cleanName(p.nm) || 'Spieler' };
     if (p.k === 'bot') { o.avg = clamp(num(p.avg, 60), BOT_MIN_AVG, BOT_MAX_AVG); o.dq = numN(p.dq) != null ? clamp(p.dq, 3, 60) : null; o.my = !!p.my; }
     if (p.k === 'prof') { if (typeof p.pid !== 'string' || !/^[a-z0-9]{4,12}$/.test(p.pid)) return null; o.pid = p.pid; }
     players.push(o);
   }
-  return { vs: x.vs === 'bot' ? 'bot' : 'mp', players, start: [301, 501, 701].includes(x.start) ? x.start : 501, dOut: x.dOut === 'off' ? 'off' : 'on', dIn: x.dIn === 'on' ? 'on' : 'off',
-    fmt: x.fmt === 'bo' ? 'bo' : 'ft', legs: clamp(Math.round(num(x.legs, 3)), 1, 7), sets: [0, 3, 5].includes(x.sets) ? x.sets : 0, startMode: ['rnd', 'fix', 'bull'].includes(x.startMode) ? x.startMode : 'rnd', ts: num(x.ts) };
+  return players;
 }
+/* Phase J: „Nochmal wie zuletzt“ für alle Spiele. m = Spiel (GM_LIST), players wie in lastMatch (allein: nur „me“), o = Regeln in der Form
+   der Setup-Knöpfe (MPS.po). Passt etwas nicht, gilt der ganze Eintrag als leer – nie mit stillschweigend geänderten Regeln starten. */
+const LAST_OPTS = {
+  x01: { start: [301, 501] }, botlad: { i: [0, 1, 2, 3, 4, 5] },
+  cricket: { v: ['std', 'ct'], rounds: [0, 15, 20, 25] }, clock: { v: ['any', 'single', 'double', 'triple'], order: ['up', 'down', 'rnd'], bull: ['on', 'off'], skip: ['off', 'on'] },
+  halveit: {}, shanghai: { rounds: [7, 10, 20] }, killer: { lives: [3, 5] }, konter: { fmt: ['rounds', 'ft'], n: [3, 5, 7, 10, 15], maxD: [6, 9, 12] },
+  droute: { tpl: ['std', 'd18', 'd12', 'own'], rounds: [5, 10, 20] }, bobs: {}, drill: { target: ALL_DOUBLES, darts: [15, 30, 60] }, atc: {}, ladder: {},
+  random: { range: ['2-40', '41-80', '61-100', '101-170'] }, score100: { target: [20, 19], visits: [10, 33] }
+};
+function cleanLastGame(x) {
+  if (!isObj(x) || typeof x.m !== 'string' || !Object.prototype.hasOwnProperty.call(LAST_OPTS, x.m) || !(num(x.ts) > 0)) return null;
+  const m = x.m, one = m === 'x01' || m === 'botlad', d = LAST_OPTS[m], o = {}, X = isObj(x.o) ? x.o : {};
+  const players = cleanLastPl(x.players, one || isVs(m) ? 1 : PM_MIN[m], one ? 1 : pmMax(m));
+  if (!players || players.filter(p => p.k === 'me').length !== 1) return null;
+  for (const k in d) { if (!d[k].includes(X[k])) return null; o[k] = X[k]; }
+  if (m === 'konter' && !(o.fmt === 'ft' ? [3, 5, 7] : [5, 10, 15]).includes(o.n)) return null;
+  if (m === 'droute' && o.tpl === 'own') {
+    if (!Array.isArray(X.own) || !X.own.length || X.own.length > ROUTE_MAX || !X.own.every(t => ALL_DOUBLES.includes(t))) return null;
+    o.own = X.own.slice();
+  }
+  return { m, vs: x.vs === 'bot' ? 'bot' : 'mp', players, o, startMode: ['rnd', 'fix', 'bull'].includes(x.startMode) ? x.startMode : 'rnd', ts: x.ts };
+}
+/* Beim Zusammenführen gilt das später gestartete Spiel; fehlt es auf einer Seite (ältere App-Version), bleibt das der anderen */
+const laterOf = (a, b) => !a ? b || null : !b ? a : b.ts > a.ts ? b : a;
 /* Gäste-Bilanz begrenzen: die 40 zuletzt gespielten */
 function vsgTrim(g) { const k = Object.keys(g); if (k.length > 40) k.sort((a, b) => g[a].ts - g[b].ts).slice(0, k.length - 40).forEach(n => delete g[n]); }
 function migrate(d) {
@@ -338,6 +368,7 @@ function migrate(d) {
   out.profile.target = cleanTarget(p.target);
   if (typeof p.wk === 'string' && DAY_RE.test(p.wk)) out.profile.wk = p.wk;
   out.profile.lastMatch = cleanLastMatch(p.lastMatch);
+  out.profile.lastGame = cleanLastGame(p.lastGame);
   // Phase D: Bot-Leiter (Anzahl geschlagener Gegner 0–6)
   out.profile.lad = clamp(Math.round(num(p.lad)), 0, 6);
   out.profile.ladTs = Math.max(0, num(p.ladTs));
@@ -592,6 +623,8 @@ function mergeStates(A, B) {
   // Sprache: die zuletzt getroffene Wahl gilt (auch wenn der andere Stand insgesamt neuer ist)
   const sA = A.profile.settings, sB = B.profile.settings, sl = (sB.langTs || 0) > (sA.langTs || 0) ? sB : (sB.langTs || 0) < (sA.langTs || 0) ? sA : null;
   if (sl) { o.profile.settings.lang = sl.lang; o.profile.settings.langTs = sl.langTs; }
+  // „Nochmal wie zuletzt“: das später gestartete Spiel
+  for (const k of ['lastMatch', 'lastGame']) { const x = laterOf(o.profile[k], od.profile[k]); o.profile[k] = x ? JSON.parse(JSON.stringify(x)) : null; }
   // Einstufung: der neuere Test gilt
   if (od.profile.placement && (!o.profile.placement || od.profile.placement.ts > o.profile.placement.ts)) o.profile.placement = { ...od.profile.placement };
   // Phase C: Onboarding/Neuigkeiten gelten als erledigt, sobald eine Seite sie erledigt hat

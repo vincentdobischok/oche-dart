@@ -402,7 +402,7 @@ function acHtml() {
     case 'mail': return `${head('mail.h')}${p('mail.p')}${acField('acMail', acT('mail.l'), AC.mail, `type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" enterkeyhint="send" placeholder="${esc(acT('mail.ph'))}"`)}
       ${msg}<div class="stack">${acBtn('primary', 'ac.send', acT('mail.go'))}${back || close}</div><p class="faint ac-small">${esc(acT('mail.note'))}</p>`;
     case 'code': { const n = acLeft(); return `${head('code.h')}${p('code.p', { mail: (acLoad().pl || {}).e || AC.mail })}${acField('acCode', acT('code.l'), AC.code, 'type="text" class="ac-code num" inputmode="numeric" autocomplete="one-time-code" maxlength="24" enterkeyhint="go"')}
-      ${msg}<div class="stack">${acBtn('primary', 'ac.verify', acT('code.go'))}<button class="btn secondary" id="acAgain" data-act="ac.again" ${n || AC.busy ? 'disabled' : ''}>${esc(acAgainTxt(n))}</button>${acBtn('ghost', 'ac.othermail', acT('code.mail'))}${back}</div>`; }
+      ${msg}<div class="stack">${acBtn('primary', 'ac.verify', acT('code.go'))}<button class="btn secondary" id="acAgain" data-act="ac.again" ${n || AC.busy ? 'disabled' : ''} aria-label="${esc(acT('code.again'))}"><span aria-hidden="true">${esc(acAgainTxt(n))}</span></button><span class="sr" id="acAgainSr" role="status"></span>${acBtn('ghost', 'ac.othermail', acT('code.mail'))}${back}</div>`; }
     case 'name': return `${head('name.h')}${p('name.p')}${acField('acName', acT('name.l'), AC.name, 'type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" enterkeyhint="done"')}
       <p class="faint ac-small">${esc(acT('name.rule'))}</p>${msg}<div class="stack">${acBtn('primary', 'ac.setname', acT('name.go'))}${cancel}</div>`;
     case 'data': { const own1 = l ? `<p class="ac-msg">${esc(acT('data.warn', { name: acName(l) }))}</p>` : '';
@@ -445,8 +445,11 @@ function acWire(focus) {
   clearInterval(AC.tick);
   if (AC.step === 'code') AC.tick = setInterval(() => {
     const b = $('#acAgain'); if (!b) { clearInterval(AC.tick); return; }
-    const n = acLeft(); b.textContent = acAgainTxt(n); b.disabled = n > 0 || AC.busy;
-    if (!n) clearInterval(AC.tick);
+    // Der sichtbare Countdown ist für Screenreader ausgeblendet, der Knopf heißt immer gleich; am Ende genau eine Meldung
+    const n = acLeft(), tx = acAgainTxt(n), s = b.firstElementChild, off = n > 0 || AC.busy;
+    if (s.textContent !== tx) s.textContent = tx;
+    if (b.disabled !== off) b.disabled = off;
+    if (!n) { clearInterval(AC.tick); $('#acAgainSr').textContent = acT('code.ready'); }
   }, 500);
 }
 function acOpen() {

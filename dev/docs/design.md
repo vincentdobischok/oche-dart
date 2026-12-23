@@ -215,7 +215,7 @@ Aufbau (oben → unten), keine Bottom-Nav:
 **Stand Phase I:** Gruppen mit Überschrift statt einer langen Liste. „Vorbereiten“ als zwei Kacheln, jede weitere Gruppe als eine Karte mit Zeilen (72px, Trennlinie).
 
 ### 4.6a Spielen (Tab „Spielen“, Phase I)
-- **Schritt 1 `.play-pick`:** `.last-btn` („Nochmal wie zuletzt“), dann drei Gruppen in drei Formen, damit es nicht monoton wird: `.gm-hero` (X01, große Karte mit Kreide-Board), `.mode-tile` (2 Spalten), `.gm-lines` (Liste in einer Karte). Farben = Modusfarben.
+- **Schritt 1 `.play-pick`:** `.last-btn` („Nochmal wie zuletzt“), dann drei Gruppen in drei Formen, damit es nicht monoton wird: `.gm-hero` (X01, große Karte mit Kreide-Board), `.mode-tile` (2 Spalten), `.gm-lines` (Liste in einer Karte). Farben = Modusfarben, auch `.last-btn` (Phase J: Spiel · Regeln, darunter Mitspieler, je höchstens zwei Zeilen).
 - **Schritt 2:** `.gm-bar` (Fläche `--mc-soft`) zeigt das gewählte Spiel und führt mit „Anderes Spiel“ zurück; darunter Gegner, Spieler, Regeln, Start-Knopf (sticky, im Handy-Querformat neben der Zusammenfassung).
 
 ### 4.7 501-Screen

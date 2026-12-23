@@ -44,7 +44,7 @@ Object.assign(I18N.de, {
   'lad.title': 'Bot-Leiter', 'lad.intro': 'Sechs Gegner, jeder ein Stück stärker. Schlag sie nacheinander – jeweils Best of 5 Legs, 501 Double-Out.',
   'lad.go': 'Herausfordern', 'lad.again': 'Nochmal', 'lad.beaten': 'geschlagen', 'lad.next': 'nächster Gegner', 'lad.locked': 'gesperrt',
   'lad.done': 'Alle sechs geschlagen – du bist oben angekommen.', 'lad.up': 'Stufe {n} geschafft!', 'lad.upNext': 'Nächster Gegner: {name}',
-  'lad.toLadder': 'Zur Bot-Leiter', 'lad.stage': 'Bot-Leiter · Stufe {n}', 'lad.progress': '{n}/6 geschlagen',
+  'lad.toLadder': 'Zur Bot-Leiter', 'lad.stage': 'Bot-Leiter · Stufe {n}', 'lad.progress': '{n}/6 geschlagen', 'lad.step': 'Stufe {n}',
   'lad.s1': 'Wirft locker, Doppel wackeln', 'lad.s2': 'Solide 20er, nervös auf Doppel', 'lad.s3': 'Konstanter Scorer',
   'lad.s4': 'Stark auf den Doppeln', 'lad.s5': 'Viele 100er, kühl im Finish', 'lad.s6': 'Fast fehlerfrei',
   'st.heat.match': 'Spiel', 'st.heat.train': 'Training', 'st.heat.trainNote': 'Doppel-Route (Trainingswert, getrennt von der Match-Doppelquote): {v}',
@@ -73,7 +73,7 @@ Object.assign(I18N.de, {
   'help.ladder.p': 'Start bei 121, 9 Darts pro Ziel, Double-Out. Gecheckt: Ziel +1. Nicht gecheckt: Ziel −1, aber nie unter 121. 10 Runden.\nBust setzt auf den Stand vor der Aufnahme zurück und kostet die ganze Aufnahme.\nGegeneinander: Jeder klettert auf seiner eigenen Leiter, geworfen wird Aufnahme um Aufnahme. Es gewinnt der höchste geschaffte Checkout, dann die Zahl der Checkouts.',
   'help.random.p': '10 zufällige Reste aus dem Bereich, je 6 Darts, Double-Out. Bust setzt auf den Stand vor der Aufnahme zurück und kostet die ganze Aufnahme.\nGegeneinander: Alle bekommen dieselben Zahlen in derselben Reihenfolge. Die meisten Checkouts gewinnen, dann die wenigsten Darts in den geschafften.',
   'help.score100.p': '33 oder 10 Aufnahmen auf die 20 oder die 19. Alles zählt, auch was daneben landet. Ergebnis ist der 3-Dart-Schnitt.\nGegeneinander: Gleiches Ziel und gleich viele Aufnahmen für alle. Die meisten Punkte gewinnen.',
-  'help.nav.p': 'Start: dein Tagesplan, dein nächstes Level und Abkürzungen zu den Spielen.\nPfad: 300 Level vom Anfänger bis kurz vor Profi. Jedes Level sagt dir, was du üben sollst und wann du es geschafft hast.\nSpielen: erst das Spiel auswählen, dann Mitspieler oder Bot und die Regeln. „Nochmal wie zuletzt“ startet dein letztes X01-Match mit einem Tipp.\nTraining: Übungen, sortiert nach dem, was du verbessern willst – Scoring, Doppel, Checkout, Treffsicherheit und Matchpraxis. Mit Aufwärmen und Einstufungstest geht es los.\nStatistik: dein Verlauf, deine Rekorde und alle gespielten Partien.',
+  'help.nav.p': 'Start: dein Tagesplan, dein nächstes Level und Abkürzungen zu den Spielen.\nPfad: 300 Level vom Anfänger bis kurz vor Profi. Jedes Level sagt dir, was du üben sollst und wann du es geschafft hast.\nSpielen: erst das Spiel auswählen, dann Mitspieler oder Bot und die Regeln. „Nochmal wie zuletzt“ startet dein letztes Spiel mit denselben Regeln und Mitspielern.\nTraining: Übungen, sortiert nach dem, was du verbessern willst – Scoring, Doppel, Checkout, Treffsicherheit und Matchpraxis. Mit Aufwärmen und Einstufungstest geht es los.\nStatistik: dein Verlauf, deine Rekorde und alle gespielten Partien.',
   'help.botlad.p': 'Sechs erfundene Gegner mit steigender Stärke. Jedes Duell ist ein Match über Best of 5 Legs, 501 Double-Out.\nGewinnst du, ist der nächste Gegner frei. Geschlagene Gegner kannst du jederzeit erneut fordern.\nDie Bots werfen jeden Dart auf echter Board-Geometrie, kalibriert auf Schnitt und Doppelquote.'
 });
 
@@ -121,10 +121,9 @@ const gmSub = m => t((m === 'x01' || isVs(m) ? 'gm.' : 'pm.') + m + '.sub');
 /* Schritt 1 (Phase I): alle Spiele auf einen Blick. Große Karte für X01, Kacheln für Klassiker und Party, Liste für die Trainingsduelle */
 const GM_GROUPS = [['classic', ['x01', 'cricket', 'botlad']], ['party', ['killer', 'halveit', 'shanghai', 'konter']], ['duel', ['clock', 'atc', 'drill', 'bobs', 'droute', 'ladder', 'random', 'score100']]];
 function lastMatchBtn() {
-  const lm = S.profile.lastMatch;
-  if (!lm) return '';
-  const who = lm.players.map(p => p.k === 'prof' && profById(p.pid) ? profName(profById(p.pid)) || p.nm : pn(p.k === 'me' ? { k: 'me', nm: meName() } : p)).join(' · ');
-  return `<button class="last-btn" data-act="play.last">${icon('refresh')}<span><b>${esc(t('play.last'))}</b><small>X01 · ${lm.start} · ${esc(formatText(lm))}</small><small>${esc(who)}</small></span>${icon('play')}</button>`;
+  const g = lastInfo();
+  if (!g) return '';
+  return `<button class="last-btn ${g.cls}" data-act="play.last">${icon('refresh')}<span><b>${esc(t('play.last'))}</b><small>${esc([g.name, g.rules].filter(Boolean).join(' · '))}</small><small>${esc(g.who)}</small></span>${icon('play')}</button>`;
 }
 function viewPlayPick() {
   const lad = S.profile.lad || 0;
@@ -230,8 +229,7 @@ function partyFoot() {
   </div>`;
 }
 /* Entwurf → Parameter (partyParams prüft alles) */
-function poToParams() {
-  const gm = MPS.gm, o = MPS.po[gm] || {};
+function poToParams(gm = MPS.gm, o = MPS.po[gm] || {}) {
   switch (gm) {
     case 'clock': return { v: o.v, order: o.order, bull: o.bull !== 'off', skip: o.skip === 'on' };
     case 'droute': return { tpl: o.tpl, rounds: o.rounds, routes: o.tpl === 'own' ? [o.own || []] : null };
@@ -244,7 +242,7 @@ function startPartyFromSetup(first) {
   const why = partyWhy();
   if (why) { toast(esc(why)); return; }
   // Phase G: allein immer das unveränderte Solo-Spiel
-  if (isVs(gm) && n === 1) { startGame(freeCfg(gm, partyParams(gm, poToParams(), 1))); return; }
+  if (isVs(gm) && n === 1) { noteLast(gm, s.po[gm], s.players, s.vs, s.startMode); commit(); startGame(freeCfg(gm, partyParams(gm, poToParams(), 1))); return; }
   if (s.startMode === 'bull' && first == null && n > 1) { openBullSheet(); return; }
   const players = s.players.map(p => {
     if (p.k === 'bot') { const cb = calibrateBot(p.avg, p.dq); return { nm: p.nm, k: 'bot', avg: p.avg, dq: p.dq, my: p.my, sig: cb.sig, sigD: cb.sigD }; }
@@ -253,6 +251,7 @@ function startPartyFromSetup(first) {
   const now = Date.now();
   for (const p of s.players) if (p.k === 'guest' && S.vs.guests[p.nm]) S.vs.guests[p.nm].ts = now;
   if (isVs(gm)) for (const p of s.players) if (p.k === 'guest' && S.vsg.guests[p.nm]) S.vsg.guests[p.nm].ts = now;
+  noteLast(gm, s.po[gm], s.players, s.vs, s.startMode); commit();
   const P = poToParams();
   P.first = first != null ? clamp(+first, 0, n - 1) : s.startMode === 'rnd' ? Math.floor(Math.random() * n) : 0;
   startGame(partyCfg(gm, players, P));
@@ -305,6 +304,7 @@ function ladderCard() {
 function startLadder(i) {
   const b = BOT_LADDER[i];
   if (!b || i > (S.profile.lad || 0)) return;
+  noteLast('botlad', { i }); commit();
   const cb = calibrateBot(b.avg, b.dq);
   const players = [{ nm: meName(), k: 'me' }, { nm: b.nm, k: 'bot', avg: b.avg, dq: b.dq, my: false, sig: cb.sig, sigD: cb.sigD }];
   startGame({ src: 'free', mode: 'bot', type: 'match', free: true, lad: i, title: tS('lad.stage', { n: i + 1 }), players,

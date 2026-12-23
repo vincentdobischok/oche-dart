@@ -669,6 +669,7 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: light)').addEventListe
    START
    ========================================================= */
 function start(hotData) {
+  /*<pwa>*/bkStart();/*</pwa>*/   // vor dem ersten Zeichnen; angeglichen wird erst am Ende von start()
   if (!probeStorage()) setStoreState('none');
   const snap = (hotData && hotData.game) || (() => { try { return JSON.parse(localStorage.getItem(GAME_KEY) || 'null'); } catch (e) { return null; } })();
   loadProfiles();

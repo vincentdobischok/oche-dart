@@ -1213,6 +1213,7 @@ button.stat-chip{ cursor:pointer; }
 .quick-play .qp-who{ color:var(--chalk-2); font-size:14px; margin:2px 0 var(--s3); overflow-wrap:anywhere; }
 .quick-play .eyebrow{ display:flex; align-items:center; gap:6px; color:var(--mc); }
 .quick-play .eyebrow .icon{ width:16px; height:16px; }
+.quick-play .btn{ padding-inline:8px; gap:6px; font-size:17px; }
 .mode-tile{
   min-height:104px; text-align:left; padding:12px; border-radius:var(--r-lg); background:var(--surface-1); border:1px solid var(--line);
   display:flex; flex-direction:column; gap:4px; transition:transform var(--t-fast); position:relative; overflow:hidden;
@@ -1386,11 +1387,11 @@ button.chapter{ width:calc(100% - 2 * var(--s4)); text-align:left; color:inherit
 .vs-seg{ margin-bottom:0; }
 .vs-seg button{ display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; font-size:15px; }
 .vs-seg .icon{ width:18px; height:18px; }
-.last-btn{ display:flex; align-items:center; gap:12px; width:100%; min-height:64px; padding:10px 12px; text-align:left; border-radius:var(--r-lg); background:var(--m-x01-soft); border:1px solid color-mix(in srgb, var(--m-x01) 35%, transparent); }
-.last-btn > .icon:first-child{ color:var(--m-x01); }
+.last-btn{ display:flex; align-items:center; gap:12px; width:100%; min-height:64px; padding:10px 12px; text-align:left; border-radius:var(--r-lg); background:var(--mc-soft); border:1px solid color-mix(in srgb, var(--mc) 35%, transparent); }
+.last-btn > .icon:first-child{ color:var(--mc); }
 .last-btn span{ flex:1; min-width:0; }
 .last-btn b{ display:block; font:700 19px/1.1 var(--f-display); text-transform:uppercase; letter-spacing:.02em; }
-.last-btn small{ display:block; font-size:13px; color:var(--chalk-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.last-btn small{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; font-size:13px; line-height:1.35; color:var(--chalk-2); overflow:hidden; overflow-wrap:anywhere; }
 .prow .pdot, .bull-row .pdot{ width:32px; height:32px; border-radius:50%; display:grid; place-items:center; flex:none; margin:0 4px; background:var(--pc, var(--surface-3)); color:var(--on-pc); font:700 16px/1 var(--f-display); }
 .prow .pdot .icon, .bull-row .pdot .icon{ width:18px; height:18px; }
 .prow[class*=" pc"]{ box-shadow:3px 0 0 var(--pc) inset; }

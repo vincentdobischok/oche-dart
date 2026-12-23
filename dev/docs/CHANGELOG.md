@@ -407,3 +407,16 @@ Nur in der PWA und erst sichtbar, wenn `dev/src/config.json` ausgefüllt ist. Bi
 **QA:** Server räumt immer nur in einem Aufruf zugleich auf (kein Deadlock), Zurücknehmen unbekannter Kennungen zählt ins Limit, höchstens 20 MB je Gastgeber. App verwirft in Party-Spielen mehr Treffer als Versuche und erfundene Ergebnisse, hält eine Annahme bei vollem Speicher vorgemerkt, Restzeit wird nicht mehr jede Sekunde vorgelesen, Leiste unten wechselt die Farbe bei „Bewegung reduzieren“ sofort. Neue Suite `qa_phase_h3.js`.
 
 **Tests:** `dev/test/phase_h3.js`, `dev/test/sql_konten_h3.sh` (echtes PostgreSQL). Vorlagen für die QR-Bilder stammen aus einer unabhängigen Bibliothek (`fixtures/h3_qr.json`).
+
+## Phase J – Zurück-Taste und „Nochmal“ für alle Spiele
+- **Zurück-Taste und -Geste** gehen in der installierten App und im Browser einen Schritt zurück, statt die App zu schließen. Im Spiel kommt die gewohnte Nachfrage, ein zweites Zurück schließt nur sie. Im Claude-Artifact unverändert.
+- **„Nochmal wie zuletzt“** gibt es für alle 15 Spiele, mit denselben Regeln und Mitspielern. Die Karten auf „Start“ und „Spielen“ zeigen Spiel, Regeln und Mitspieler in der Farbe des Spiels. Neues Feld `profile.lastGame`; `lastMatch` bleibt für X01-Matches.
+- Gelöschte Profile, abgelaufene oder beendete Freigaben eines Freundes und gesperrte Gegner der Bot-Leiter: Setup mit Hinweis statt stiller Änderung.
+- „Was ist neu“: ein Eintrag für beides, in der PWA mit Konto zusätzlich „Freund mit Konto“. Hilfe angepasst.
+
+**Behoben**
+- Anmeldung: Der Countdown „Erneut senden“ wurde Screenreadern jede Sekunde vorgelesen.
+- „Start“: Text im Knopf „Anderes Match“ (jetzt „Anderes Spiel“) reichte bis an den Rand.
+- Artifact-Abgleich: Vom letzten Match gilt das später gestartete, nicht das aus dem zuletzt gespeicherten Stand.
+
+**Tests:** `dev/test/phase_j.js`.
