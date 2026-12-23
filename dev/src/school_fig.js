@@ -28,7 +28,9 @@ function fgDart(x, y, l, a = 0, c = '') {
   return `<g class="sf-dart ${c}" transform="translate(${f1(x)} ${f1(y)}) rotate(${a}) scale(${+u.toFixed(3)})"><path class="sf-tip" d="M18 0H46"/><path class="sf-shaft" d="M-46 0H-16"/><path class="sf-flt" d="M-54 0L-60 -13H-42L-30 0L-42 13H-60Z"/><path class="sf-brl" d="M-16 -3.4H14L20 -1.6V1.6L14 3.4H-16Z"/></g>`;
 }
 /* Dart von vorn im Board: vier Flügel */
-const fgStuck = (x, y, r = 7, c = '') => `<g class="sf-stuck ${c}" transform="translate(${f1(x)} ${f1(y)})"><path d="M${-r} ${-r}L${r} ${r}M${r} ${-r}L${-r} ${r}"/><circle r="${f1(r * .32)}"/></g>`;
+const fgStuck = (x, y, r = 7, c = '') => { const d = `M${-r} ${-r}L${r} ${r}M${r} ${-r}L${-r} ${r}`; return `<g class="sf-stuck ${c}" transform="translate(${f1(x)} ${f1(y)})"><path class="sf-edge" d="${d}"/><path d="${d}"/><circle r="${f1(r * .32)}"/></g>`; };
+/* Pfeil auf der Scheibe: dunkler Rand, damit er auch auf hellen Feldern zu sehen ist */
+const fgArrowB = (x0, y0, x1, y1, w, q) => fgArrow(x0, y0, x1, y1, 'sf-edge', w, q).replace(/stroke-width="[\d.]+"/, `stroke-width="${f1(w * 1.8)}"`) + fgArrow(x0, y0, x1, y1, 'sf-goldb', w, q);
 const fgOk = (x, y, ok) => `<g transform="translate(${x} ${y})"><circle r="10" class="${ok ? 'sf-ok' : 'sf-bad'}"/><path class="sf-s sf-inv" stroke-width="2.6" d="${ok ? 'M-4.5 .5L-1.2 4L5 -3.6' : 'M-3.8 -3.8L3.8 3.8M3.8 -3.8L-3.8 3.8'}"/></g>`;
 /* Scheibe als Text (nur für Ausschnitte und kleine Bilder); Mitte 0|0, Radius 170 = Außenrand der Doppel */
 function fgBoard(hi = []) {
@@ -69,6 +71,8 @@ function fgMan(l, g) {
     + shoe(0, 'sf-hot') + leg([-26, 94], [-15, 50], [-15, 9], 'sf-limb') + fgPl([p(-27, 96), p(-17, 134)], 'sf-limb', 23)
     + fgBust(p(-15, 140), p(14, 138), p(12, 163), .86, { hip: 1, head: p(-9, 168) });
 }
+/* Rechter Schuh von oben, Spitze oben, Innenseite links */
+const FG_SHOE = c => `<path class="${c}" d="M-3 -36C-13 -36 -14 -24 -12 -12C-10 0 -10 8 -10 20C-10 34 8 35 10 20C11 8 15 -2 15 -14C15 -28 7 -36 -3 -36Z"/><path class="sf-s sf-sole" stroke-width="1.6" d="M-10 13H10"/>`;
 const fgSvg = (id, w, h, s) => `<svg class="sf" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(schT(id, 'a'))}">${s}</svg>`;
 
 const FIG = {
@@ -82,10 +86,8 @@ const FIG = {
     return [360, 250, fgFlip(...M, s) + fgT(200, g + 36, num2('2,37') + ' m', { mir: M, s: 17 }) + fgT(284, 128, num2('1,73') + ' m', { mir: M, s: 17 }) + fgT(196, 84, num2('2,93') + ' m', { mir: M, s: 14, c: 'dim' })];
   },
   stance() {
-    // Füße von oben: rechter Schuh, Spitze oben, Innenseite links
-    const shoe = c => `<path class="${c}" d="M-3 -36C-13 -36 -14 -24 -12 -12C-10 0 -10 8 -10 20C-10 34 8 35 10 20C11 8 15 -2 15 -14C15 -28 7 -36 -3 -36Z"/><path class="sf-s sf-sole" stroke-width="1.6" d="M-10 13H10"/>`;
-    const A = fgFlip(0, 150, fgP('M10 48H140', 'sf-s sf-gold', 4) + fgArrow(75, 36, 75, 10, 'sf-ink', 3) + `<g transform="translate(92 86) rotate(-38)">${shoe('sf-hot')}</g><g transform="translate(46 158) rotate(-62) scale(-1 1)">${shoe('sf-body2')}</g>`);
-    const B = fgFlip(160, 160, fgP('M166 206H314', 'sf-s sf-ink', 2.5) + `<g transform="translate(272 206) scale(.98)">${fgMan(0, 0)}</g>` + fgP('M275 199V213', 'sf-s sf-gold', 4) + fgArrow(258, 232, 258, 212, 'sf-gold', 4.5));
+    const A = fgFlip(0, 150, fgP('M10 48H140', 'sf-s sf-gold', 4) + fgArrow(75, 36, 75, 10, 'sf-ink', 3) + `<g transform="translate(92 86) rotate(-38)">${FG_SHOE('sf-hot')}</g><g transform="translate(46 158) rotate(-62) scale(-1 1)">${FG_SHOE('sf-body2')}</g>`);
+    const B = fgFlip(160, 160, fgP('M166 206H314', 'sf-s sf-ink', 2.5) + `<g transform="translate(272 206) scale(.98)">${fgMan(0, 0)}</g>` + fgP('M275 199V213', 'sf-s sf-gold', 4) + fgArrow(258, 211, 258, 233, 'sf-gold', 4.5));
     return [320, 240, A + fgP('M155 14V228', 'sf-s sf-dim', 1.4) + B];
   },
   grip() {
@@ -114,12 +116,14 @@ const FIG = {
   release() {
     // Handbahn um den Ellenbogen (66|112), Radius 46; Loslasspunkte bei −112°, −80° und −48°
     const M = [0, 320], E = [72, 116], pt = a => [E[0] + 46 * Math.cos(a * Math.PI / 180), E[1] + 46 * Math.sin(a * Math.PI / 180)], [a, b, c] = [pt(-104), pt(-78), pt(-50)];
+    // Dart genau auf der Flugbahn, in Flugrichtung
+    const on = (p, q, r, u = .56) => { const at = i => (1 - u) * (1 - u) * p[i] + 2 * u * (1 - u) * q[i] + u * u * r[i], d = i => 2 * (1 - u) * (q[i] - p[i]) + 2 * u * (r[i] - q[i]); return fgDart(at(0), at(1), 36, f1(Math.atan2(d(1), d(0)) * 180 / Math.PI)); };
     const s = fgP('M306 8V206', 'sf-s sf-dim', 3) + '<rect class="sf-brd" x="298" y="44" width="7" height="104" rx="2"/><rect class="sf-red" x="296" y="91" width="4" height="10"/>'
       + fgBust([32, 118], E, pt(-104), .95, { dart: false, head: [36, 84] })
       + fgP(`M${pt(-128).map(f1).join(' ')}A46 46 0 0 1 ${pt(-20).map(f1).join(' ')}`, 'sf-s sf-dashd', 2)
       + fgP(`M${f1(a[0])} ${f1(a[1])}Q180 -2 294 40`, 'sf-s sf-badl', 2.4) + fgP(`M${f1(b[0])} ${f1(b[1])}Q190 38 294 96`, 'sf-s sf-okl', 3) + fgP(`M${f1(c[0])} ${f1(c[1])}Q200 108 294 170`, 'sf-s sf-badl', 2.4)
       + fgC(...a, 5.5, 'sf-bad') + fgC(...b, 6.5, 'sf-ok') + fgC(...c, 5.5, 'sf-bad')
-      + fgDart(196, 29, 36, 6) + fgDart(204, 63, 36, 15) + fgDart(212, 128, 36, 22);
+      + on(a, [180, -2], [294, 40]) + on(b, [190, 38], [294, 96]) + on(c, [200, 108], [294, 170]);
     return [320, 214, fgFlip(...M, s) + fgT(208, 16, t('sch.f.early'), { mir: M, s: 14, a: 'middle' }) + fgT(192, 158, t('sch.f.late'), { mir: M, s: 14, a: 'middle' })];
   },
   follow() {
@@ -136,22 +140,23 @@ const FIG = {
   routine() {
     const c = [[84, 52], [236, 52], [236, 158], [84, 158]], r = 40;
     const pic = [
-      `<g transform="translate(-12 -4) scale(.62)"><path class="sf-hot" d="M-3 -36C-13 -36 -14 -24 -12 -12C-10 0 -10 8 -10 20C-10 34 8 35 10 20C11 8 15 -2 15 -14C15 -28 7 -36 -3 -36Z" transform="translate(-6 8)"/><path class="sf-hot" d="M3 -36C13 -36 14 -24 12 -12C10 0 10 8 10 20C10 34 -8 35 -10 20C-11 8 -15 -2 -15 -14C-15 -28 -7 -36 3 -36Z" transform="translate(44 8)"/></g>` + fgP('M-26 -29H26', 'sf-s sf-gold', 3.5),
-      fgHead(-12, 0, 17) + fgP('M10 6C18 3 22 9 29 5M11 13C18 11 21 17 27 14', 'sf-s sf-gold', 2.6),
+      // Füße wie in „Der Stand“: Wurfseite vorn an der Linie
+      fgFlip(0, 0, fgP('M-20 -27H27', 'sf-s sf-gold', 3.5) + `<g transform="translate(9 -5) rotate(-38) scale(.5)">${FG_SHOE('sf-hot')}</g><g transform="translate(-13 20) rotate(-62) scale(-.5 .5)">${FG_SHOE('sf-shoe2')}</g>`),
+      fgFlip(0, 0, fgHead(-12, 0, 17) + fgP('M10 6C18 3 22 9 29 5M11 13C18 11 21 17 27 14', 'sf-s sf-gold', 2.6)),
       fgP('M-26 0C-14 -17 14 -17 26 0C14 17 -14 17 -26 0Z', 'sf-s sf-ink', 3) + fgC(0, 0, 9, 'sf-brass') + fgC(0, 0, 3.5, 'sf-red'),
-      fgDart(-2, 2, 56, -10) + fgP('M-30 14H-14M-28 -10H-18', 'sf-s sf-dim', 2.4)];
+      fgFlip(0, 0, fgDart(6, -2, 54, -6) + fgP('M-24 13H-6M-20 -14H-8', 'sf-s sf-ink', 2.4))];
     const s = c.map(([x, y], i) => `<g transform="translate(${x} ${y})"><circle class="sf-disc" r="${r}"/>${pic[i]}</g><circle class="sf-badge" cx="${x - 32}" cy="${y - 28}" r="11"/>` + fgT(x - 32, y - 23, String(i + 1), { c: 'inv', s: 14 }));
     return [320, 210, s.join('') + fgArrow(134, 52, 186, 52, 'sf-gold', 3) + fgArrow(236, 98, 236, 112, 'sf-gold', 3) + fgArrow(186, 158, 134, 158, 'sf-gold', 3) + fgArrow(84, 112, 84, 98, 'sf-gold', 3)];
   },
   group() {
     const aim = '<circle class="sf-aim1" cy="-103" r="11"/><circle class="sf-aim2" cy="-103" r="3.4"/>';
-    const a = fgCrop(6, 8, 146, 146, 0, -103, 62, [], aim + [[31, -78], [40, -87], [41, -72]].map(p => fgStuck(...p, 5.5)).join('') + `<circle class="sf-s sf-goldb" cx="37" cy="-79" r="19" stroke-width="2.4"/>` + fgArrow(20, -89, 11.5, -96, 'sf-goldb', 3));
+    const a = fgCrop(6, 8, 146, 146, 0, -103, 62, [], aim + [[31, -78], [40, -87], [41, -72]].map(p => fgStuck(...p, 5.5)).join('') + `<circle class="sf-s sf-goldb" cx="37" cy="-79" r="19" stroke-width="2.4"/>` + fgArrowB(20, -89, 11.5, -96, 3));
     const b = fgCrop(168, 8, 146, 146, 0, -103, 62, [], aim + [[-44, -138], [40, -120], [-18, -62]].map(p => fgStuck(...p, 7)).join(''));
     return [320, 184, a + b + fgOk(79, 170, true) + fgOk(241, 170, false)];
   },
   switch() {
-    const at = (r, d) => [r * Math.sin(d * Math.PI / 180), -r * Math.cos(d * Math.PI / 180)], [t19x, t19y] = at(103, 198), [t18x, t18y] = at(103, 18);
-    const bd = `<svg x="2" y="14" width="176" height="176" viewBox="-207 -207 414 414">${fgBoard(['T19', 'T18'])}<g transform="translate(0 -103) scale(3.2)">${fgStuck(0, 0, 7)}</g>${fgArrow(-12, -72, f1(t19x + 2), f1(t19y - 14), 'sf-goldb', 8, [-52, 10])}${fgArrow(12, -146, f1(t18x + 9), f1(t18y - 16), 'sf-goldb', 8, [44, -158])}</svg>`;
+    const at = (r, d) => [r * Math.sin(d * Math.PI / 180), -r * Math.cos(d * Math.PI / 180)], [t19x, t19y] = at(103, 198), [t18x, t18y] = at(103, 36);   // 19 unten links, 18 oben rechts (zwei Felder neben der 20, dazwischen liegt die 1)
+    const bd = `<svg x="2" y="14" width="176" height="176" viewBox="-207 -207 414 414">${fgBoard(['T19', 'T18'])}<g transform="translate(0 -103) scale(3.2)">${fgStuck(0, 0, 7)}</g>${fgArrowB(-12, -72, f1(t19x + 2), f1(t19y - 14), 6, [-52, 10])}${fgArrowB(20, -140, f1(t18x + 5), f1(t18y - 13), 6, [62, -146])}</svg>`;
     // Von oben: Board oben, Wurflinie unten; der steckende Dart verdeckt das Ziel nur von der alten Stelle aus
     const man = (x, c) => `<g class="${c}" transform="translate(${x} 176)"><ellipse class="sf-body" rx="17" ry="7.5"/><circle class="sf-hairc" r="7"/></g>`;
     const top = '<rect class="sf-brd" x="204" y="18" width="104" height="7" rx="2"/><rect class="sf-red" x="243" y="23" width="10" height="4"/>' + fgDart(248, 45, 40, -90)
@@ -163,9 +168,9 @@ const FIG = {
     const a = 234 * Math.PI / 180, q = (r, d = 0) => [r * Math.sin(a + d), -r * Math.cos(a + d)], [cx, cy] = q(166), o = q(181, -.135), n = q(146, .03);
     const crop = fgCrop(6, 10, 176, 164, f1(cx), f1(cy), 38, ['D16'], fgStuck(...o, 4) + fgStuck(...n, 4));
     const S = 176 / 76, map = p => [6 + (p[0] - cx + 38) * S, 10 + 82 + (p[1] - cy) * S], [ox, oy] = map(o), [ix, iy] = map(n);
-    const tag = (x, y, v, c) => `<rect class="${c}" x="${f1(x - 17)}" y="${f1(y - 13)}" width="34" height="24" rx="7"/>` + fgT(x, y + 5, v, { c: 'inv', s: 16 });
+    const tag = (x, y, n, c) => `<rect class="${c}" x="${f1(x - 30)}" y="${f1(y - 13)}" width="60" height="24" rx="7"/>` + fgT(x, y + 4.5, t('sch.f.rest', { n }), { c: 'inv', s: 14.5 });
     const ch = [16, 8, 4, 2, 1].map((d, i) => { const y = 24 + i * 34; return `<rect class="${i ? 'sf-chip' : 'sf-goldf'}" x="220" y="${y - 14}" width="62" height="27" rx="8"/>` + fgT(251, y + 5, 'D' + d, { c: i ? '' : 'onb', s: 16 }) + (i < 4 ? fgArrow(296, y, 296, y + 32, 'sf-gold', 2.2, [310, y + 16]) : ''); }).join('');
-    return [320, 184, crop + tag(ox - 34, oy + 4, '32', 'sf-ok') + tag(ix + 12, iy - 26, '16', 'sf-bad') + ch];
+    return [320, 184, crop + tag(ox - 46, oy + 4, '32', 'sf-ok') + tag(ix + 10, iy - 29, '16', 'sf-bad') + ch];
   },
   practice() {
     const row = (y, h, ok) => fgP(`M44 ${y}H312`, 'sf-s sf-ink', 2) + h.map((v, i) => `<rect class="sf-chip" x="${50 + i * 37}" y="${y - 72}" width="31" height="70" rx="5"/>` + (v ? `<rect class="${ok ? 'sf-ok' : 'sf-bad'}" x="${50 + i * 37}" y="${y - 2 - v}" width="31" height="${v}" rx="5"/>` : '')).join('') + fgOk(20, y - 36, ok);

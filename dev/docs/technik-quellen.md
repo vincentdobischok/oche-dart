@@ -4,41 +4,42 @@ Die Texte stehen in `dev/src/i18n_school.js`, die Zeichnungen in `dev/src/school
 
 ## Wie geprüft wurde – bitte lesen
 
-Bei der Recherche war das Netz der Arbeitsumgebung gesperrt: **Keine der verlinkten Seiten konnte geöffnet werden.** Gesehen wurden nur Auszüge und Zusammenfassungen der Websuche. Deshalb gilt:
+Am 23.12.2026 wurden die verlinkten Seiten geöffnet und mit den App-Texten verglichen. „Original“ in der Spalte *Stand* heißt: dort nachgelesen. **Nicht am Original geprüft:** T4 (Seite lädt ohne Inhalt) und S5 (nicht geöffnet), dort liegen nur Suchauszüge vor.
 
-- Kein Eintrag gilt als „am Original geprüft“. Die Spalte *Stand* sagt, worauf er sich stützt.
 - Aussagen aus Studien sind in der App vorsichtig formuliert und als Studie gekennzeichnet.
-- **Offen:** Vor einer Bewerbung der Funktion mit „wissenschaftlich belegt“ o. ä. die Links öffnen und die mit ⚠ markierten Punkte abgleichen.
+- T1 bis T3 sind Anleitungen und Erfahrungsberichte, keine Studien.
+- Vor einer Bewerbung mit „wissenschaftlich belegt“ o. ä. die mit ⚠ markierten Punkte klären.
 
 | Art | Bedeutung |
 |---|---|
 | Regel | festes Maß oder Spielregel |
 | Rechnung | folgt aus Maßen oder Punkten, hier nachgerechnet |
-| Studie | Forschungsarbeit (nur Suchauszug gesehen) |
+| Studie | Forschungsarbeit |
 | Trainer | verbreiteter Rat aus Anleitungen, nicht durch Studien gesichert |
 | App | eigene Faustregel oder Lernhilfe, ohne Beleg |
 
-Links: [S1] Nasu, Matsuo, Kadota 2014, PLoS ONE, https://pmc.ncbi.nlm.nih.gov/articles/PMC3922883/ · [S2] Koordination geübter Werfer, https://pmc.ncbi.nlm.nih.gov/articles/PMC6797117/ · [S3] Querfurth u. a. 2016, Frontiers in Psychology, https://doi.org/10.3389/fpsyg.2016.00633 · [S4] https://pmc.ncbi.nlm.nih.gov/articles/PMC7739699/ · [S5] Rupprecht, Tran, Gröpel 2021, Meta-Analyse zu Routinen vor der Ausführung (International Review of Sport and Exercise Psychology) · [S6] Übersicht zu gemischtem Üben (Behalten), https://pmc.ncbi.nlm.nih.gov/articles/PMC11237090/ · [S7] Übersicht zu gemischtem Üben (Übertragen), https://pmc.ncbi.nlm.nih.gov/articles/PMC11349744/ · [T1] https://www.dartscorner.co.uk (how to throw a dart) · [T2] https://www.shotdarts.com (darts technique: the big 3) · [T3] Bolo, throw errors, https://pages.cs.wisc.edu/~bolo/darts/throw_errors.html · [T4] PDC-Statistik zu T20/T19, https://www.pdc.tv/node/8057 · [N1] NHS, Schulterschmerzen, https://www.nhs.uk/conditions/shoulder-pain/ · [N2] NHS, Ellenbogen- und Armschmerzen, https://www.nhs.uk/conditions/elbow-and-arm-pain/
+Links: [S1] Nasu, Matsuo, Kadota 2014, PLoS ONE, https://pmc.ncbi.nlm.nih.gov/articles/PMC3922883/ · [S2] Koordination geübter Werfer, https://pmc.ncbi.nlm.nih.gov/articles/PMC6797117/ · [S3] Querfurth u. a. 2016, Frontiers in Psychology, https://doi.org/10.3389/fpsyg.2016.00633 · [S4] https://pmc.ncbi.nlm.nih.gov/articles/PMC7739699/ · [S5] Rupprecht, Tran, Gröpel 2021, Meta-Analyse zu Routinen vor der Ausführung (International Review of Sport and Exercise Psychology) · [S6] Übersicht zu gemischtem Üben (Behalten), https://pmc.ncbi.nlm.nih.gov/articles/PMC11237090/ · [S7] Übersicht zu gemischtem Üben (Übertragen), https://pmc.ncbi.nlm.nih.gov/articles/PMC11349744/ · [T1] https://www.dartscorner.co.uk (how to throw a dart) · [T2] https://www.shotdarts.com (darts technique: the big 3) · [T3] Bolo, throw errors, https://pages.cs.wisc.edu/~bolo/darts/throw_errors.html · [T4] PDC-Statistik zu T20/T19, https://www.pdc.tv/node/8057 · [W] WDF Playing and Tournament Rules, rev20 (2018), https://dartswdf.com/rules · [N1] NHS, Schulterschmerzen, https://www.nhs.uk/conditions/shoulder-pain/ · [N2] NHS, Ellenbogen- und Armschmerzen, https://www.nhs.uk/conditions/elbow-and-arm-pain/
 
 ## Lektionen
 
 | Lektion | Aussage | Art | Quelle | Stand |
 |---|---|---|---|---|
-| Abstand und Höhe | Steeldart: Bull-Mitte 1,73 m, Wurflinie 2,37 m ab Vorderseite des Boards | Regel | Verbandsmaße (WDF, PDC, DDV) | mehrere übereinstimmende Auszüge |
-| | Diagonale etwa 2,93 m | Rechnung | √(1,73² + 2,37²) = 2,934 | nachgerechnet |
-| | E-Dart: 1,72/1,73 m hoch, 2,37 m oder 2,44 m Abstand | Regel | je nach Verband und Automat verschieden | ⚠ uneinheitlich; die App verweist auf Liga/Automat |
+| Abstand und Höhe | Steeldart: Bull-Mitte 1,73 m, Wurflinie 2,37 m ab Vorderseite des Boards | Regel | W | Original |
+| | Diagonale etwa 2,93 m | Regel/Rechnung | W, √(1,73² + 2,37²) = 2,934 | Original, nachgerechnet |
+| | E-Dart: 1,72/1,73 m hoch, meist 2,44 m Abstand, teils 2,37 m | Regel | T1, S1 (2,44 m) | 2,44 m am Original; ⚠ 2,37 m nur Suchauszug. Die App verweist auf Liga/Automat |
 | | Board steht einige Zentimeter vor, Lot, Licht | App | – | praktische Hinweise |
-| Der Stand | Fuß der Wurfseite vorn, mehr Gewicht vorn, immer gleich | Trainer | T1, T2 | Auszüge stimmen überein |
+| Der Stand | Fuß der Wurfseite vorn, mehr Gewicht vorn, immer gleich | Trainer | T1 | Original |
 | | „Zehn Sekunden still stehen“ | App | – | Selbsttest ohne Beleg |
-| Der Griff | Schwerpunkt, drei Finger oder mehr, locker, immer gleich | Trainer | T1, T2 | Auszüge; Fingerzahl gilt als Geschmackssache |
-| Wurfablauf | fünf Schritte, Ellenbogen etwa ruhig, Körper ruhig | Trainer | T1, T2 | Einteilung ist Lernhilfe |
-| Loslassen | früh → höher, spät → tiefer | Studie/Physik | S1, T3 | folgt aus dem Handbogen; Zeitfehler wirken vor allem auf die Höhe |
-| | Bull: höchstens etwa 1,8 ms Spielraum (App: „etwa zwei Tausendstelsekunden“) | Studie | S1 | theoretischer Wert, als Rechenwert gekennzeichnet |
-| | zwei Wege: genauer Zeitpunkt oder günstige Handbahn; je acht Geübte und Anfänger | Studie | S1 | ⚠ nur Auszug. S2 passt vom Thema, Einzelheiten nicht gesehen, in der App nicht genannt |
+| Der Griff | Schwerpunkt, drei Finger oder mehr, locker, immer gleich | Trainer | T1 | Original; Fingerzahl gilt als Geschmackssache |
+| Wurfablauf | fünf Schritte, Ellenbogen etwa ruhig, Körper ruhig | Trainer | T1, T3 | Original; Einteilung ist Lernhilfe |
+| Loslassen | früh → höher, spät → tiefer | Studie/Physik | S1 | Original; Zeitfehler wirken kaum seitlich |
+| | Bull: Spielraum bei Geübten etwa zwei bis acht Tausendstelsekunden | Studie | S2 | Original: berechnete Zeitfenster je Person 1,77 bis 8,08 ms. S1 zitiert „1,8 ms oder weniger“ aus einer früheren Arbeit; als Obergrenze ist das durch S2 überholt |
+| | zwei Wege: genauer Zeitpunkt oder günstige Handbahn | Studie | S1, S2 | Original; je acht Geübte, in S1 dazu acht Anfänger. S1 lief mit Softdarts auf 2,44 m |
+| | nicht nachschieben; Handgelenk darf locker mitschnippen | Trainer | T1, T2, T3 | Original: alle drei beschreiben ein Schnippen, daher kein Fehler |
 | | nicht bewusst ans Loslassen denken | Trainer | – | ⚠ schwach belegt |
 | Nachschwingen | Arm ausschwingen lassen; Nutzen liegt vor dem Loslassen | Trainer/Logik | T1, T3 | nach dem Loslassen wirkt keine Kraft mehr |
-| Blick und Zielen | kleiner Punkt, Führungsauge (Daumentest) | Trainer | T1 | Nutzen des Führungsauges beim Dart nicht belegt |
-| | längerer Blick / äußerer Fokus: gemischte Ergebnisse | Studie | S3, S4 | ⚠ S3: kein Vorteil; andere Arbeiten fanden einen. S4 nicht gesehen |
+| Blick und Zielen | kleiner Punkt, Führungsauge (Daumentest) | Trainer | T1 | Nutzen des Führungsauges beim Dart nicht belegt. Daumentest beginnt mit beiden Augen offen |
+| | längerer Blick / äußerer Fokus: gemischte Ergebnisse | Studie | S3, S4 | Original: S3 fand keinen Vorteil und berichtet von älteren Arbeiten, die einen fanden; S4 ohne messbaren Unterschied bei der Genauigkeit |
 | Feste Routine | hilft in vielen Sportarten im Schnitt, auch unter Druck | Studie | S5 | Auszug (g ≈ 0,6–0,7); nicht für Darts untersucht, steht so in der App |
 | | gleiches Tempo, Beispielablauf | Trainer | – | |
 | Erst eng, dann genau | gleichmäßiger Fehler ist leichter zu beheben | Trainer/Logik | T3 | |
@@ -49,7 +50,7 @@ Links: [S1] Nasu, Matsuo, Kadota 2014, PLoS ONE, https://pmc.ncbi.nlm.nih.gov/ar
 | | höchstens ein- oder zweimal je Aufnahme versetzen | Trainer | – | ⚠ schwach belegt |
 | Doppel | außen vorbei: Rest bleibt; innen: einfache Zahl zählt; 16-8-4-2-1 | Regel | Spielregeln 501 | nachgerechnet |
 | | zum äußeren Rand zielen, normales Tempo | Trainer | – | ⚠ schwach belegt |
-| Sinnvoll üben | gemischtes Üben: Vorteil im Labor, im Sport klein/nicht messbar | Studie | S6, S7 | ⚠ Auszüge; S7 berichtet einen mittleren Effekt auf das Übertragen |
+| Sinnvoll üben | gemischtes Üben: Vorteil im Labor, im Sport klein/nicht messbar | Studie | S6, S7 | Original: S6 (Behalten) im Labor wirksam, angewandt fast null; S7 (Übertragen) 0,75 im Labor, 0,34 angewandt und nicht signifikant |
 | | 15–20 Minuten, mehrmals pro Woche, eine Sache pro Tag | Trainer/App | – | ⚠ keine Dart-Studie gefunden |
 
 ## Fehlerbilder
@@ -58,12 +59,12 @@ Für fast alle Zusammenhänge gibt es keine Studien. Die App sagt das und nennt 
 
 | Fehlerbild | Ursachen in der App | Art | Quelle | Stand |
 |---|---|---|---|---|
-| Zu tief | spätes Loslassen · Ellenbogen sinkt · zu zaghaft | Physik/Trainer | S1, T3 | erste Ursache gut begründet, übrige Trainer |
-| Zu hoch | frühes Loslassen · Körper geht mit · Reißen | Physik/Trainer | S1, T3 | ⚠ „Körper“ und „Reißen“ schwach belegt |
-| Links/rechts | Arm quer vor den Körper · Ellenbogen nach außen · Stand · Auge/Dart nicht in Linie | Trainer | T3 | Richtung für Rechtshänder: quer → links, nach außen → rechts; Linkshänder umgekehrt |
+| Zu tief | spätes Loslassen · Ellenbogen sinkt · zu zaghaft | Physik/Trainer | S1, T3 | Original für die ersten beiden; ⚠ „zu zaghaft“ schwach belegt |
+| Zu hoch | frühes Loslassen · Körper geht mit · Handgelenk schnippt ungleichmäßig | Physik/Trainer | S1, T3 | Original; ⚠ „Körper“ schwach belegt |
+| Links/rechts | Arm quer vor den Körper · Körper dreht mit (nur zur Gegenseite) · Ellenbogen nach außen · Stand · Auge/Dart nicht in Linie | Trainer | T3 | Original. Rechtshänder: quer/mitdrehen → links, Ellenbogen nach außen → rechts; Linkshänder umgekehrt |
 | Stark verstreut | Griff · Stand · ständiges Nachstellen | Trainer | T1, T2 | |
 | Fallen heraus/schräg | Spitze · Board verbraucht (Drehen um zwei Felder, damit die Farben stimmen) · zu langsam | Trainer | T1 | Drehen um eine gerade Zahl folgt aus dem Farbwechsel |
 | Wackeln | Finger lösen ungleich · Spitze zeigt nicht nach vorn · Flight/Schaft | Trainer | T1, T3 | |
-| Dritter Dart | hastiger · Ziel verdeckt · Griff/Stand verändert | Trainer | T4 (verdecktes Ziel) | ⚠ sonst schwach belegt |
+| Dritter Dart | hastiger · Ziel verdeckt · Griff/Stand verändert, evtl. weil die andere Hand leer ist | Trainer | T3 (leere Hand), T4 (verdecktes Ziel) | T3 am Original, T4 nur Suchauszug; ⚠ „hastiger“ schwach belegt |
 | Nur Doppel | anderer Wurf · zu selten geübt · kein gewohntes Doppel | Trainer | – | ⚠ schwach belegt |
-| Schmerzen | Pause; nach zwei Wochen, bei Verschlimmerung oder Wiederkehr ärztlich abklären; Notfallzeichen | Gesundheit | N1, N2 | ⚠ Auszüge. Bewusst vorsichtig, keine Diagnose, keine Übung |
+| Schmerzen | Pause vom Werfen, Arm im Alltag sanft bewegen; nach zwei Wochen, bei Verschlimmerung oder Wiederkehr ärztlich abklären; Notfallzeichen | Gesundheit | N1, N2 | Original. Zwei Wochen gelten dort für die Schulter, bei Arm/Ellenbogen „einige Wochen“; die App nimmt für beides den kürzeren Wert. Keine Diagnose, keine Übung |

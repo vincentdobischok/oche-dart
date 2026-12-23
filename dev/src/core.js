@@ -334,14 +334,14 @@ function cleanTech(x) {
   if (!isObj(x)) return o;
   if (x.hand === 'l') o.hand = 'l';
   o.handTs = cleanTs(x.handTs); o.off = cleanTs(x.off);
-  if (isObj(x.done)) Object.keys(x.done).filter(k => /^[a-z0-9]{2,12}$/.test(k) && numN(x.done[k]) != null && cleanTs(Math.abs(x.done[k])) && Object.prototype.hasOwnProperty.call(x.done, k))
+  if (isObj(x.done)) Object.keys(x.done).filter(k => /^[a-z0-9]{2,12}$/.test(k) && numN(x.done[k]) != null && cleanTs(Math.abs(Math.round(x.done[k]))) && Object.prototype.hasOwnProperty.call(x.done, k))
     .sort((a, b) => Math.abs(x.done[b]) - Math.abs(x.done[a]) || (a < b ? -1 : 1)).slice(0, 40).sort().forEach(k => { o.done[k] = Math.round(x.done[k]); });
   return o;
 }
 /* Vereinigen: je Lektion der spätere Eintrag, Wurfhand der letzten Wahl */
 function mergeTech(a, b) {
   const h = b.handTs > a.handTs ? b : a, done = { ...a.done };
-  for (const k in b.done) if (!(k in done) || Math.abs(b.done[k]) > Math.abs(done[k])) done[k] = b.done[k];
+  for (const k in b.done) if (!Object.prototype.hasOwnProperty.call(done, k) || Math.abs(b.done[k]) > Math.abs(done[k])) done[k] = b.done[k];
   return cleanTech({ hand: h.hand, handTs: h.handTs, done, off: Math.max(a.off, b.off) });
 }
 /* Gäste-Bilanz begrenzen: die 40 zuletzt gespielten */

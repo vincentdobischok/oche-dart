@@ -588,7 +588,7 @@ function acCancel() {
   if (me) { acHttp('POST', '/auth/v1/logout?scope=local', { tok: me.s.a, ms: 5000 }); acUpd(d => { d.t = null; }); }
   closeLayer();
 }
-const acDirty = () => { const b = acBases(PROF.cur).b.find(x => x.v === S.sv); return acHasData() && !(b && b.s.updatedAt === S.updatedAt); };
+const acDirty = () => { const b = acBases(PROF.cur).b.find(x => x.v === S.sv); return (acHasData() || Object.keys(S.profile.tech.done).length > 0) && !(b && b.s.updatedAt === S.updatedAt); };
 async function acLogout(wipe) {
   if (AC.busy) return;
   const id = PROF.cur, l = acLink();

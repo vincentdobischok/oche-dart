@@ -436,3 +436,17 @@ Nur in der PWA und erst sichtbar, wenn `dev/src/config.json` ausgefüllt ist. Bi
 - Quellen und Belegstand: `dev/docs/technik-quellen.md`.
 
 **Tests:** `dev/test/phase_k.js`. Bestehende Suiten: nur Zahl der Neuigkeiten, `NEWS_VER` und der neue Abschnitt im Training angepasst.
+
+**QA Phase K** (unabhängige Prüfung)
+- Zeichnung „Ziel wechseln“: Der Pfeil zur Triple 18 endete im Feld 1. Er zeigt jetzt auf die 18.
+- Zeichnungen klarer: Gewichtspfeil beim Stand zeigt nach unten, Darts liegen auf ihren Flugbahnen, die Füße der Routine stehen wie in der Lektion „Der Stand“ (auch für Linkshänder), „Rest 32“/„Rest 16“ statt nackter Zahlen neben dem Feld 16, gelbe Darts und Pfeile auf hellen Feldern mit dunklem Rand.
+- „Weiter“ in einer Lektion verstellte die Blätterposition der Übersicht. Behoben.
+- Doppel-Tipp auf „Zurück“ übersprang eine Seite. Der zweite Tipp wird in der ganzen Schule verworfen.
+- Lange Überschriften („Darts fallen heraus oder stecken schräg“) waren auf kleinen Handys abgeschnitten und brechen jetzt um.
+- Abmelden mit Löschen warnt jetzt auch, wenn nur Lektionen noch nicht gesichert sind.
+- `profile.tech`: Lektionsnamen, die wie eingebaute JavaScript-Eigenschaften heißen, gingen beim Vereinigen verloren; Zeitangaben am erlaubten Rand gingen beim Umschalten verloren.
+- Texte: Daumentest beginnt mit offenen Augen, Handyvideo je nach Fehler von der Seite oder von hinten, Belegangaben zu Griff, Nachschwingen und gemischtem Üben zurückhaltender, Schmerzhinweis eindeutiger.
+- Nach dem Abgleich mit den Originalquellen: Zeitfenster beim Loslassen berichtigt (etwa zwei bis acht statt „höchstens zwei“ Tausendstelsekunden), lockeres Schnippen aus dem Handgelenk gilt nicht mehr als Fehler, neue Ursachen „Handgelenk schnippt ungleichmäßig“ (zu hoch) und „Körper dreht sich mit“ (seitlich, je Wurfhand), 2,44 m beim E-Dart als verbreitet genannt, Schmerzhinweis um weitere Warnzeichen und den eigenen Punkt „Notruf“ ergänzt.
+- Test `qa_phase_f.js`: Der Testtreiber verbrauchte in der Pause vor dem Ergebnis je nach Rechnertakt verschieden viele Zufallszahlen und schlug deshalb auch auf älteren Ständen fehl. Er wartet die Pause jetzt ab.
+
+**Test:** `dev/test/qa_phase_k.js`.

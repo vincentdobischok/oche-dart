@@ -53,7 +53,7 @@ const EXTRA = ['LESSONS', 'LESSON_IDS', 'FAULTS', 'FIG', 'schFig', 'schCauses', 
           // Schrift und Maße in der Zeichnung dürfen nicht gespiegelt sein
           for (const t of svg.querySelectorAll('text')) for (let e = t; e && e !== svg; e = e.parentElement) if (/scale\(-/.test(e.getAttribute('transform') || '')) bad.push(l.id + ': Schrift gespiegelt');
         }
-        for (const [f] of T.FAULTS) { T.go('train'); T.schOpen('fault', f, true); chk('sf.' + f + hand, 200); if (f !== 'pain' && ($$('.sf-cause').length !== 3 || $$('.sf-cause .try').length !== 3 || !$('[data-act="sch.start"]') || !$('[data-act="sch.lesson"]'))) bad.push(f + ': Aufbau'); res.t[f + hand] = $('#view').textContent; if (f === 'pain') res.pain = !$('[data-act="sch.start"], [data-act="sch.lesson"], .sf-cause'); }
+        for (const [f] of T.FAULTS) { T.go('train'); T.schOpen('fault', f, true); chk('sf.' + f + hand, 200); if (f !== 'pain' && ($$('.sf-cause').length !== (f + hand === 'leftr' || f + hand === 'rightl' ? 4 : 3) || $$('.sf-cause .try').length !== $$('.sf-cause').length || !$('[data-act="sch.start"]') || !$('[data-act="sch.lesson"]'))) bad.push(f + ': Aufbau'); res.t[f + hand] = $('#view').textContent; if (f === 'pain') res.pain = !$('[data-act="sch.start"], [data-act="sch.lesson"], .sf-cause'); }
       }
       const same = T.LESSONS.filter(l => (res[l.id].r !== res[l.id].l) !== !!l.f).map(l => l.id);
       return { bad, same, t: res.t, pain: res.pain, n: T.LESSONS.length, f: T.FAULTS.length, g: [1, 2, 3].map(g => T.LESSONS.filter(l => l.g === g).length) };

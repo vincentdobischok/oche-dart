@@ -1842,6 +1842,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 .sch{ --m:var(--m-train); }
 .sch h1:focus, .topbar h1:focus{ outline:none; }
 .page.sch{ padding-top:var(--s4); }
+.topbar.sch-top .title h1{ white-space:normal; overflow:visible; text-wrap:balance; }
 .sch p{ line-height:1.5; }
 .sch-ex .eyebrow{ display:flex; align-items:center; gap:6px; } .sch-ex .eyebrow .icon{ width:18px; height:18px; }
 .sch-lead{ font-size:18px; color:var(--chalk); margin:0; }
@@ -1887,7 +1888,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 .sf-brd{ fill:var(--chalk-2); } .sf-red{ fill:#D2453A; } .sf-ok{ fill:var(--hit); } .sf-bad{ fill:var(--miss); } .sf-okl{ stroke:var(--hit); } .sf-badl{ stroke:var(--miss); stroke-dasharray:7 5; }
 .sf-badge{ fill:var(--chalk); } .sf-disc{ fill:var(--surface-2); stroke:var(--line); } .sf-goldf{ fill:var(--gold); } .sf-chip{ fill:var(--surface-3); } .sf-ghost{ opacity:.4; }
 .sf-tip{ stroke:var(--chalk); stroke-width:3; stroke-linecap:round; } .sf-shaft{ stroke:var(--chalk-2); stroke-width:3.4; } .sf-brl{ fill:var(--chalk); } .sf-flt{ fill:light-dark(#A8362C,#E0665B); }
-.sf-stuck path{ stroke:#F5C451; stroke-width:4; stroke-linecap:round; } .sf-stuck circle{ fill:#fff; stroke:#111; stroke-width:1; }
+.sf-stuck path{ stroke:#F5C451; stroke-width:4; stroke-linecap:round; } .sf-stuck path.sf-edge{ stroke:#161A18; stroke-width:7; } .sf-edge{ stroke:#161A18; } .sf-shoe2{ fill:var(--chalk-3); } .sf-stuck circle{ fill:#fff; stroke:#111; stroke-width:1; }
 .sf-hi{ fill:none; stroke:#F5C451; stroke-width:3.5; stroke-linejoin:round; } .sf-aim1{ fill:none; stroke:#fff; stroke-width:1.6; } .sf-aim2{ fill:#fff; stroke:#111; stroke-width:.6; }
 @media (min-width: 640px){ .sf-grid{ grid-template-columns:repeat(3, minmax(0,1fr)); } }
 @media (orientation: landscape) and (max-height: 500px){ .sf-grid{ grid-template-columns:repeat(4, minmax(0,1fr)); } }

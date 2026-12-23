@@ -14,7 +14,7 @@ const LESSONS = [
   { id: 'release', g: 2, ic: 'clock', f: 1, ex: [['20', 15]] },
   { id: 'follow', g: 2, ic: 'swap', f: 1, ex: [['20', 15]] },
   { id: 'aim', g: 2, ic: 'target', f: 1, ex: [['BULL', 15]] },
-  { id: 'routine', g: 2, ic: 'refresh', ex: [['20', 6], ['19', 6], ['18', 6]] },
+  { id: 'routine', g: 2, ic: 'refresh', f: 1, ex: [['20', 6], ['19', 6], ['18', 6]] },
   { id: 'group', g: 2, ic: 'layers', ex: [['20', 18]] },
   { id: 'switch', g: 3, ic: 'grid', ex: [['20', 6], ['19', 6], ['18', 6]] },
   { id: 'double', g: 3, ic: 'ring', ex: [['D16', 6], ['D8', 6], ['D4', 6]] },
@@ -36,7 +36,7 @@ const schNext = () => LESSONS.find(l => !schIsDone(l.id)) || null;
 const schHand = () => techOf().hand;
 function schToggle(id) {
   const d = techOf().done, old = d[id] || 0;
-  d[id] = (old > 0 ? -1 : 1) * Math.max(Date.now(), Math.abs(old) + 1);   // auch bei falsch gehender Uhr eines anderen Geräts gilt der letzte Tipp
+  d[id] = (old > 0 ? -1 : 1) * Math.min(Math.max(Date.now(), Math.abs(old) + 1), 8e15 - 1);   // auch bei falsch gehender Uhr eines anderen Geräts gilt der letzte Tipp
   commit();
 }
 /* Platzhalter für Seitenangaben */
@@ -51,7 +51,7 @@ let SCH = [], schFrom = 'train';
 const schTop = () => SCH[SCH.length - 1] || null;
 const schDepth = () => (schFrom === 'home' ? 0 : 1) + (SCH.length || 1);   // Tiefe für back.js
 function schShow(y = 0) {
-  go('school'); $('#view').scrollTop = y;
+  go('school'); $('#view').scrollTop = y; goT = performance.now();   // goT: der zweite Tipp eines Doppel-Tipps löst auf der neuen Seite nichts aus
   const h = $('#view h1'); if (h) h.focus({ preventScroll: true });   // Vorlesen beginnt auf der neuen Seite
 }
 /* Seite öffnen. fresh = Einstieg von außerhalb der Schule */
@@ -64,7 +64,7 @@ function schOpen(v, id, fresh) {
 }
 function schBack() {
   SCH.pop();
-  if (!SCH.length) { go(schFrom); return; }
+  if (!SCH.length) { go(schFrom); goT = performance.now(); return; }
   schShow(schTop().y || 0);
 }
 /* Nach der Übung: dorthin, wo sie gestartet wurde; nach einem Neuladen zur Lektion */
@@ -77,7 +77,7 @@ function schReturn(k) {
 /* ---------- Ansichten ---------- */
 const schT = (id, k) => t('sch.' + id + '.' + k, schVars());
 const schSplit = s => { const i = s.indexOf('|'); return [s.slice(0, i), s.slice(i + 1)]; };
-const schHead = (eb, h, act = 'sch.back') => `<header class="topbar m-train"><button class="icon-btn" data-act="${act}" aria-label="${esc(t('back'))}">${icon('back')}</button><div class="title"><span class="eyebrow">${esc(eb)}</span><h1 tabindex="-1">${esc(h)}</h1></div></header>`;
+const schHead = (eb, h, act = 'sch.back') => `<header class="topbar m-train sch-top"><button class="icon-btn" data-act="${act}" aria-label="${esc(t('back'))}">${icon('back')}</button><div class="title"><span class="eyebrow">${esc(eb)}</span><h1 tabindex="-1">${esc(h)}</h1></div></header>`;
 const schHandSeg = () => `<div class="sch-hand"><span id="schHand">${esc(t('sch.hand'))}</span><div class="seg" role="group" aria-labelledby="schHand">${['l', 'r'].map(h => `<button aria-pressed="${schHand() === h}" data-act="sch.hand" data-arg="${h}">${esc(t('sch.hand.' + h))}</button>`).join('')}</div></div>`;
 const schSrc = txt => `<details class="more sch-src"><summary>${esc(t('sch.src'))}${icon('down')}</summary><p>${esc(txt)}</p></details>`;
 function schRow(l) {
@@ -128,13 +128,13 @@ function schFaults() {
 }
 /* Ursachen eines Fehlerbilds als Textschlüssel; links/rechts je nach Wurfhand: zur Körpermitte (quer) oder nach außen */
 function schCauses(id) {
-  if (id === 'left' || id === 'right') return [((id === 'left') === (schHand() === 'r') ? 'across' : 'away') + '.1', 'side.2', 'side.3'];
+  if (id === 'left' || id === 'right') return [...((id === 'left') === (schHand() === 'r') ? ['across.1', 'turn.1'] : ['away.1']), 'side.2', 'side.3'];
   return [1, 2, 3].map(i => id + '.' + i);
 }
 function schFault(id) {
   const [, ls] = faultOf(id), v = schVars(id), head = schHead(t('sf.title'), t('sf.' + id + '.t'));
   if (id === 'pain') return `${head}
-  <div class="page sch"><section class="card sf-pain" role="note"><p class="sch-lead">${esc(t('sf.pain.i'))}</p><ol class="sch-steps">${[1, 2, 3].map(i => schSplit(t('sf.pain.' + i))).map(([h, x]) => `<li><b>${esc(h)}</b><p>${esc(x)}</p></li>`).join('')}</ol></section>
+  <div class="page sch"><section class="card sf-pain" role="note"><p class="sch-lead">${esc(t('sf.pain.i'))}</p><ol class="sch-steps">${[1, 2, 3, 4].map(i => schSplit(t('sf.pain.' + i))).map(([h, x]) => `<li><b>${esc(h)}</b><p>${esc(x)}</p></li>`).join('')}</ol></section>
     <section class="card sch-hint">${icon('info')}<p>${esc(t('sf.pain.n'))}</p></section>${schSrc(t('sf.pain.src'))}
     <button class="btn ghost" data-act="sch.back">${icon('back')}${esc(t('sf.other'))}</button></div>`;
   const side = id === 'left' || id === 'right';
@@ -204,13 +204,13 @@ const SCH_ACT = {
   'sch.list': () => { const at = SCH.findIndex(p => p.v === 'list'); if (at < 0) SCH = []; schOpen('list'); },
   'sch.lesson': id => { if (lessonOf(id)) schOpen('lesson', id); },
   'sch.start1': id => { if (lessonOf(id)) schOpen('lesson', id, true); },
-  'sch.nextL': id => { if (!lessonOf(id)) return; SCH.pop(); schOpen('lesson', id); },   // ersetzt die Lektion: „Zurück“ führt nicht durch alle gelesenen
+  'sch.nextL': id => { if (!lessonOf(id)) return; SCH[Math.max(0, SCH.length - 1)] = { v: 'lesson', id, y: 0 }; schShow(); },   // ersetzt die Lektion: „Zurück“ führt nicht durch alle gelesenen
   'sch.faults': () => schOpen('faults', undefined, route !== 'school'),
   'sch.fault': id => { if (faultOf(id)) schOpen('fault', id); },
   'sch.back': () => schBack(),
-  'sch.hand': h => { if (h !== 'r' && h !== 'l') return; const T = techOf(); if (T.hand !== h) { T.hand = h; T.handTs = Math.max(Date.now(), T.handTs + 1); commit(); } schRedraw('sch.hand'); },
+  'sch.hand': h => { if (h !== 'r' && h !== 'l') return; const T = techOf(); if (T.hand !== h) { T.hand = h; T.handTs = Math.min(Math.max(Date.now(), T.handTs + 1), 8e15 - 1); commit(); } schRedraw('sch.hand'); },
   'sch.done': id => { if (!lessonOf(id)) return; schToggle(id); vib(10); schRedraw('sch.done'); },
   'sch.start': k => { if (!lessonOf(k)) return; if (schTop()) schTop().y = $('#view').scrollTop; startGame(freeCfg('tech', { k })); goT = performance.now(); },   // goT: der zweite Tipp eines Doppel-Tipps trägt keinen Dart ein
   'sch.ret': k => schReturn(k),
-  'sch.off': () => { techOf().off = Date.now(); commit(); render(); const h = $('#view'); h.focus({ preventScroll: true }); }
+  'sch.off': () => { techOf().off = Date.now(); commit(); render(); goT = performance.now(); const h = $('#view'); h.focus({ preventScroll: true }); }
 };

@@ -1913,6 +1913,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 .sch{ --m:var(--m-train); }
 .sch h1:focus, .topbar h1:focus{ outline:none; }
 .page.sch{ padding-top:var(--s4); }
+.topbar.sch-top .title h1{ white-space:normal; overflow:visible; text-wrap:balance; }
 .sch p{ line-height:1.5; }
 .sch-ex .eyebrow{ display:flex; align-items:center; gap:6px; } .sch-ex .eyebrow .icon{ width:18px; height:18px; }
 .sch-lead{ font-size:18px; color:var(--chalk); margin:0; }
@@ -1958,7 +1959,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 .sf-brd{ fill:var(--chalk-2); } .sf-red{ fill:#D2453A; } .sf-ok{ fill:var(--hit); } .sf-bad{ fill:var(--miss); } .sf-okl{ stroke:var(--hit); } .sf-badl{ stroke:var(--miss); stroke-dasharray:7 5; }
 .sf-badge{ fill:var(--chalk); } .sf-disc{ fill:var(--surface-2); stroke:var(--line); } .sf-goldf{ fill:var(--gold); } .sf-chip{ fill:var(--surface-3); } .sf-ghost{ opacity:.4; }
 .sf-tip{ stroke:var(--chalk); stroke-width:3; stroke-linecap:round; } .sf-shaft{ stroke:var(--chalk-2); stroke-width:3.4; } .sf-brl{ fill:var(--chalk); } .sf-flt{ fill:light-dark(#A8362C,#E0665B); }
-.sf-stuck path{ stroke:#F5C451; stroke-width:4; stroke-linecap:round; } .sf-stuck circle{ fill:#fff; stroke:#111; stroke-width:1; }
+.sf-stuck path{ stroke:#F5C451; stroke-width:4; stroke-linecap:round; } .sf-stuck path.sf-edge{ stroke:#161A18; stroke-width:7; } .sf-edge{ stroke:#161A18; } .sf-shoe2{ fill:var(--chalk-3); } .sf-stuck circle{ fill:#fff; stroke:#111; stroke-width:1; }
 .sf-hi{ fill:none; stroke:#F5C451; stroke-width:3.5; stroke-linejoin:round; } .sf-aim1{ fill:none; stroke:#fff; stroke-width:1.6; } .sf-aim2{ fill:#fff; stroke:#111; stroke-width:.6; }
 @media (min-width: 640px){ .sf-grid{ grid-template-columns:repeat(3, minmax(0,1fr)); } }
 @media (orientation: landscape) and (max-height: 500px){ .sf-grid{ grid-template-columns:repeat(4, minmax(0,1fr)); } }
@@ -2033,7 +2034,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 <script>
 {
 'use strict';
-const APP_BUILD = '57f5506803';
+const APP_BUILD = 'b0a349020e';
 const ACCT_CFG = {"url": "https://xonzuiaqfwdfbkljsale.supabase.co", "key": "sb_publishable_GG_J5BMRRrcMqiq3INbQmQ_xP5ZWd1t"}, ACCT_ON = !!(ACCT_CFG.url && ACCT_CFG.key);
 /* ===== Daten: 300 Level (aus levels.json) ===== */
 const LEVELS = [
@@ -5376,7 +5377,7 @@ Object.assign(I18N.de, {
   'sch.ex.note': 'Zählt für Tagesziel und XP, nicht für Average, Doppelquote und Rekorde.', 'sch.src': 'Woher wir das wissen',
   'sch.exT': 'Technik: {name}', 'sch.tgt': 'Ziel {d}', 'sch.res.back': 'Zur Lektion', 'sch.res.fault': 'Zur Fehlerhilfe', 'sch.res.cue': 'Worum es ging',
   'sch.ab.t': 'Deine bisherigen Würfe zählen für das Tagesziel, aber nicht für Average und Doppelquote.',
-  'sch.f.early': 'zu früh', 'sch.f.late': 'zu spät',
+  'sch.f.early': 'zu früh', 'sch.f.late': 'zu spät', 'sch.f.rest': 'Rest {n}',
   'sch.home': 'Neu beim Dart?', 'sch.home.go': 'Lektion lesen', 'sch.home.off': 'Hinweis ausblenden',
   'sch.train': 'Technik', 'sch.hits': 'Getroffen', 'sch.tri': 'Davon Triple',
 
@@ -5384,7 +5385,7 @@ Object.assign(I18N.de, {
   'sch.setup.p1': 'Höhe|Miss vom Boden bis zur Mitte des Bulls, dem kleinen Kreis in der Mitte: 1,73 m. Das gilt für Steeldart, also Darts mit Metallspitze.',
   'sch.setup.p2': 'Abstand|Miss am Boden bis zur Wurflinie: 2,37 m. Start ist die Vorderseite des Boards, nicht die Wand. Eine Schnur mit Gewicht vor dem Board zeigt dir die Stelle am Boden.',
   'sch.setup.p3': 'Gegenprobe|Von der Mitte des Bulls schräg hinunter bis zur Wurflinie sind es dann etwa 2,93 m.',
-  'sch.setup.p4': 'E-Dart|Bei Automaten mit Kunststoffspitzen sind 1,72 oder 1,73 m Höhe üblich. Beim Abstand findest du 2,37 m und 2,44 m. Nimm das Maß deiner Liga oder deines Automaten.',
+  'sch.setup.p4': 'E-Dart|Bei Automaten mit Kunststoffspitzen sind 1,72 oder 1,73 m Höhe üblich. Beim Abstand sind 2,44 m verbreitet, manche spielen auch auf 2,37 m. Nimm das Maß deiner Liga oder deines Automaten.',
   'sch.setup.w1': 'Die 20 ist oben und steht gerade.', 'sch.setup.w2': 'Die Wurflinie ist fest markiert, zum Beispiel mit Klebeband.', 'sch.setup.w3': 'Das Licht wirft keinen störenden Schatten aufs Board.',
   'sch.setup.e': 'Ab der Wand gemessen. Dann stehst du zu nah, denn das Board steht ein paar Zentimeter vor.',
   'sch.setup.x': '9 Darts auf die 20. Schau nach jeder Aufnahme (drei Darts), ob du noch genau hinter der Linie stehst.', 'sch.setup.c': 'Steh genau hinter der Linie.',
@@ -5410,7 +5411,7 @@ Object.assign(I18N.de, {
   'sch.grip.w1': 'Die Finger liegen bei jedem Dart an derselben Stelle.', 'sch.grip.w2': 'Freie Finger sind offen, nicht zur Faust geballt.', 'sch.grip.w3': 'Hand und Unterarm fühlen sich weich an.',
   'sch.grip.e': 'Nach jedem Fehlwurf anders greifen. So kann sich nichts einspielen.',
   'sch.grip.x': '15 Darts auf die 19. Prüf vor jedem Wurf kurz, ob die Finger liegen wie beim letzten Dart.', 'sch.grip.c': 'Gleicher Griff bei jedem Dart.',
-  'sch.grip.q': 'Trainererfahrung: Anleitungen sind sich bei „locker“ und „immer gleich“ einig. Wie viele Finger besser sind, ist Geschmackssache.',
+  'sch.grip.q': 'Trainererfahrung: Mehrere Anleitungen raten zu „locker“ und „immer gleich“. Wie viele Finger besser sind, ist Geschmackssache.',
   'sch.grip.a': 'Links hält eine Hand den Dart: Daumen auf der einen Seite, Zeige- und Mittelfinger auf der anderen, die Spitze zeigt nach vorn. Rechts liegt ein Dart im Gleichgewicht auf einem Finger.',
 
   'sch.throw.t': 'Der Wurfablauf', 'sch.throw.s': 'Fünf Schritte, eine flüssige Bewegung.',
@@ -5427,13 +5428,13 @@ Object.assign(I18N.de, {
 
   'sch.release.t': 'Das Loslassen', 'sch.release.s': 'Der Zeitpunkt entscheidet vor allem über hoch oder tief.',
   'sch.release.p1': 'Früh oder spät|Deine Hand läuft beim Wurf auf einem Bogen. Lässt du früh los, fliegt der Dart meist höher. Lässt du spät los, fliegt er tiefer.',
-  'sch.release.p2': 'Winzige Zeitfenster|Rechnerisch bleiben für das Bull höchstens etwa zwei Tausendstelsekunden Spielraum. So genau kann niemand bewusst steuern.',
+  'sch.release.p2': 'Winzige Zeitfenster|Für das Bull bleiben selbst Geübten nur etwa zwei bis acht Tausendstelsekunden Spielraum, je nach Wurf. So genau kann niemand bewusst steuern.',
   'sch.release.p3': 'Zwei Wege zum Treffer|Forscher haben acht geübte Werfer gemessen. Manche ließen sehr genau im gleichen Moment los. Andere führten die Hand so, dass ein kleiner Zeitfehler weniger ausmachte.',
   'sch.release.p4': 'Was dir hilft|Denk nicht „jetzt loslassen“. Wirf locker durch und lass alle Finger zusammen aufgehen. Das Gefühl kommt mit vielen ähnlichen Würfen.',
   'sch.release.w1': 'Alle Finger öffnen sich zusammen.', 'sch.release.w2': 'Das Tempo ist bei jedem Dart gleich.', 'sch.release.w3': 'Erst nach drei Darts urteilen, nicht nach einem.',
-  'sch.release.e': 'Den Dart mit den Fingern noch schieben oder schnippen. Dann wackelt er leichter.',
+  'sch.release.e': 'Den Dart mit einem Finger noch nachschieben. Dann wackelt er leichter. Das Handgelenk darf locker mitschnippen, aber jedes Mal gleich.',
   'sch.release.x': '15 Darts auf die 20. Merk dir nach jeder Aufnahme nur eins: eher hoch oder eher tief?', 'sch.release.c': 'Locker durchwerfen, nicht ans Loslassen denken.',
-  'sch.release.q': 'Studie: Nasu und Kollegen, 2014, PLoS ONE, je acht Geübte und Anfänger. Die Zeitangabe ist ein Rechenwert. Die Tipps zum Üben sind Trainererfahrung.',
+  'sch.release.q': 'Studien: Nasu und Kollegen, 2014, PLoS ONE, mit je acht Geübten und Anfängern, dazu eine zweite Arbeit mit acht Geübten. Aus ihr stammt die Zeitangabe, berechnet aus gemessenen Würfen. Die Tipps zum Üben sind Trainererfahrung.',
   'sch.release.a': 'Die Hand läuft auf einem Bogen nach vorn. Früh losgelassen fliegt der Dart zu hoch, spät losgelassen zu tief, dazwischen trifft er die Mitte.',
 
   'sch.follow.t': 'Das Nachschwingen', 'sch.follow.s': 'Der Wurf hört nicht beim Loslassen auf.',
@@ -5444,12 +5445,12 @@ Object.assign(I18N.de, {
   'sch.follow.w1': 'Der Arm wird lang, aber nicht mit Gewalt durchgestreckt.', 'sch.follow.w2': 'Die Hand endet in Richtung Ziel.', 'sch.follow.w3': 'Der Kopf bleibt ruhig, bis der Dart steckt.',
   'sch.follow.e': 'Den Arm gleich nach dem Wurf zurückreißen.',
   'sch.follow.x': '15 Darts auf die 20. Lass die Hand nach jedem Wurf kurz vorn stehen, bis der Dart steckt.', 'sch.follow.c': 'Hand kurz vorn stehen lassen.',
-  'sch.follow.q': 'Trainererfahrung: Fast alle Anleitungen raten dazu. Nach dem Loslassen kann die Hand den Dart nicht mehr lenken, der Nutzen liegt also in der gleichmäßigen Bewegung davor.',
+  'sch.follow.q': 'Trainererfahrung: Viele Anleitungen raten dazu. Nach dem Loslassen kann die Hand den Dart nicht mehr lenken, der Nutzen liegt also in der gleichmäßigen Bewegung davor.',
   'sch.follow.a': 'Links mit Haken: Der Arm ist lang, die Hand zeigt zum Ziel. Rechts mit Kreuz: Der Arm stoppt gebeugt, kurz vor dem Gesicht.',
 
   'sch.aim.t': 'Blick und Zielen', 'sch.aim.s': 'Ein kleiner Punkt statt „irgendwo auf die 20“.',
   'sch.aim.p1': 'Klein zielen|Such dir einen Punkt, zum Beispiel die Mitte vom Triple 20. Das Triple ist das schmale Feld im inneren Ring und zählt dreifach.',
-  'sch.aim.p2': 'Welches Auge führt?|Deck mit dem Daumen am langen Arm etwas in der Ferne ab. Schließ dann ein Auge. Bleibt es verdeckt, führt das offene Auge. Viele halten den Dart davor.',
+  'sch.aim.p2': 'Welches Auge führt?|Lass beide Augen offen und deck mit dem Daumen am langen Arm etwas in der Ferne ab. Schließ dann ein Auge. Bleibt es verdeckt, führt das offene Auge. Springt der Daumen zur Seite, führt das andere. Viele halten den Dart vor das führende Auge.',
   'sch.aim.p3': 'Blick am Ziel lassen|Schau kurz vor dem Wurf auf deinen Punkt und bleib dort, bis der Dart steckt.',
   'sch.aim.p4': 'Was sagt die Forschung?|Hilft ein längerer Blick oder das Denken ans Ziel statt an den Arm? Bei Darts gibt es dazu gemischte Ergebnisse. Nimm, was dir ruhig vorkommt.',
   'sch.aim.w1': 'Erst schauen, dann werfen.', 'sch.aim.w2': 'Auge, Dart und Ziel liegen in einer Linie.', 'sch.aim.w3': 'Ob beide Augen offen sind oder eins zu ist: Bleib dabei.',
@@ -5510,12 +5511,12 @@ Object.assign(I18N.de, {
   'sch.practice.w1': 'Wirf dich vorher ein paar Minuten locker ein.', 'sch.practice.w2': 'Bei Schmerzen sofort aufhören.', 'sch.practice.w3': 'Beende das Training mit etwas, das klappt.',
   'sch.practice.e': 'Nur üben, was schon gut geht, oder jeden Tag etwas anderes umstellen.',
   'sch.practice.x': '24 Darts gemischt: je 6 auf 20, Doppel 16, 19 und Bull.', 'sch.practice.c': 'Jedes neue Ziel in Ruhe neu ansetzen.',
-  'sch.practice.q': 'Studien: Zusammenfassungen von 2023 und 2024 zu gemischtem Üben, klarer Vorteil vor allem im Labor. Dauer und Aufbau sind Trainererfahrung.',
+  'sch.practice.q': 'Studien: zwei Zusammenfassungen zu gemischtem Üben, klarer Vorteil vor allem im Labor. Dauer und Aufbau sind Trainererfahrung.',
   'sch.practice.a': 'Zwei Wochen im Vergleich. Oben mit Haken: fünf kurze Einheiten auf die Woche verteilt. Unten mit Kreuz: eine einzige sehr lange Einheit.',
 
   'sf.title': 'Fehlerhilfe', 'sf.q': 'Was passiert bei dir?', 'sf.sub': 'Wähl aus, was am besten passt.', 'sf.train': 'Zu tief, zu weit links, verstreut? Finde heraus, woran es liegen kann.',
   'sf.note': 'Die App kann deinen Wurf nicht sehen. Sie nennt nur, woran es liegen kann. Die Reihenfolge sagt nichts darüber, was bei dir wahrscheinlicher ist.',
-  'sf.tip': 'Ändere immer nur eine Sache und gib ihr ein paar Aufnahmen Zeit. Ein kurzes Handyvideo von der Seite hilft beim Erkennen.',
+  'sf.tip': 'Ändere immer nur eine Sache und gib ihr ein paar Aufnahmen Zeit. Ein kurzes Handyvideo hilft beim Erkennen: von der Seite für hoch und tief, von hinten für links und rechts.',
   'sf.may': 'Mögliche Ursache {n}', 'sf.see': 'Daran erkennst du es', 'sf.try': 'Probier das', 'sf.lesson': 'Passende Lektion', 'sf.other': 'Etwas anderes wählen',
   'sf.src': 'Trainererfahrung aus Anleitungen, dazu einfache Physik. Für die meisten dieser Zusammenhänge gibt es keine Studien.',
   'sf.low.t': 'Zu tief', 'sf.low.i': 'Deine Darts landen meistens unter dem Ziel.',
@@ -5525,10 +5526,11 @@ Object.assign(I18N.de, {
   'sf.high.t': 'Zu hoch', 'sf.high.i': 'Deine Darts landen meistens über dem Ziel.',
   'sf.high.1.c': 'Du lässt früh los', 'sf.high.1.s': 'Der Dart fliegt weg, wenn die Hand noch nah am Gesicht ist.', 'sf.high.1.v': 'Führ die Hand ein Stück länger in Richtung Ziel.',
   'sf.high.2.c': 'Der Körper geht beim Wurf mit', 'sf.high.2.s': 'Du richtest dich auf oder kippst nach hinten.', 'sf.high.2.v': 'Lass das Gewicht auf dem vorderen Fuß, bis der Dart steckt.',
-  'sf.high.3.c': 'Du reißt den Arm nach vorn', 'sf.high.3.s': 'Die Schulter ist angespannt, der Wurf fühlt sich hart an.', 'sf.high.3.v': 'Wirf mit etwas weniger Kraft und beginne ruhiger.',
+  'sf.high.3.c': 'Dein Handgelenk schnippt ungleichmäßig', 'sf.high.3.s': 'Einzelne Darts fliegen plötzlich zu hoch, andere nicht.', 'sf.high.3.v': 'Lass das Handgelenk locker und bei jedem Wurf gleich mitgehen.',
   'sf.left.t': 'Zu weit links', 'sf.right.t': 'Zu weit rechts', 'sf.side.i': 'Deine Darts landen meistens {d} vom Ziel.',
   'sf.across.1.c': 'Der Arm zieht quer vor den Körper', 'sf.across.1.s': 'Nach dem Wurf zeigt die Hand nach {d}, am Ziel vorbei.', 'sf.across.1.v': 'Lass die Finger am Ende genau zum Ziel zeigen.',
   'sf.away.1.c': 'Der Ellenbogen weicht nach außen aus', 'sf.away.1.s': 'Im Video von hinten wandert der Ellenbogen beim Wurf nach {d}.', 'sf.away.1.v': 'Richte den Ellenbogen vor dem Wurf zum Ziel aus.',
+  'sf.turn.1.c': 'Der Körper dreht sich beim Wurf mit', 'sf.turn.1.s': 'Schultern oder Hüfte drehen sich beim Werfen nach {d}.', 'sf.turn.1.v': 'Halte Schultern und Hüfte still, bis der Dart steckt.',
   'sf.side.2.c': 'Du stehst nicht passend zum Ziel', 'sf.side.2.s': 'Auch enge Gruppen sitzen immer {d}.', 'sf.side.2.v': 'Rück mit beiden Füßen ein kleines Stück nach {o}.',
   'sf.side.3.c': 'Auge und Dart liegen nicht in einer Linie', 'sf.side.3.s': 'Beim Zielen siehst du den Dart neben dem Ziel statt davor.', 'sf.side.3.v': 'Mach den Daumentest aus der Lektion „Blick und Zielen“.',
   'sf.spread.t': 'Stark verstreut', 'sf.spread.i': 'Mal hier, mal dort: Es gibt keine feste Richtung.',
@@ -5546,15 +5548,16 @@ Object.assign(I18N.de, {
   'sf.third.t': 'Der dritte Dart geht daneben', 'sf.third.i': 'Die ersten zwei passen, der letzte nicht.',
   'sf.third.1.c': 'Du wirst schneller', 'sf.third.1.s': 'Der dritte Wurf kommt hastiger als der erste.', 'sf.third.1.v': 'Atme vor dem dritten Dart einmal aus.',
   'sf.third.2.c': 'Zwei Darts verdecken das Ziel', 'sf.third.2.s': 'Du siehst das Feld nicht mehr ganz.', 'sf.third.2.v': 'Wechsle auf ein freies Feld, zum Beispiel Triple 19.',
-  'sf.third.3.c': 'Griff oder Stand hat sich verändert', 'sf.third.3.s': 'Der Dart liegt anders in der Hand, oder dein Gewicht ist gewandert.', 'sf.third.3.v': 'Nimm den dritten Dart bewusst genauso in die Hand wie den ersten.',
+  'sf.third.3.c': 'Griff oder Stand hat sich verändert', 'sf.third.3.s': 'Der Dart liegt anders in der Hand, oder dein Gewicht ist gewandert. Vielleicht liegt es daran, dass die andere Hand jetzt leer ist.', 'sf.third.3.v': 'Nimm den dritten Dart bewusst genauso in die Hand wie den ersten.',
   'sf.dbl.t': 'Nur Doppel klappen nicht', 'sf.dbl.i': 'Das Feld ist schmal. Auch Profis verfehlen viele Doppel.',
   'sf.dbl.1.c': 'Du wirfst beim Doppel anders', 'sf.dbl.1.s': 'Du wirst vorsichtiger, langsamer oder fester als sonst.', 'sf.dbl.1.v': 'Geh vor jedem Doppel denselben kurzen Ablauf durch.',
   'sf.dbl.2.c': 'Du übst Doppel zu selten', 'sf.dbl.2.s': 'Im Training wirfst du fast nur auf die 20.', 'sf.dbl.2.v': 'Beende jedes Training mit fünf Minuten auf ein einziges Doppel.',
   'sf.dbl.3.c': 'Du hast kein gewohntes Doppel', 'sf.dbl.3.s': 'Du wirfst jedes Mal auf ein anderes Feld.', 'sf.dbl.3.v': 'Stell dir den Rest öfter auf dein Lieblingsdoppel.',
   'sf.pain.t': 'Arm oder Schulter tut weh', 'sf.pain.i': 'Mach jetzt eine Pause. Wirf nicht gegen den Schmerz an.',
-  'sf.pain.1': 'Hör für heute auf|Fang erst wieder an, wenn es nicht mehr wehtut, dann kurz und locker.',
+  'sf.pain.1': 'Hör für heute auf|Fang erst wieder an, wenn es nicht mehr wehtut, dann kurz und locker. Im Alltag darfst du den Arm sanft weiterbewegen, soweit es geht.',
   'sf.pain.2': 'Lass es abklären|Bleibt der Schmerz länger als zwei Wochen, wird er stärker oder kommt er immer wieder, geh zu einer Ärztin oder einem Arzt.',
-  'sf.pain.3': 'Nicht warten|Geh sofort hin nach einem Sturz, bei plötzlichen starken Schmerzen, starker Schwellung, Taubheit oder wenn du den Arm nicht bewegen kannst. Kommen Druck auf der Brust oder Atemnot dazu, ruf den Notruf, in Europa die 112.',
+  'sf.pain.3': 'Nicht warten|Lass dich sofort untersuchen nach einem Sturz, bei plötzlichen starken Schmerzen, starker Schwellung oder Taubheit. Auch wenn Arm oder Schulter verformt aussehen, du den Arm nicht bewegen kannst oder du dich dazu krank fühlst oder Fieber hast.',
+  'sf.pain.4': 'Notruf|Kommen Druck auf der Brust oder Atemnot dazu, ruf sofort den Notruf, in Europa die 112.',
   'sf.pain.n': 'Die App kann nicht sagen, was dir fehlt. Das ist keine Diagnose, und deshalb gibt es hier auch keine Übung.', 'sf.pain.src': 'Angelehnt an die Patienteninformationen des britischen Gesundheitsdienstes NHS zu Arm- und Schulterschmerzen.',
 
   'help.school': 'Technik-Schule und Fehlerhilfe', 'help.school.go': 'Zur Technik-Schule', 'help.school.f': 'Zur Fehlerhilfe',
@@ -5575,7 +5578,7 @@ Object.assign(I18N.en, {
   'sch.ex.note': 'Counts towards your daily goal and XP, not your average, double rate or records.', 'sch.src': 'How we know this',
   'sch.exT': 'Technique: {name}', 'sch.tgt': 'Target {d}', 'sch.res.back': 'To the lesson', 'sch.res.fault': 'To fault finder', 'sch.res.cue': 'What this was about',
   'sch.ab.t': 'Your darts so far count towards your daily goal, but not your average or double rate.',
-  'sch.f.early': 'too early', 'sch.f.late': 'too late',
+  'sch.f.early': 'too early', 'sch.f.late': 'too late', 'sch.f.rest': '{n} left',
   'sch.home': 'New to darts?', 'sch.home.go': 'Read the lesson', 'sch.home.off': 'Hide this hint',
   'sch.train': 'Technique', 'sch.hits': 'On target', 'sch.tri': 'Trebles',
 
@@ -5583,7 +5586,7 @@ Object.assign(I18N.en, {
   'sch.setup.p1': 'Height|Measure from the floor to the centre of the bull, the small circle in the middle: 1.73 m (5 ft 8 in). That is for steel-tip darts.',
   'sch.setup.p2': 'Distance|Measure along the floor to the throw line: 2.37 m (7 ft 9¼ in). Start at the front of the board, not the wall. A weight on a string in front of the board shows you the spot on the floor.',
   'sch.setup.p3': 'Double-check|From the centre of the bull diagonally down to the throw line should then be about 2.93 m.',
-  'sch.setup.p4': 'Soft-tip|On machines with plastic tips, 1.72 or 1.73 m is the usual height. For the distance you will find both 2.37 m and 2.44 m (8 ft). Use the one your league or machine asks for.',
+  'sch.setup.p4': 'Soft-tip|On machines with plastic tips, 1.72 or 1.73 m is the usual height. For the distance, 2.44 m (8 ft) is common, though some play from 2.37 m. Use the one your league or machine asks for.',
   'sch.setup.w1': 'The 20 is at the top and sits straight.', 'sch.setup.w2': 'The throw line is clearly marked, with tape for example.', 'sch.setup.w3': 'The light does not cast distracting shadows on the board.',
   'sch.setup.e': 'Measuring from the wall. That puts you too close, because the board sticks out a few centimetres.',
   'sch.setup.x': '9 darts at the 20. After every visit (three darts), check that you are still right behind the line.', 'sch.setup.c': 'Stay right behind the line.',
@@ -5609,7 +5612,7 @@ Object.assign(I18N.en, {
   'sch.grip.w1': 'Your fingers are in the same place on every dart.', 'sch.grip.w2': 'Spare fingers are open, not clenched.', 'sch.grip.w3': 'Hand and forearm feel soft.',
   'sch.grip.e': 'Changing your grip after every miss. Nothing can settle that way.',
   'sch.grip.x': '15 darts at the 19. Before each throw, check that your fingers sit where they did last time.', 'sch.grip.c': 'Same grip on every dart.',
-  'sch.grip.q': 'Coaching experience: guides agree on “relaxed” and “always the same”. How many fingers work best is down to taste.',
+  'sch.grip.q': 'Coaching experience: several guides recommend “relaxed” and “always the same”. How many fingers work best is down to taste.',
   'sch.grip.a': 'On the left, a hand holds the dart: thumb on one side, index and middle finger on the other, the point facing forward. On the right, a dart balances on one finger.',
 
   'sch.throw.t': 'The throw', 'sch.throw.s': 'Five steps, one smooth movement.',
@@ -5626,13 +5629,13 @@ Object.assign(I18N.en, {
 
   'sch.release.t': 'The release', 'sch.release.s': 'Timing mainly decides between high and low.',
   'sch.release.p1': 'Early or late|Your hand travels along an arc. Let go early and the dart usually flies higher. Let go late and it flies lower.',
-  'sch.release.p2': 'Tiny time windows|On paper, hitting the bull leaves you about two thousandths of a second at most. Nobody can control that consciously.',
+  'sch.release.p2': 'Tiny time windows|For the bull, even skilled throwers have only about two to eight thousandths of a second, depending on the throw. Nobody can control that consciously.',
   'sch.release.p3': 'Two ways to hit|Researchers measured eight skilled throwers. Some let go at very nearly the same moment every time. Others moved the hand so that a small timing error mattered less.',
   'sch.release.p4': 'What helps you|Do not think “release now”. Throw through loosely and let all your fingers open together. The feel comes from many similar throws.',
   'sch.release.w1': 'All fingers open together.', 'sch.release.w2': 'The speed is the same on every dart.', 'sch.release.w3': 'Judge after three darts, not after one.',
-  'sch.release.e': 'Pushing or flicking the dart with your fingers. That makes it more likely to wobble.',
+  'sch.release.e': 'Giving the dart an extra push with one finger. That makes it more likely to wobble. A loose flick of the wrist is fine, as long as it is the same every time.',
   'sch.release.x': '15 darts at the 20. After each visit, note just one thing: more high or more low?', 'sch.release.c': 'Throw through loosely, do not think about letting go.',
-  'sch.release.q': 'Study: Nasu and colleagues, 2014, PLoS ONE, eight skilled throwers and eight novices. The time given is a calculated value. The practice tips are coaching experience.',
+  'sch.release.q': 'Studies: Nasu and colleagues, 2014, PLoS ONE, with eight skilled throwers and eight novices, plus a second paper with eight skilled throwers. The times come from that one, calculated from measured throws. The practice tips are coaching experience.',
   'sch.release.a': 'The hand moves forward along an arc. Released early, the dart flies too high; released late, too low; in between, it hits the middle.',
 
   'sch.follow.t': 'The follow-through', 'sch.follow.s': 'The throw does not end at the release.',
@@ -5643,12 +5646,12 @@ Object.assign(I18N.en, {
   'sch.follow.w1': 'The arm goes long, but you do not force it straight.', 'sch.follow.w2': 'Your hand finishes towards the target.', 'sch.follow.w3': 'Your head stays still until the dart lands.',
   'sch.follow.e': 'Snatching the arm back straight after the throw.',
   'sch.follow.x': '15 darts at the 20. Leave your hand out in front after each throw until the dart lands.', 'sch.follow.c': 'Leave your hand out in front for a moment.',
-  'sch.follow.q': 'Coaching experience: almost every guide recommends it. The hand cannot steer the dart after the release, so the benefit lies in the smoother movement before it.',
+  'sch.follow.q': 'Coaching experience: many guides recommend it. The hand cannot steer the dart after the release, so the benefit lies in the smoother movement before it.',
   'sch.follow.a': 'On the left with a tick: the arm is long and the hand points at the target. On the right with a cross: the arm stops bent, just in front of the face.',
 
   'sch.aim.t': 'Eyes and aiming', 'sch.aim.s': 'One small spot instead of “somewhere in the 20”.',
   'sch.aim.p1': 'Aim small|Pick a spot, such as the middle of treble 20. The treble is the narrow bed in the inner ring and counts three times.',
-  'sch.aim.p2': 'Which eye leads?|Stretch out your arm and cover something far away with your thumb. Then close one eye. If it stays covered, the open eye is the leading one. Many players hold the dart in front of it.',
+  'sch.aim.p2': 'Which eye leads?|Keep both eyes open, stretch out your arm and cover something far away with your thumb. Then close one eye. If it stays covered, the open eye leads. If your thumb jumps to the side, the other one does. Many players hold the dart in front of the leading eye.',
   'sch.aim.p3': 'Keep looking|Look at your spot just before you throw and stay there until the dart lands.',
   'sch.aim.p4': 'What does research say?|Does a longer look help, or thinking of the target instead of your arm? For darts the results are mixed. Use what feels calm to you.',
   'sch.aim.w1': 'Look first, then throw.', 'sch.aim.w2': 'Eye, dart and target line up.', 'sch.aim.w3': 'Both eyes open or one closed: stick with it.',
@@ -5709,12 +5712,12 @@ Object.assign(I18N.en, {
   'sch.practice.w1': 'Throw a few easy minutes to warm up.', 'sch.practice.w2': 'Stop at once if something hurts.', 'sch.practice.w3': 'Finish with something that works.',
   'sch.practice.e': 'Only practising what already works, or changing something different every day.',
   'sch.practice.x': '24 mixed darts: 6 each at 20, double 16, 19 and bull.', 'sch.practice.c': 'Set up calmly for every new target.',
-  'sch.practice.q': 'Studies: reviews from 2023 and 2024 on mixed practice, with a clear benefit mainly in the lab. Length and structure are coaching experience.',
+  'sch.practice.q': 'Studies: two reviews of mixed practice, with a clear benefit mainly in the lab. Length and structure are coaching experience.',
   'sch.practice.a': 'Two weeks compared. Top with a tick: five short sessions spread over the week. Bottom with a cross: one single very long session.',
 
   'sf.title': 'Fault finder', 'sf.q': 'What is happening?', 'sf.sub': 'Pick what fits best.', 'sf.train': 'Too low, too far left, all over the place? Find out what may be behind it.',
   'sf.note': 'The app cannot see your throw. It only lists what may be behind it. The order says nothing about what is more likely in your case.',
-  'sf.tip': 'Change only one thing at a time and give it a few visits. A short phone video from the side helps you spot it.',
+  'sf.tip': 'Change only one thing at a time and give it a few visits. A short phone video helps you spot it: from the side for high and low, from behind for left and right.',
   'sf.may': 'Possible cause {n}', 'sf.see': 'How to spot it', 'sf.try': 'Try this', 'sf.lesson': 'Matching lesson', 'sf.other': 'Pick something else',
   'sf.src': 'Coaching experience from guides plus simple physics. For most of these links there are no studies.',
   'sf.low.t': 'Too low', 'sf.low.i': 'Your darts mostly land below the target.',
@@ -5724,10 +5727,11 @@ Object.assign(I18N.en, {
   'sf.high.t': 'Too high', 'sf.high.i': 'Your darts mostly land above the target.',
   'sf.high.1.c': 'You release early', 'sf.high.1.s': 'The dart leaves while your hand is still close to your face.', 'sf.high.1.v': 'Guide your hand a little further towards the target.',
   'sf.high.2.c': 'Your body moves with the throw', 'sf.high.2.s': 'You straighten up or tip backwards.', 'sf.high.2.v': 'Keep your weight on the front foot until the dart lands.',
-  'sf.high.3.c': 'You jerk your arm forward', 'sf.high.3.s': 'Your shoulder is tense and the throw feels hard.', 'sf.high.3.v': 'Throw with a little less force and start more gently.',
+  'sf.high.3.c': 'Your wrist flicks unevenly', 'sf.high.3.s': 'Single darts suddenly fly too high while others do not.', 'sf.high.3.v': 'Keep your wrist loose and let it move the same way on every throw.',
   'sf.left.t': 'Too far left', 'sf.right.t': 'Too far right', 'sf.side.i': 'Your darts mostly land to the {d} of the target.',
   'sf.across.1.c': 'Your arm pulls across your body', 'sf.across.1.s': 'After the throw your hand points {d} of the target.', 'sf.across.1.v': 'Let your fingers finish pointing straight at the target.',
   'sf.away.1.c': 'Your elbow drifts outwards', 'sf.away.1.s': 'On video from behind, the elbow moves to the {d} as you throw.', 'sf.away.1.v': 'Line up your elbow with the target before you throw.',
+  'sf.turn.1.c': 'Your body turns with the throw', 'sf.turn.1.s': 'Your shoulders or hips turn to the {d} as you throw.', 'sf.turn.1.v': 'Keep your shoulders and hips still until the dart lands.',
   'sf.side.2.c': 'You are not standing in line with the target', 'sf.side.2.s': 'Even tight groups always sit to the {d}.', 'sf.side.2.v': 'Move both feet a little to the {o}.',
   'sf.side.3.c': 'Eye and dart are not in line', 'sf.side.3.s': 'When you aim, you see the dart beside the target instead of in front of it.', 'sf.side.3.v': 'Do the thumb test from the lesson “Eyes and aiming”.',
   'sf.spread.t': 'All over the place', 'sf.spread.i': 'Here and there, with no clear direction.',
@@ -5745,15 +5749,16 @@ Object.assign(I18N.en, {
   'sf.third.t': 'The third dart misses', 'sf.third.i': 'The first two are fine, the last one is not.',
   'sf.third.1.c': 'You speed up', 'sf.third.1.s': 'The third throw is more hurried than the first.', 'sf.third.1.v': 'Breathe out once before the third dart.',
   'sf.third.2.c': 'Two darts cover the target', 'sf.third.2.s': 'You can no longer see the whole bed.', 'sf.third.2.v': 'Switch to an open bed, such as treble 19.',
-  'sf.third.3.c': 'Your grip or stance has shifted', 'sf.third.3.s': 'The dart sits differently in your hand, or your weight has moved.', 'sf.third.3.v': 'Deliberately pick up the third dart exactly like the first.',
+  'sf.third.3.c': 'Your grip or stance has shifted', 'sf.third.3.s': 'The dart sits differently in your hand, or your weight has moved. Perhaps because your other hand is now empty.', 'sf.third.3.v': 'Deliberately pick up the third dart exactly like the first.',
   'sf.dbl.t': 'Only doubles go wrong', 'sf.dbl.i': 'The bed is narrow. Even professionals miss plenty of doubles.',
   'sf.dbl.1.c': 'You throw differently at doubles', 'sf.dbl.1.s': 'You become more careful, slower or harder than usual.', 'sf.dbl.1.v': 'Go through the same short routine before every double.',
   'sf.dbl.2.c': 'You rarely practise doubles', 'sf.dbl.2.s': 'In practice you throw almost only at the 20.', 'sf.dbl.2.v': 'End every session with five minutes at one single double.',
   'sf.dbl.3.c': 'You have no familiar double', 'sf.dbl.3.s': 'You throw at a different bed every time.', 'sf.dbl.3.v': 'Try to leave your favourite double more often.',
   'sf.pain.t': 'My arm or shoulder hurts', 'sf.pain.i': 'Take a break now. Do not throw through the pain.',
-  'sf.pain.1': 'Stop for today|Only start again when it no longer hurts, and then keep it short and easy.',
+  'sf.pain.1': 'Stop for today|Only start again when it no longer hurts, and then keep it short and easy. In daily life you can keep moving the arm gently, as far as it lets you.',
   'sf.pain.2': 'Have it checked|If the pain lasts more than two weeks, gets worse or keeps coming back, see a doctor.',
-  'sf.pain.3': 'Do not wait|Get help straight away after a fall, or if you have sudden severe pain, bad swelling, numbness or cannot move your arm. If you also feel pressure on your chest or are short of breath, call the emergency number (112 in Europe).',
+  'sf.pain.3': 'Do not wait|Get checked straight away after a fall, or if you have sudden severe pain, bad swelling or numbness. Also if your arm or shoulder looks out of shape, you cannot move your arm, or you feel ill or feverish as well.',
+  'sf.pain.4': 'Emergency|If you also feel pressure on your chest or are short of breath, call the emergency number at once (112 in Europe).',
   'sf.pain.n': 'The app cannot tell you what is wrong. This is not a diagnosis, which is why there is no drill here.', 'sf.pain.src': 'Based on patient information from the British health service NHS on arm and shoulder pain.',
 
   'help.school': 'Technique school and fault finder', 'help.school.go': 'Go to the technique school', 'help.school.f': 'Go to the fault finder',
@@ -6097,14 +6102,14 @@ function cleanTech(x) {
   if (!isObj(x)) return o;
   if (x.hand === 'l') o.hand = 'l';
   o.handTs = cleanTs(x.handTs); o.off = cleanTs(x.off);
-  if (isObj(x.done)) Object.keys(x.done).filter(k => /^[a-z0-9]{2,12}$/.test(k) && numN(x.done[k]) != null && cleanTs(Math.abs(x.done[k])) && Object.prototype.hasOwnProperty.call(x.done, k))
+  if (isObj(x.done)) Object.keys(x.done).filter(k => /^[a-z0-9]{2,12}$/.test(k) && numN(x.done[k]) != null && cleanTs(Math.abs(Math.round(x.done[k]))) && Object.prototype.hasOwnProperty.call(x.done, k))
     .sort((a, b) => Math.abs(x.done[b]) - Math.abs(x.done[a]) || (a < b ? -1 : 1)).slice(0, 40).sort().forEach(k => { o.done[k] = Math.round(x.done[k]); });
   return o;
 }
 /* Vereinigen: je Lektion der spätere Eintrag, Wurfhand der letzten Wahl */
 function mergeTech(a, b) {
   const h = b.handTs > a.handTs ? b : a, done = { ...a.done };
-  for (const k in b.done) if (!(k in done) || Math.abs(b.done[k]) > Math.abs(done[k])) done[k] = b.done[k];
+  for (const k in b.done) if (!Object.prototype.hasOwnProperty.call(done, k) || Math.abs(b.done[k]) > Math.abs(done[k])) done[k] = b.done[k];
   return cleanTech({ hand: h.hand, handTs: h.handTs, done, off: Math.max(a.off, b.off) });
 }
 /* Gäste-Bilanz begrenzen: die 40 zuletzt gespielten */
@@ -9216,7 +9221,7 @@ function acCancel() {
   if (me) { acHttp('POST', '/auth/v1/logout?scope=local', { tok: me.s.a, ms: 5000 }); acUpd(d => { d.t = null; }); }
   closeLayer();
 }
-const acDirty = () => { const b = acBases(PROF.cur).b.find(x => x.v === S.sv); return acHasData() && !(b && b.s.updatedAt === S.updatedAt); };
+const acDirty = () => { const b = acBases(PROF.cur).b.find(x => x.v === S.sv); return (acHasData() || Object.keys(S.profile.tech.done).length > 0) && !(b && b.s.updatedAt === S.updatedAt); };
 async function acLogout(wipe) {
   if (AC.busy) return;
   const id = PROF.cur, l = acLink();
@@ -15499,7 +15504,9 @@ function fgDart(x, y, l, a = 0, c = '') {
   return `<g class="sf-dart ${c}" transform="translate(${f1(x)} ${f1(y)}) rotate(${a}) scale(${+u.toFixed(3)})"><path class="sf-tip" d="M18 0H46"/><path class="sf-shaft" d="M-46 0H-16"/><path class="sf-flt" d="M-54 0L-60 -13H-42L-30 0L-42 13H-60Z"/><path class="sf-brl" d="M-16 -3.4H14L20 -1.6V1.6L14 3.4H-16Z"/></g>`;
 }
 /* Dart von vorn im Board: vier Flügel */
-const fgStuck = (x, y, r = 7, c = '') => `<g class="sf-stuck ${c}" transform="translate(${f1(x)} ${f1(y)})"><path d="M${-r} ${-r}L${r} ${r}M${r} ${-r}L${-r} ${r}"/><circle r="${f1(r * .32)}"/></g>`;
+const fgStuck = (x, y, r = 7, c = '') => { const d = `M${-r} ${-r}L${r} ${r}M${r} ${-r}L${-r} ${r}`; return `<g class="sf-stuck ${c}" transform="translate(${f1(x)} ${f1(y)})"><path class="sf-edge" d="${d}"/><path d="${d}"/><circle r="${f1(r * .32)}"/></g>`; };
+/* Pfeil auf der Scheibe: dunkler Rand, damit er auch auf hellen Feldern zu sehen ist */
+const fgArrowB = (x0, y0, x1, y1, w, q) => fgArrow(x0, y0, x1, y1, 'sf-edge', w, q).replace(/stroke-width="[\d.]+"/, `stroke-width="${f1(w * 1.8)}"`) + fgArrow(x0, y0, x1, y1, 'sf-goldb', w, q);
 const fgOk = (x, y, ok) => `<g transform="translate(${x} ${y})"><circle r="10" class="${ok ? 'sf-ok' : 'sf-bad'}"/><path class="sf-s sf-inv" stroke-width="2.6" d="${ok ? 'M-4.5 .5L-1.2 4L5 -3.6' : 'M-3.8 -3.8L3.8 3.8M3.8 -3.8L-3.8 3.8'}"/></g>`;
 /* Scheibe als Text (nur für Ausschnitte und kleine Bilder); Mitte 0|0, Radius 170 = Außenrand der Doppel */
 function fgBoard(hi = []) {
@@ -15540,6 +15547,8 @@ function fgMan(l, g) {
     + shoe(0, 'sf-hot') + leg([-26, 94], [-15, 50], [-15, 9], 'sf-limb') + fgPl([p(-27, 96), p(-17, 134)], 'sf-limb', 23)
     + fgBust(p(-15, 140), p(14, 138), p(12, 163), .86, { hip: 1, head: p(-9, 168) });
 }
+/* Rechter Schuh von oben, Spitze oben, Innenseite links */
+const FG_SHOE = c => `<path class="${c}" d="M-3 -36C-13 -36 -14 -24 -12 -12C-10 0 -10 8 -10 20C-10 34 8 35 10 20C11 8 15 -2 15 -14C15 -28 7 -36 -3 -36Z"/><path class="sf-s sf-sole" stroke-width="1.6" d="M-10 13H10"/>`;
 const fgSvg = (id, w, h, s) => `<svg class="sf" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(schT(id, 'a'))}">${s}</svg>`;
 
 const FIG = {
@@ -15553,10 +15562,8 @@ const FIG = {
     return [360, 250, fgFlip(...M, s) + fgT(200, g + 36, num2('2,37') + ' m', { mir: M, s: 17 }) + fgT(284, 128, num2('1,73') + ' m', { mir: M, s: 17 }) + fgT(196, 84, num2('2,93') + ' m', { mir: M, s: 14, c: 'dim' })];
   },
   stance() {
-    // Füße von oben: rechter Schuh, Spitze oben, Innenseite links
-    const shoe = c => `<path class="${c}" d="M-3 -36C-13 -36 -14 -24 -12 -12C-10 0 -10 8 -10 20C-10 34 8 35 10 20C11 8 15 -2 15 -14C15 -28 7 -36 -3 -36Z"/><path class="sf-s sf-sole" stroke-width="1.6" d="M-10 13H10"/>`;
-    const A = fgFlip(0, 150, fgP('M10 48H140', 'sf-s sf-gold', 4) + fgArrow(75, 36, 75, 10, 'sf-ink', 3) + `<g transform="translate(92 86) rotate(-38)">${shoe('sf-hot')}</g><g transform="translate(46 158) rotate(-62) scale(-1 1)">${shoe('sf-body2')}</g>`);
-    const B = fgFlip(160, 160, fgP('M166 206H314', 'sf-s sf-ink', 2.5) + `<g transform="translate(272 206) scale(.98)">${fgMan(0, 0)}</g>` + fgP('M275 199V213', 'sf-s sf-gold', 4) + fgArrow(258, 232, 258, 212, 'sf-gold', 4.5));
+    const A = fgFlip(0, 150, fgP('M10 48H140', 'sf-s sf-gold', 4) + fgArrow(75, 36, 75, 10, 'sf-ink', 3) + `<g transform="translate(92 86) rotate(-38)">${FG_SHOE('sf-hot')}</g><g transform="translate(46 158) rotate(-62) scale(-1 1)">${FG_SHOE('sf-body2')}</g>`);
+    const B = fgFlip(160, 160, fgP('M166 206H314', 'sf-s sf-ink', 2.5) + `<g transform="translate(272 206) scale(.98)">${fgMan(0, 0)}</g>` + fgP('M275 199V213', 'sf-s sf-gold', 4) + fgArrow(258, 211, 258, 233, 'sf-gold', 4.5));
     return [320, 240, A + fgP('M155 14V228', 'sf-s sf-dim', 1.4) + B];
   },
   grip() {
@@ -15585,12 +15592,14 @@ const FIG = {
   release() {
     // Handbahn um den Ellenbogen (66|112), Radius 46; Loslasspunkte bei −112°, −80° und −48°
     const M = [0, 320], E = [72, 116], pt = a => [E[0] + 46 * Math.cos(a * Math.PI / 180), E[1] + 46 * Math.sin(a * Math.PI / 180)], [a, b, c] = [pt(-104), pt(-78), pt(-50)];
+    // Dart genau auf der Flugbahn, in Flugrichtung
+    const on = (p, q, r, u = .56) => { const at = i => (1 - u) * (1 - u) * p[i] + 2 * u * (1 - u) * q[i] + u * u * r[i], d = i => 2 * (1 - u) * (q[i] - p[i]) + 2 * u * (r[i] - q[i]); return fgDart(at(0), at(1), 36, f1(Math.atan2(d(1), d(0)) * 180 / Math.PI)); };
     const s = fgP('M306 8V206', 'sf-s sf-dim', 3) + '<rect class="sf-brd" x="298" y="44" width="7" height="104" rx="2"/><rect class="sf-red" x="296" y="91" width="4" height="10"/>'
       + fgBust([32, 118], E, pt(-104), .95, { dart: false, head: [36, 84] })
       + fgP(`M${pt(-128).map(f1).join(' ')}A46 46 0 0 1 ${pt(-20).map(f1).join(' ')}`, 'sf-s sf-dashd', 2)
       + fgP(`M${f1(a[0])} ${f1(a[1])}Q180 -2 294 40`, 'sf-s sf-badl', 2.4) + fgP(`M${f1(b[0])} ${f1(b[1])}Q190 38 294 96`, 'sf-s sf-okl', 3) + fgP(`M${f1(c[0])} ${f1(c[1])}Q200 108 294 170`, 'sf-s sf-badl', 2.4)
       + fgC(...a, 5.5, 'sf-bad') + fgC(...b, 6.5, 'sf-ok') + fgC(...c, 5.5, 'sf-bad')
-      + fgDart(196, 29, 36, 6) + fgDart(204, 63, 36, 15) + fgDart(212, 128, 36, 22);
+      + on(a, [180, -2], [294, 40]) + on(b, [190, 38], [294, 96]) + on(c, [200, 108], [294, 170]);
     return [320, 214, fgFlip(...M, s) + fgT(208, 16, t('sch.f.early'), { mir: M, s: 14, a: 'middle' }) + fgT(192, 158, t('sch.f.late'), { mir: M, s: 14, a: 'middle' })];
   },
   follow() {
@@ -15607,22 +15616,23 @@ const FIG = {
   routine() {
     const c = [[84, 52], [236, 52], [236, 158], [84, 158]], r = 40;
     const pic = [
-      `<g transform="translate(-12 -4) scale(.62)"><path class="sf-hot" d="M-3 -36C-13 -36 -14 -24 -12 -12C-10 0 -10 8 -10 20C-10 34 8 35 10 20C11 8 15 -2 15 -14C15 -28 7 -36 -3 -36Z" transform="translate(-6 8)"/><path class="sf-hot" d="M3 -36C13 -36 14 -24 12 -12C10 0 10 8 10 20C10 34 -8 35 -10 20C-11 8 -15 -2 -15 -14C-15 -28 -7 -36 3 -36Z" transform="translate(44 8)"/></g>` + fgP('M-26 -29H26', 'sf-s sf-gold', 3.5),
-      fgHead(-12, 0, 17) + fgP('M10 6C18 3 22 9 29 5M11 13C18 11 21 17 27 14', 'sf-s sf-gold', 2.6),
+      // Füße wie in „Der Stand“: Wurfseite vorn an der Linie
+      fgFlip(0, 0, fgP('M-20 -27H27', 'sf-s sf-gold', 3.5) + `<g transform="translate(9 -5) rotate(-38) scale(.5)">${FG_SHOE('sf-hot')}</g><g transform="translate(-13 20) rotate(-62) scale(-.5 .5)">${FG_SHOE('sf-shoe2')}</g>`),
+      fgFlip(0, 0, fgHead(-12, 0, 17) + fgP('M10 6C18 3 22 9 29 5M11 13C18 11 21 17 27 14', 'sf-s sf-gold', 2.6)),
       fgP('M-26 0C-14 -17 14 -17 26 0C14 17 -14 17 -26 0Z', 'sf-s sf-ink', 3) + fgC(0, 0, 9, 'sf-brass') + fgC(0, 0, 3.5, 'sf-red'),
-      fgDart(-2, 2, 56, -10) + fgP('M-30 14H-14M-28 -10H-18', 'sf-s sf-dim', 2.4)];
+      fgFlip(0, 0, fgDart(6, -2, 54, -6) + fgP('M-24 13H-6M-20 -14H-8', 'sf-s sf-ink', 2.4))];
     const s = c.map(([x, y], i) => `<g transform="translate(${x} ${y})"><circle class="sf-disc" r="${r}"/>${pic[i]}</g><circle class="sf-badge" cx="${x - 32}" cy="${y - 28}" r="11"/>` + fgT(x - 32, y - 23, String(i + 1), { c: 'inv', s: 14 }));
     return [320, 210, s.join('') + fgArrow(134, 52, 186, 52, 'sf-gold', 3) + fgArrow(236, 98, 236, 112, 'sf-gold', 3) + fgArrow(186, 158, 134, 158, 'sf-gold', 3) + fgArrow(84, 112, 84, 98, 'sf-gold', 3)];
   },
   group() {
     const aim = '<circle class="sf-aim1" cy="-103" r="11"/><circle class="sf-aim2" cy="-103" r="3.4"/>';
-    const a = fgCrop(6, 8, 146, 146, 0, -103, 62, [], aim + [[31, -78], [40, -87], [41, -72]].map(p => fgStuck(...p, 5.5)).join('') + `<circle class="sf-s sf-goldb" cx="37" cy="-79" r="19" stroke-width="2.4"/>` + fgArrow(20, -89, 11.5, -96, 'sf-goldb', 3));
+    const a = fgCrop(6, 8, 146, 146, 0, -103, 62, [], aim + [[31, -78], [40, -87], [41, -72]].map(p => fgStuck(...p, 5.5)).join('') + `<circle class="sf-s sf-goldb" cx="37" cy="-79" r="19" stroke-width="2.4"/>` + fgArrowB(20, -89, 11.5, -96, 3));
     const b = fgCrop(168, 8, 146, 146, 0, -103, 62, [], aim + [[-44, -138], [40, -120], [-18, -62]].map(p => fgStuck(...p, 7)).join(''));
     return [320, 184, a + b + fgOk(79, 170, true) + fgOk(241, 170, false)];
   },
   switch() {
-    const at = (r, d) => [r * Math.sin(d * Math.PI / 180), -r * Math.cos(d * Math.PI / 180)], [t19x, t19y] = at(103, 198), [t18x, t18y] = at(103, 18);
-    const bd = `<svg x="2" y="14" width="176" height="176" viewBox="-207 -207 414 414">${fgBoard(['T19', 'T18'])}<g transform="translate(0 -103) scale(3.2)">${fgStuck(0, 0, 7)}</g>${fgArrow(-12, -72, f1(t19x + 2), f1(t19y - 14), 'sf-goldb', 8, [-52, 10])}${fgArrow(12, -146, f1(t18x + 9), f1(t18y - 16), 'sf-goldb', 8, [44, -158])}</svg>`;
+    const at = (r, d) => [r * Math.sin(d * Math.PI / 180), -r * Math.cos(d * Math.PI / 180)], [t19x, t19y] = at(103, 198), [t18x, t18y] = at(103, 36);   // 19 unten links, 18 oben rechts (zwei Felder neben der 20, dazwischen liegt die 1)
+    const bd = `<svg x="2" y="14" width="176" height="176" viewBox="-207 -207 414 414">${fgBoard(['T19', 'T18'])}<g transform="translate(0 -103) scale(3.2)">${fgStuck(0, 0, 7)}</g>${fgArrowB(-12, -72, f1(t19x + 2), f1(t19y - 14), 6, [-52, 10])}${fgArrowB(20, -140, f1(t18x + 5), f1(t18y - 13), 6, [62, -146])}</svg>`;
     // Von oben: Board oben, Wurflinie unten; der steckende Dart verdeckt das Ziel nur von der alten Stelle aus
     const man = (x, c) => `<g class="${c}" transform="translate(${x} 176)"><ellipse class="sf-body" rx="17" ry="7.5"/><circle class="sf-hairc" r="7"/></g>`;
     const top = '<rect class="sf-brd" x="204" y="18" width="104" height="7" rx="2"/><rect class="sf-red" x="243" y="23" width="10" height="4"/>' + fgDart(248, 45, 40, -90)
@@ -15634,9 +15644,9 @@ const FIG = {
     const a = 234 * Math.PI / 180, q = (r, d = 0) => [r * Math.sin(a + d), -r * Math.cos(a + d)], [cx, cy] = q(166), o = q(181, -.135), n = q(146, .03);
     const crop = fgCrop(6, 10, 176, 164, f1(cx), f1(cy), 38, ['D16'], fgStuck(...o, 4) + fgStuck(...n, 4));
     const S = 176 / 76, map = p => [6 + (p[0] - cx + 38) * S, 10 + 82 + (p[1] - cy) * S], [ox, oy] = map(o), [ix, iy] = map(n);
-    const tag = (x, y, v, c) => `<rect class="${c}" x="${f1(x - 17)}" y="${f1(y - 13)}" width="34" height="24" rx="7"/>` + fgT(x, y + 5, v, { c: 'inv', s: 16 });
+    const tag = (x, y, n, c) => `<rect class="${c}" x="${f1(x - 30)}" y="${f1(y - 13)}" width="60" height="24" rx="7"/>` + fgT(x, y + 4.5, t('sch.f.rest', { n }), { c: 'inv', s: 14.5 });
     const ch = [16, 8, 4, 2, 1].map((d, i) => { const y = 24 + i * 34; return `<rect class="${i ? 'sf-chip' : 'sf-goldf'}" x="220" y="${y - 14}" width="62" height="27" rx="8"/>` + fgT(251, y + 5, 'D' + d, { c: i ? '' : 'onb', s: 16 }) + (i < 4 ? fgArrow(296, y, 296, y + 32, 'sf-gold', 2.2, [310, y + 16]) : ''); }).join('');
-    return [320, 184, crop + tag(ox - 34, oy + 4, '32', 'sf-ok') + tag(ix + 12, iy - 26, '16', 'sf-bad') + ch];
+    return [320, 184, crop + tag(ox - 46, oy + 4, '32', 'sf-ok') + tag(ix + 10, iy - 29, '16', 'sf-bad') + ch];
   },
   practice() {
     const row = (y, h, ok) => fgP(`M44 ${y}H312`, 'sf-s sf-ink', 2) + h.map((v, i) => `<rect class="sf-chip" x="${50 + i * 37}" y="${y - 72}" width="31" height="70" rx="5"/>` + (v ? `<rect class="${ok ? 'sf-ok' : 'sf-bad'}" x="${50 + i * 37}" y="${y - 2 - v}" width="31" height="${v}" rx="5"/>` : '')).join('') + fgOk(20, y - 36, ok);
@@ -15674,7 +15684,7 @@ const LESSONS = [
   { id: 'release', g: 2, ic: 'clock', f: 1, ex: [['20', 15]] },
   { id: 'follow', g: 2, ic: 'swap', f: 1, ex: [['20', 15]] },
   { id: 'aim', g: 2, ic: 'target', f: 1, ex: [['BULL', 15]] },
-  { id: 'routine', g: 2, ic: 'refresh', ex: [['20', 6], ['19', 6], ['18', 6]] },
+  { id: 'routine', g: 2, ic: 'refresh', f: 1, ex: [['20', 6], ['19', 6], ['18', 6]] },
   { id: 'group', g: 2, ic: 'layers', ex: [['20', 18]] },
   { id: 'switch', g: 3, ic: 'grid', ex: [['20', 6], ['19', 6], ['18', 6]] },
   { id: 'double', g: 3, ic: 'ring', ex: [['D16', 6], ['D8', 6], ['D4', 6]] },
@@ -15696,7 +15706,7 @@ const schNext = () => LESSONS.find(l => !schIsDone(l.id)) || null;
 const schHand = () => techOf().hand;
 function schToggle(id) {
   const d = techOf().done, old = d[id] || 0;
-  d[id] = (old > 0 ? -1 : 1) * Math.max(Date.now(), Math.abs(old) + 1);   // auch bei falsch gehender Uhr eines anderen Geräts gilt der letzte Tipp
+  d[id] = (old > 0 ? -1 : 1) * Math.min(Math.max(Date.now(), Math.abs(old) + 1), 8e15 - 1);   // auch bei falsch gehender Uhr eines anderen Geräts gilt der letzte Tipp
   commit();
 }
 /* Platzhalter für Seitenangaben */
@@ -15711,7 +15721,7 @@ let SCH = [], schFrom = 'train';
 const schTop = () => SCH[SCH.length - 1] || null;
 const schDepth = () => (schFrom === 'home' ? 0 : 1) + (SCH.length || 1);   // Tiefe für back.js
 function schShow(y = 0) {
-  go('school'); $('#view').scrollTop = y;
+  go('school'); $('#view').scrollTop = y; goT = performance.now();   // goT: der zweite Tipp eines Doppel-Tipps löst auf der neuen Seite nichts aus
   const h = $('#view h1'); if (h) h.focus({ preventScroll: true });   // Vorlesen beginnt auf der neuen Seite
 }
 /* Seite öffnen. fresh = Einstieg von außerhalb der Schule */
@@ -15724,7 +15734,7 @@ function schOpen(v, id, fresh) {
 }
 function schBack() {
   SCH.pop();
-  if (!SCH.length) { go(schFrom); return; }
+  if (!SCH.length) { go(schFrom); goT = performance.now(); return; }
   schShow(schTop().y || 0);
 }
 /* Nach der Übung: dorthin, wo sie gestartet wurde; nach einem Neuladen zur Lektion */
@@ -15737,7 +15747,7 @@ function schReturn(k) {
 /* ---------- Ansichten ---------- */
 const schT = (id, k) => t('sch.' + id + '.' + k, schVars());
 const schSplit = s => { const i = s.indexOf('|'); return [s.slice(0, i), s.slice(i + 1)]; };
-const schHead = (eb, h, act = 'sch.back') => `<header class="topbar m-train"><button class="icon-btn" data-act="${act}" aria-label="${esc(t('back'))}">${icon('back')}</button><div class="title"><span class="eyebrow">${esc(eb)}</span><h1 tabindex="-1">${esc(h)}</h1></div></header>`;
+const schHead = (eb, h, act = 'sch.back') => `<header class="topbar m-train sch-top"><button class="icon-btn" data-act="${act}" aria-label="${esc(t('back'))}">${icon('back')}</button><div class="title"><span class="eyebrow">${esc(eb)}</span><h1 tabindex="-1">${esc(h)}</h1></div></header>`;
 const schHandSeg = () => `<div class="sch-hand"><span id="schHand">${esc(t('sch.hand'))}</span><div class="seg" role="group" aria-labelledby="schHand">${['l', 'r'].map(h => `<button aria-pressed="${schHand() === h}" data-act="sch.hand" data-arg="${h}">${esc(t('sch.hand.' + h))}</button>`).join('')}</div></div>`;
 const schSrc = txt => `<details class="more sch-src"><summary>${esc(t('sch.src'))}${icon('down')}</summary><p>${esc(txt)}</p></details>`;
 function schRow(l) {
@@ -15788,13 +15798,13 @@ function schFaults() {
 }
 /* Ursachen eines Fehlerbilds als Textschlüssel; links/rechts je nach Wurfhand: zur Körpermitte (quer) oder nach außen */
 function schCauses(id) {
-  if (id === 'left' || id === 'right') return [((id === 'left') === (schHand() === 'r') ? 'across' : 'away') + '.1', 'side.2', 'side.3'];
+  if (id === 'left' || id === 'right') return [...((id === 'left') === (schHand() === 'r') ? ['across.1', 'turn.1'] : ['away.1']), 'side.2', 'side.3'];
   return [1, 2, 3].map(i => id + '.' + i);
 }
 function schFault(id) {
   const [, ls] = faultOf(id), v = schVars(id), head = schHead(t('sf.title'), t('sf.' + id + '.t'));
   if (id === 'pain') return `${head}
-  <div class="page sch"><section class="card sf-pain" role="note"><p class="sch-lead">${esc(t('sf.pain.i'))}</p><ol class="sch-steps">${[1, 2, 3].map(i => schSplit(t('sf.pain.' + i))).map(([h, x]) => `<li><b>${esc(h)}</b><p>${esc(x)}</p></li>`).join('')}</ol></section>
+  <div class="page sch"><section class="card sf-pain" role="note"><p class="sch-lead">${esc(t('sf.pain.i'))}</p><ol class="sch-steps">${[1, 2, 3, 4].map(i => schSplit(t('sf.pain.' + i))).map(([h, x]) => `<li><b>${esc(h)}</b><p>${esc(x)}</p></li>`).join('')}</ol></section>
     <section class="card sch-hint">${icon('info')}<p>${esc(t('sf.pain.n'))}</p></section>${schSrc(t('sf.pain.src'))}
     <button class="btn ghost" data-act="sch.back">${icon('back')}${esc(t('sf.other'))}</button></div>`;
   const side = id === 'left' || id === 'right';
@@ -15864,15 +15874,15 @@ const SCH_ACT = {
   'sch.list': () => { const at = SCH.findIndex(p => p.v === 'list'); if (at < 0) SCH = []; schOpen('list'); },
   'sch.lesson': id => { if (lessonOf(id)) schOpen('lesson', id); },
   'sch.start1': id => { if (lessonOf(id)) schOpen('lesson', id, true); },
-  'sch.nextL': id => { if (!lessonOf(id)) return; SCH.pop(); schOpen('lesson', id); },   // ersetzt die Lektion: „Zurück“ führt nicht durch alle gelesenen
+  'sch.nextL': id => { if (!lessonOf(id)) return; SCH[Math.max(0, SCH.length - 1)] = { v: 'lesson', id, y: 0 }; schShow(); },   // ersetzt die Lektion: „Zurück“ führt nicht durch alle gelesenen
   'sch.faults': () => schOpen('faults', undefined, route !== 'school'),
   'sch.fault': id => { if (faultOf(id)) schOpen('fault', id); },
   'sch.back': () => schBack(),
-  'sch.hand': h => { if (h !== 'r' && h !== 'l') return; const T = techOf(); if (T.hand !== h) { T.hand = h; T.handTs = Math.max(Date.now(), T.handTs + 1); commit(); } schRedraw('sch.hand'); },
+  'sch.hand': h => { if (h !== 'r' && h !== 'l') return; const T = techOf(); if (T.hand !== h) { T.hand = h; T.handTs = Math.min(Math.max(Date.now(), T.handTs + 1), 8e15 - 1); commit(); } schRedraw('sch.hand'); },
   'sch.done': id => { if (!lessonOf(id)) return; schToggle(id); vib(10); schRedraw('sch.done'); },
   'sch.start': k => { if (!lessonOf(k)) return; if (schTop()) schTop().y = $('#view').scrollTop; startGame(freeCfg('tech', { k })); goT = performance.now(); },   // goT: der zweite Tipp eines Doppel-Tipps trägt keinen Dart ein
   'sch.ret': k => schReturn(k),
-  'sch.off': () => { techOf().off = Date.now(); commit(); render(); const h = $('#view'); h.focus({ preventScroll: true }); }
+  'sch.off': () => { techOf().off = Date.now(); commit(); render(); goT = performance.now(); const h = $('#view'); h.focus({ preventScroll: true }); }
 };
 
 

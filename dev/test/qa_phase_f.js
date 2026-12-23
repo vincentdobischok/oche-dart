@@ -21,6 +21,7 @@ const DRIVE = async ([part, sw]) => {
   for (const c of games) {
     T.startGame(c); await sleep(60);
     for (let i = 0; i < 400 && T.getRoute() === 'game'; i++) {
+      const G = T.getG(); if (G && (G.finishing || G.ui.hold)) { await sleep(5); i--; continue; }   // Pause vor dem Ergebnis: keine Zufallszahl verbrauchen, sonst hängt der weitere Ablauf vom Takt ab
       if (sw && i % 9 === 4) T.ACT['set.lang'](i % 2 ? 'de' : 'en');
       const dlg = $('#layer .dlg'), row = $('.deck .dbl-row');
       let b = [...(dlg || row || $('.deck')).querySelectorAll('button:not(:disabled)')].filter(e => dlg || row || e.dataset.act && !/^(g\.(mic|undo|del|big|close|digit|ok|mode|mult|bust)|p\.inp|mp\.fast)$/.test(e.dataset.act));
