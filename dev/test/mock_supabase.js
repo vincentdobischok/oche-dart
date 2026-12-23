@@ -9,6 +9,37 @@ function jsonb(x) {
   if (x && typeof x === 'object') { const o = {}; for (const k of Object.keys(x).sort((a, b) => a.length - b.length || (a < b ? -1 : 1))) o[k] = jsonb(x[k]); return o; }
   return x;
 }
+/* Funktionen aus konten_h3.sql (Regeln und Antworten gleich; Eingabeprüfung und Rechte prüft sql_konten_h3.sh am echten PostgreSQL) */
+function friend(M, me, fn, a, uuid) {
+  const F = M.fr || (M.fr = { codes: [], grants: [], offers: {}, tries: {} }), now = () => Date.now() + (M.skew || 0), no = reason => ({ ok: false, reason }), nm = id => M.prof[id];
+  const check = () => {
+    if (!nm(me)) return no('noname');
+    const t = F.tries[me] = (F.tries[me] || 0) + 1; if (t > 10) return no('rate');
+    const c = F.codes.find(x => x.code === a.p_code && x.x > now()); if (!c) return no('code');
+    F.tries[me]--; if (c.host === me) return no('self');
+    return { ok: true, host: nm(c.host) };
+  };
+  switch (fn) {
+    case 'code': { if (!nm(me)) return no('noname'); F.codes = F.codes.filter(c => c.host !== me); const c = { id: uuid(), host: me, code: String(crypto.randomInt(1e8)).padStart(8, '0'), x: now() + (M.codeTtl || 600) * 1000 }; F.codes.push(c); return { ok: true, id: c.id, code: c.code, ttl: M.codeTtl || 600 }; }
+    case 'poll': { const g = F.grants.find(x => x.code === a.p_id && x.host === me); if (g) return { ok: true, state: g.rev ? 'gone' : 'joined', g: g.id, name: nm(g.friend), until: g.until, now: now() }; return { ok: true, state: F.codes.some(c => c.id === a.p_id && c.host === me && c.x > now()) ? 'open' : 'gone' }; }
+    case 'check': return check();
+    case 'join': { const r = check(); if (!r.ok) return r; const c = F.codes.find(x => x.code === a.p_code); F.codes = F.codes.filter(x => x !== c); const g = { id: uuid(), code: c.id, host: c.host, friend: me, at: now(), until: now() + 432e5, rev: false }; F.grants.push(g); return { ok: true, g: g.id, host: nm(g.host), until: g.until, now: now() }; }
+    case 'offer': {
+      const g = F.grants.find(x => x.id === a.p_grant && x.host === me), o = F.offers[a.p_id]; if (!g) return no('expired');
+      if (o) { if (o.host !== me) return no('bad'); if (o.state === 'accepted' || o.state === 'declined') return no(o.state); if (a.p_rev < o.rev) return no('old'); if (a.p_rev === o.rev) return { ok: true, again: true }; }
+      if (a.p_data != null) { if (g.rev) return no('revoked'); if (a.p_at < g.at - 3e5 || a.p_at > g.until + 216e5 || a.p_at > now() + 3e5) return no('expired'); }
+      F.offers[a.p_id] = { id: a.p_id, host: me, friend: g.friend, rev: a.p_rev, state: a.p_data == null ? 'withdrawn' : 'open', at: a.p_at, data: a.p_data }; return { ok: true };
+    }
+    case 'sync': { const L = Object.values(F.offers).filter(o => o.friend === me && o.state === 'open').sort((x, y) => x.at - y.at), gr = F.grants.filter(g => g.until > now() && !g.rev);
+      return { ok: true, now: now(), n: L.length, offers: L.slice(0, 10).map(o => ({ id: o.id, rev: o.rev, host: nm(o.host), at: o.at, data: o.data })), in: gr.filter(g => g.friend === me).map(g => ({ g: g.id, host: nm(g.host), until: g.until })), out: gr.filter(g => g.host === me).map(g => ({ g: g.id, name: nm(g.friend), until: g.until })) }; }
+    case 'answer': { const o = F.offers[a.p_id]; if (!o || o.friend !== me) return no('gone');
+      if (!a.p_yes) { if (o.state === 'accepted') return no('accepted'); if (o.state === 'open') { o.state = 'declined'; o.data = null; } return { ok: true }; }
+      if (o.state === 'open') { if (o.rev !== a.p_rev) return no('changed'); o.state = 'accepted'; } else if (o.state !== 'accepted') return no('gone');
+      return { ok: true, id: o.id, rev: o.rev, host: nm(o.host), at: o.at, data: o.data }; }
+    case 'end': { const g = F.grants.find(x => x.id === a.p_grant && (x.host === me || x.friend === me)); if (g) F.grants.forEach(x => { if (x.host === g.host && x.friend === g.friend) x.rev = true; }); return { ok: true }; }
+  }
+  return no('bad');
+}
 async function mock() {
   const M = { log: [], users: {}, codes: {}, sess: {}, prof: {}, state: {}, otpAt: {}, down: 0, delay: 0, dropAfter: null, ttl: 3600, reuse: 10000, refreshes: 0, otp: 0, bad: [], fail: null };
   const uuid = () => crypto.randomUUID();
@@ -74,7 +105,8 @@ async function mock() {
         return send(200, { ok: true, version: cur + 1 });
       }
       if (u.pathname === '/rest/v1/rpc/delete_account') { delete M.users[id]; delete M.prof[id]; delete M.state[id]; for (const k in M.sess) if (M.sess[k].uid === id && k !== me.sid) delete M.sess[k]; else if (M.sess[k].uid === id) M.sess[k].cur = M.sess[k].prev = null; return send(200, { ok: true }); }
-      send(404, { message: 'not found' });
+      if (u.pathname.startsWith('/rest/v1/rpc/friend_') && !M.noFriend) return send(200, jsonb(friend(M, id, u.pathname.slice(20), j || {}, uuid)));
+      send(404, { code: 'PGRST202', message: 'not found' });
     });
   });
   await new Promise(z => srv.listen(0, '127.0.0.1', z)); srv.unref();
@@ -84,4 +116,4 @@ async function mock() {
   M.n = (p, m) => M.log.filter(x => x.p.includes(p) && (!m || x.m === m)).length;
   return M;
 }
-module.exports = { mock, KEY };
+module.exports = { mock, KEY, friend };

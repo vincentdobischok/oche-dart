@@ -186,8 +186,7 @@ const AUTOPLAY = async () => {
       };
       await tab(p, 'play'); await chk('auswahl'); await p.evaluate(() => { document.querySelector('#view').scrollTop = 1e5; }); await chk('auswahl-unten');
       await tab(p, 'play'); await cl(p, 'mp.gm', 'x01'); await guest(p, 'MMMMMMMMMMMMMMMMMMMM'); await cl(p, 'mp.botSheet', '-1'); await cl(p, 'mp.botOk');
-      for (const m of ['x01', 'konter', 'clock', 'droute', 'botlad']) { if (big && w === 320 && m === 'droute') continue;   // vier Routen-Knöpfe nebeneinander: schon vor Phase I zu breit bei 320 px und 130 %
-         await tab(p, 'play'); await cl(p, 'mp.gm', m); await chk('setup-' + m); }
+      for (const m of ['x01', 'konter', 'clock', 'droute', 'botlad']) { await tab(p, 'play'); await cl(p, 'mp.gm', m); await chk('setup-' + m); }
       await tab(p, 'train'); await chk('training'); await p.evaluate(() => { document.querySelector('#view').scrollTop = 1e5; }); await chk('training-unten');
       ok(`[${w}×${h} ${loc} ${theme}${big ? ' 130 %' : ''}] Auswahl, Setup, Training sauber`, !bad.length, bad.length + ': ' + bad.slice(0, 8).join(' | ')); if (p.errs.length) ok('6 keine Fehler', false, p.errs.join(' | ')); await p.context().close();
     }

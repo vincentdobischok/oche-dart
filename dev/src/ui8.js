@@ -138,6 +138,7 @@ function viewPlayPick() {
     ${GM_GROUPS.map(([g, ms]) => `<section class="gm-g" id="gm-${g}" aria-labelledby="gmh-${g}"><div class="section-h"><h2 id="gmh-${g}">${esc(t('gm.g.' + g))}</h2><small>${esc(t('gm.g.' + g + '.sub'))}</small></div>
       ${g === 'classic' ? hero(ms[0]) : ''}
       ${g === 'duel' ? `<div class="gm-lines">${ms.map(row).join('')}</div>` : `<div class="gm-tiles">${ms.filter(m => m !== 'x01').map(tileOf).join('')}</div>`}</section>`).join('')}
+    ${/*<pwa>*/frPick() + /*</pwa>*/''}
   </div>`;
 }
 /* Spielauswahl öffnen; at = Abschnitt („party“) oder Spiel, zu dem gescrollt wird */
@@ -154,9 +155,9 @@ function gmBar() {
   const m = MPS.gm;
   return `<button class="gm-bar ${pmCls(m)}" data-act="play.pick" data-gm="${m}" aria-label="${esc(t('gm.changeAria', { name: pmName(m) }))}"><span class="mt-ic">${icon(gmIcon(m))}</span><span class="gh-tx"><b>${esc(pmName(m))}</b><small>${esc(gmSub(m))}</small></span><span class="gm-chg">${icon('swap')}<span>${esc(t('gm.change'))}</span></span></button>`;
 }
-function poSeg(key, options) {
+function poSeg(key, options, cls = '') {
   const cur = MPS.po[MPS.gm][key];
-  return `<div class="seg ${options.length === 3 ? 'three' : options.length === 4 ? 'four' : ''} big" role="group">${options.map(([v, l]) => `<button aria-pressed="${String(cur) === String(v)}" data-act="pm.opt" data-arg="${key}=${v}">${esc(l)}</button>`).join('')}</div>`;
+  return `<div class="seg ${options.length === 3 ? 'three' : options.length === 4 ? 'four' : ''} ${cls} big" role="group">${options.map(([v, l]) => `<button aria-pressed="${String(cur) === String(v)}" data-act="pm.opt" data-arg="${key}=${v}">${esc(l)}</button>`).join('')}</div>`;
 }
 function partyOptsCard() {
   const gm = MPS.gm, o = MPS.po[gm];
@@ -187,7 +188,7 @@ function partyOptsCard() {
       break;
     case 'droute': {
       const own = o.own || [];
-      f = `<div class="field"><span class="eyebrow">${esc(t('rt.tpl'))}</span>${poSeg('tpl', [['std', t('rt.std')], ['d18', 'D18→D9'], ['d12', 'D12→D6→D3'], ['own', t('rt.own')]])}</div>
+      f = `<div class="field"><span class="eyebrow">${esc(t('rt.tpl'))}</span>${poSeg('tpl', [['std', t('rt.std')], ['d18', 'D18→D9'], ['d12', 'D12→D6→D3'], ['own', t('rt.own')]], 'wide')}</div>
         ${o.tpl === 'own' ? `<div class="field"><p class="faint po-note">${esc(t('rt.ownHint'))}</p>
           <div class="rt-own" aria-live="polite">${own.length ? own.map(tokLabel).map(esc).join(' → ') : '–'}${own.length ? ` <button class="link-btn" data-act="pm.rtClear">${icon('close')}${esc(t('rt.clear'))}</button>` : ''}</div>
           <div class="dbl-grid">${ALL_DOUBLES.map(d => `<button data-act="pm.rtAdd" data-arg="${d}" ${own.length >= ROUTE_MAX ? 'disabled' : ''}>${d === 'BULL' ? 'Bull' : d.slice(1)}</button>`).join('')}</div></div>` : ''}
@@ -247,7 +248,7 @@ function startPartyFromSetup(first) {
   if (s.startMode === 'bull' && first == null && n > 1) { openBullSheet(); return; }
   const players = s.players.map(p => {
     if (p.k === 'bot') { const cb = calibrateBot(p.avg, p.dq); return { nm: p.nm, k: 'bot', avg: p.avg, dq: p.dq, my: p.my, sig: cb.sig, sigD: cb.sigD }; }
-    return p.k === 'prof' ? { nm: p.nm, k: 'prof', pid: p.pid } : { nm: p.nm, k: p.k };
+    return p.k === 'prof' ? { nm: p.nm, k: 'prof', pid: p.pid } : { nm: p.nm, k: p.k/*<pwa>*/, ...frKeep(p)/*</pwa>*/ };
   });
   const now = Date.now();
   for (const p of s.players) if (p.k === 'guest' && S.vs.guests[p.nm]) S.vs.guests[p.nm].ts = now;
@@ -328,6 +329,7 @@ function cleanPartyCfg(c) {
     let k = ['me', 'guest', 'bot', 'prof'].includes(p.k) ? p.k : 'guest';
     if (k === 'prof' && (typeof p.pid !== 'string' || !PROF_ID_RE.test(p.pid))) k = 'guest';
     const o = { nm: cleanName(p.nm) || 'Spieler', k };
+    /*<pwa>*/if (k === 'guest') Object.assign(o, frKeep(p));/*</pwa>*/
     if (k === 'prof') o.pid = p.pid;
     if (k === 'bot') {
       o.avg = clamp(num(p.avg, 60), BOT_MIN_AVG, BOT_MAX_AVG); o.dq = clamp(num(p.dq, botDqFor(o.avg)), 3, 60); o.my = !!p.my;
@@ -875,7 +877,7 @@ function viewPartyResult() {
       <h1>${esc(h)}</h1><p>${esc([pmName(c.mode), partyVariant(c)].filter(Boolean).join(' · '))}</p>
       <button class="pill brass" data-act="info" data-arg="xp">${t('res.xp', { a: fmtI(R.xp), b: esc(rankInfo(S.profile.xp).name) })}</button>
     </div>
-    <div class="tiles">${pResTiles(R)}</div>
+    ${/*<pwa>*/frLine(R) + /*</pwa>*/''}<div class="tiles">${pResTiles(R)}</div>
     ${isVs(c.mode) && !R.aborted ? vsLine(c.mode, c.players) : ''}
     ${n > 1 ? `<section class="card mtable-card"><span class="eyebrow">${esc(t('pr.table'))}</span><div class="mtable-wrap"><table class="tbl mtable p-tbl"><thead><tr><th>${esc(t('name.player'))}</th><th>${t('w.result')}</th><th>${t('w.darts')}</th></tr></thead><tbody>${rows}</tbody></table></div></section>` : ''}
     ${recs ? `<section class="card"><span class="eyebrow">${t('res.rec')}</span><div class="rec-list">${recs}</div></section>` : ''}

@@ -269,6 +269,7 @@ function viewHome() {
       <button class="stat-chip stars" data-act="info" data-arg="stars" aria-label="${esc(t('chip.stars.aria', { n: totalStars(), max: LEVELS.length * 3 }))}">${icon('star')}<span class="num">${totalStars()}</span></button>
       <button class="stat-chip ${si.todayMet ? 'done' : ''}" data-act="info" data-arg="today" aria-label="${esc(t('chip.today.aria', { n: ts.d || 0, goal }))}">${ringSvg(prog)}<span>${esc(t('chip.today'))} ${si.todayMet ? icon('check') : `<span class="num">${ts.d || 0}/${goal}</span>`}</span></button>
     </div>
+    ${/*<pwa>*/`<div class="fr-slot">${frCard()}</div>` + /*</pwa>*/''}
     ${danger ? `<section class="card danger-card" role="status">${icon('flame')}<div><b>${esc(t('danger.title', { n: si.cur }))}</b><p>${esc(t('danger.text', { n: Math.max(0, goal - (ts.d || 0)) }))}</p></div></section>` : ''}
     ${play ? quickPlayCard() : ''}
     ${planCard()}

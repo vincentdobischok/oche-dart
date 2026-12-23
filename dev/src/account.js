@@ -8,6 +8,7 @@
      oche.acct         { hint, pl: {e, t} offene Anmeldung, t: Sitzung ohne Profil, links: { Profil-ID: {u, e, n, d, q, f, s, lost} } }
                        u = Konto-ID, e = E-Mail, n = Benutzername, d = Gerätekennung dieser Verknüpfung, q = letzte Schreibnummer,
                        f = 1 bis zum ersten Abgleich, s = Sitzung {a: Zugriffs-, r: Erneuerungs-Token, x: Ablauf}
+     oche.acct.h.<id>  Mit Freunden spielen (Phase H3), siehe friend.js
      oche.acct.b.<id>  { b: Basis-Stände [{v, u, q, vv, s}], p: abgeschickter, noch unbestätigter Stand {u, q, s} }
    Ein Konto gehört zu genau einem lokalen Profil. Abgeglichen wird nur das aktive Profil.
 
@@ -87,7 +88,7 @@ function acForget(id) {
   const l = acLink(id);
   if (l && l.s) acHttp('POST', '/auth/v1/logout?scope=local', { tok: l.s.a, ms: 5000 });
   acUpd(d => { delete d.links[id]; });
-  acDropBases(id);
+  acDropBases(id); frForget(id);
   try { localStorage.removeItem(profKey(id) + '.prelink'); } catch (e) { /* egal */ }
 }
 
@@ -191,7 +192,7 @@ function acVv(x) {
 /* Darf der Stand jetzt ausgetauscht werden? Nie im Spiel/Ergebnis und nicht, während jemand tippt oder ein Dialog offen ist. */
 function acCanApply() {
   if (G || otherTab || route === 'game' || route === 'result') return false;
-  if ($('#layer .dlg') || $('#layer .sheet:not(.ac-sheet)')) return false;
+  if ($('#layer .dlg') || $('#layer .sheet:not(.ac-sheet):not(.fr-sheet)')) return false;
   return !$$('#view input, #view textarea, #view select').some(e => e === document.activeElement || (e.value !== undefined && e.tagName !== 'SELECT' && !e.readOnly && e.value !== e.defaultValue));
 }
 function acStatus(st) {
@@ -348,6 +349,7 @@ function acProfile() {
   clearTimeout(AC.timer); AC.fail = 0; AC.want = false; AC.told = false; AC.st = 'pending';
   $$('[data-sync]').forEach(el => { el.outerHTML = syncBadge(); });
   if (acOn()) { if (AC.run) AC.again = 2; else acSync({ pull: true }); }
+  frProfile();
 }
 /* Ein anderer Tab hat Anmeldung oder Verknüpfung geändert */
 function acOtherTab() {
@@ -356,13 +358,14 @@ function acOtherTab() {
   if (route === 'settings' && acCanApply()) render();
   if (!acOn()) clearTimeout(AC.timer);
 }
-function acWake() { if (acOn() && (AC.st !== 'ok' || Date.now() - AC.seen > 30000)) acSync({ pull: true }); }
+function acWake() { frWake(); if (acOn() && (AC.st !== 'ok' || Date.now() - AC.seen > 30000)) acSync({ pull: true }); }
 function acStart() {
   if (!ACCT_ON) return;
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') acWake(); });
   window.addEventListener('online', () => { AC.fail = 0; acWake(); });
   window.addEventListener('oche:route', () => { if (AC.want && route !== 'game' && route !== 'result') acPlan(400, { pull: true }); });
   if (acOn()) acSync({ pull: true });
+  frStart();
   // Anmeldung war mitten im Gang (iOS lädt die App neu, während man den Code in der Mail-App nachsieht): dort weitermachen
   const d = acLoad();
   if ((d.t || (d.pl && Date.now() - d.pl.t < 15 * 60000)) && (route === 'home' || route === 'welcome')) setTimeout(() => { if (!G && !$('#layer .sheet, #layer .dlg')) acOpen(); }, 300);
@@ -418,7 +421,7 @@ function acHtml() {
     <div class="ac-me"><div class="set-row"><span>${esc(acT('me.name'))}<small class="set-sub">${esc(l ? acName(l) : '')}</small></span><button class="btn secondary small" data-act="ac.editname">${esc(acT('me.change'))}</button></div>
     <div class="set-row"><span class="ac-mail">${esc(acT('me.mail'))}<small class="set-sub">${esc(l ? l.e : '')}</small></span></div>
     <div class="set-row"><span>${esc(acT('me.sync'))}</span>${syncBadge()}</div></div>${msg}
-    <div class="stack"><button class="btn secondary" data-act="ac.sync">${icon('refresh')}${esc(acT('me.now'))}</button><button class="btn secondary" data-act="backupExport">${esc(acT('me.export'))}</button>
+    <div class="stack"><button class="btn secondary" data-act="fr.open">${icon('users')}${esc(acT('fr.eyebrow'))}</button><button class="btn secondary" data-act="ac.sync">${icon('refresh')}${esc(acT('me.now'))}</button><button class="btn secondary" data-act="backupExport">${esc(acT('me.export'))}</button>
     ${pre ? `<button class="btn ghost" data-act="ac.pre">${esc(acT('me.pre'))}</button>` : ''}
     <button class="btn secondary" data-act="ac.other">${esc(acT('me.other'))}</button><button class="btn secondary" data-act="ac.out">${esc(acT('me.out'))}</button><button class="btn danger" data-act="ac.del">${esc(acT('me.del'))}</button>${close}</div>`;
 }
@@ -625,7 +628,7 @@ async function acDelete() {
   if (r.err === 'lost') { acShow('mail', { msg: 'e.lost' }); return; }
   if (!r.ok || !isObj(r.j) || !r.j.ok) { acShow('del', { msg: acErr(r) }); return; }
   acUpd(d => { delete d.links[id]; });
-  acDropBases(id);
+  acDropBases(id); frForget(id);
   if (PROF.cur === id) { S.sv = 0; if (!otherTab) saveLocal(); }
   AC.mail = '';
   closeLayer(); render(); toast(esc(acT('del.done')), null, 5000);

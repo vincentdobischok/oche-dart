@@ -41,7 +41,7 @@ function mpFromLast(lm) {
     if (p.k === 'me') players.push({ nm: meName(), k: 'me' });
     else if (p.k === 'prof') { const pr = profById(p.pid); if (pr && p.pid !== PROF.cur) players.push({ nm: profName(pr), k: 'prof', pid: p.pid }); }
     else if (p.k === 'bot') players.push(mkBotPlayer(p.avg, p.my ? p.dq : null, p.my));
-    else if (p.nm.toLowerCase() !== meName().toLowerCase()) players.push({ nm: p.nm, k: 'guest' });
+    else if (p.nm.toLowerCase() !== meName().toLowerCase()) players.push({ nm: p.nm, k: 'guest'/*<pwa>*/, ...frBy(p.nm)/*</pwa>*/ });
   }
   if (!players.some(p => p.k === 'me')) players.unshift({ nm: meName(), k: 'me' });
   uniqueBotNames(players);
@@ -104,7 +104,7 @@ function viewMpSetup() {
   const rows = s.players.map((p, i) => `<li class="prow ${p.k} pc${pcs[i]}">
       <span class="pdot" aria-hidden="true">${p.k === 'bot' ? icon('cpu') : esc((pn(p).trim()[0] || '?').toUpperCase())}</span>
       ${p.k === 'bot' ? `<button class="pnm" data-act="mp.editBot" data-arg="${i}" aria-label="${t('mp.editBot')}"><b>${esc(pn(p))}</b><small>${t('mp.botInfo', { a: fmt(p.avg), b: fmt(p.dq, 0) })}</small></button>`
-        : `<span class="pnm"><b>${esc(pn(p))}</b><small>${esc(p.k === 'me' ? t('mp.me') : p.k === 'prof' ? t('mp.prof') : t('mp.guest'))}</small></span>`}
+        : `<span class="pnm"><b>${esc(pn(p))}</b><small>${esc(p.k === 'me' ? t('mp.me') : p.k === 'prof' ? t('mp.prof') : /*<pwa>*/frSub(p) || /*</pwa>*/t('mp.guest'))}</small></span>`}
       <button class="icon-btn sm" data-act="mp.move" data-arg="${i}:-1" aria-label="${t('mp.up')}" ${i === 0 ? 'disabled' : ''}>${icon('up')}</button>
       <button class="icon-btn sm" data-act="mp.move" data-arg="${i}:1" aria-label="${t('mp.down')}" ${i === n - 1 ? 'disabled' : ''}>${icon('down')}</button>
       ${p.k === 'me' ? '<span class="icon-sp"></span>' : `<button class="icon-btn sm" data-act="mp.del" data-arg="${i}" aria-label="${t('mp.remove')}">${icon('close')}</button>`}
@@ -112,13 +112,16 @@ function viewMpSetup() {
   const used = new Set(s.players.map(p => p.nm.toLowerCase()));
   const profs = PROF.list.filter(pr => pr.id !== PROF.cur && !s.players.some(p => p.k === 'prof' && p.pid === pr.id));
   const guests = guestList().concat(Object.keys(S.vsg.guests).filter(g => !S.vs.guests[g]).sort((a, b) => S.vsg.guests[b].ts - S.vsg.guests[a].ts)).slice(0, 12).filter(g => !used.has(g.toLowerCase()));
-  const recent = (profs.length || guests.length) && n < 8 ? `<div class="guest-chips recent" aria-label="${esc(t('mp.recent'))}">
-      ${profs.map(pr => `<button class="pchip pc${(pr.c % 8) + 1}" data-act="mp.addProf" data-arg="${pr.id}"><i aria-hidden="true"></i>${esc(profName(pr))}<small>${esc(t('mp.profShort'))}</small></button>`).join('')}
+  let fr = '';
+  /*<pwa>*/fr = frChips(used); const frN = new Set(frLive().map(x => frNick(x[1]).toLowerCase())); for (let i = guests.length - 1; i >= 0; i--) if (frN.has(guests[i].toLowerCase())) guests.splice(i, 1);/*</pwa>*/
+  const recent = (fr || profs.length || guests.length) && n < 8 ? `<div class="guest-chips recent" aria-label="${esc(t('mp.recent'))}">
+      ${fr}${profs.map(pr => `<button class="pchip pc${(pr.c % 8) + 1}" data-act="mp.addProf" data-arg="${pr.id}"><i aria-hidden="true"></i>${esc(profName(pr))}<small>${esc(t('mp.profShort'))}</small></button>`).join('')}
       ${guests.map(g => `<button data-act="mp.addGuest" data-arg="${esc(g)}">${icon('plus')}${esc(g)}</button>`).join('')}
     </div>` : '';
   const add = `
     ${bot ? '' : `<div class="add-row"><input id="mpName" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="${t('mp.name.ph')}" aria-label="${t('mp.name.aria')}"><button class="btn secondary small" data-act="mp.add">${icon('plus')}${t('mp.add')}</button></div>`}
     ${bot ? '' : recent}
+    ${/*<pwa>*/(bot ? '' : frSetupBtn(n >= 8)) + /*</pwa>*/''}
     ${bot ? '' : `<button class="btn ghost" data-act="mp.botSheet" data-arg="-1" ${n >= 8 ? 'disabled' : ''}>${icon('cpu')}${t('mp.addBot')}</button>`}`;
   const h2h = isVs(s.gm) ? vsLine(s.gm, s.players) : s.gm && s.gm !== 'x01' ? '' : bot ? botRecordLine() : guestH2HLine();
   const reason = n < 2 ? t('mp.need2') : '';
@@ -183,7 +186,7 @@ function mpAddName(raw) {
   // Name eines eigenen Profils: als Profil mitspielen lassen (echte Statistik)
   const pr = PROF.list.find(q => q.id !== PROF.cur && profName(q).toLowerCase() === nm.toLowerCase());
   if (pr) { MPS.players.push({ nm: profName(pr), k: 'prof', pid: pr.id }); return true; }
-  MPS.players.push({ nm, k: 'guest' });
+  MPS.players.push({ nm, k: 'guest'/*<pwa>*/, ...frBy(nm)/*</pwa>*/ });
   return true;
 }
 /* Bot-Sheet */
@@ -230,7 +233,7 @@ function startMatchFromSetup(first) {
   const bots = s.players.filter(p => p.k === 'bot');
   const run = () => {
     for (const b of bots) Object.assign(b, calibrateBot(b.avg, b.dq));
-    const players = s.players.map(p => p.k === 'bot' ? { nm: p.nm, k: 'bot', avg: p.avg, dq: p.dq, my: p.my, sig: p.sig, sigD: p.sigD } : p.k === 'prof' ? { nm: p.nm, k: 'prof', pid: p.pid } : { nm: p.nm, k: p.k });
+    const players = s.players.map(p => p.k === 'bot' ? { nm: p.nm, k: 'bot', avg: p.avg, dq: p.dq, my: p.my, sig: p.sig, sigD: p.sigD } : p.k === 'prof' ? { nm: p.nm, k: 'prof', pid: p.pid } : { nm: p.nm, k: p.k/*<pwa>*/, ...frKeep(p)/*</pwa>*/ });
     const n = players.length;
     const mode = s.vs === 'bot' || (n === 2 && bots.length === 1) ? 'bot' : 'mp';
     startGame({ src: 'free', mode, type: 'match', free: true, title: `${s.start} · ${tS(mode === 'bot' ? 'st.vsbot' : 'st.nplayers', { n })}`, players,
@@ -258,6 +261,7 @@ function cleanMatchCfg(c) {
     let k = ['me', 'guest', 'bot', 'prof'].includes(p.k) ? p.k : 'guest';
     if (k === 'prof' && (typeof p.pid !== 'string' || !PROF_ID_RE.test(p.pid))) k = 'guest';
     const o = { nm: cleanName(p.nm) || 'Spieler', k };
+    /*<pwa>*/if (k === 'guest') Object.assign(o, frKeep(p));/*</pwa>*/
     if (k === 'prof') o.pid = p.pid;
     if (k === 'bot') {
       o.avg = clamp(num(p.avg, 60), BOT_MIN_AVG, BOT_MAX_AVG); o.dq = clamp(num(p.dq, botDqFor(o.avg)), 3, 60); o.my = !!p.my;
@@ -538,7 +542,7 @@ function viewMatchResult() {
       ${sc}
       <button class="pill brass" data-act="info" data-arg="xp">${t('res.xp', { a: fmtI(R.xp), b: esc(rankInfo(S.profile.xp).name) })}</button>
     </div>
-    ${ladResultHtml(R)}
+    ${/*<pwa>*/frLine(R) + /*</pwa>*/''}${ladResultHtml(R)}
     ${!R.aborted && st.lastV && st.lastV.co && wp ? finishCard(st.lastV, pn(wp)) : ''}
     ${matchVisitsHtml(R)}
     <section class="card mtable-card"><span class="eyebrow">${t('mr.title')}</span>

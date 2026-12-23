@@ -151,7 +151,7 @@ begin
   if not (oche_private.fr_num(p->0, 0, 180) and oche_private.fr_num(p->1, 1, 3) and oche_private.fr_num(p->3, 0, 1)) then return false; end if;
   if (p->>0)::int > 60 * (p->>1)::int then return false; end if;
   if jsonb_typeof(p->2) <> 'null' then
-    if not oche_private.fr_num(p->2, 2, 701) then return false; end if;
+    if not oche_private.fr_num(p->2, 1, 701) then return false; end if;
     if (p->>0)::int > (p->>2)::int then return false; end if;
   end if;
   if (p->>3)::int = 1 and (p->>0)::int <> 0 then return false; end if;
@@ -182,7 +182,7 @@ declare
   chk  boolean;
 begin
   if p is null or jsonb_typeof(p) <> 'object' then return false; end if;
-  if exists (select 1 from jsonb_object_keys(p) k where k <> all (array['v', 'm', 't', 'f', 'r', 'tg', 'st', 'val', 'rk', 'w', 'me', 'pl', 'd', 'sv', 'ln', 'dbl', 'co', 'fin', 'q'])) then return false; end if;
+  if exists (select 1 from jsonb_object_keys(p) k where k <> all (array['v', 'm', 't', 'f', 'r', 'tg', 'st', 'val', 'w', 'me', 'pl', 'd', 'sv', 'ln', 'dbl', 'co', 'fin', 'q'])) then return false; end if;
   if not oche_private.fr_num(p->'v', 1, 1) or jsonb_typeof(p->'m') is distinct from 'string' then return false; end if;
   m := p->>'m';
   if m <> all (array['mp', 'cricket', 'clock', 'halveit', 'shanghai', 'killer', 'konter', 'droute', 'bobs', 'drill', 'atc', 'ladder', 'random', 'score100']) then return false; end if;
@@ -198,7 +198,6 @@ begin
   if exists (select 1 from jsonb_array_elements(p->'w') e where not oche_private.fr_num(e, 0, n - 1)) then return false; end if;
   if x01 and jsonb_array_length(p->'w') <> 1 then return false; end if;
   if jsonb_typeof(p->'val') is distinct from 'null' and not oche_private.fr_num(p->'val', -10000, 100000, false) then return false; end if;
-  if p ? 'rk' and (jsonb_typeof(p->'rk') <> 'string' or (p->>'rk') !~ '^[A-Za-z0-9_]{1,24}$') then return false; end if;
   if p ? 'tg' and not oche_private.fr_num(p->'tg', 19, 20) then return false; end if;
   if x01 and (not oche_private.fr_num(p->'st', 301, 701) or (p->>'st')::int not in (301, 501, 701)) then return false; end if;
   if not oche_private.fr_num(p->'d', 0, 9000) then return false; end if;
@@ -214,7 +213,7 @@ begin
   if not oche_private.fr_arr(p->'co', 4, 4) then return false; end if;
   if exists (select 1 from jsonb_array_elements(p->'co') e where not oche_private.fr_num(e, 0, case when x01 or chk then 6000 else 0 end)) then return false; end if;
   if not oche_private.fr_arr(p->'fin', 0, case when x01 then 99 when chk then 30 else 0 end) then return false; end if;
-  if exists (select 1 from jsonb_array_elements(p->'fin') e where not oche_private.fr_num(e, 2, case when x01 then 180 else 170 end)) then return false; end if;
+  if exists (select 1 from jsonb_array_elements(p->'fin') e where not oche_private.fr_num(e, 1, case when x01 then 180 else 170 end)) then return false; end if;
   -- Zähler der Spielstatistik
   if jsonb_typeof(p->'q') is distinct from 'object' then return false; end if;
   if (select count(*) from jsonb_object_keys(p->'q')) > 400 then return false; end if;

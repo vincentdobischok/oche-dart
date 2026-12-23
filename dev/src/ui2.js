@@ -26,6 +26,7 @@ function clearGame() { try { localStorage.removeItem(GAME_KEY); } catch (e) { /*
 function newUi(mode) { return { mode: mode || S.profile.settings.defaultInput || 'visit', entry: '', mult: 'S', qpath: [], fb: null, manual: false, flash: null, err: '', pm: {}, ask: null, big: false, tf: null, def0: S.profile.settings.defaultInput === 'dart' ? 'dart' : 'visit' }; }
 function startGame(cfg) {
   closeLayer();
+  /*<pwa>*/cfg = frFresh(cfg);/*</pwa>*/
   G = { cfg, events: [], ui: newUi(), t0: Date.now(), finishing: null };
   replay(); saveGame();
   go('game');
@@ -1054,6 +1055,7 @@ function finishGame(aborted) {
   R.streak = si;
   clearGame();
   G = null; RES = R;
+  /*<pwa>*/frFinish(R, aborted);/*</pwa>*/
   if (passed) vib([20, 40, 20]);
   go('result');
 }
@@ -1179,6 +1181,7 @@ function viewResult() {
 function resultFix() {
   const R = RES;
   if (!R || !R.game) return;
+  /*<pwa>*/frUndo(R);/*</pwa>*/
   const ladGain = R.ladUp ? [S.profile.lad, S.profile.ladTs] : null;
   const at = S.updatedAt;
   S = keepSv(migrate(JSON.parse(R.snapshot)), S);

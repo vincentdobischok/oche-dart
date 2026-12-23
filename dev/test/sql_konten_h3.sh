@@ -3,6 +3,7 @@
 # Angebot (Prüfung, Ersetzen, Zurücknehmen, Annehmen), Fremdzugriff, Gleichzeitigkeit, Aufräumen, Löschen, zweiter Lauf.
 # Aufruf: dev/test/sql_konten_h3.sh   (ohne PostgreSQL: SKIP, Exitcode 0)
 set -u
+FIX=$(cd "$(dirname "$0")" && pwd)/fixtures/h3_payloads.json
 source "$(dirname "$0")/pg_env.sh"
 A=00000000-0000-0000-0000-00000000000a; B=00000000-0000-0000-0000-00000000000b; C=00000000-0000-0000-0000-00000000000c; X=00000000-0000-0000-0000-00000000000d
 U=supabase_admin q -c "insert into auth.users values ('$C','c@example.com'),('$X','d@example.com')"
@@ -60,7 +61,7 @@ eq "… und genau eine Freigabe" "$(q -c "select count(*) from oche_private.fr_g
 now=$(q -c "select (extract(epoch from now())*1000)::bigint")
 O1=10000000-0000-4000-8000-000000000001
 good='{"v":1,"m":"mp","t":"501 · 2 Spieler","f":"First to 1","r":"","st":501,"val":null,"w":[1],"me":1,"pl":[{"nm":"Gastgeber","k":"host","l":0,"s":0},{"nm":"Freund_1","k":"me","l":1,"s":0}],"d":9,"sv":[[180,3,501,0,["T20","T20","T20"]],[180,3,321,0],[141,3,141,0]],"ln":[3],"dbl":[["D12",1]],"co":[1,1,1,0],"fin":[141],"q":{}}'
-party='{"v":1,"m":"cricket","t":"Cricket","f":"","r":"12 Punkte","val":2.1,"rk":"crMpr","w":[],"me":0,"pl":[{"nm":"Freund_1","k":"me"},{"nm":"Gastgeber","k":"host"},{"nm":"Bot · Liga","k":"bot","a":60}],"d":30,"sv":[],"ln":[],"dbl":[],"co":[0,0,0,0],"fin":[],"q":{"cr_n":1,"cr_d":30}}'
+party='{"v":1,"m":"cricket","t":"Cricket","f":"","r":"12 Punkte","val":2.1,"w":[],"me":0,"pl":[{"nm":"Freund_1","k":"me"},{"nm":"Gastgeber","k":"host"},{"nm":"Bot · Liga","k":"bot","a":60}],"d":30,"sv":[],"ln":[],"dbl":[],"co":[0,0,0,0],"fin":[],"q":{"cr_n":1,"cr_d":30}}'
 off() { au "$1" "select public.friend_offer('$2','$3',$4,$5,\$j\$$6\$j\$::jsonb)"; }
 eq "Angebot hinterlegen" "$(off $A $O1 $gid 1 $now "$good")" '{"ok": true}'
 eq "Noch einmal gesendet: nur einmal da" "$(off $A $O1 $gid 1 $now "$good")" '{"ok": true, "again": true}'
@@ -95,7 +96,7 @@ bad "Aufnahme negativ" "$good" 'p["sv"][0][0]=-1'; bad "Aufnahme mit Bruch" "$go
 bad "überworfen mit Punkten" "$good" 'p["sv"][0][3]=1'; bad "Aufnahme als Text" "$good" 'p["sv"][0]="180"'; bad "falsches Dart-Feld" "$good" 'p["sv"][0][4]=["T21"]'; bad "Dart-Feld als Zahl" "$good" 'p["sv"][0][4]=[20]'; bad "2001 Aufnahmen" "$good" 'p["sv"]=[[0,3,501,0]]*2001'
 bad "falsches Doppel" "$good" 'p["dbl"]=[["D21",1]]'; bad "Doppel-Treffer 2" "$good" 'p["dbl"]=[["D20",2]]'; bad "Doppel als Zahl" "$good" 'p["dbl"]=[5]'; bad "mehr Doppel-Darts als Darts" "$good" 'p["dbl"]=[["D20",1]]*10'; bad "Startzahl 100" "$good" 'p["st"]=100'; bad "Startzahl fehlt" "$good" 'del p["st"]'
 bad "co zu kurz" "$good" 'p["co"]=[1]'; bad "co negativ" "$good" 'p["co"][0]=-1'; bad "Finish 200" "$good" 'p["fin"]=[200]'; bad "Darts negativ" "$good" 'p["d"]=-1'; bad "Darts riesig" "$good" 'p["d"]=10**30'; bad "Zähler als Text" "$good" 'p["q"]={"a":"1"}'
-bad "Zähler negativ" "$good" 'p["q"]={"a":-1}'; bad "Zähler mit falschem Namen" "$good" 'p["q"]={"__Proto__":1}'; bad "401 Zähler" "$good" 'p["q"]={"k%d"%i:1 for i in range(401)}'; bad "Rekord-Schlüssel mit Sonderzeichen" "$good" 'p["rk"]="a b"'; bad "Listen fehlen" "$good" 'del p["sv"]'; bad "Liste als Objekt" "$good" 'p["dbl"]={}'
+bad "Zähler negativ" "$good" 'p["q"]={"a":-1}'; bad "Zähler mit falschem Namen" "$good" 'p["q"]={"__Proto__":1}'; bad "401 Zähler" "$good" 'p["q"]={"k%d"%i:1 for i in range(401)}'; bad "Rekord vom Gastgeber" "$good" 'p["rk"]="bobs27"'; bad "Listen fehlen" "$good" 'del p["sv"]'; bad "Liste als Objekt" "$good" 'p["dbl"]={}'
 bad "Party-Spiel mit X01-Aufnahmen" "$party" 'p["sv"]=[[180,3,None,0]]'; bad "Party-Spiel mit Doppelquote" "$party" 'p["dbl"]=[["D20",1]]'; bad "Party-Spiel mit Checkouts" "$party" 'p["co"]=[1,1,1,0]'; bad "Party-Spiel mit Finish" "$party" 'p["fin"]=[170]'
 bad "Bot mit Ø 500" "$party" 'p["pl"][2]["a"]=500'; bad "Ergebnis als Text" "$party" 'p["val"]="5"'; bad "Ergebnis fehlt" "$party" 'del p["val"]'
 python3 -c 'import json,sys
@@ -104,6 +105,10 @@ open(sys.argv[2],"w").write("select oche_private.fr_valid("+d+");"); open(sys.ar
 eq "Über 128 KB: abgelehnt, obwohl sonst gültig" "$(q -f big1.sql) $(U=authenticator q -f big2.sql)" 't {"ok": false, "reason": "bad"}'
 eq "Nichts davon gespeichert" "$(q -c "select count(*) from oche_private.fr_offers")" 2
 for a in "null,'$gid',1,$now" "'$O1',null,1,$now" "'$O1','$gid',0,$now" "'$O1','$gid',1001,$now" "'$O1','$gid',null,$now" "'$O1','$gid',2,null" "'$O1','$gid',2,-5" "'$O1','$gid',2,9223372036854775807"; do eq "Unsinnige Werte: $a" "$(au $A "select public.friend_offer($a,'{}')")" '{"ok": false, "reason": "bad"}'; done
+# Echte Pakete der App (zwei je Spiel, aus phase_h3.js mit DUMP=1): der Server muss sie annehmen
+python3 -c 'import json,sys
+for d in json.load(open(sys.argv[1])): print("select $j$"+d["m"]+"$j$ || oche_private.fr_valid($j$"+json.dumps(d)+"$j$::jsonb);")' "$FIX" > real.sql
+r=$(q -f real.sql); eq "Echte Pakete aller 14 Spiele werden angenommen" "$(echo "$r" | grep -c 'true$') $(echo "$r" | grep -vc 'true$') $(echo "$r" | sort -u | wc -l)" "$(wc -l < real.sql) 0 14"
 h=3600000; O3=10000000-0000-4000-8000-000000000013
 eq "Vor der Freigabe gespielt" "$(off $A $O3 $gid 1 $((now - h)) "$good")" '{"ok": false, "reason": "expired"}'
 eq "In der Zukunft gespielt" "$(off $A $O3 $gid 1 $((now + h)) "$good")" '{"ok": false, "reason": "expired"}'

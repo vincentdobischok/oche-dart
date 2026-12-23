@@ -7,7 +7,7 @@ const NAMES = ['isDbl','segVal','validToken','sum','CHECKOUTS','BOGEYS','IMPOSSI
 async function testHtml(extra = [], file = APP_HTML, opts = {}) {
   let h = fs.readFileSync(file, 'utf8');
   const i = h.lastIndexOf('}\n</script>');
-  const exp = 'window.T = {' + NAMES.concat(extra).map(n => `${n}: (() => { try { return ${n}; } catch (e) { return undefined; } })()`).join(',') + ', getS: () => S, setS: v => { S = v; }, getG: () => G, getRoute: () => route, setRoute: r => { route = r; }, getRES: () => RES, getStore: () => storeState };\n';
+  const exp = 'window.T = {' + NAMES.concat(extra).map(n => `${n}: (() => { try { return ${n}; } catch (e) { return undefined; } })()`).join(',') + ', getS: () => S, setS: v => { S = v; }, getG: () => G, getRoute: () => route, setRoute: r => { route = r; }, getRES: () => RES, getMPS: () => MPS, getStore: () => storeState };\n';
   h = h.slice(0, i) + exp + h.slice(i);
   const f = path.join(out(), '_test_' + process.pid + (file === APP_HTML ? '' : '_' + path.basename(file, '.html')) + (testHtml.n++ ? '_' + testHtml.n : '') + '.html');
   fs.writeFileSync(f, h);
