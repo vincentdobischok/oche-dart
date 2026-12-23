@@ -99,7 +99,7 @@ const DEMO = require('../qa/demo');
     const before = JSON.parse(await ls(p, 'oche.v1'));   // Stand wie vor Phase C (ohne die neuen Felder)
     await p.reload(); await wait(p, 450);
     ok('C1 Bestandsnutzer: kein Onboarding', await route(p) === 'home');
-    ok('C1 Bestandsnutzer: „Was ist neu“ einmal', (await p.locator('.sheet .news-list li').count()) === 18);   // Phase J: 1, Phase I: 3, Phase G: 1, Phase F: 1, Phase E: 3 neue, Phase D: 3, Phase C: 6
+    ok('C1 Bestandsnutzer: „Was ist neu“ einmal', (await p.locator('.sheet .news-list li').count()) === 19);   // Phase K: 1, Phase J: 1, Phase I: 3, Phase G: 1, Phase F: 1, Phase E: 3 neue, Phase D: 3, Phase C: 6
     await p.screenshot({ path: SHOT + 'news.png' });
     await act(p, 'closeSheet'); await p.reload(); await wait(p, 450);
     const s = await S(p);
@@ -154,7 +154,7 @@ const DEMO = require('../qa/demo');
     // Training nach Trainingsziel gruppiert (Phase I)
     await act(p, 'nav', 'train');
     const secs = await p.$$eval('#view .section-h h2', h => h.map(x => x.textContent.trim()).join('|'));
-    ok('C2 Training: Abschnitte', secs === 'Vorbereiten|Scoring|Doppel|Checkout|Treffsicherheit|Matchpraxis' && (await p.locator('.train-item').count()) === 12, secs);
+    ok('C2 Training: Abschnitte', secs === 'Technik|Vorbereiten|Scoring|Doppel|Checkout|Treffsicherheit|Matchpraxis' && (await p.locator('.train-item').count()) === 14, secs);
     // Einstellungen gruppiert mit Hilfe & Regeln
     await act(p, 'nav', 'home'); await act(p, 'nav', 'settings');
     const groups = await p.$$eval('.set-group-h h2', h => h.map(x => x.textContent.trim()).join('|'));

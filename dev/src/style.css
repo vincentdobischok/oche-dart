@@ -1841,7 +1841,9 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 /* ---------- Technik-Schule und Fehlerhilfe (Phase K) ---------- */
 .sch{ --m:var(--m-train); }
 .sch h1:focus, .topbar h1:focus{ outline:none; }
+.page.sch{ padding-top:var(--s4); }
 .sch p{ line-height:1.5; }
+.sch-ex .eyebrow{ display:flex; align-items:center; gap:6px; } .sch-ex .eyebrow .icon{ width:18px; height:18px; }
 .sch-lead{ font-size:18px; color:var(--chalk); margin:0; }
 .sch-note, .sch-small{ font-size:14px; margin:0; }
 .sch-prog{ margin:12px 0; } .sch-prog b{ display:block; font:600 15px var(--f-ui); margin-bottom:6px; }
@@ -1883,7 +1885,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 .sf-arm{ stroke:var(--brass); } .sf-hot, .sf-brass{ fill:var(--brass); } .sf-sole{ stroke:var(--surface-1); }
 .sf-skin{ fill:var(--sfsk); } .sf-skinl{ stroke:var(--sfsk); } .sf-out{ stroke:#6B5637; } .sf-outl{ stroke:#6B5637; stroke-width:2; } .sf-nail{ fill:#F3E3CB; stroke:#6B5637; stroke-width:1; }
 .sf-brd{ fill:var(--chalk-2); } .sf-red{ fill:#D2453A; } .sf-ok{ fill:var(--hit); } .sf-bad{ fill:var(--miss); } .sf-okl{ stroke:var(--hit); } .sf-badl{ stroke:var(--miss); stroke-dasharray:7 5; }
-.sf-badge{ fill:var(--chalk); } .sf-disc{ fill:var(--surface-2); stroke:var(--line); } .sf-chip{ fill:var(--surface-3); } .sf-ghost{ opacity:.4; }
+.sf-badge{ fill:var(--chalk); } .sf-disc{ fill:var(--surface-2); stroke:var(--line); } .sf-goldf{ fill:var(--gold); } .sf-chip{ fill:var(--surface-3); } .sf-ghost{ opacity:.4; }
 .sf-tip{ stroke:var(--chalk); stroke-width:3; stroke-linecap:round; } .sf-shaft{ stroke:var(--chalk-2); stroke-width:3.4; } .sf-brl{ fill:var(--chalk); } .sf-flt{ fill:light-dark(#A8362C,#E0665B); }
 .sf-stuck path{ stroke:#F5C451; stroke-width:4; stroke-linecap:round; } .sf-stuck circle{ fill:#fff; stroke:#111; stroke-width:1; }
 .sf-hi{ fill:none; stroke:#F5C451; stroke-width:3.5; stroke-linejoin:round; } .sf-aim1{ fill:none; stroke:#fff; stroke-width:1.6; } .sf-aim2{ fill:#fff; stroke:#111; stroke-width:.6; }

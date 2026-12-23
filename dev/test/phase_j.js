@@ -192,10 +192,10 @@ const EXTRA = ['BK', 'bkDepth', 'GM_LIST', 'NEWS_VER', 'PROF', 'cleanLastGame', 
   }
 
   /* ================= 3. Was ist neu ================= */
-  for (const [nm, url, exp] of [['Artifact', URL_AI, 1], ['PWA', URL_PI, 2]]) for (const loc of ['de-DE', 'en-GB']) {
+  for (const [nm, url, exp] of [['Artifact', URL_AI, 2], ['PWA', URL_PI, 3]]) for (const loc of ['de-DE', 'en-GB']) {
     const p = await dev({ url, locale: loc }); await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('oche.v1')); s.profile.news = 9; s.profile.wk = '2999-01-01'; localStorage.setItem('oche.v1', JSON.stringify(s)); }); await p.reload(); await wait(p, 450);
-    const n = await p.locator('.news-list li').count(), x = n ? await p.locator('.news-list').innerText() : ''; ok(`Neu ab Stand 9 (${nm}, ${loc}): nur Phase J`, n === exp && /Nochmal wie zuletzt|Same again/.test(x) && /Zurück-Taste|back button/i.test(x) === (nm === 'PWA') && /Freund mit Konto|Friend with an account/.test(x) === (nm === 'PWA'), n + ' ' + x.slice(0, 80)); await p.screenshot({ path: SHOT + `neu-${nm}-${loc}.png` });
-    await cl(p, 'closeSheet'); await p.reload(); await wait(p, 450); ok(`Neu (${nm}, ${loc}): genau einmal`, await p.locator('.news-list').count() === 0 && await p.evaluate(() => T.getS().profile.news === 10 && T.NEWS_VER === 10)); 
+    const n = await p.locator('.news-list li').count(), x = n ? await p.locator('.news-list').innerText() : ''; ok(`Neu ab Stand 9 (${nm}, ${loc}): nur Phase J und K`, n === exp && /Nochmal wie zuletzt|Same again/.test(x) && /Zurück-Taste|back button/i.test(x) === (nm === 'PWA') && /Freund mit Konto|Friend with an account/.test(x) === (nm === 'PWA'), n + ' ' + x.slice(0, 80)); await p.screenshot({ path: SHOT + `neu-${nm}-${loc}.png` });
+    await cl(p, 'closeSheet'); await p.reload(); await wait(p, 450); ok(`Neu (${nm}, ${loc}): genau einmal`, await p.locator('.news-list').count() === 0 && await p.evaluate(() => T.getS().profile.news === 11 && T.NEWS_VER === 11)); 
     await p.evaluate(() => T.ACT.help('nav')); const hp = await p.locator('.help-text').innerText(); ok(`Hilfe (${nm}, ${loc})`, !/X01/.test(hp) && /Zurück-Taste|back button/.test(hp) === (nm === 'PWA')); await p.context().close();
   }
 

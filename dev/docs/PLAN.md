@@ -216,6 +216,17 @@ Quellen: docs/review/ux.md (UX-xx), features.md (Fxx), tech.md (Txx). Der Nutzer
 - **J4 Anmeldung:** Der Countdown „Erneut senden“ ist für Screenreader ausgeblendet, der Knopf heißt immer gleich; am Ende kommt eine Meldung.
 - **Tests:** `dev/test/phase_j.js`, `dev/test/qa_phase_j.js`.
 
+## Phase K – Technik-Schule und Fehlerhilfe
+- **K1 Schule (`school.js`, Texte `i18n_school.js`, Zeichnungen `school_fig.js`):** 12 Lektionen in 3 Stufen (Grundlagen 4, Sicher werden 5, Fortgeschritten 3). „Wechseln“ und „Stand anpassen bei blockiertem Feld“ sind eine Lektion. Aufbau je Lektion: Zeichnung, Schritte, drei Punkte „Darauf achten“, häufiger Fehler, Übung, Belege. Nichts ist gesperrt, „Als Nächstes“ ist nur ein Vorschlag.
+- **K2 Fehlerhilfe:** 10 Fehlerbilder mit je drei möglichen Ursachen, Selbstcheck und einer Sache zum Ausprobieren. Keine Rangfolge nach Wahrscheinlichkeit, weil sie nicht belegt ist. Bei Schmerzen: Pause und ärztlicher Rat, keine Lektion, keine Übung.
+- **K3 Zeichnungen:** eigene SVGs als Funktionen, Farben über CSS-Klassen. Gezeichnet ist der Rechtshänder; `fgFlip()` spiegelt je Feld, Schrift und Scheiben nie.
+- **K4 Übungen:** eigener Modus `tech` aus `target_hits`/`multi`. Aufbau kommt nur aus `LESSONS`, nie aus dem Spielstand. Er schreibt weder Punkte noch Doppel-Versuche: Average, Doppelquote, Rekorde, Coach-Tipps, `lastTrain` und `lastGame` bleiben unberührt. Darts zählen für Tagesziel, Serie und XP (1 je Dart). Abhaken gibt keine XP.
+- **K5 Daten:** `profile.tech` = `{hand, handTs, done: {Lektion: ±Zeit}, off}`. Positiv = erledigt, negativ = wieder geöffnet; je Lektion gilt der spätere Eintrag (`mergeTech()`, `tech3()`). Ein fehlendes Feld (ältere App-Version) löscht nie, nur Zurücksetzen/Import. Unbekannte Kennungen bleiben stehen (höchstens 40).
+- **K6 Einstieg:** oben im Tab „Training“, Hilfe, und auf „Start“ ein ausblendbarer Hinweis nur für Anfänger, solange Stufe 1 offen ist. Tab-Leiste und Wochenreport unverändert.
+- **K7 Zurück:** Route `school` mit eigenem Stapel; jede Seite, Übung und jedes Ergebnis ist ein Schritt (`schDepth()`). „Weiter“ ersetzt die Lektion.
+- **Fachliches:** Jede Aussage steht mit Art und Belegstand in `dev/docs/technik-quellen.md`. **Offen:** Die Quellseiten waren in der Arbeitsumgebung nicht erreichbar und sind noch am Original zu prüfen.
+- `NEWS_VER` = 11, ein Eintrag. **Test:** `dev/test/phase_k.js`.
+
 ## Abschluss jeder Phase
 1. Tests:
    - `dev/test/run_all.sh` grün.

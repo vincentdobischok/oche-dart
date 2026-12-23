@@ -317,6 +317,7 @@ function acApply(id, L, row, B) {
     N = copyState(R);
     if (S.profile.settings.langTs > N.profile.settings.langTs) keepLang(N, S);   // im Onboarding schon gewählt
     if (!N.profile.name) N.profile.name = S.profile.name;
+    N.profile.tech = mergeTech(N.profile.tech, S.profile.tech);   // Lektionen lassen sich auch ohne eine einzige Partie erledigen
   } else if (A && !acGone(S, migrate(A))) {
     const a = migrate(A);
     N = merge3(S, R, a);

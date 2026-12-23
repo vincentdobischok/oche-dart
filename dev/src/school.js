@@ -210,7 +210,7 @@ const SCH_ACT = {
   'sch.back': () => schBack(),
   'sch.hand': h => { if (h !== 'r' && h !== 'l') return; const T = techOf(); if (T.hand !== h) { T.hand = h; T.handTs = Math.max(Date.now(), T.handTs + 1); commit(); } schRedraw('sch.hand'); },
   'sch.done': id => { if (!lessonOf(id)) return; schToggle(id); vib(10); schRedraw('sch.done'); },
-  'sch.start': k => { if (!lessonOf(k)) return; if (schTop()) schTop().y = $('#view').scrollTop; startGame(freeCfg('tech', { k })); },
+  'sch.start': k => { if (!lessonOf(k)) return; if (schTop()) schTop().y = $('#view').scrollTop; startGame(freeCfg('tech', { k })); goT = performance.now(); },   // goT: der zweite Tipp eines Doppel-Tipps trägt keinen Dart ein
   'sch.ret': k => schReturn(k),
   'sch.off': () => { techOf().off = Date.now(); commit(); render(); const h = $('#view'); h.focus({ preventScroll: true }); }
 };

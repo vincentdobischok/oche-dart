@@ -426,3 +426,13 @@ Nur in der PWA und erst sichtbar, wenn `dev/src/config.json` ausgefüllt ist. Bi
 - Doppel-Tipp auf „Nochmal“ auf „Start“ trug je nach Lage des Knopfs gleich einen Dart ins neue Spiel ein. Der zweite Tipp wird jetzt verworfen.
 
 **Tests:** `dev/test/phase_j.js`, `dev/test/qa_phase_j.js` (mit dem echten Zurück-Knopf von Chrome, wenn Xvfb da ist).
+
+## Phase K – Technik-Schule und Fehlerhilfe
+- **Technik-Schule:** 12 kurze Lektionen in drei Stufen, vom Abstand zum Board bis zum Doppel unter Druck. Jede mit eigener Zeichnung (hell/dunkel, Rechts-/Linkshänder), häufigem Fehler und einer Übung, die sofort startet. Lektionen lassen sich abhaken und jederzeit wiederholen, nichts ist gesperrt.
+- **Fehlerhilfe:** „Was passiert bei dir?“ mit 10 Fehlerbildern, möglichen Ursachen, Selbstcheck und je einer Sache zum Ausprobieren. Bei Schmerzen gibt es keine Übung, sondern den Rat zur Pause und zur ärztlichen Abklärung.
+- Übungen zählen für Tagesziel, Serie und XP (1 je Dart), nicht für Average, Doppelquote und Rekorde.
+- Einstieg oben im Tab „Training“, in der Hilfe und für Anfänger als ausblendbarer Hinweis auf „Start“. Zurück-Taste geht in Lektion, Fehlerhilfe und Übung genau einen Schritt.
+- Neues Feld `profile.tech` (Fortschritt, Wurfhand). Der Abgleich vereinigt erledigte Lektionen mehrerer Geräte, ältere App-Versionen löschen nichts.
+- Quellen und Belegstand: `dev/docs/technik-quellen.md`.
+
+**Tests:** `dev/test/phase_k.js`. Bestehende Suiten: nur Zahl der Neuigkeiten, `NEWS_VER` und der neue Abschnitt im Training angepasst.

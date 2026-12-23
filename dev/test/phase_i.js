@@ -124,7 +124,7 @@ const GROUPS = { classic: ['x01', 'cricket', 'botlad'], party: ['killer', 'halve
     await tab(p, 'home'); await act(p, 'setup', 'party'); ok('Start-Kachel Party → Auswahl beim Abschnitt Party', await isPick(p) && await p.evaluate(() => { const r = document.querySelector('#gm-party').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight / 2; }));
     await tab(p, 'train');
     const tr = await p.evaluate(() => [...document.querySelectorAll('.train-g')].map(s => s.querySelector('h2').textContent + ':' + [...s.querySelectorAll('.train-item')].map(e => e.dataset.arg).join('+')).join('|'));
-    ok('Training gruppiert', tr === 'Vorbereiten:warmup+placement|Scoring:score100|Doppel:doubles+bobs+droute|Checkout:checkout+quiz|Treffsicherheit:clock+shanghai+halveit|Matchpraxis:x01', tr);
+    ok('Training gruppiert', tr === 'Technik:school+|Vorbereiten:warmup+placement|Scoring:score100|Doppel:doubles+bobs+droute|Checkout:checkout+quiz|Treffsicherheit:clock+shanghai+halveit|Matchpraxis:x01', tr);
     ok('Training ohne Pfad-Karte und ohne „Spielmodi solo“', await p.locator('#view [data-arg="path"]').count() === 0 && !/Spielmodi/i.test(await p.locator('#view').innerText()));
     for (const id of ['warmup', 'placement', 'score100', 'doubles', 'bobs', 'checkout', 'quiz', 'x01']) { await tab(p, 'train'); await act(p, 'setup', id); ok(`Training ${id}: Setup-Sheet`, await p.locator('.sheet [data-act="setupGo"]').count() === 1); await act(p, 'closeSheet'); }
     for (const m of ['droute', 'clock', 'shanghai', 'halveit']) { await tab(p, 'train'); await act(p, 'p.solo', m); ok(`Training ${m}: Setup allein, startbereit`, await gm(p) === m && await names(p) === 'Alex' && await p.locator('[data-act="mp.start"]').isEnabled()); }
@@ -141,13 +141,13 @@ const GROUPS = { classic: ['x01', 'cricket', 'botlad'], party: ['killer', 'halve
   }
 
   /* ---------- 5. Was ist neu ---------- */
-  for (const [from, n] of [[7, 4], [8, 4], [6, 5]]) {
+  for (const [from, n] of [[7, 5], [8, 5], [6, 6]]) {
     const { ctx, p } = await open(URL_I);
     await p.evaluate(v => { const s = JSON.parse(localStorage.getItem('oche.v1')); s.profile.news = v; s.profile.wk = '2999-01-01'; localStorage.setItem('oche.v1', JSON.stringify(s)); }, from); await p.reload(); await wait(p, 500);
     const li = await p.locator('.news-list li').count(), tx = li ? await p.locator('.news-list').innerText() : '';
     ok(`Stand ${from}: Neuigkeiten der Phase I`, li === n && /Pfad in der Leiste/.test(tx) && /zwei Schritten/.test(tx) && !/Konto/.test(tx), li + ' ' + tx.slice(0, 60)); if (from === 7) await p.screenshot({ path: SHOT + 'neu.png' });
     await act(p, 'closeSheet'); await tab(p, 'path'); await tab(p, 'home'); await p.reload(); await wait(p, 500);
-    ok(`Stand ${from}: genau einmal`, await p.locator('.news-list').count() === 0 && await p.evaluate(() => T.getS().profile.news === 10 && T.NEWS_VER === 10)); await ctx.close();
+    ok(`Stand ${from}: genau einmal`, await p.locator('.news-list').count() === 0 && await p.evaluate(() => T.getS().profile.news === 11 && T.NEWS_VER === 11)); await ctx.close();
   }
 
   /* ---------- 6. Ansichten ---------- */

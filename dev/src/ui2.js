@@ -213,7 +213,7 @@ function boardTarget(ac, as) {
   if (ac.type === 'bobs27') { const t = ac.params.doubles[Math.min(as.r, ac.params.doubles.length - 1)]; return t === 'BULL' ? ['BULL'] : [t]; }
   const t = ac.params.target;
   if (t === 'BULL') return ['OB', 'BULL'];
-  if (/^T/.test(t)) return [t];
+  if (/^[DT]/.test(t)) return [t];
   return ['S' + t, 'D' + t, 'T' + t];
 }
 function turnsHtml(cells, dense) { return `<div class="turns ${dense || cells.length > 14 ? 'dense' : ''}" aria-hidden="true">${cells.map(x => `<i class="${x}"></i>`).join('')}</div>`; }
@@ -270,9 +270,10 @@ function taskCard(c, a) {
     }
     case 'target_hits': {
       const m = metricOf(as, ac), tl = p.target === 'BULL' ? 'Bull' : p.target;
-      if (p.scoring === 'hits') txt = t(s1 != null ? 'task.hits.min' : 'task.hits', { s1, tl, darts: p.darts });
+      if (c.mode === 'tech') txt = t('task.at', { darts: p.darts, a: p.target[0] === 'D' ? p.target : onTarget(p.target) }) + ' ' + esc(t('sch.' + c.params.k + '.c'));
+      else if (p.scoring === 'hits') txt = t(s1 != null ? 'task.hits.min' : 'task.hits', { s1, tl, darts: p.darts });
       else txt = s1 != null ? t('task.marks', { s1, darts: p.darts, a: onTarget(p.target) }) : t('task.at', { darts: p.darts, a: onTarget(p.target) });
-      gl = p.scoring === 'hits' ? t('w.hits') : t('w.marks'); gv = s1 != null ? `${m}<small> / ${s1}</small>` : `${m}`;
+      gl = p.scoring === 'hits' || c.mode === 'tech' ? t('w.hits') : t('w.marks'); gv = c.mode === 'tech' ? String(as.throws.filter(v => markVal(v, p) > 0).length) : s1 != null ? `${m}<small> / ${s1}</small>` : `${m}`;
       cells = perVisitCells(as.throws, p.darts, ch => ch.some(v => markVal(v, p) > 0));
       ml = t('task.dartOf', { a: Math.min(as.throws.length + 1, p.darts), darts: p.darts }); mr = bestR;
       break;
