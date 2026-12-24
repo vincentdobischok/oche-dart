@@ -20,7 +20,7 @@
   "erledigt": {
     "markenpruefung_bestaetigt": false,
     "server_land_geprueft": false,
-    "konten_h4_sql_ausgefuehrt": false,
+    "konten_h4_sql_ausgefuehrt": true,
     "supabase_vertrag_geprueft": false,
     "mail_vertrag_geprueft": false,
     "rechtstexte_geprueft": false,
