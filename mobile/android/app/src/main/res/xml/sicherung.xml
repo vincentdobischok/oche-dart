@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gerätesicherung ab Android 12: nur die Kopie des Spielstands (dev/src/native.js, Ordner stand/). Darin stehen keine Anmelde-Schlüssel.
+     Der Web-Speicher mit den Anmelde-Schlüsseln bleibt draußen, weil nur Aufgezähltes gesichert wird. Beim Umzug von Handy zu Handy kommen eigene Ansagen mit. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="file" path="stand/" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="stand/" />
+        <include domain="file" path="ansagen/" />
+    </device-transfer>
+</data-extraction-rules>

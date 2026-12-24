@@ -1,0 +1,2 @@
+NSMicrophoneUsageDescription = "For entering your scores by voice and for calls you record yourself. Only when you tap it.";
+NSSpeechRecognitionUsageDescription = "So you can say your scores instead of typing them. The recording may be sent to Apple for this.";

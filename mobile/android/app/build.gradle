@@ -1,0 +1,79 @@
+apply plugin: 'com.android.application'
+
+/* Kennung und Version stehen in mobile/app.json, der Name in dev/app-name.json. Hier nichts davon eintragen.
+   BUILD_NUMBER (Umgebungsvariable) überschreibt die Baunummer: Jeder Upload bei Google Play braucht eine höhere. */
+def angaben = new groovy.json.JsonSlurper().parse(file('../../app.json'))
+def appName = new groovy.json.JsonSlurper().parse(file('../../../dev/app-name.json')).name
+def umgebung = { String k -> def v = System.getenv(k); v ? v : null }
+
+android {
+    namespace = "com.dartpath.app"          // Java-Paket; unabhängig von der App-ID
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId = angaben.id
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode = (umgebung('BUILD_NUMBER') ?: "${angaben.build}").toInteger()
+        versionName = angaben.version
+        manifestPlaceholders = [appName: appName]
+        buildConfigField 'boolean', 'PROBE', 'false'
+        androidResources {
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    buildFeatures { buildConfig = true }
+    signingConfigs {
+        /* Bewusst öffentlicher Schlüssel nur für die Testfassung (App-ID mit .test): So lässt sich jede neue Testfassung über die alte installieren,
+           ohne dass der Spielstand verloren geht. Für den Store ist er wertlos und nie zu verwenden. */
+        probe {
+            storeFile file('probe.keystore')
+            storePassword 'oeffentlich'
+            keyAlias 'probe'
+            keyPassword 'oeffentlich'
+        }
+        /* Store-Schlüssel: nie im Repo, nur über Umgebungsvariablen (Anleitung: dev/docs/store.md) */
+        if (umgebung('ANDROID_KEYSTORE_DATEI')) {
+            store {
+                storeFile file(umgebung('ANDROID_KEYSTORE_DATEI'))
+                storePassword umgebung('ANDROID_KEYSTORE_PASSWORT')
+                keyAlias umgebung('ANDROID_KEY_ALIAS')
+                keyPassword umgebung('ANDROID_KEY_PASSWORT') ?: umgebung('ANDROID_KEYSTORE_PASSWORT')
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            applicationIdSuffix '.test'
+            signingConfig signingConfigs.probe
+            manifestPlaceholders = [appName: appName + ' Test']
+            buildConfigField 'boolean', 'PROBE', 'true'
+        }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (umgebung('ANDROID_KEYSTORE_DATEI')) signingConfig signingConfigs.store        // sonst bleibt das Paket unsigniert
+        }
+        /* Testfassung: gebaut wie für den Store, eigene App-ID, öffentlicher Schlüssel, per USB-Kabel untersuchbar */
+        probe {
+            initWith release
+            matchingFallbacks = ['release']
+            applicationIdSuffix '.test'
+            signingConfig signingConfigs.probe
+            manifestPlaceholders = [appName: appName + ' Test']
+            buildConfigField 'boolean', 'PROBE', 'true'
+        }
+    }
+    bundle { language { enableSplit = false } }
+    lint { abortOnError = true; checkReleaseBuilds = false }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$rootProject.ext.androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$rootProject.ext.androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$rootProject.ext.coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+}
+
+apply from: 'capacitor.build.gradle'

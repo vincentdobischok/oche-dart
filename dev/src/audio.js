@@ -200,8 +200,8 @@ function recTx(mode, fn) {
   }));
 }
 const recGet = id => recTx('readonly', st => st.get(id));
-const recPut = (id, val) => recTx('readwrite', st => st.put(val, id)).then(() => { REC.keys.add(id); });
-const recDel = id => recTx('readwrite', st => st.delete(id)).then(() => { REC.keys.delete(id); });
+const recPut = (id, val) => recTx('readwrite', st => st.put(val, id)).then(() => { REC.keys.add(id);/*<native>*/ return nvRecPut(id, val);/*</native>*/ });
+const recDel = id => recTx('readwrite', st => st.delete(id)).then(() => { REC.keys.delete(id);/*<native>*/ return nvRecDel(id);/*</native>*/ });
 async function recInit() {
   if (!recSupported()) return;
   REC.on = true;
@@ -313,7 +313,7 @@ async function recExport() {
 }
 function recImport() {
   const inp = document.createElement('input');
-  inp.type = 'file'; inp.accept = '.json,application/json';
+  inp.type = 'file'; inp.accept = '.json,application/json';/*<native>*/ if (!NV.ios) inp.removeAttribute('accept');/*</native>*/
   inp.addEventListener('change', async () => {
     const f = inp.files && inp.files[0];
     if (!f) return;

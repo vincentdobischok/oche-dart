@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Erzeugt von mobile/tools/bilder.js -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M74.85,44.28A23,23 0 1 1 63.72,33.15" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M66.27,51.61A12.5,12.5 0 1 1 56.39,41.73" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="3.2" android:strokeLineCap="round" android:pathData="M54,54L72,36" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M69,37L70,28L78,20L78,30L88,30L80,38L71,39Z" />
+</vector>

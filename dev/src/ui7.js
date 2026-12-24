@@ -54,7 +54,7 @@ function viewWelcome() {
   let body = '';
   if (s === 0) {
     body = `<div class="ob-hero">${chalkBoard()}<h1>${esc(t('ob.hello'))}</h1><p>${esc(t('ob.hello.sub'))}</p></div>
-      <div class="ob-lang">${langSeg()}</div>${/*<pwa>*/acWelcome() + /*</pwa>*/''}
+      <div class="ob-lang">${langSeg()}</div>${/*<pwa>*/acWelcome() + /*</pwa>*/''}${/*<native>*/`<button class="link-btn nv-move" data-act="help" data-arg="move">${esc(t('nv.move'))}</button>` + /*</native>*/''}
       <h2 class="ob-q">${esc(t('ob.q1'))}</h2>
       <div class="ob-opts">
         ${obOpt('ob.goal', 'train', OB.goal, 'path', t('ob.goal.train'), t('ob.goal.train.sub'))}
@@ -203,7 +203,7 @@ function helpHtml(k) {
   if (k === 'gloss') return `<span class="eyebrow">${esc(t('help.eyebrow'))}</span><h2>${esc(t('help.gloss'))}</h2><div class="gloss">${GLOSS.map(glossItem).join('')}</div>
     <div class="stack"><button class="btn ghost" data-act="closeSheet">${esc(t('close'))}</button></div>`;
   let tx = ('help.' + k + '.p') in I18N.de ? t('help.' + k + '.p') : '';
-  /*<pwa>*/if (k === 'nav' && BK.on) tx += '\n' + acT('help.back');/*</pwa>*/
+  /*<pwa>*/if (k === 'nav' && (/*<native>*/NV.on || /*</native>*/BK.on)) tx += '\n' + acT('help.back');/*</pwa>*/
   const paras = tx.split('\n').filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('');
   return `<span class="eyebrow">${esc(t('help.eyebrow'))}</span><h2>${esc(t('help.' + k))}</h2><div class="help-text">${paras}</div>
     <div class="stack">${k === 'school' ? `<button class="btn primary" data-act="sch.open">${icon('flag')}${esc(t('help.school.go'))}</button><button class="btn secondary" data-act="sch.faults">${icon('info')}${esc(t('help.school.f'))}</button>` : ''}<button class="btn ghost" data-act="closeSheet">${esc(t('close'))}</button></div>`;

@@ -51,7 +51,7 @@ window.addEventListener('unhandledrejection', e => {
 async function copyErrlog() {
   const a = errLog();
   if (!a.length) { toast(t('err.none')); return; }
-  const txt = `Oche ${APP_BUILD} · ${navigator.userAgent}\n` + a.map(x => `${new Date(x.ts).toISOString()} [${x.r}] ${x.m}\n${x.s}`).join('\n\n');
+  const txt = `Oche ${/*<native>*/nvVer() + ' ' + /*</native>*/APP_BUILD} · ${navigator.userAgent}\n` + a.map(x => `${new Date(x.ts).toISOString()} [${x.r}] ${x.m}\n${x.s}`).join('\n\n');
   try { await navigator.clipboard.writeText(txt); toast(t('err.copied')); }
   catch (e) { openSheet(`<span class="eyebrow">${esc(t('err.copy'))}</span><textarea readonly aria-label="${esc(t('err.copy'))}">${esc(txt)}</textarea>`, t('err.copy')); }
 }
@@ -222,7 +222,7 @@ async function importText(raw) {
 }
 function pickBackupFile() {
   const inp = document.createElement('input');
-  inp.type = 'file'; inp.accept = 'application/json,.json,text/plain'; inp.style.display = 'none';
+  inp.type = 'file'; inp.accept = 'application/json,.json,text/plain'; inp.style.display = 'none';/*<native>*/ if (!NV.ios) inp.removeAttribute('accept');   // Die Dateiauswahl von Android graut .json sonst je nach Quelle aus/*</native>*/
   inp.addEventListener('change', () => {
     const f = inp.files && inp.files[0];
     inp.remove();
@@ -287,9 +287,9 @@ async function fillStorageInfo() {
 function aboutHtml() {
   return `<span class="eyebrow">Oche</span><h2>${esc(t('about.title'))}</h2>
     <div class="about">
-      <div class="set-row"><span>${esc(t('about.version'))}</span><b class="num">${esc(APP_BUILD)}</b></div>
+      <div class="set-row"><span>${esc(t('about.version'))}</span><b class="num">${/*<native>*/esc(nvVer()) + ' · ' + /*</native>*/esc(APP_BUILD)}</b></div>
       <h3>${esc(t('about.privacy'))}</h3><p>${esc(IS_ARTIFACT ? t('about.privacy.artifact') : /*<pwa>*/ACCT_ON ? acT('privacy') : /*</pwa>*/t('about.privacy.pwa'))}</p>${/*<pwa>*/lgFoot() + /*</pwa>*/''}
-      <h3>${esc(t('about.licenses'))}</h3><p>${esc(t('about.licenses.text'))}${IS_ARTIFACT ? '' : ` <a href="fonts/OFL.txt" target="_blank" rel="noopener">${esc(t('about.ofl'))}</a>`}</p>
+      <h3>${esc(t('about.licenses'))}</h3><p>${esc(t('about.licenses.text'))}${IS_ARTIFACT ? '' : ` <a href="fonts/OFL.txt" target="_blank" rel="noopener">${esc(t('about.ofl'))}</a>`}</p>${/*<native>*/`<p>${esc(t('nv.oss'))} <a href="lizenzen">${esc(t('nv.oss.a'))}</a></p>` + /*</native>*/''}
     </div>
     <div class="stack"><button class="btn ghost" data-act="closeSheet">${esc(t('about.close'))}</button></div>`;
 }

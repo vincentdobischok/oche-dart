@@ -1,4 +1,4 @@
-"""Rechtsseiten der PWA: baut impressum.html, datenschutz.html und nutzungsbedingungen.html aus dev/pwa/recht/ und den Angaben in dev/pwa/betreiber.json.
+"""Rechtsseiten der PWA: baut impressum.html, datenschutz.html, nutzungsbedingungen.html und konto-loeschen.html aus dev/pwa/recht/ und den Angaben in dev/pwa/betreiber.json.
 Texte je Sprache: <seite>.de.html und <seite>.en.html. Platzhalter: {{feld}}; {{#feld}}…{{/feld}} nur mit Inhalt, {{^feld}}…{{/feld}} nur ohne.
 Fehlt eine Angabe, steht dort deutlich „wird noch ergänzt“. Der Hinweis „Entwurf“ verschwindet erst, wenn nichts mehr offen und „freigegeben“ gesetzt ist.
 Was noch fehlt, sagt offen(); dev/tools/release_check.sh bricht damit ab."""
@@ -17,6 +17,8 @@ HERE = Path(__file__).resolve().parent
 SEITEN = {'impressum': ('Impressum', 'Legal notice'), 'datenschutz': ('Datenschutzerklärung', 'Privacy policy'), 'nutzungsbedingungen': ('Nutzungsbedingungen', 'Terms of use')}
 PFLICHT = {'name': 'Name des Betreibers', 'strasse': 'Straße und Hausnummer', 'plz_ort': 'PLZ und Ort', 'land': 'Land', 'email': 'E-Mail-Adresse', 'server_region': 'Region des Supabase-Projekts',
            'supabase_tarif': 'Supabase-Tarif („free“ oder „pro“)', 'mail_dienst': 'Dienst für den E-Mail-Versand', 'mail_kopien_tage': 'Tage, nach denen Kopien der Code-Mails gelöscht werden', 'stand': 'Datum der Rechtstexte', 'aufsicht': 'Zuständige Datenschutz-Aufsichtsbehörde'}
+# Öffentliche Seite ohne eigenen Platz im Menü: Google Play verlangt eine Adresse, unter der man das Löschen des Kontos auch ohne die App anfragen kann
+EXTRA = {'konto-loeschen': ('Konto löschen', 'Delete account')}
 # Privatperson oder Einzelunternehmen: was leer bleibt, erscheint nicht
 EN = {'Europa': 'Europe', 'Deutschland': 'Germany'}      # Angaben, die auf der englischen Seite übersetzt werden
 FREIWILLIG = {'geschaeftsbezeichnung', 'co_zeile', 'telefon', 'zweiter_kontakt', 'ust_id', 'wirtschafts_id', 'adresse_der_app'}
@@ -96,7 +98,7 @@ def seiten(b, fontcss):
     """→ {dateiname: html}"""
     aus, entwurf = {}, bool(offen(b))
     schale = appname.setze((HERE / 'recht' / 'seite.html').read_text(encoding='utf-8'))
-    for s, (de, en) in SEITEN.items():
+    for s, (de, en) in {**SEITEN, **EXTRA}.items():
         w = {'titel': f'{de} – {appname.name()}', 'titel_en': f'{en} – {appname.name()}', 'fonts': fontcss.strip(), 'andere': ''.join(f'<a class="other" href="{o}.html"><span class="l-de" lang="de">{d}</span> <span class="l-en" lang="en">{e}</span></a>\n' for o, (d, e) in SEITEN.items() if o != s).strip(),
              'entwurf_de': '<p class="draft">Entwurf, noch nicht rechtlich geprüft.</p>' if entwurf else '', 'entwurf_en': '<p class="draft">Draft, not yet legally reviewed.</p>' if entwurf else ''}
         for l in ('de', 'en'):
@@ -105,6 +107,16 @@ def seiten(b, fontcss):
         js, css = re.search(r'<script>(.*?)</script>', h, re.S).group(1), re.search(r'<style>(.*?)</style>', h, re.S).group(1)
         h = h.replace('[[csp]]', f"default-src 'none'; script-src {sha(js)}; style-src {sha(css)}; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'")
         aus[s + '.html'] = h
+    return aus
+
+
+def fragmente(b):
+    """→ {seite: {t: [de, en], h: [de, en]}} für die App im Store: dieselben Texte, dort als Ansicht in der App (dev/src/native.js)"""
+    entwurf, aus = bool(offen(b)), {}
+    for s, titel in {**SEITEN, **EXTRA}.items():
+        h = [fuellen((HERE / 'recht' / f'{s}.{l}.html').read_text(encoding='utf-8').strip().replace('{{anschrift}}', ANSCHRIFT), b, l) for l in ('de', 'en')]
+        h = [re.sub(r'<h1>.*?</h1>\n?', '', x, count=1) for x in h]            # Überschrift steht in der Kopfzeile
+        aus[s] = {'t': list(titel), 'h': [f'<p class="draft">{e}</p>' * entwurf + x for x, e in zip(h, ('Entwurf, noch nicht rechtlich geprüft.', 'Draft, not yet legally reviewed.'))]}
     return aus
 
 

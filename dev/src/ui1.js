@@ -680,14 +680,14 @@ function viewSettings() {
     <div class="set-group-h"><h2>${esc(t('set.g.help'))}</h2></div>
     <section class="card help-card">
       <div class="help-list">
-        ${[['nav', 'home'], ['school', 'flag'], ['x01', 'target'], ['dq', 'ring'], ['match', 'users'], ['cricket', 'grid'], ['clock', 'clock'], ['halveit', 'half'], ['shanghai', 'layers'], ['killer', 'cross'], ['konter', 'swap'], ['droute', 'route'], ...VS_MODES.map(m => [m, PARTY_META[m].icon]), ['botlad', 'ladder'], ['ranks', 'trophy'], ['gloss', 'info']].map(([k, ic]) => `<button class="help-row" data-act="help" data-arg="${k}">${icon(ic)}<span>${esc(t(k === 'gloss' ? 'help.gloss' : 'help.' + k))}</span>${icon('chev')}</button>`).join('')}
+        ${[['nav', 'home'],/*<native>*/ ['move', 'copy'],/*</native>*/ ['school', 'flag'], ['x01', 'target'], ['dq', 'ring'], ['match', 'users'], ['cricket', 'grid'], ['clock', 'clock'], ['halveit', 'half'], ['shanghai', 'layers'], ['killer', 'cross'], ['konter', 'swap'], ['droute', 'route'], ...VS_MODES.map(m => [m, PARTY_META[m].icon]), ['botlad', 'ladder'], ['ranks', 'trophy'], ['gloss', 'info']].map(([k, ic]) => `<button class="help-row" data-act="help" data-arg="${k}">${icon(ic)}<span>${esc(t(k === 'gloss' ? 'help.gloss' : 'help.' + k))}</span>${icon('chev')}</button>`).join('')}
       </div>
       <div class="stack" style="margin-top:10px">
         <button class="btn ghost small" data-act="about">${icon('info')}${esc(t('about.title'))}</button>
         ${errLog().length ? `<button class="btn ghost small" data-act="copyErrlog">${esc(t('err.copy'))}</button>` : ''}
       </div>${/*<pwa>*/lgFoot() + /*</pwa>*/''}
     </section>
-    <p class="faint" style="font-size:13px;text-align:center">${t('set.foot', { length: LEVELS.length, a: esc(APP_BUILD) })}</p>
+    <p class="faint" style="font-size:13px;text-align:center">${t('set.foot', { length: LEVELS.length, a: /*<native>*/esc(nvVer()) + ' · ' + /*</native>*/esc(APP_BUILD) })}</p>
   </div>`;
 }
 /* Stimmen der gewählten Sprache (speechSynthesis.getVoices); leer → „Automatisch“ */

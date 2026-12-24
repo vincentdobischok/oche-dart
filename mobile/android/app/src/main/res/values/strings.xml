@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Der Name der App kommt aus dev/app-name.json (app/build.gradle) -->
+    <string name="custom_url_scheme" translatable="false">dartpath</string>
+</resources>

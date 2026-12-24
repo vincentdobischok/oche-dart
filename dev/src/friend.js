@@ -439,7 +439,10 @@ function frHash() {
   const m = /^#m=(\d{8})$/.exec(location.hash);
   if (!m) return;
   try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* egal */ }
-  try { localStorage.setItem(FR_CODE, JSON.stringify({ c: m[1], t: Date.now() })); } catch (e) { FR.link = m[1]; }
+  frLink(m[1]);
+}
+function frLink(c) {
+  try { localStorage.setItem(FR_CODE, JSON.stringify({ c, t: Date.now() })); } catch (e) { FR.link = c; }
   frCodeGo();
 }
 function frLinkCode() {
@@ -492,15 +495,15 @@ function frHtml() {
       const c = FR.code;
       if (!c) return `${head('host.h')}${p('host.p')}${msg || `<p class="ac-note" role="status">${esc(acT('wait'))}</p>`}<div class="stack">${msg ? (FR.note === 'fr.e.noname' ? `<button class="btn primary" data-act="ac.open">${esc(acT('title'))}</button>` : FR.note === 'e.lost' ? login : frBtn('primary', 'fr.code', FR.note === 'fr.e.old' ? frT('host.new') : acT('retry'))) : ''}${close}</div>${again}`;
       return `${head('host.h')}${p('host.p')}
-        <div class="fr-code"><div class="fr-num"><span class="eyebrow">${esc(frT('host.c'))}</span><b class="num" role="img" aria-label="${esc(c.c.split('').join(' '))}">${frFmt(c.c)}</b><small id="frLeft" aria-live="off">${esc(frLeft())}</small></div><div class="fr-qr">${qrSvg(location.href.split(/[?#]/)[0] + '#m=' + c.c, frT('qr'))}</div></div>
+        <div class="fr-code"><div class="fr-num"><span class="eyebrow">${esc(frT('host.c'))}</span><b class="num" role="img" aria-label="${esc(c.c.split('').join(' '))}">${frFmt(c.c)}</b><small id="frLeft" aria-live="off">${esc(frLeft())}</small></div><div class="fr-qr">${qrSvg((/*<native>*/APP_WEB || /*</native>*/location.href.split(/[?#]/)[0]) + '#m=' + c.c, frT('qr'))}</div></div>
         <p class="ac-note fr-wait" role="status"><i aria-hidden="true"></i>${esc(frT(FR.off ? 'host.off' : 'host.wait'))}</p>
         <p class="faint ac-small">${esc(frT('host.ios'))}</p>${again}
         <div class="stack">${frBtn('ghost', 'fr.code', frT('host.new'))}${close}</div>`;
     }
-    case 'joinlogin': { const c = frLinkCode(); return `${head('join.h')}${p('join.login')}${c ? `<div class="fr-num solo"><span class="eyebrow">${esc(frT('host.c'))}</span><b class="num" role="img" aria-label="${esc(c.split('').join(' '))}">${frFmt(c)}</b></div><p class="muted">${esc(frT('join.app'))}</p>` : ''}<div class="stack">${login}${close}</div>`; }
+    case 'joinlogin': { const c = frLinkCode(); return `${head('join.h')}${p('join.login')}${c ? `<div class="fr-num solo"><span class="eyebrow">${esc(frT('host.c'))}</span><b class="num" role="img" aria-label="${esc(c.split('').join(' '))}">${frFmt(c)}</b></div><p class="muted">${esc(frT('join.app'))}</p>${frAppLink(c)}` : ''}<div class="stack">${login}${close}</div>`; }
     case 'join': return `${head('join.h')}${p('join.p')}<label class="eyebrow" for="frIn">${esc(frT('join.l'))}</label><input id="frIn" class="ac-code num" type="text" inputmode="numeric" autocomplete="off" maxlength="12" enterkeyhint="go" value="${esc(FR.host ? '' : FR.typed || '')}" ${FR.note ? 'aria-invalid="true" aria-describedby="frMsg"' : ''}>
       ${msg}<div class="stack">${frBtn('primary', 'fr.check', frT('join.go'))}${close}</div>`;
-    case 'confirm': return `${head('ok.h', { name: FR.host })}${p('ok.p', { name: FR.host })}${msg}<div class="stack">${frBtn('primary', 'fr.ok', frT('ok.go'))}${frBtn('ghost', 'closeSheet', acT('cancel'))}</div>`;
+    case 'confirm': return `${head('ok.h', { name: FR.host })}${p('ok.p', { name: FR.host })}${msg}${frAppLink(FR.join)}<div class="stack">${frBtn('primary', 'fr.ok', frT('ok.go'))}${frBtn('ghost', 'closeSheet', acT('cancel'))}</div>`;
     case 'joined': return `${head('in.h')}${p('in.p', { name: FR.host })}<div class="stack"><button class="btn primary" data-act="closeSheet">${esc(frT('in.go'))}</button></div>`;
   }
   // Übersicht
@@ -572,6 +575,8 @@ function frPoll(tok) {
     frPoll(tok);
   }, window.__ocheFriendPoll || 2500);
 }
+/* Webseite hinter dem QR-Bild: Sprung in die App aus dem Store. Nur am Handy, nur wenn der Code aus dem Link kommt; ohne App geht es hier weiter. */
+const frAppLink = c => /*<native>*/NV.on ? '' : /*</native>*/c && c === frLinkCode() && /Android|iPhone|iPad/.test(navigator.userAgent) ? `<a class="btn secondary fr-app" href="dartpath://m/${c}">${icon('share')}${esc(frT('app'))}</a><p class="faint ac-small">${esc(frT('app.s'))}</p>` : '';
 /* Freund: Code eingeben oder aus dem Link */
 function frJoinOpen(code) {
   if (!ACCT_ON || G) return;

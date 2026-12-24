@@ -1,0 +1,28 @@
+{
+  "name": "dartpath-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hülle für Google Play und App Store (Capacitor). Die Oberfläche kommt aus dev/src.",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "bereit": "node tools/bereit.mjs"
+  },
+  "dependencies": {
+    "@capacitor-community/keep-awake": "9.0.0",
+    "@capacitor-community/speech-recognition": "9.0.0",
+    "@capacitor-community/text-to-speech": "9.0.0",
+    "@capacitor/android": "9.2.1",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/haptics": "9.0.0",
+    "@capacitor/ios": "9.2.1",
+    "@capacitor/keyboard": "9.0.0",
+    "@capacitor/share": "9.0.3",
+    "@capacitor/splash-screen": "9.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  }
+}

@@ -161,6 +161,7 @@ async function lgWipe() {
     clearTimeout(AC.timer);
     await withTimeout(Promise.all(L().map(l => acHttp('POST', '/auth/v1/logout?scope=local', { tok: l.s.a, ms: 3000 }))), 3000);
     if (REC.on) try { await withTimeout(recTx('readwrite', st => { st.clear(); }), 3000); REC.db.close(); indexedDB.deleteDatabase('oche-calls'); } catch (e) { /* Aufnahmen gab es nicht */ }
+    /*<native>*/await nvWipe();/*</native>*/
     AC.mem = null; AC.bm = {}; FR.mem = {};                                   // auch das, was wegen vollem Speicher nur in der App lag
     for (const st of [localStorage, sessionStorage]) for (const k of Object.keys(st)) if (k.startsWith('oche.')) st.removeItem(k);
     localStorage.setItem(LG_WIPE, '1'); localStorage.removeItem(LG_WIPE);      // andere offene Fenster: neu laden, statt den alten Stand zurückzuschreiben

@@ -1,0 +1,5 @@
+// Erzeugt von mobile/tools/bereit.mjs aus mobile/app.json und dev/app-name.json. Nicht von Hand ändern.
+APP_ID = com.dartpath.app
+APP_NAME = DartPath
+MARKETING_VERSION = 1.0.0
+CURRENT_PROJECT_VERSION = 1

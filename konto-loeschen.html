@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RydZ+EZAMKQogAbdAqu+dvUFuzOxxY1ze9CUkV7uB14='; style-src 'sha256-GBCkRcncECaAfTAQIcIFjr9jXWljHNDgEVhF3nCgjAU='; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Konto löschen – DartPath</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<meta name="theme-color" content="#0D1110" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3EFE6" media="(prefers-color-scheme: light)">
+<style>
+/* Barlow 400 latin-ext */
+@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/Barlow-400-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+/* Barlow 400 latin */
+@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/Barlow-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+/* Barlow 500 latin-ext */
+@font-face{font-family:'Barlow';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/Barlow-500-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+/* Barlow 500 latin */
+@font-face{font-family:'Barlow';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/Barlow-500-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+/* Barlow 600 latin-ext */
+@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/Barlow-600-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+/* Barlow 600 latin */
+@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/Barlow-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+/* Barlow 700 latin-ext */
+@font-face{font-family:'Barlow';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/Barlow-700-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+/* Barlow 700 latin */
+@font-face{font-family:'Barlow';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/Barlow-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+/* Barlow Condensed 500 latin-ext */
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/BarlowCondensed-500-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+/* Barlow Condensed 500 latin */
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/BarlowCondensed-500-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+/* Barlow Condensed 600 latin-ext */
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/BarlowCondensed-600-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+/* Barlow Condensed 600 latin */
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/BarlowCondensed-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+/* Barlow Condensed 700 latin-ext */
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/BarlowCondensed-700-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+/* Barlow Condensed 700 latin */
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/BarlowCondensed-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+/* Barlow Condensed 800 latin-ext */
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/BarlowCondensed-800-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+/* Barlow Condensed 800 latin */
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/BarlowCondensed-800-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+:root{ color-scheme:light; --bg:#F3EFE6; --fg:#1C2420; --fg2:#4A524D; --line:#CFC8B8; --card:#FFFFFF; --link:#8A5200; --warn:#F8E0DC; --warnl:#B3261E; }
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){ color-scheme:dark; --bg:#0D1110; --fg:#EEE9DD; --fg2:#B9B8AE; --line:#3A4440; --card:#161B19; --link:#F6CD6E; --warn:#2E1714; --warnl:#F06A5D; } }
+:root[data-theme="dark"]{ color-scheme:dark; --bg:#0D1110; --fg:#EEE9DD; --fg2:#B9B8AE; --line:#3A4440; --card:#161B19; --link:#F6CD6E; --warn:#2E1714; --warnl:#F06A5D; }
+*{ box-sizing:border-box; margin:0; padding:0; }
+html{ background:var(--bg); -webkit-text-size-adjust:100%; }
+body{ font:400 17px/1.55 'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif; color:var(--fg); max-width:44rem; margin:0 auto; overflow-wrap:break-word;
+  padding:calc(8px + env(safe-area-inset-top,0px)) calc(18px + env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px)); }
+html[data-l="de"] main[lang="en"], html[data-l="en"] main[lang="de"], html[data-l="de"] .l-en, html[data-l="en"] .l-de{ display:none; }
+nav{ display:flex; flex-wrap:wrap; gap:4px 18px; align-items:center; border-bottom:1px solid var(--line); margin-bottom:20px; }
+nav.end{ border-bottom:0; border-top:1px solid var(--line); margin:28px 0 0; }
+nav a{ display:inline-flex; align-items:center; min-height:48px; }
+nav .back{ font-weight:600; margin-right:auto; }
+a{ color:var(--link); text-underline-offset:3px; border-radius:4px; }
+a:focus-visible{ outline:2px solid var(--link); outline-offset:3px; }
+h1{ font:800 clamp(27px,8.4vw,34px)/1.1 'Barlow Condensed','Arial Narrow',system-ui,sans-serif; text-transform:uppercase; hyphens:auto; margin-bottom:12px; }
+h2{ font:700 23px/1.2 'Barlow Condensed','Arial Narrow',system-ui,sans-serif; margin:28px 0 8px; }
+p,ul,ol,address{ margin:0 0 12px; font-style:normal; } ul,ol{ padding-left:22px; } li{ margin-bottom:8px; }
+.lead{ font-size:18px; font-weight:500; } .small{ font-size:15px; color:var(--fg2); }
+.box{ border:1px solid var(--line); background:var(--card); border-radius:12px; padding:12px 14px; }
+.draft{ background:var(--warn); border-left:4px solid var(--warnl); border-radius:8px; padding:10px 14px; font-weight:600; margin-bottom:18px; }
+.gap{ background:var(--warn); border-bottom:2px dashed var(--warnl); padding:0 6px; border-radius:4px; }
+</style>
+</head>
+<body>
+<nav>
+<a class="back" href="./"><span class="l-de" lang="de">Zurück zu DartPath</span> <span class="l-en" lang="en">Back to DartPath</span></a>
+<a class="lang" data-l="en" href="?lang=en" lang="en"><span class="l-de">English</span></a><a class="lang" data-l="de" href="?lang=de" lang="de"><span class="l-en">Deutsch</span></a>
+</nav>
+<main lang="de">
+<p class="draft">Entwurf, noch nicht rechtlich geprüft.</p>
+<h1>Konto löschen</h1>
+<p class="lead">So löschst du dein Konto bei DartPath und alle Daten, die dazu auf dem Server liegen. Ohne Konto liegt dort nichts von dir.</p>
+
+<h2>In der App (geht sofort)</h2>
+<ol>
+<li>Öffne DartPath und tippe auf „Einstellungen“.</li>
+<li>Tippe unter „Konto“ auf „Verwalten“ und dann auf „Konto löschen“.</li>
+<li>Bestätige das Löschen.</li>
+</ol>
+<p>Bist du abgemeldet, melde dich vorher mit deiner E-Mail-Adresse an.</p>
+
+<h2>Ohne die App (per E-Mail)</h2>
+<p>Schreib uns eine E-Mail mit dem Betreff „Konto löschen“. Schick sie von der Adresse, mit der du dich bei DartPath angemeldet hast. So wissen wir, dass das Konto dir gehört. Deinen Code oder andere Geheimnisse brauchen wir nie.</p>
+<p>E-Mail: <span class="gap">[E-Mail-Adresse: wird noch ergänzt]</span></p>
+<p>Wir löschen das Konto so schnell wie möglich, spätestens innerhalb eines Monats, und bestätigen dir das per E-Mail.</p>
+
+<h2>Was wird gelöscht?</h2>
+<ul>
+<li><b>Sofort beim Löschen:</b> deine E-Mail-Adresse, dein Benutzername, dein Spielstand auf dem Server, deine Anmeldungen und deine Matches mit Freunden.</li>
+<li><b>Was noch kurz bleiben kann:</b> dein Name in offenen Ergebnissen, die Freunde noch nicht beantwortet haben (höchstens 30 Tage), und technische Protokolle des Server-Anbieters. Die Fristen stehen in der <a href="datenschutz.html">Datenschutzerklärung</a>.</li>
+<li><b>Auf deinem Gerät:</b> Der Spielstand auf deinem Handy bleibt, damit du ohne Konto weiterspielen kannst. Du löschst ihn unter „Einstellungen“ → „Daten“ → „Alles von diesem Gerät löschen“.</li>
+</ul>
+
+<h2>Nur einzelne Daten löschen</h2>
+<p>Du kannst dein Konto auch behalten und einzelne Profile oder Mitspieler in der App löschen. Geht etwas nicht, schreib uns.</p>
+</main>
+<main lang="en">
+<p class="draft">Draft, not yet legally reviewed.</p>
+<h1>Delete account</h1>
+<p class="lead">This is how you delete your DartPath account and all data stored for it on the server. Without an account nothing of yours is stored there.</p>
+
+<h2>In the app (immediately)</h2>
+<ol>
+<li>Open DartPath and tap “Settings”.</li>
+<li>Under “Account” tap “Manage” and then “Delete account”.</li>
+<li>Confirm the deletion.</li>
+</ol>
+<p>If you are signed out, sign in with your email address first.</p>
+
+<h2>Without the app (by email)</h2>
+<p>Send us an email with the subject “Delete account”. Send it from the address you used to sign in to DartPath. That way we know the account is yours. We never need your code or any other secret.</p>
+<p>Email: <span class="gap">[email address: will be added]</span></p>
+<p>We delete the account as soon as possible, within one month at the latest, and confirm it by email.</p>
+
+<h2>What is deleted?</h2>
+<ul>
+<li><b>Immediately on deletion:</b> your email address, your username, your progress on the server, your sign-ins and your matches with friends.</li>
+<li><b>What may remain for a short time:</b> your name in open results that friends have not answered yet (30 days at most), and technical logs of the server provider. The periods are listed in the <a href="datenschutz.html">privacy policy</a>.</li>
+<li><b>On your device:</b> the progress on your phone stays so that you can keep playing without an account. You delete it under “Settings” → “Data” → “Delete everything from this device”.</li>
+</ul>
+
+<h2>Deleting only some data</h2>
+<p>You can also keep your account and delete individual profiles or players in the app. If something does not work, write to us.</p>
+</main>
+<nav class="end">
+<a class="back" href="./"><span class="l-de" lang="de">Zurück zu DartPath</span> <span class="l-en" lang="en">Back to DartPath</span></a>
+<a class="other" href="impressum.html"><span class="l-de" lang="de">Impressum</span> <span class="l-en" lang="en">Legal notice</span></a>
+<a class="other" href="datenschutz.html"><span class="l-de" lang="de">Datenschutzerklärung</span> <span class="l-en" lang="en">Privacy policy</span></a>
+<a class="other" href="nutzungsbedingungen.html"><span class="l-de" lang="de">Nutzungsbedingungen</span> <span class="l-en" lang="en">Terms of use</span></a>
+</nav>
+<script>
+(function () {
+  /* Sprache und Hell/Dunkel wie in der App (stehen im Link), sonst wie im Browser. Ohne Skript sind beide Sprachen zu sehen. */
+  var d = document.documentElement, q = new URLSearchParams(location.search), th = q.get('theme');
+  var l = q.get('lang') || (/^de\b/i.test(navigator.language || 'de') ? 'de' : 'en');
+  l = l === 'en' ? 'en' : 'de';
+  if (th !== 'light' && th !== 'dark') th = '';
+  d.lang = l; d.setAttribute('data-l', l); if (th) d.setAttribute('data-theme', th);
+  document.title = l === 'en' ? 'Delete account – DartPath' : 'Konto löschen – DartPath';
+  var each = function (s, f) { Array.prototype.forEach.call(document.querySelectorAll(s), f); };
+  /* Wechsel zwischen den Seiten ersetzt den Eintrag im Verlauf: „Zurück“ führt immer direkt in die App */
+  var swap = function (a, href) { a.href = href; a.addEventListener('click', function (e) { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); location.replace(a.href); }); };
+  each('a.lang', function (a) { var x = a.getAttribute('data-l'); if (x === l) a.style.display = 'none'; swap(a, '?lang=' + x + (th ? '&theme=' + th : '')); });
+  each('a.other', function (a) { swap(a, a.getAttribute('href') + '?lang=' + l + (th ? '&theme=' + th : '')); });
+  each('a.back', function (a) { a.addEventListener('click', function (e) {
+    var r = null; try { r = sessionStorage.getItem('oche.ret'); } catch (x) {}
+    if (r && history.length > 1) { e.preventDefault(); history.back(); }
+  }); });
+})();
+</script>
+</body>
+</html>

@@ -5,3 +5,15 @@ node_modules/
 __pycache__/
 *.pyc
 .DS_Store
+# App für Android und iOS (mobile/): alles, was mobile/tools/bereit.mjs und die Bauprogramme erzeugen
+mobile/www/
+mobile/android/local.properties
+mobile/ios/App/CapApp-SPM/symlinks/
+mobile/ios/App/build/
+# Schlüssel gehören nie ins Repo. Ausnahme: der bewusst öffentliche Schlüssel der Testfassung
+*.keystore
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+!mobile/android/app/probe.keystore

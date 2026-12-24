@@ -729,5 +729,5 @@ function start(hotData) {
   startShortcut();
   /*<pwa>*/lgStart(); acStart();/*</pwa>*/
 }
-if (window.claude?.hot?.ready) window.claude.hot.ready(start);
+/*<native>*/if (NV) nvBoot(); else /*</native>*/if (window.claude?.hot?.ready) window.claude.hot.ready(start);
 else start(window.claude?.hot?.data ?? {});

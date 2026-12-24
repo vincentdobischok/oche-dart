@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- pwa:head -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HCAcmxGmmcdULiDranmeaNOT3sH0iXqC5w/3YlN6S1M=' 'sha256-i39D+SMkCp8isdguiIbrTPnglgHp3/88nfNU2OAMj88='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://xonzuiaqfwdfbkljsale.supabase.co; media-src 'self' blob:; worker-src 'self'; child-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2H/xLPqSFSGoSw5Q864rHfNJSxDjjYI13tp++8wPyxU=' 'sha256-i39D+SMkCp8isdguiIbrTPnglgHp3/88nfNU2OAMj88='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://xonzuiaqfwdfbkljsale.supabase.co; media-src 'self' blob:; worker-src 'self'; child-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Kostenlose Dart-App: Punkte zählen für 501, Cricket und mehr, mit 300 Trainings-Leveln, Technik-Schule und Statistik. Ohne Werbung, auch offline.">
 <meta property="og:type" content="website">
@@ -1979,6 +1979,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 @media (min-width: 640px){ .sf-grid{ grid-template-columns:repeat(3, minmax(0,1fr)); } }
 @media (orientation: landscape) and (max-height: 500px){ .sf-grid{ grid-template-columns:repeat(4, minmax(0,1fr)); } }
 
+
 </style>
 <!-- pwa:head -->
 <style id="pwa-farben">
@@ -2087,7 +2088,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 <script>
 {
 'use strict';
-const APP_BUILD = '2b85d7c60f';
+const APP_BUILD = '7c786124d1';
 const ACCT_CFG = {"url": "https://xonzuiaqfwdfbkljsale.supabase.co", "key": "sb_publishable_GG_J5BMRRrcMqiq3INbQmQ_xP5ZWd1t"}, ACCT_ON = !!(ACCT_CFG.url && ACCT_CFG.key);
 /* ===== Daten: 300 Level (aus levels.json) ===== */
 const LEVELS = [
@@ -8631,7 +8632,7 @@ Object.assign(I18N.de, {
   'ac.fr.host.c': 'Code', 'ac.fr.host.left': 'Noch {t} Minuten gültig', 'ac.fr.host.wait': 'Warte auf die Bestätigung …', 'ac.fr.host.off': 'Keine Verbindung – neuer Versuch folgt', 'ac.fr.host.new': 'Neuer Code', 'ac.fr.host.live': 'Schon bestätigt:',
   'ac.fr.host.ios': 'Auf dem iPhone öffnet das Bild den Browser statt der installierten App. Mit installierter App gibt dein Freund den Code besser dort ein: Spielen → „Bei einem Freund mitspielen“, ganz unten.', 'ac.fr.qr': 'QR-Code mit dem Einladungs-Link', 'ac.fr.added': '{name} spielt mit',
   'ac.fr.join': 'Bei einem Freund mitspielen', 'ac.fr.join.sub': 'Code eingeben, Match zählt auch bei dir', 'ac.fr.join.h': 'Mitspielen', 'ac.fr.join.p': 'Dein Freund sieht auf seinem Handy einen Code mit 8 Ziffern: Spielen → Spiel wählen → „Freund mit Konto“.', 'ac.fr.join.l': 'Code vom Handy deines Freundes', 'ac.fr.join.go': 'Weiter',
-  'ac.fr.join.login': 'Damit das Match in deiner Statistik zählt, melde dich mit deinem Konto an.', 'ac.fr.join.app': 'Hast du DartPath als App installiert und dort dein Konto? Dann öffne die App und gib den Code dort ein: Spielen → „Bei einem Freund mitspielen“.',
+  'ac.fr.join.login': 'Damit das Match in deiner Statistik zählt, melde dich mit deinem Konto an.', 'ac.fr.join.app': 'Hast du DartPath als App installiert und dort dein Konto? Dann öffne die App und gib den Code dort ein: Spielen → „Bei einem Freund mitspielen“.', 'ac.fr.app': 'In der App öffnen', 'ac.fr.app.s': 'Geht nur, wenn DartPath aus dem App-Store auf diesem Handy ist. Sonst spiel einfach hier mit.',
   'ac.fr.ok.h': 'Bei {name} mitspielen?', 'ac.fr.ok.p': '{name} darf dir dann 12 Stunden lang Match-Ergebnisse schicken. Bei jedem entscheidest du, ob es in deine Statistik kommt. {name} sieht nur deinen Benutzernamen, nicht deinen Spielstand.', 'ac.fr.ok.go': 'Ja, mitspielen',
   'ac.fr.in.h': 'Du bist dabei', 'ac.fr.in.p': 'Spielt jetzt auf dem Handy von {name}. Nach dem Match wartet das Ergebnis hier auf der Startseite.', 'ac.fr.in.go': 'Alles klar',
   'ac.fr.open': 'Offenes Match', 'ac.fr.vs': 'gegen {name}', 'ac.fr.from': 'von {name}', 'ac.fr.yes': 'Übernehmen', 'ac.fr.no': 'Ablehnen', 'ac.fr.hint': 'Zählt erst in deiner Statistik, wenn du es übernimmst.', 'ac.fr.more.one': 'Noch 1 offenes Match', 'ac.fr.more.other': 'Noch {n} offene Matches', 'ac.fr.rest.one': 'Danach wartet noch 1 weiteres.', 'ac.fr.rest.other': 'Danach warten noch {n} weitere.',
@@ -8683,7 +8684,7 @@ Object.assign(I18N.en, {
   'ac.fr.host.c': 'Code', 'ac.fr.host.left': 'Valid for {t} more minutes', 'ac.fr.host.wait': 'Waiting for confirmation …', 'ac.fr.host.off': 'No connection – will try again', 'ac.fr.host.new': 'New code', 'ac.fr.host.live': 'Already confirmed:',
   'ac.fr.host.ios': 'On an iPhone the picture opens the browser instead of the installed app. If your friend has the app installed, it is better to enter the code there: Play → “Join a friend’s match”, at the very bottom.', 'ac.fr.qr': 'QR code with the invitation link', 'ac.fr.added': '{name} is playing',
   'ac.fr.join': 'Join a friend’s match', 'ac.fr.join.sub': 'Enter a code, the match counts for you too', 'ac.fr.join.h': 'Join in', 'ac.fr.join.p': 'Your friend sees an 8-digit code on their phone: Play → choose a game → “Friend with an account”.', 'ac.fr.join.l': 'Code from your friend’s phone', 'ac.fr.join.go': 'Continue',
-  'ac.fr.join.login': 'Sign in to your account so the match counts in your stats.', 'ac.fr.join.app': 'Do you have DartPath installed as an app with your account? Then open the app and enter the code there: Play → “Join a friend’s match”.',
+  'ac.fr.join.login': 'Sign in to your account so the match counts in your stats.', 'ac.fr.join.app': 'Do you have DartPath installed as an app with your account? Then open the app and enter the code there: Play → “Join a friend’s match”.', 'ac.fr.app': 'Open in the app', 'ac.fr.app.s': 'Only works if DartPath from the app store is on this phone. Otherwise just join in here.',
   'ac.fr.ok.h': 'Join {name}?', 'ac.fr.ok.p': '{name} can then send you match results for 12 hours. For each one you decide whether it goes into your stats. {name} only sees your username, not your progress.', 'ac.fr.ok.go': 'Yes, join',
   'ac.fr.in.h': 'You’re in', 'ac.fr.in.p': 'Now play on {name}’s phone. After the match the result is waiting here on the home screen.', 'ac.fr.in.go': 'Got it',
   'ac.fr.open': 'Open match', 'ac.fr.vs': 'against {name}', 'ac.fr.from': 'from {name}', 'ac.fr.yes': 'Accept', 'ac.fr.no': 'Decline', 'ac.fr.hint': 'It only counts in your stats once you accept it.', 'ac.fr.more.one': '1 more open match', 'ac.fr.more.other': '{n} more open matches', 'ac.fr.rest.one': '1 more is waiting after these.', 'ac.fr.rest.other': '{n} more are waiting after these.',
@@ -9923,7 +9924,10 @@ function frHash() {
   const m = /^#m=(\d{8})$/.exec(location.hash);
   if (!m) return;
   try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* egal */ }
-  try { localStorage.setItem(FR_CODE, JSON.stringify({ c: m[1], t: Date.now() })); } catch (e) { FR.link = m[1]; }
+  frLink(m[1]);
+}
+function frLink(c) {
+  try { localStorage.setItem(FR_CODE, JSON.stringify({ c, t: Date.now() })); } catch (e) { FR.link = c; }
   frCodeGo();
 }
 function frLinkCode() {
@@ -9976,15 +9980,15 @@ function frHtml() {
       const c = FR.code;
       if (!c) return `${head('host.h')}${p('host.p')}${msg || `<p class="ac-note" role="status">${esc(acT('wait'))}</p>`}<div class="stack">${msg ? (FR.note === 'fr.e.noname' ? `<button class="btn primary" data-act="ac.open">${esc(acT('title'))}</button>` : FR.note === 'e.lost' ? login : frBtn('primary', 'fr.code', FR.note === 'fr.e.old' ? frT('host.new') : acT('retry'))) : ''}${close}</div>${again}`;
       return `${head('host.h')}${p('host.p')}
-        <div class="fr-code"><div class="fr-num"><span class="eyebrow">${esc(frT('host.c'))}</span><b class="num" role="img" aria-label="${esc(c.c.split('').join(' '))}">${frFmt(c.c)}</b><small id="frLeft" aria-live="off">${esc(frLeft())}</small></div><div class="fr-qr">${qrSvg(location.href.split(/[?#]/)[0] + '#m=' + c.c, frT('qr'))}</div></div>
+        <div class="fr-code"><div class="fr-num"><span class="eyebrow">${esc(frT('host.c'))}</span><b class="num" role="img" aria-label="${esc(c.c.split('').join(' '))}">${frFmt(c.c)}</b><small id="frLeft" aria-live="off">${esc(frLeft())}</small></div><div class="fr-qr">${qrSvg((location.href.split(/[?#]/)[0]) + '#m=' + c.c, frT('qr'))}</div></div>
         <p class="ac-note fr-wait" role="status"><i aria-hidden="true"></i>${esc(frT(FR.off ? 'host.off' : 'host.wait'))}</p>
         <p class="faint ac-small">${esc(frT('host.ios'))}</p>${again}
         <div class="stack">${frBtn('ghost', 'fr.code', frT('host.new'))}${close}</div>`;
     }
-    case 'joinlogin': { const c = frLinkCode(); return `${head('join.h')}${p('join.login')}${c ? `<div class="fr-num solo"><span class="eyebrow">${esc(frT('host.c'))}</span><b class="num" role="img" aria-label="${esc(c.split('').join(' '))}">${frFmt(c)}</b></div><p class="muted">${esc(frT('join.app'))}</p>` : ''}<div class="stack">${login}${close}</div>`; }
+    case 'joinlogin': { const c = frLinkCode(); return `${head('join.h')}${p('join.login')}${c ? `<div class="fr-num solo"><span class="eyebrow">${esc(frT('host.c'))}</span><b class="num" role="img" aria-label="${esc(c.split('').join(' '))}">${frFmt(c)}</b></div><p class="muted">${esc(frT('join.app'))}</p>${frAppLink(c)}` : ''}<div class="stack">${login}${close}</div>`; }
     case 'join': return `${head('join.h')}${p('join.p')}<label class="eyebrow" for="frIn">${esc(frT('join.l'))}</label><input id="frIn" class="ac-code num" type="text" inputmode="numeric" autocomplete="off" maxlength="12" enterkeyhint="go" value="${esc(FR.host ? '' : FR.typed || '')}" ${FR.note ? 'aria-invalid="true" aria-describedby="frMsg"' : ''}>
       ${msg}<div class="stack">${frBtn('primary', 'fr.check', frT('join.go'))}${close}</div>`;
-    case 'confirm': return `${head('ok.h', { name: FR.host })}${p('ok.p', { name: FR.host })}${msg}<div class="stack">${frBtn('primary', 'fr.ok', frT('ok.go'))}${frBtn('ghost', 'closeSheet', acT('cancel'))}</div>`;
+    case 'confirm': return `${head('ok.h', { name: FR.host })}${p('ok.p', { name: FR.host })}${msg}${frAppLink(FR.join)}<div class="stack">${frBtn('primary', 'fr.ok', frT('ok.go'))}${frBtn('ghost', 'closeSheet', acT('cancel'))}</div>`;
     case 'joined': return `${head('in.h')}${p('in.p', { name: FR.host })}<div class="stack"><button class="btn primary" data-act="closeSheet">${esc(frT('in.go'))}</button></div>`;
   }
   // Übersicht
@@ -10056,6 +10060,8 @@ function frPoll(tok) {
     frPoll(tok);
   }, window.__ocheFriendPoll || 2500);
 }
+/* Webseite hinter dem QR-Bild: Sprung in die App aus dem Store. Nur am Handy, nur wenn der Code aus dem Link kommt; ohne App geht es hier weiter. */
+const frAppLink = c => c && c === frLinkCode() && /Android|iPhone|iPad/.test(navigator.userAgent) ? `<a class="btn secondary fr-app" href="dartpath://m/${c}">${icon('share')}${esc(frT('app'))}</a><p class="faint ac-small">${esc(frT('app.s'))}</p>` : '';
 /* Freund: Code eingeben oder aus dem Link */
 function frJoinOpen(code) {
   if (!ACCT_ON || G) return;
@@ -10265,6 +10271,7 @@ async function lgWipe() {
     clearTimeout(AC.timer);
     await withTimeout(Promise.all(L().map(l => acHttp('POST', '/auth/v1/logout?scope=local', { tok: l.s.a, ms: 3000 }))), 3000);
     if (REC.on) try { await withTimeout(recTx('readwrite', st => { st.clear(); }), 3000); REC.db.close(); indexedDB.deleteDatabase('oche-calls'); } catch (e) { /* Aufnahmen gab es nicht */ }
+    
     AC.mem = null; AC.bm = {}; FR.mem = {};                                   // auch das, was wegen vollem Speicher nur in der App lag
     for (const st of [localStorage, sessionStorage]) for (const k of Object.keys(st)) if (k.startsWith('oche.')) st.removeItem(k);
     localStorage.setItem(LG_WIPE, '1'); localStorage.removeItem(LG_WIPE);      // andere offene Fenster: neu laden, statt den alten Stand zurückzuschreiben
@@ -13371,7 +13378,7 @@ function aboutHtml() {
     <div class="about">
       <div class="set-row"><span>${esc(t('about.version'))}</span><b class="num">${esc(APP_BUILD)}</b></div>
       <h3>${esc(t('about.privacy'))}</h3><p>${esc(IS_ARTIFACT ? t('about.privacy.artifact') : ACCT_ON ? acT('privacy') : t('about.privacy.pwa'))}</p>${lgFoot() + ''}
-      <h3>${esc(t('about.licenses'))}</h3><p>${esc(t('about.licenses.text'))}${IS_ARTIFACT ? '' : ` <a href="fonts/OFL.txt" target="_blank" rel="noopener">${esc(t('about.ofl'))}</a>`}</p>
+      <h3>${esc(t('about.licenses'))}</h3><p>${esc(t('about.licenses.text'))}${IS_ARTIFACT ? '' : ` <a href="fonts/OFL.txt" target="_blank" rel="noopener">${esc(t('about.ofl'))}</a>`}</p>${''}
     </div>
     <div class="stack"><button class="btn ghost" data-act="closeSheet">${esc(t('about.close'))}</button></div>`;
 }
@@ -13802,7 +13809,7 @@ function viewWelcome() {
   let body = '';
   if (s === 0) {
     body = `<div class="ob-hero">${chalkBoard()}<h1>${esc(t('ob.hello'))}</h1><p>${esc(t('ob.hello.sub'))}</p></div>
-      <div class="ob-lang">${langSeg()}</div>${acWelcome() + ''}
+      <div class="ob-lang">${langSeg()}</div>${acWelcome() + ''}${''}
       <h2 class="ob-q">${esc(t('ob.q1'))}</h2>
       <div class="ob-opts">
         ${obOpt('ob.goal', 'train', OB.goal, 'path', t('ob.goal.train'), t('ob.goal.train.sub'))}
@@ -13951,7 +13958,7 @@ function helpHtml(k) {
   if (k === 'gloss') return `<span class="eyebrow">${esc(t('help.eyebrow'))}</span><h2>${esc(t('help.gloss'))}</h2><div class="gloss">${GLOSS.map(glossItem).join('')}</div>
     <div class="stack"><button class="btn ghost" data-act="closeSheet">${esc(t('close'))}</button></div>`;
   let tx = ('help.' + k + '.p') in I18N.de ? t('help.' + k + '.p') : '';
-  if (k === 'nav' && BK.on) tx += '\n' + acT('help.back');
+  if (k === 'nav' && (BK.on)) tx += '\n' + acT('help.back');
   const paras = tx.split('\n').filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('');
   return `<span class="eyebrow">${esc(t('help.eyebrow'))}</span><h2>${esc(t('help.' + k))}</h2><div class="help-text">${paras}</div>
     <div class="stack">${k === 'school' ? `<button class="btn primary" data-act="sch.open">${icon('flag')}${esc(t('help.school.go'))}</button><button class="btn secondary" data-act="sch.faults">${icon('info')}${esc(t('help.school.f'))}</button>` : ''}<button class="btn ghost" data-act="closeSheet">${esc(t('close'))}</button></div>`;

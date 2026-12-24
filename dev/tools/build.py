@@ -1,7 +1,9 @@
 """Baut Oche als eine Datei (kein Backend):
   dev/dist/artifact.html  – Claude-Artifact: Code zwischen /*<pwa>*/ und /*</pwa>*/ entfernt
                             (z. B. Datei-Download über Blob-URL, B8: im Artifact kein toter Download-Code)
-  dev/dist/pwa-src.html   – Vorlage der PWA (alles enthalten); daraus baut dev/pwa/build-pwa.py die PWA im Root.
+  dev/dist/pwa-src.html   – Vorlage der PWA; daraus baut dev/pwa/build-pwa.py die PWA im Root.
+Drittes Bauziel „native“ (Android und iOS): dev/tools/build_native.py ruft build(native=True) auf. Code zwischen /*<native>*/ und /*</native>*/
+steht nur dort; in Artifact und PWA fällt er zuerst weg, dann erst zählen die pwa-Marker. Die Hülle enthält also PWA-Code und nativen Code.
 
 Aufruf:  python3 dev/tools/build.py [--out PFAD]
 Alle Pfade sind relativ zu diesem Skript.
@@ -14,11 +16,12 @@ SRC, DATA = DEV / 'src', DEV / 'data'
 
 # Reihenfolge der Quelldateien. Wichtig: ui3.js kommt zuletzt, weil es ACT aus
 # MP_ACT (ui4.js) und STATS_ACT (ui5.js) zusammensetzt und danach start() aufruft.
-JS_ORDER = ['i18n.js', 'i18n_en.js', 'i18n_school.js', 'core.js', 'engine.js', 'bot.js', 'levelgen.js', 'modes.js', 'profiles.js', 'merge3.js', 'i18n_acct.js', 'account.js', 'qr.js', 'friend.js', 'legal.js', 'ui1.js', 'ui2.js', 'ui4.js', 'ui5.js', 'ui6.js', 'audio.js', 'ui7.js', 'ui8.js', 'ui9.js', 'school_fig.js', 'school.js', 'back.js', 'ui3.js']
+JS_ORDER = ['native.js', 'i18n.js', 'i18n_en.js', 'i18n_school.js', 'core.js', 'engine.js', 'bot.js', 'levelgen.js', 'modes.js', 'profiles.js', 'merge3.js', 'i18n_acct.js', 'account.js', 'qr.js', 'friend.js', 'legal.js', 'ui1.js', 'ui2.js', 'ui4.js', 'ui5.js', 'ui6.js', 'audio.js', 'ui7.js', 'ui8.js', 'ui9.js', 'school_fig.js', 'school.js', 'back.js', 'ui3.js']
 # Zugang zum Konto-Server (Phase H): einzige Stelle ist dev/src/config.json. Leer = Konto-Funktion aus, kein Netzwerkaufruf.
 # OCHE_ACCT_CONFIG=<Datei> ersetzt sie nur für Tests (dann ist auch http://127.0.0.1 erlaubt).
 CONFIG = SRC / 'config.json'
 PWA_RE = re.compile(r'/\*<pwa>\*/.*?/\*</pwa>\*/', re.S)
+NATIVE_RE = re.compile(r'/\*<native>\*/.*?/\*</native>\*/', re.S)
 
 
 def acct_config():
@@ -58,7 +61,9 @@ def jwt_role(v):
         return '?'
 
 
-def build(pwa=False):
+def build(pwa=False, native=False):
+    pwa = pwa or native
+    nv = (lambda s: s.replace('/*<native>*/', '').replace('/*</native>*/', '')) if native else (lambda s: NATIVE_RE.sub(lambda m: '', s))
     levels = json.loads((DATA / 'levels.json').read_text(encoding='utf-8'))
     cos = json.loads((DATA / 'checkouts.json').read_text(encoding='utf-8'))
     alt = json.loads((DATA / 'checkouts_alt.json').read_text(encoding='utf-8'))
@@ -67,10 +72,10 @@ def build(pwa=False):
     co = 'const CHECKOUTS = ' + json.dumps(cos, separators=(',', ':')) + ';'
     co += ('\n/* Alternative Wege ohne Bull bzw. auf beliebte Doppel (aus checkouts_alt.json, erzeugt von checkouts_alt.py) */\n'
            'const CHECKOUTS_ALT = ' + json.dumps(alt, separators=(',', ':')) + ';')
-    parts = [(SRC / f).read_text(encoding='utf-8') for f in JS_ORDER if (SRC / f).exists()]
+    parts = [x for f in JS_ORDER if (SRC / f).exists() and (x := nv((SRC / f).read_text(encoding='utf-8'))).strip()]
     body_js = '\n'.join(parts)
     body_js = body_js.replace('/*<pwa>*/', '').replace('/*</pwa>*/', '') if pwa else PWA_RE.sub('/* (nur PWA) */', body_js)
-    css = (SRC / 'style.css').read_text(encoding='utf-8')
+    css = nv((SRC / 'style.css').read_text(encoding='utf-8'))
     if not pwa:
         css = PWA_RE.sub('', css)
     # Build-Kennung: Hash über Quellen und Daten (für „Über Oche“ und Fehlerberichte)
@@ -84,6 +89,7 @@ def build(pwa=False):
         "'use strict';",
         f"const APP_BUILD = '{build_id}';",
         *([f'const ACCT_CFG = {json.dumps(cfg)}, ACCT_ON = !!(ACCT_CFG.url && ACCT_CFG.key);'] if pwa else []),
+        *(['/*[[nativ]]*/'] if native else []),             # Version, Adresse, Rechtsseiten: setzt build_native.py ein
         '/* ===== Daten: 300 Level (aus levels.json) ===== */', lv,
         '/* ===== Checkout-Wege 2–170, Double-Out (aus checkouts.json) ===== */', co,
         '/* ===== Dartboard (inline SVG) ===== */', (SRC / 'board.js').read_text(encoding='utf-8'),

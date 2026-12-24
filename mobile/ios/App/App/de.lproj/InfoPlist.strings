@@ -1,0 +1,2 @@
+NSMicrophoneUsageDescription = "Für die Spracheingabe deiner Punkte und für eigene Ansagen, die du selbst aufnimmst. Nur wenn du es antippst.";
+NSSpeechRecognitionUsageDescription = "Damit du deine Punkte ansagen kannst, statt sie zu tippen. Die Aufnahme kann dafür an Apple gesendet werden.";

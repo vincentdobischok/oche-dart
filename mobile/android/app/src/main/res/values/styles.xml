@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/grund</item>
+        <item name="colorPrimaryDark">@color/grund</item>
+        <item name="colorAccent">@color/akzent</item>
+        <item name="android:windowBackground">@color/grund</item>
+    </style>
+    <style name="AppTheme.NoActionBar" parent="AppTheme" />
+    <!-- Startbild in den Farben der App, bis die Oberfläche fertig ist (dev/src/native.js blendet es aus) -->
+    <style name="AppTheme.Start" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/grund</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/AppTheme</item>
+    </style>
+</resources>
