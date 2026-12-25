@@ -519,3 +519,4 @@ DartPath gibt es jetzt als echte App (Ordner `mobile/`, Capacitor). Aussehen, Fu
 - **Statistik:** Aufnahmen, Schnitt, Doppel und Finish zählen je Spieler. Ein Leg gehört beiden, deshalb entstehen aus Teamspielen keine Leg-Kennzahlen und keine Leg-Rekorde (wenigste Darts, bester 501-Schnitt, First 9). Der Partner zählt nicht als Gegner in der direkten Bilanz.
 - **Grenze:** Ergebnisse von Teamspielen werden nicht an Freundeskonten geschickt; die App sagt das in der Auswahl.
 - Technik: `params.team`, Helfer `isTeam`/`sameSide`/`sideName` in `engine.js`. Test: `dev/test/team.js` (140 Spiele gegen einen eigenen Zähler, Oberfläche in fünf Größen, deutsch und englisch).
+- **Ganz kleine Handys (320×568):** Das Eingabefeld war bei zwei Karten halb verdeckt und der Name der aktiven Karte fehlte; beides ist jetzt sichtbar.

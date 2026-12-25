@@ -1992,3 +1992,13 @@ a, img, svg{ -webkit-user-drag:none; }
 .pcard.team .pn-t{ font-weight:500; }
 .mzone.duo.team .now-throw{ display:flex; } .mzone.duo.team .last-chips{ display:none; }
 @media (max-height: 700px){ .mzone.duo.team .now-throw{ display:none; } }      /* wenig Höhe: Der Name steht vorn auf der Karte */
+/* Sehr kleine Handys (320×568, auch iPhone SE mit vergrößerter Anzeige): Das Eingabefeld muss über den Tasten sichtbar bleiben */
+@media (max-height: 600px) and (orientation: portrait){
+  .play .pstrip.duo .pcard.big{ padding:3px 10px; gap:0; }
+  .play .pstrip.duo .pcard.big .pr{ margin:-3px 0; }
+  .play .pstrip.duo .pcard.big .pn em{ display:none; }                 /* die aktive Karte ist farbig – der Name geht vor */
+  .play .pstrip.duo .pcard.big .pco-wrap{ min-height:22px; }
+  .play .pstrip.duo .pcard.big .pco-wrap > :nth-child(n+2){ display:none; }      /* nur der erste Finish-Weg, der zweite steht im Finish-Rechner */
+  .play .pstrip.duo .pcard.big .pm:last-child{ position:absolute; right:10px; top:40px; }
+  .play .mzone.duo .last-visit{ display:none; }                          /* steht auf der Zurück-Taste */
+}
