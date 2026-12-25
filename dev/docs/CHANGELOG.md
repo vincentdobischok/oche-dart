@@ -488,3 +488,19 @@ DartPath gibt es jetzt als echte App (Ordner `mobile/`, Capacitor). Aussehen, Fu
 - Keine Werbung, keine Käufe eingebaut.
 
 **Tests:** `dev/test/phase_m.js` mit einer Attrappe der Handy-Schnittstelle.
+
+### QA Phase M (unabhängige Prüfung)
+**Zweite Sicherung** (nur App)
+- War der Web-Speicher beschädigt, die Datei aber heil und gleich alt, begann die App von vorn und überschrieb danach die gute Datei. Jetzt gilt die Datei.
+- War die Datei weiter, die Uhr aber zurückgestellt oder gleich, ging der letzte Schritt verloren. Jetzt wird zusammengeführt.
+- Ein gelöschtes Profil konnte nach einem Verlust wieder auftauchen, und die gelöschten Daten standen noch im Stand davor (`alt.json`). Beim Löschen wird jetzt sofort geschrieben und auch der Stand davor entfernt.
+- Ein laufendes Spiel kam in seltenen Fällen nicht zurück oder ein älteres blieb stehen.
+- iPhone: Eine mitten in einem Umlaut abgeschnittene Datei galt als „nicht lesbar“ und schaltete die Sicherung dauerhaft ab. Ist nur der neueste Stand kurz nicht lesbar, wird vor dem Schreiben noch einmal nachgesehen.
+**Bedienung**
+- **Eingabe verdeckt** (nur App): Auf kleinen Handys lagen eingegebene Punkte oder Darts teilweise unter den Tasten, etwa im 501 zu zweit auf 360 × 640 mit drei Tasten unten, auf dem iPhone SE und auf dem iPhone mini. Die Regeln für kleine Höhen ziehen jetzt Statusleiste, Gestenleiste und große Schrift ab, dazu gibt es eine sehr kompakte Stufe.
+- Handy quer mit Kerbe (nur App): Die Seiten waren unnötig schmal, der Hinweis im Spiel lief in die Eingabe.
+- Ältere Browser und Android-WebViews: Texte ragten aus Tasten mit zwei Zeilen heraus, etwa beim Bot im Match-Setup.
+- „Nochmal“-Karte: Eine lange eigene Zielliste machte die Startseite zu breit.
+- Zurück direkt nach dem letzten Dart zeigte kurz „Spiel beenden?“. Ein Tipp darauf hätte das fertige Spiel als abgebrochen gewertet.
+
+**Tests:** `dev/test/qa_phase_m.js`. In `qa_phase_j.js` prüft die Zufallsfolge das von selbst erscheinende Ergebnis und den einen Schritt vom Match-Ergebnis zu Start jetzt genau, dazu ein eigener Test für „letzter Dart, dann Zurück“.

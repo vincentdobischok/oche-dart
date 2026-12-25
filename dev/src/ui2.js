@@ -909,7 +909,7 @@ function quizNext() {
   render();
 }
 async function askAbort() {
-  if (!G) return;
+  if (!G || G.finishing) return;                             // letzter Dart ist gefallen: Das Ergebnis kommt gleich von selbst
   const lvlGame = G.cfg.src === 'level', mt = G.cfg.type === 'match' || (G.cfg.type === 'party' && G.cfg.players.length > 1);
   const has = G.events.length > 0;
   const r = await ask(mt ? {

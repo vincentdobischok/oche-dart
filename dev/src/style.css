@@ -69,7 +69,8 @@ body{
   -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent; overflow:hidden;
 }
 .num{ font-family:var(--f-display); font-variant-numeric:tabular-nums lining-nums; letter-spacing:.01em; }
-button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; touch-action:manipulation; }
+/* align-items: Bis Chromium 13x setzt der Browser selbst flex-start; dann ragen Texte aus Tasten mit Spalten-Aufbau heraus (Kürzen mit … greift nicht) */
+button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; touch-action:manipulation; align-items:normal; }
 button:disabled{ cursor:default; opacity:.4; }
 button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
 input, textarea{ font:500 16px var(--f-ui); color:var(--chalk); background:var(--surface-2); border:1px solid var(--line); border-radius:var(--r-md); padding:12px; width:100%; }
@@ -1208,7 +1209,7 @@ button.stat-chip{ cursor:pointer; }
 .mini-stars svg{ width:16px; height:16px; fill:var(--surface-3); }
 .mini-stars svg.on{ fill:var(--brass); }
 .mini-stars .faint{ font-size:13px; margin-left:6px; }
-.quick-play .qp-line{ font:700 22px/1.1 var(--f-display); text-transform:uppercase; letter-spacing:.02em; }
+.quick-play .qp-line{ font:700 22px/1.1 var(--f-display); text-transform:uppercase; letter-spacing:.02em; overflow-wrap:anywhere; }
 .quick-play .qp-line b{ color:var(--mc); }
 .quick-play .qp-who{ color:var(--chalk-2); font-size:14px; margin:2px 0 var(--s3); overflow-wrap:anywhere; }
 .quick-play .eyebrow{ display:flex; align-items:center; gap:6px; color:var(--mc); }
@@ -1907,10 +1908,58 @@ html, body{ overscroll-behavior:none; }
 html[data-nv="ios"]{ -webkit-text-size-adjust:100%; }
 /* Quer mit Kerbe: Inhalt, Blätter und Spiel seitlich einrücken */
 #app{ padding-left:var(--safe-l); }
-#app:not(.playing){ padding-right:var(--safe-r); }
+#app:not(.playing){ padding-left:max(0px, var(--safe-l) - max(0px, (100vw - 480px) / 2)); padding-right:max(0px, var(--safe-r) - max(0px, (100vw - 480px) / 2)); }      /* die App ist höchstens 480 px breit und steht mittig */
+@media (orientation: landscape) and (max-height: 500px){ .play-main .co-chips .note{ height:auto; min-height:28px; } }
 @media (orientation: landscape){ .sheet{ padding-left:calc(var(--s4) + var(--safe-l)); padding-right:calc(var(--s4) + var(--safe-r)); } }
 @media (orientation: landscape) and (min-aspect-ratio: 4/3), (min-width: 768px) and (min-height: 600px){ #view.play > .deck{ padding-right:calc(var(--s3) + var(--safe-r)); } }
 @media (orientation: landscape) and (max-height: 500px){ #view.play > .deck{ padding-right:calc(8px + var(--safe-r)); } }
+/* Sehr wenig Höhe (kleine Geräte, auch durch Leisten oder große Schrift, siehe nvHeights): Eingabe und Darts bleiben über den Tasten sichtbar */
+@media (orientation: portrait) and (max-height: 610px){
+  #view.play .topbar{ min-height:48px; padding-top:2px; padding-bottom:2px; }
+  .play-main .visit{ gap:6px; padding-block:2px; }
+  .play-main .visit .total{ font-size:56px; }
+  .play-main .entry .num{ font-size:40px !important; } .play-main .entry .caret{ height:32px !important; }
+  .play-main .x01{ gap:4px; padding-top:0; }
+  .play-main .x01 .rest{ font-size:52px; }
+  .play-main .mzone{ gap:2px; padding-block:2px; justify-content:safe center; }
+  .play-main .mentry, .play-main .mzone.duo .mentry{ padding:2px 12px; }
+  .play-main .mentry .num, .play-main .mzone.duo .mentry .num{ font-size:28px; }
+  .play-main .dart-slot{ height:32px; }
+  .play-main .visit .hint:not(.bad), .play-main .tally{ display:none; }
+  .play-main .pcard.big{ padding:4px 10px; gap:0; }
+  .play-main .pcard.big .pco-wrap{ min-height:0; } .play-main .pcard.big .pco.note:empty{ display:none; } .play-main .pcard.big .pn em{ display:none; }      /* Platz für den Namen, der Rahmen zeigt, wer dran ist */
+  .play-main .pcard.big .pm{ position:absolute; right:10px; top:44px; }
+  .play-main .mzone.dart:not(.duo) .rest{ display:none; }            /* steht schon groß genug auf der Karte */
+  .play-main .pzone{ gap:2px; padding-block:2px; }
+  .play-main .pz-vs .p-target.ko b.rest-n{ font-size:34px; } .play-main .pz-vs .p-slots .dart-slot{ height:32px; }
+  .play-main .pzone .co-chips{ min-height:26px; } .play-main .pzone .co-chips span{ height:26px; }
+  .play-main .task{ padding:6px 12px; }
+  .play-main .visit:has(> .total + .darts){ flex-flow:row wrap; align-content:center; column-gap:12px; } .play-main .visit:has(> .total + .darts) > .eyebrow{ flex:0 0 100%; text-align:center; }
+  .play-main .visit > .total + .darts{ gap:6px; } .play-main .visit > .total + .darts .dart-slot{ width:60px; }
+  .play-main .visit:has(> .total + .darts) .total{ font-size:44px; } .play-main .visit:has(> .total + .darts) .total small{ display:none; }
+}
+@media (orientation: portrait) and (max-height: 560px){
+  .play-main .pstrip.many:not(.p-strip) .pm{ display:none; }
+  .play-main .pz-konter .p-target.ko{ flex-flow:row wrap; justify-content:center; column-gap:14px; } .play-main .pz-konter .p-target.ko b{ font-size:34px; }
+  .play-main .pz-vs .p-slots .dart-slot, .play-main .pz-konter .dart-slot{ height:26px; }
+  .play-main .pz-konter .p-target.ko:not(:has(b.rest-n)) small, .play-main .p-strip:has(+ .pz-konter) .pm{ display:none; }
+  .play-main .visit:has(> .total + .darts) .total{ font-size:26px; } .play-main .visit > .total + .darts .dart-slot{ height:26px; }
+}
+@media (orientation: portrait) and (max-height: 520px){
+  .play-main .x01:not(.dart){ flex-flow:row wrap; justify-content:center; align-content:center; column-gap:28px; }
+  .play-main .x01:not(.dart) > *{ flex:0 0 100%; }
+  .play-main .x01:not(.dart) > .rest-wrap, .play-main .x01:not(.dart) > .entry{ flex:none; }
+  .play-main .x01:not(.dart) > .entry{ order:-1; }
+  .play-main .x01:not(.dart) > .rest-wrap{ order:-2; }
+  .play-main .pcard.big .pr{ font-size:30px; } .play-main .dart-slot, .play-main .pz-vs .p-slots .dart-slot{ height:26px; font-size:18px; }
+  .play-main .x01.dart .rest{ font-size:44px; } .play-main .x01 .co-chips span{ height:30px; }
+  .deck .big-keys .key small{ font-size:10px; letter-spacing:0; }
+  .play-main .turns, .play-main .last-visit, .play-main .pzone > .eyebrow{ display:none; }
+  .play-main .pcard:not(.big) .pm{ margin-top:-4px; } .play-main .p-strip:has(+ .pz-ladder) .pm, .play-main .p-strip:has(+ .pz-random) .pm{ display:none; }
+  .play-main .pz-vs .p-target.ko b.rest-n{ font-size:28px; }
+  .deck .chips{ display:flex; overflow-x:auto; scrollbar-width:none; } .deck .chips::-webkit-scrollbar{ display:none; }
+  .deck .chips button{ flex:1 0 52px; padding-inline:4px; } .deck .chips button.bust{ order:-1; }
+}
 /* Wie in einer App: langes Drücken markiert keinen Text und öffnet keine Vorschau; in Feldern geht beides */
 body{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
 input, textarea, .nv-text, .fr-num b{ -webkit-user-select:text; user-select:text; -webkit-touch-callout:default; }

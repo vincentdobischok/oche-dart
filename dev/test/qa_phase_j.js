@@ -30,7 +30,7 @@ let seed = 20261; const rnd = n => { seed = (seed * 1103515245 + 12345) % 214748
   };
   const tap = async (p, a, arg) => { await p.locator(`[data-act="${a}"]${arg != null ? `[data-arg="${arg}"]` : ''}:not(.scrim):visible`).first().click({ timeout: 6000 }); await wait(p, 330); };
   const back = async (p, ms = 200) => { await p.evaluate(() => history.back()); await wait(p, ms); };
-  const st = p => p.evaluate(() => { const G = T.getG(); return { r: T.getRoute(), pick: !!document.querySelector('.play-pick'), layer: document.querySelectorAll('#layer > .sheet, #layer > .dlg').length, i: history.state && history.state.oche, d: T.bkDepth(), to: T.BK.to, bi: T.BK.i, top: T.BK.top, hand: T.BK.hand, g: G ? G.events.length : -1 }; });
+  const st = p => p.evaluate(() => { const G = T.getG(); return { r: T.getRoute(), pick: !!document.querySelector('.play-pick'), layer: document.querySelectorAll('#layer > .sheet, #layer > .dlg').length, i: history.state && history.state.oche, d: T.bkDepth(), to: T.BK.to, bi: T.BK.i, top: T.BK.top, hand: T.BK.hand, g: G ? G.events.length : -1, fin: !!(G && G.finishing), mr: T.getRoute() === 'result' && !!T.getRES() && (/^(match|party)$/.test(T.getRES().cfg.type) || T.getRES().cfg.mode === 'placement'), n: T.careerGames() }; });
   // Ruhezustand: Verlauf = Tiefe; weniger nur, solange nach einem Zurück niemand getippt hat und kein Eintrag zum Vorblättern da ist
   const calm = s => s.to === null && s.i === s.bi && (s.i === s.d || (s.i < s.d && !s.hand && s.i === s.top && s.i > 0));
   const until = async (p, f, arg, ms = 8000) => { try { await p.waitForFunction(f, arg, { timeout: ms, polling: 40 }); return true; } catch (e) { return false; } };
@@ -70,6 +70,9 @@ let seed = 20261; const rnd = n => { seed = (seed * 1103515245 + 12345) % 214748
     await p.evaluate(() => T.startGame(T.freeCfg('bobs'))); await wait(p, 150); await p.evaluate(() => { window.__go = History.prototype.go; History.prototype.go = () => {}; history.back(); }); await wait(p, 1400); await p.evaluate(() => { History.prototype.go = window.__go; }); s = await st(p);
     ok('Vorblättern ohne Antwort: Nachfrage steht, nichts hängt', s.r === 'game' && s.layer === 1 && calm(s), js(s)); await p.locator('.dlg .btn.primary').click(); await wait(p, 300); s = await st(p); ok('… und weiter normal', s.i === 2 && s.layer === 0 && calm(s), js(s)); await quit(p);
 
+    // Letzter Dart, dann sofort Zurück: keine Nachfrage, Ergebnis kommt, Spiel gespeichert
+    await p.evaluate(() => { T.startGame(T.freeCfg('x01', { start: 301, dOut: false })); T.dispatch({ k: 'visit', s: 180 }); T.dispatch({ k: 'visit', s: 121, d: 3 }); }); const f0 = await st(p); await back(p, 40); const f1 = await st(p); await until(p, () => T.getRoute() === 'result'); await wait(p, 200); s = await st(p);
+    ok('Letzter Dart und sofort Zurück: Ergebnis, Spiel gespeichert', f0.fin && f1.r === 'game' && !f1.layer && s.r === 'result' && s.n === f0.n + 1 && calm(s), js([f0, f1, s])); await back(p); await quit(p);
     // Zufallsfolgen aus Tippen, Zurück, Vorwärts, Escape, Neuladen: nie ein Spiel weg, nie zwei Schritte, Verlauf stimmt immer
     const bad = []; let steps = 0, games = 0; const lenMax = [];
     for (let k = 0; k < 260 && !bad.length; k++) {
@@ -89,7 +92,9 @@ let seed = 20261; const rnd = n => { seed = (seed * 1103515245 + 12345) % 214748
       const z = await st(p); steps++; if (z.r === 'game') games++; lenMax.push(await p.evaluate(() => history.length));
       if (!calm(z)) bad.push(`${k} ${what}: ${js(a)} → ${js(z)}`);
       if (what === 'zurück') {
-        if (a.r === 'game' && a.g >= 0 && z.r !== 'game') bad.push('Spiel verlassen ' + k);
+        // Spiel eben fertig (0,7 s bis zum Ergebnis): Das Ergebnis erscheint von selbst, das Spiel muss dann gespeichert sein
+        if (a.r === 'game' && a.g >= 0 && z.r !== 'game' && !(a.fin && z.r === 'result' && z.n === a.n + 1)) bad.push(`Spiel verlassen ${k}: ${js(a)} → ${js(z)}`);
+        else if (a.mr && !a.layer) { if (z.r !== 'home' || z.layer) bad.push(`Match-Ergebnis: nicht zu Start ${k}: ${js(z)}`); }      // ein Schritt, so gewollt (bkStep)
         else if (a.r !== 'game' && z.d !== a.d - 1 && !(z.r === 'home' && z.layer)) bad.push(`kein einzelner Schritt ${k}: ${js(a)} → ${js(z)}`);
       } else if ((what === 'vor' || what === 'neu') && a.g >= 0 && z.g !== a.g && z.r !== 'result') bad.push(`${what}: Spiel verändert ${k}`);
     }

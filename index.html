@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- pwa:head -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-buU/OcU2OzIDCYbE6jK4hJnzh1yhliE4jKYsVDTVnME=' 'sha256-i39D+SMkCp8isdguiIbrTPnglgHp3/88nfNU2OAMj88='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://xonzuiaqfwdfbkljsale.supabase.co; media-src 'self' blob:; worker-src 'self'; child-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-821H+IAUt/8xTeL0933/p8QPpDmJrDHrX1FGuOZpxsQ=' 'sha256-i39D+SMkCp8isdguiIbrTPnglgHp3/88nfNU2OAMj88='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://xonzuiaqfwdfbkljsale.supabase.co; media-src 'self' blob:; worker-src 'self'; child-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Kostenlose Dart-App: Punkte zählen für 501, Cricket und mehr, mit 300 Trainings-Leveln, Technik-Schule und Statistik. Ohne Werbung, auch offline.">
 <meta property="og:type" content="website">
@@ -149,7 +149,8 @@ body{
   -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent; overflow:hidden;
 }
 .num{ font-family:var(--f-display); font-variant-numeric:tabular-nums lining-nums; letter-spacing:.01em; }
-button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; touch-action:manipulation; }
+/* align-items: Bis Chromium 13x setzt der Browser selbst flex-start; dann ragen Texte aus Tasten mit Spalten-Aufbau heraus (Kürzen mit … greift nicht) */
+button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; touch-action:manipulation; align-items:normal; }
 button:disabled{ cursor:default; opacity:.4; }
 button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
 input, textarea{ font:500 16px var(--f-ui); color:var(--chalk); background:var(--surface-2); border:1px solid var(--line); border-radius:var(--r-md); padding:12px; width:100%; }
@@ -1288,7 +1289,7 @@ button.stat-chip{ cursor:pointer; }
 .mini-stars svg{ width:16px; height:16px; fill:var(--surface-3); }
 .mini-stars svg.on{ fill:var(--brass); }
 .mini-stars .faint{ font-size:13px; margin-left:6px; }
-.quick-play .qp-line{ font:700 22px/1.1 var(--f-display); text-transform:uppercase; letter-spacing:.02em; }
+.quick-play .qp-line{ font:700 22px/1.1 var(--f-display); text-transform:uppercase; letter-spacing:.02em; overflow-wrap:anywhere; }
 .quick-play .qp-line b{ color:var(--mc); }
 .quick-play .qp-who{ color:var(--chalk-2); font-size:14px; margin:2px 0 var(--s3); overflow-wrap:anywhere; }
 .quick-play .eyebrow{ display:flex; align-items:center; gap:6px; color:var(--mc); }
@@ -2088,7 +2089,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 <script>
 {
 'use strict';
-const APP_BUILD = 'f02bc80882';
+const APP_BUILD = '6cd2b1383d';
 const ACCT_CFG = {"url": "https://xonzuiaqfwdfbkljsale.supabase.co", "key": "sb_publishable_GG_J5BMRRrcMqiq3INbQmQ_xP5ZWd1t"}, ACCT_ON = !!(ACCT_CFG.url && ACCT_CFG.key);
 /* ===== Daten: 300 Level (aus levels.json) ===== */
 const LEVELS = [
@@ -11909,7 +11910,7 @@ function quizNext() {
   render();
 }
 async function askAbort() {
-  if (!G) return;
+  if (!G || G.finishing) return;                             // letzter Dart ist gefallen: Das Ergebnis kommt gleich von selbst
   const lvlGame = G.cfg.src === 'level', mt = G.cfg.type === 'match' || (G.cfg.type === 'party' && G.cfg.players.length > 1);
   const has = G.events.length > 0;
   const r = await ask(mt ? {

@@ -28,6 +28,7 @@ function geraet(o = {}) {
       const n = pl + '.' + fn; D.calls.push([n, a]);
       if (D.slow[n]) await new Promise(r => setTimeout(r, D.slow[n]));
       if (D.fail[n]) return err(D.fail[n]);
+      const h = D.hook && await D.hook(n, a || {}, err); if (h) return h;      // gezielte Störung einzelner Dateien (qa_phase_m.js)
       return P[pl][fn](a || {});
     });
     await p.addInitScript(({ platform, shape }) => {

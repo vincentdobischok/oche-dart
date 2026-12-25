@@ -16,7 +16,7 @@
    Nicht in der Datei: Anmelde-Schlüssel, Basis-Stände des Kontos, Fehlerprotokoll. Nach einer Wiederherstellung meldet man sich neu an.
    ========================================================= */
 const CAP = window.Capacitor || { Plugins: {} };
-const NV = { on: !!(CAP.Plugins && CAP.Plugins.App && CAP.Plugins.Filesystem), ios: !!(CAP.getPlatform && CAP.getPlatform() === 'ios'), ver: null, id: '', n: 0, off: false, hold: false, dirty: false, t: null, due: 0, run: null, at: 0, last: '', note: '', doc: null, style: '' };
+const NV = { on: !!(CAP.Plugins && CAP.Plugins.App && CAP.Plugins.Filesystem), ios: !!(CAP.getPlatform && CAP.getPlatform() === 'ios'), ver: null, id: '', n: 0, off: false, hold: false, dirty: false, t: null, due: 0, run: null, purge: false, at: 0, last: '', note: '', doc: null, style: '' };
 const NV_MARK = 'oche.nativ', NV_URL = 'oche.url', NV_DIR = 'stand/', NV_RECS = 'ansagen/', NV_OUT = 'teilen';
 const NV_SKIP = /^oche\.(probe$|wipe$|nativ$|url$|errlog$|mic$|ret$|acct\.m$|acct\.b\.)|\.(bak|corrupt|prelink)$/;
 const NV_STATE = /^oche\.v1(\.p\.[a-z0-9]{4,12})?$/;
@@ -29,7 +29,7 @@ function nvCall(plugin, fn, o) {
 }
 const nvQuiet = (...a) => nvCall(...a).catch(() => null);
 function nvOn(plugin, ev, fn) { try { const p = CAP.Plugins[plugin], h = p && p.addListener && p.addListener(ev, fn); if (h && h.catch) h.catch(() => {}); } catch (e) { /* ohne dieses Ereignis weiter */ } }
-const nvWithin = (p, ms) => Promise.race([p, new Promise((r, j) => setTimeout(() => j(new Error('Zeit abgelaufen')), ms))]);
+const nvWithin = (p, ms) => Promise.race([p, new Promise((r, j) => setTimeout(() => j(Object.assign(new Error('Zeit abgelaufen'), { late: true })), ms))]);
 const nvJson = x => { try { return JSON.parse(x); } catch (e) { return null; } };
 const nvRand = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), x => (x % 36).toString(36)).join('');
 
@@ -56,10 +56,11 @@ function nvKeys() {
   }
   return k;
 }
-function nvDirty(key) {
+function nvDirty(key, gone) {
   if (!NV.on || NV.off || !String(key).startsWith('oche.') || NV_SKIP.test(key)) return;
   NV.dirty = true;
-  const due = Date.now() + (key === GAME_KEY ? 4000 : 1500);      // während eines Spiels seltener; beim Wechsel in den Hintergrund sofort
+  if (gone && NV_STATE.test(key)) NV.purge = true;                 // Stand bewusst gelöscht: sofort schreiben und auch den Stand davor entfernen
+  const due = Date.now() + (NV.purge ? 0 : key === GAME_KEY ? 4000 : 1500);      // während eines Spiels seltener; beim Wechsel in den Hintergrund sofort
   if (NV.t && NV.due <= due) return;
   clearTimeout(NV.t); NV.due = due; NV.t = setTimeout(nvSave, due - Date.now());
 }
@@ -75,11 +76,11 @@ function nvSave() {
 }
 async function nvWrite() {
   if (NV.hold && !await nvRelease()) throw new Error('sicherung-unlesbar');
-  NV.dirty = false;
+  const purge = NV.purge; NV.dirty = NV.purge = false;
   const k = nvKeys(), h = nvHash(JSON.stringify(k));
-  if (h === NV.last) return;
+  if (h === NV.last && !purge) return;
   const n = NV.n + 1, f = (path, o) => ({ path: NV_DIR + path, directory: nvStore(), ...o });
-  await nvCall('Filesystem', 'writeFile', f('neu.json', { data: JSON.stringify({ app: 'oche-stand', v: 1, id: NV.id, n, ts: Date.now(), h, k }), encoding: 'utf8', recursive: true }));
+  try { await nvCall('Filesystem', 'writeFile', f('neu.json', { data: JSON.stringify({ app: 'oche-stand', v: 1, id: NV.id, n, ts: Date.now(), h, k }), encoding: 'utf8', recursive: true })); } catch (e) { NV.purge = NV.purge || purge; throw e; }
   // Ab hier ist der Stand sicher; das Umbenennen räumt nur auf
   NV.n = n; NV.last = h; NV.at = Date.now();
   if (NV.off) return;
@@ -87,14 +88,15 @@ async function nvWrite() {
   const mv = (from, to) => ({ from: NV_DIR + from, to: NV_DIR + to, directory: nvStore(), toDirectory: nvStore() });
   await nvQuiet('Filesystem', 'deleteFile', f('alt.json'));
   await nvQuiet('Filesystem', 'rename', mv('stand.json', 'alt.json'));
-  await nvCall('Filesystem', 'rename', mv('neu.json', 'stand.json'));
+  try { await nvCall('Filesystem', 'rename', mv('neu.json', 'stand.json')); } catch (e) { NV.last = ''; NV.purge = NV.purge || purge; throw e; }      // nächster Versuch schreibt wieder ganz
+  if (purge) await nvQuiet('Filesystem', 'deleteFile', f('alt.json'));
   if (route === 'settings') fillStorageInfo();
 }
 /* Jede Änderung am Web-Speicher merken – an einer Stelle statt an jeder, die speichert */
 if (NV.on) try {
   const P = Storage.prototype, set0 = P.setItem, rem0 = P.removeItem, ls = window.localStorage;
   P.setItem = function (k, v) { set0.call(this, k, v); if (this === ls) nvDirty(k); };
-  P.removeItem = function (k) { rem0.call(this, k); if (this === ls) nvDirty(k); };
+  P.removeItem = function (k) { rem0.call(this, k); if (this === ls) nvDirty(k, true); };
 } catch (e) { /* Web-Speicher gesperrt: Die App warnt selbst */ }
 
 /* ---------- Zweite Sicherung: lesen und zusammenführen ---------- */
@@ -105,7 +107,13 @@ async function nvRead() {
   for (const p of ['stand.json', 'neu.json', 'alt.json']) {
     let r;
     try { r = await nvWithin(nvCall('Filesystem', 'readFile', { path: NV_DIR + p, directory: nvStore(), encoding: 'utf8' }), window.__ocheNvRead || 6000); }
-    catch (e) { if (!nvMissing(e)) o.err = true; continue; }
+    catch (e) {
+      if (nvMissing(e)) continue;
+      if (e && e.late) { o.err = true; break; }                    // Dateisystem antwortet nicht: Start nicht weiter aufhalten
+      // iOS verweigert Text, der mitten in einem Umlaut abgeschnitten ist. Lässt sich die Datei roh lesen, ist sie beschädigt, nicht unlesbar.
+      try { await nvWithin(nvCall('Filesystem', 'readFile', { path: NV_DIR + p, directory: nvStore() }), window.__ocheNvRead || 6000); o.bad = true; } catch (e2) { if (!nvMissing(e2)) o.err = true; }
+      continue;
+    }
     const d = nvJson(r && r.data);
     if (!isObj(d) || d.app !== 'oche-stand' || d.v !== 1 || !isObj(d.k) || typeof d.id !== 'string' || d.h !== nvHash(JSON.stringify(d.k))) { o.bad = true; continue; }
     if (!o.f || (d.id === o.f.id ? d.n > o.f.n : d.ts > o.f.ts)) o.f = d;
@@ -115,36 +123,47 @@ async function nvRead() {
 const nvMark = () => { const m = nvJson(localStorage.getItem(NV_MARK)); return isObj(m) && typeof m.id === 'string' ? m : null; };
 /* Sicherung in den Web-Speicher holen. → '' nichts geändert | 'all' alles wiederhergestellt | 'part' ergänzt */
 function nvMerge(F) {
-  const m = nvMark(), same = !!m && m.id === F.id, get = k => localStorage.getItem(k), put = (k, v) => localStorage.setItem(k, v);
-  const mine = Object.keys(localStorage).filter(k => NV_STATE.test(k)), theirs = Object.keys(F.k).filter(k => NV_STATE.test(k) && isObj(nvJson(F.k[k])));
-  if (same && num(m.n) >= F.n && mine.length) return '';
+  const m = nvMark(), same = !!m && m.id === F.id, done = same && num(m.n) >= F.n, get = k => localStorage.getItem(k), put = (k, v) => localStorage.setItem(k, v);
+  let mine = Object.keys(localStorage).filter(k => NV_STATE.test(k));
+  const theirs = Object.keys(F.k).filter(k => NV_STATE.test(k) && isObj(nvJson(F.k[k])));
+  if (done) {      // Der Web-Speicher kennt diese Sicherung schon: nur Unlesbares und Verlorenes ersetzen. Ein Profil, das auch in der Liste fehlt, hat der Nutzer gelöscht.
+    const l = nvJson(get(PROF_KEY)), inList = k => k === STORE_KEY || (isObj(l) && Array.isArray(l.list) && l.list.some(p => isObj(p) && 'oche.v1.p.' + p.id === k));
+    const bad = theirs.filter(k => get(k) != null ? !isObj(nvJson(get(k))) : inList(k));
+    bad.forEach(k => put(k, F.k[k])); return bad.length ? 'part' : '';
+  }
   // Konto: neue Gerätekennung und „abgemeldet“. Ohne Basis-Stand führt der Abgleich nach dem Anmelden vorsichtig zusammen, nichts zählt doppelt.
   const links = () => {
     const d = nvJson(F.k[AC_KEY]); if (!isObj(d) || !isObj(d.links)) return;
     for (const id in d.links) d.links[id] = { ...d.links[id], d: nvRand(8), q: 0, f: 0, s: null, lost: 1 };
     put(AC_KEY, JSON.stringify(d));
   };
-  if (!mine.length) {
+  let hit = '', took = false, older = false;
+  // Die Sicherung ist weiter und kennt ein Profil nicht mehr: Es wurde gelöscht, nur der Web-Speicher ist zurückgefallen.
+  const gone = !same ? [] : mine.filter(k => k !== STORE_KEY && !(k in F.k) && num((nvJson(get(k)) || {}).updatedAt) <= num(F.ts));
+  for (const k of gone) { for (const x of ['', '.bak', '.corrupt']) localStorage.removeItem(k + x); hit = 'part'; }
+  mine = mine.filter(k => !gone.includes(k));
+  if (!mine.length && !gone.length) {
     if (!theirs.length) return '';
     for (const k in F.k) if (k.startsWith('oche.') && k !== AC_KEY && !NV_SKIP.test(k)) put(k, F.k[k]);
     links(); return 'all';
   }
-  let hit = '', took = false;
   for (const k of theirs) {
     const raw = get(k), a = nvJson(raw), b = nvJson(F.k[k]);
     if (raw === F.k[k]) continue;
-    if (!isObj(a)) { put(k, F.k[k]); hit = 'part'; took = true; }
-    else if (!same) { put(k, JSON.stringify(mergeStates(migrate(a), migrate(b)))); hit = 'part'; }
-    else if (num(b.updatedAt) > num(a.updatedAt)) { put(k, F.k[k]); hit = 'part'; took = true; }
+    if (!isObj(a) || (same && (num(b.updatedAt) > num(a.updatedAt) || num(b.resetAt) > num(a.resetAt)))) { put(k, F.k[k]); took = true; }
+    else { put(k, JSON.stringify(mergeStates(migrate(a), migrate(b)))); older = older || same; }      // andere Linie, oder die Uhr wurde zurückgestellt: nichts verwerfen
+    hit = 'part';
   }
   // Profil-Liste ergänzen: Profile, die nur in der Sicherung stehen, kamen eben dazu
-  const la = nvJson(get(PROF_KEY)), lb = nvJson(F.k[PROF_KEY]);
-  if (isObj(lb) && Array.isArray(lb.list)) {
-    const L = isObj(la) && Array.isArray(la.list) ? la : { cur: 'main', list: [{ id: 'main', nm: '', c: 0 }] }, add = lb.list.filter(p => isObj(p) && !L.list.some(q => isObj(q) && q.id === p.id));
-    if (add.length || !isObj(la)) put(PROF_KEY, JSON.stringify({ ...L, list: L.list.concat(add) }));
+  const la = nvJson(get(PROF_KEY)), lb = nvJson(F.k[PROF_KEY]), lost = p => gone.includes('oche.v1.p.' + (p && p.id));
+  if ((isObj(lb) && Array.isArray(lb.list)) || (gone.length && isObj(la) && Array.isArray(la.list))) {
+    const L = isObj(la) && Array.isArray(la.list) ? la : { cur: 'main', list: [{ id: 'main', nm: '', c: 0 }] }, keep = L.list.filter(p => !lost(p));
+    const add = (isObj(lb) && Array.isArray(lb.list) ? lb.list : []).filter(p => isObj(p) && !keep.some(q => isObj(q) && q.id === p.id));
+    if (add.length || keep.length < L.list.length || !isObj(la)) put(PROF_KEY, JSON.stringify({ ...L, cur: lost({ id: L.cur }) ? 'main' : L.cur, list: keep.concat(add) }));
   }
+  // Laufendes Spiel: bei gleicher Linie gilt das der Sicherung, denn sie ist weiter
   const ga = nvJson(get(GAME_KEY)), gb = nvJson(F.k[GAME_KEY]), ev = g => isObj(g) && Array.isArray(g.events) ? g.events.length : -1;
-  if (isObj(gb) && (!ga ? !same || took : same && ga.t0 === gb.t0 && ev(gb) > ev(ga))) { put(GAME_KEY, F.k[GAME_KEY]); hit = hit || 'part'; }
+  if (isObj(gb) && !older && (!ga || (same && (ga.t0 !== gb.t0 || ev(gb) > ev(ga))))) { put(GAME_KEY, F.k[GAME_KEY]); hit = hit || 'part'; }
   else if (ga && !isObj(gb) && same && took) localStorage.removeItem(GAME_KEY);      // in der Sicherung war das Spiel schon beendet und eingerechnet
   if (!nvJson(get(AC_KEY))) links();
   for (const k in F.k) if (k.startsWith(FR_KEY) && !get(k)) put(k, F.k[k]);
@@ -158,7 +177,7 @@ async function nvRestore() {
   let r;
   try { r = await nvRead(); } catch (e) { r = { f: null, bad: false, err: true }; }
   try {
-    if (r.f) { if (nvMerge(r.f)) NV.note = 'nv.back'; nvLine(r.f); }
+    if (r.f) { if (nvMerge(r.f)) NV.note = 'nv.back'; nvLine(r.f); NV.hold = r.err; }      // eine der Dateien war nicht lesbar: vor dem ersten Schreiben noch einmal nachsehen
     else if (r.err) NV.hold = true;                              // vielleicht liegt dort ein Stand: nie blind überschreiben
     else { const has = Object.keys(localStorage).some(k => NV_STATE.test(k)); nvLine(null); if (r.bad && !has) NV.note = 'nv.bad'; }
   } catch (e) { logError('Wiederherstellen: ' + (e && e.message), e && e.stack); NV.hold = true; }
@@ -177,8 +196,8 @@ async function nvRelease() {
 async function nvWipe() {
   if (!NV.on) return;
   NV.off = true; clearTimeout(NV.t);
-  if (NV.run) await NV.run;
-  const del = async (path, directory) => { try { await nvCall('Filesystem', 'rmdir', { path, directory, recursive: true }); } catch (e) { if (!nvMissing(e)) { NV.off = false; throw e; } } };
+  if (NV.run) await nvWithin(NV.run, 5000).catch(() => {});
+  const del = async (path, directory) => { try { await nvCall('Filesystem', 'rmdir', { path, directory, recursive: true }); } catch (e) { if (!nvMissing(e)) { NV.off = false; NV.last = ''; nvDirty(STORE_KEY); throw e; } } };
   await del('stand', nvStore()); await del('ansagen', nvRecStore()); await nvQuiet('Filesystem', 'rmdir', { path: NV_OUT, directory: 'CACHE', recursive: true });
 }
 
@@ -377,9 +396,23 @@ function nvFont() {
   const f = clamp(parseFloat(getComputedStyle(e).fontSize) / 17 || 1, 1, 1.3); e.remove();
   document.documentElement.style.setProperty('-webkit-text-size-adjust', Math.round(f * 100) + '%');
 }
+/* Die Regeln für kleine Höhen rechnen mit dem ganzen Fenster. In der App liegen Statusleiste, Kerbe und Gestenleiste darin, und große Schrift braucht
+   mehr Platz: Grenzen entsprechend verschieben, damit Eingabe und Darts über den Tasten immer zu sehen sind. */
+const nvMq = [];
+let nvProbe = null;
+function nvHeights() {
+  if (!nvMq.length) { const walk = l => { for (const r of l) { if (r.media && /-height:/.test(r.media.mediaText)) nvMq.push([r.media, r.media.mediaText]); if (r.cssRules) walk(r.cssRules); } }; for (const s of document.styleSheets) try { walk(s.cssRules); } catch (e) { /* fremdes Blatt */ } }
+  if (!nvProbe) {      // unsichtbares Maß: Ränder plus eine Zeile Text; ändert sich eines davon, meldet es sich
+    nvProbe = document.createElement('div'); nvProbe.setAttribute('aria-hidden', 'true'); nvProbe.textContent = '0';
+    nvProbe.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;font-size:100px;line-height:1;padding:var(--safe-t) 0 var(--safe-b)'; document.body.appendChild(nvProbe);
+    if (window.ResizeObserver) new ResizeObserver(nvHeights).observe(nvProbe, { box: 'border-box' });
+  }
+  const c = getComputedStyle(nvProbe), ins = (parseFloat(c.paddingTop) || 0) + (parseFloat(c.paddingBottom) || 0), f = clamp((nvProbe.offsetHeight - ins) / 100 || 1, 1, 1.3);
+  for (const [m, t0] of nvMq) { const t1 = t0.replace(/((?:max|min)-height:\s*)([\d.]+)px/g, (x, a, n) => a + Math.round(n * f + ins) + 'px'); if (m.mediaText !== t1) m.mediaText = t1; }
+}
 /* dartpath://m/12345678 – der Code eines Freundes. Alles andere wird nicht beachtet. */
 function nvUrl(u) {
-  const m = /^dartpath:\/\/m\/(\d{8})\/?$/i.exec(String(u || '').slice(0, 200));
+  const m = /^dartpath:\/\/m\/(\d{8})\/?$/i.exec(typeof u === 'string' ? u.slice(0, 200) : '');
   if (!m || !ACCT_ON) return false;
   try { localStorage.setItem(NV_URL, m[1]); } catch (e) { /* egal */ }
   if (NV.doc) nvDocClose();
@@ -395,14 +428,15 @@ async function nvBoot() {
   window.addEventListener('error', nvHide);
   if (NV.on) {
     nvOn('App', 'pause', () => { nvSave(); recStop(); if (dictOn && DICT) try { DICT.stop(); } catch (e) { /* egal */ } });
-    nvOn('App', 'resume', nvFont);
+    nvOn('App', 'resume', () => { nvFont(); nvHeights(); });
+    window.addEventListener('resize', nvHeights);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') nvSave(); });
     nvOn('Keyboard', 'keyboardDidShow', () => { const f = document.activeElement; if (f && f.matches && f.matches('input, textarea')) f.scrollIntoView({ block: 'center' }); });
     if (window.matchMedia) matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => syncThemeColor());
     await nvRestore();
     NV.ver = await nvWithin(nvCall('App', 'getInfo'), 2000).catch(() => null);
   }
-  try { nvFont(); start({}); } finally { setTimeout(nvHide, 60); }
+  try { nvFont(); nvHeights(); start({}); } finally { setTimeout(nvHide, 60); }
   if (!NV.on) return;
   if (NV.note) toast(esc(t(NV.note)), null, 6000);
   nvTts.load(); nvSave();

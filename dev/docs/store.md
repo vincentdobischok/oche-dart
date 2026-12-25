@@ -289,4 +289,4 @@ Diese Punkte kann kein Test am Computer beweisen. Vor dem Store abhaken:
 | 20 Minuten spielen | Bildschirm bleibt an | ☐ | ☐ |
 
 ## Woher die Regeln stammen
-Google verlangt für neue Apps mindestens Android 16 als Ziel ([Google](https://support.google.com/googleplay/android-developer/answer/11926878)); DartPath zielt auf Android 17. Apple verlangt Xcode 26 oder neuer ([Apple](https://developer.apple.com/news/upcoming-requirements/)); gebaut wird mit Xcode 27. DartPath läuft ab Android 8 und iOS 16.
+Google verlangt für neue Apps mindestens Android 16 als Ziel ([Google](https://support.google.com/googleplay/android-developer/answer/11926878)); DartPath zielt auf Android 17. Apple verlangt Xcode 26 oder neuer ([Apple](https://developer.apple.com/news/upcoming-requirements/)); gebaut wird auf dem GitHub-Rechner `macos-26`, die Xcode-Version steht im Protokoll des Laufs. DartPath läuft ab Android 8 und iOS 16.
