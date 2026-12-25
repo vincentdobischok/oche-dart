@@ -2000,5 +2000,5 @@ a, img, svg{ -webkit-user-drag:none; }
   .play .pstrip.duo .pcard.big .pco-wrap{ min-height:22px; }
   .play .pstrip.duo .pcard.big .pco-wrap > :nth-child(n+2){ display:none; }      /* nur der erste Finish-Weg, der zweite steht im Finish-Rechner */
   .play .pstrip.duo .pcard.big .pm:last-child{ position:absolute; right:10px; top:40px; }
-  .play .mzone.duo .last-visit{ display:none; }                          /* steht auf der Zurück-Taste */
+  .play .mzone.duo .last-visit{ display:none; }                          /* steht unten links auf der Taste */
 }
