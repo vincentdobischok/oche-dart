@@ -73,6 +73,13 @@ let seed = 20261; const rnd = n => { seed = (seed * 1103515245 + 12345) % 214748
     // Letzter Dart, dann sofort Zurück: keine Nachfrage, Ergebnis kommt, Spiel gespeichert
     await p.evaluate(() => { T.startGame(T.freeCfg('x01', { start: 301, dOut: false })); T.dispatch({ k: 'visit', s: 180 }); T.dispatch({ k: 'visit', s: 121, d: 3 }); }); const f0 = await st(p); await back(p, 40); const f1 = await st(p); await until(p, () => T.getRoute() === 'result'); await wait(p, 200); s = await st(p);
     ok('Letzter Dart und sofort Zurück: Ergebnis, Spiel gespeichert', f0.fin && f1.r === 'game' && !f1.layer && s.r === 'result' && s.n === f0.n + 1 && calm(s), js([f0, f1, s])); await back(p); await quit(p);
+    // Neues Spiel, während das alte gerade fertig wird: altes gespeichert, neues läuft weiter, keine Fehlerkarte
+    await p.evaluate(() => { T.startGame(T.freeCfg('x01', { start: 301, dOut: false })); }); await wait(p, 60);
+    const g0 = await st(p), g1 = await p.evaluate(() => {
+      T.dispatch({ k: 'visit', s: 180 }); T.dispatch({ k: 'visit', s: 121, d: 3 }); const done = !!T.getG().finishing, v = [{ nm: 'Du', k: 'me' }, { nm: 'Robin', k: 'guest' }];
+      T.startGame(T.cleanMatchCfg({ mode: 'mp', players: v, params: { start: 501, dOut: true, dIn: false, sets: 0, first: 0, legs: 2, fmt: 'ft' } })); return done; });
+    await wait(p, 1000); const g2 = await st(p), g3 = await p.evaluate(() => [T.getG() && T.getG().cfg.type, !!document.querySelector('.err-card')]);
+    ok('Neues Spiel direkt nach dem letzten Dart: altes gespeichert, neues läuft', g1 && g2.r === 'game' && g2.n === g0.n + 1 && g3[0] === 'match' && !g3[1], js([g0, g1, g2, g3])); await quit(p);
     // Zufallsfolgen aus Tippen, Zurück, Vorwärts, Escape, Neuladen: nie ein Spiel weg, nie zwei Schritte, Verlauf stimmt immer
     const bad = []; let steps = 0, games = 0; const lenMax = [];
     for (let k = 0; k < 260 && !bad.length; k++) {

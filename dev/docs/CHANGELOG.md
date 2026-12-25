@@ -502,5 +502,6 @@ DartPath gibt es jetzt als echte App (Ordner `mobile/`, Capacitor). Aussehen, Fu
 - Ältere Browser und Android-WebViews: Texte ragten aus Tasten mit zwei Zeilen heraus, etwa beim Bot im Match-Setup.
 - „Nochmal“-Karte: Eine lange eigene Zielliste machte die Startseite zu breit.
 - Zurück direkt nach dem letzten Dart zeigte kurz „Spiel beenden?“. Ein Tipp darauf hätte das fertige Spiel als abgebrochen gewertet.
+- Startete ein neues Spiel, während das alte gerade fertig wurde, beendete das alte das neue (Fehlerkarte). Jetzt wird das alte zuerst gespeichert.
 
 **Tests:** `dev/test/qa_phase_m.js`. In `qa_phase_j.js` prüft die Zufallsfolge das von selbst erscheinende Ergebnis und den einen Schritt vom Match-Ergebnis zu Start jetzt genau, dazu ein eigener Test für „letzter Dart, dann Zurück“.

@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- pwa:head -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-821H+IAUt/8xTeL0933/p8QPpDmJrDHrX1FGuOZpxsQ=' 'sha256-i39D+SMkCp8isdguiIbrTPnglgHp3/88nfNU2OAMj88='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://xonzuiaqfwdfbkljsale.supabase.co; media-src 'self' blob:; worker-src 'self'; child-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-f/GzJXPRvMZjKC81266Xgb3Rv/zdGcFeJ+lYmXhfOg4=' 'sha256-i39D+SMkCp8isdguiIbrTPnglgHp3/88nfNU2OAMj88='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://xonzuiaqfwdfbkljsale.supabase.co; media-src 'self' blob:; worker-src 'self'; child-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Kostenlose Dart-App: Punkte zählen für 501, Cricket und mehr, mit 300 Trainings-Leveln, Technik-Schule und Statistik. Ohne Werbung, auch offline.">
 <meta property="og:type" content="website">
@@ -2089,7 +2089,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 <script>
 {
 'use strict';
-const APP_BUILD = '6cd2b1383d';
+const APP_BUILD = '1d4bc14b96';
 const ACCT_CFG = {"url": "https://xonzuiaqfwdfbkljsale.supabase.co", "key": "sb_publishable_GG_J5BMRRrcMqiq3INbQmQ_xP5ZWd1t"}, ACCT_ON = !!(ACCT_CFG.url && ACCT_CFG.key);
 /* ===== Daten: 300 Level (aus levels.json) ===== */
 const LEVELS = [
@@ -11026,6 +11026,7 @@ function saveGame() {
 function clearGame() { try { localStorage.removeItem(GAME_KEY); } catch (e) { /* nichts zu tun */ } }
 function newUi(mode) { return { mode: mode || S.profile.settings.defaultInput || 'visit', entry: '', mult: 'S', qpath: [], fb: null, manual: false, flash: null, err: '', pm: {}, ask: null, big: false, tf: null, def0: S.profile.settings.defaultInput === 'dart' ? 'dart' : 'visit' }; }
 function startGame(cfg) {
+  if (G && G.finishing) finishGame(false);                   // eben fertig gewordenes Spiel erst speichern, sonst beendet sein Timer das neue
   closeLayer();
   cfg = frFresh(cfg);
   G = { cfg, events: [], ui: newUi(), t0: Date.now(), finishing: null };

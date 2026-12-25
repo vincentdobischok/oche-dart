@@ -25,6 +25,7 @@ function saveGame() {
 function clearGame() { try { localStorage.removeItem(GAME_KEY); } catch (e) { /* nichts zu tun */ } }
 function newUi(mode) { return { mode: mode || S.profile.settings.defaultInput || 'visit', entry: '', mult: 'S', qpath: [], fb: null, manual: false, flash: null, err: '', pm: {}, ask: null, big: false, tf: null, def0: S.profile.settings.defaultInput === 'dart' ? 'dart' : 'visit' }; }
 function startGame(cfg) {
+  if (G && G.finishing) finishGame(false);                   // eben fertig gewordenes Spiel erst speichern, sonst beendet sein Timer das neue
   closeLayer();
   /*<pwa>*/cfg = frFresh(cfg);/*</pwa>*/
   G = { cfg, events: [], ui: newUi(), t0: Date.now(), finishing: null };
