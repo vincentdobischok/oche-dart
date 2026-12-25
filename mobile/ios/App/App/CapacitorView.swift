@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftUI
 import Capacitor
 
@@ -11,6 +12,10 @@ public struct CapacitorView: UIViewControllerRepresentable {
 
 /// Hintergrund hinter der Oberfläche in den Farben der App (hell/dunkel): kein weißes Aufblitzen beim Start, Drehen und Einblenden der Tastatur
 class HuelleViewController: CAPBridgeViewController {
+    override func capacitorDidLoad() {
+        bridge?.registerPluginInstance(StimmenPlugin())
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         let grund = UIColor(named: "Grund") ?? .black
@@ -47,4 +52,20 @@ class HuelleViewController: CAPBridgeViewController {
         }
     }
     #endif
+}
+
+/// Stimmen des Systems für den Ansager. iOS braucht für die erste Liste je nach Gerät viele Sekunden.
+/// Alle Bausteine teilen sich eine Warteschlange, deshalb läuft die Abfrage daneben: Sonst warten Sicherung und Startbild mit.
+@objc(StimmenPlugin)
+class StimmenPlugin: CAPPlugin, CAPBridgedPlugin {
+    let identifier = "StimmenPlugin"
+    let jsName = "Stimmen"
+    let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "liste", returnType: CAPPluginReturnPromise)]
+
+    @objc func liste(_ call: CAPPluginCall) {
+        DispatchQueue.global(qos: .utility).async {
+            let voices = AVSpeechSynthesisVoice.speechVoices().map { ["name": $0.name, "lang": $0.language, "voiceURI": $0.identifier] }
+            call.resolve(["voices": voices])
+        }
+    }
 }

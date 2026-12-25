@@ -11,7 +11,7 @@ const { geraet } = require('./native_bridge');
 const DEMO = require('../qa/demo');
 const R = []; const ok = (n, c, x = '') => { R.push((c ? 'PASS ' : 'FAIL ') + n + (x !== '' && x != null ? ' – ' + x : '')); if (process.env.V) console.log(R[R.length - 1]); };
 const SHOT = out('qa_phase_m'), wait = (p, ms = 150) => p.waitForTimeout(ms), js = JSON.stringify;
-const EXTRA = ['NV', 'NV_PAGES', 'PROF', 'AC', 'FR', 'BK', 'I18N', 'go', 'closeLayer', 'finishGame', 'dispatch', 'createProfile', 'deleteProfile', 'switchProfile', 'nvSave', 'nvUrl', 'frLinkCode', 'importText', 'startMatchFromSetup', 'startLadder', 'openMatchSetup', 'openPartySetup', 'GM_LIST', 'LESSONS', 'schOpen', 'openLevel', 'mkBotPlayer', 'acOn', 'cleanLastGame', 'careerGames', 'setRoute', 'schFrom'];
+const EXTRA = ['NV', 'speak', 'startGame', 'NV_PAGES', 'PROF', 'AC', 'FR', 'BK', 'I18N', 'go', 'closeLayer', 'finishGame', 'dispatch', 'createProfile', 'deleteProfile', 'switchProfile', 'nvSave', 'nvUrl', 'frLinkCode', 'importText', 'startMatchFromSetup', 'startLadder', 'openMatchSetup', 'openPartySetup', 'GM_LIST', 'LESSONS', 'schOpen', 'openLevel', 'mkBotPlayer', 'acOn', 'cleanLastGame', 'careerGames', 'setRoute', 'schFrom'];
 // Prüfsumme der Sicherung, unabhängig nachgebaut
 const hash = s => { let a = 0x811c9dc5, b = 5381; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 0x01000193); b = Math.imul(b, 33) ^ c; } return (a >>> 0).toString(36) + '.' + (b >>> 0).toString(36) + '.' + s.length.toString(36); };
 
@@ -235,6 +235,17 @@ const hash = s => { let a = 0x811c9dc5, b = 5381; for (let i = 0; i < s.length; 
     o.push(...await lage(0)); await p.screenshot({ path: path.join(SHOT, `anleitung-${w}x${h}-1.png`) });
     await p.locator('.coach-tour [data-ct="next"]').click(); await wait(p, 120); o.push(...await lage(1)); await p.screenshot({ path: path.join(SHOT, `anleitung-${w}x${h}-2.png`) });
     ok(`Kurzanleitung ${w}×${h}: liegt richtig, auch wenn der Abstand oben erst später kommt`, !o.length && !p.errs.length, o.concat(p.errs).join(' | ')); await p.context().close();
+  }
+
+  /* ================= iPhone lädt die Stimmen langsam ================= */
+  {
+    const g = geraet({ platform: 'ios' }); g.slow['Stimmen.liste'] = 5000;
+    const p = await dev({ platform: 'ios', url: URL_FI, D: g }), D = p.D; await wait(p, 300);
+    await p.evaluate(() => { T.getS().profile.settings.caller = 'score'; T.commit(); T.speak('Alt'); }); await wait(p, 2700); await p.evaluate(() => T.speak('Neu'));
+    ok('Stimmen laden noch: Sicherung und Startbild warten nicht', D.stand() && D.names('SplashScreen.hide').length > 0);
+    ok('Stimmen laden noch: Der Ansager belegt die Warteschlange nicht', !D.names('TextToSpeech.speak').length && !D.names('TextToSpeech.stop').length && !D.names('TextToSpeech.getSupportedVoices').length);
+    await wait(p, 2800); const sp = D.names('TextToSpeech.speak').map(x => x.text); ok('Stimmen da: nur die frische Ansage wird nachgeholt', js(sp) === '["Neu"]', js(sp));
+    await p.evaluate(() => T.speak('Weiter')); await wait(p, 150); ok('Danach spricht der Ansager wie gewohnt', D.names('TextToSpeech.speak').pop().text === 'Weiter' && !p.errs.length, p.errs.join()); await p.context().close();
   }
 
   await b.close(); M.close && M.close();

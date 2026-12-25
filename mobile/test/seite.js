@@ -6,7 +6,7 @@ async function rauch(schritt) {
   const bis = async (f, was, ms = 20000) => { for (let t = 0; t < ms; t += 50) { const x = f(); if (x) return x; await wait(50); } throw new Error('Zeit abgelaufen: ' + was + ' (Seite: ' + route() + ')'); };
   const tipp = async s => { (await bis(() => sicht(s)[0], s)).click(); await wait(450); };
   const stand = () => { const d = JSON.parse(localStorage.getItem('oche.v1') || '{}'), g = JSON.parse(localStorage.getItem('oche.v1.game') || 'null'); return { route: route(), spiele: (d.sessions || []).length, eingerichtet: !!(d.profile && d.profile.ob), offen: g && g.events ? g.events.length : 0, blatt: sicht('#layer .sheet, #layer .dlg').length }; };
-  const huelle = () => { const c = window.Capacitor; return { nativ: !!(c && c.isNativePlatform && c.isNativePlatform()), plattform: c && c.getPlatform(), bausteine: c ? ['App', 'Filesystem', 'Share', 'Haptics', 'SplashScreen', 'Keyboard', 'KeepAwake', 'TextToSpeech', 'SpeechRecognition'].filter(n => !c.isPluginAvailable(n)) : ['alle'] }; };
+  const huelle = () => { const c = window.Capacitor; return { nativ: !!(c && c.isNativePlatform && c.isNativePlatform()), plattform: c && c.getPlatform(), bausteine: c ? ['App', 'Filesystem', 'Share', 'Haptics', 'SplashScreen', 'Keyboard', 'KeepAwake', 'TextToSpeech', 'SpeechRecognition'].filter(n => !c.isPluginAvailable(n)).concat(c.getPlatform() === 'ios' && !(c.Plugins && c.Plugins.Stimmen) ? ['Stimmen'] : []) : ['alle'] }; };
   const datei = async () => { const f = window.Capacitor.Plugins.Filesystem, r = await f.readFile({ path: 'stand/stand.json', directory: window.Capacitor.getPlatform() === 'ios' ? 'LIBRARY' : 'DATA', encoding: 'utf8' }); return JSON.parse(r.data); };
   const fragen = async () => { for (let i = 0; i < 4 && route() === 'game'; i++) { const k = sicht('[data-act="g.cd"], [data-act="g.dd"]'); if (!k.length) break; k[k.length - 1].click(); await wait(600); } };   // „Wie viele Darts auf Doppel?“
   let mehr = {};
@@ -29,7 +29,7 @@ async function rauch(schritt) {
   } else if (schritt === 'leeren') {   // so, als hätte das System den Web-Speicher geräumt
     const d = await datei(); mehr = { datei: JSON.parse(d.k['oche.v1']).sessions.length }; localStorage.clear(); await wait(500); return JSON.stringify({ ok: true, ...mehr, leer: localStorage.length === 0 });
   } else if (schritt === 'datei') { await bis(() => true, ''); const d = await datei(); mehr = { datei: JSON.parse(d.k['oche.v1']).sessions.length }; }
-  else if (schritt === 'einstellungen') { await tipp('[data-act="nav"][data-arg="settings"]'); mehr = { text: document.querySelector('#view').innerText.slice(-600) }; }
+  else if (schritt === 'einstellungen') { await tipp('[data-act="nav"][data-arg="settings"]'); mehr = { text: document.querySelector('#view').innerText.slice(-600) }; if (window.Capacitor.Plugins.Stimmen) mehr.stimmen = (await window.Capacitor.Plugins.Stimmen.liste()).voices.length; }
   else if (schritt === 'recht') { (await bis(() => sicht('.lg-foot a')[1], 'Datenschutz')).click(); await wait(400); mehr = { titel: document.querySelector('.nv-doc h1').textContent }; }
   else if (schritt === 'warten') await wait(1200);
   return JSON.stringify({ ok: true, ...stand(), ...mehr });

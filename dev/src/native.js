@@ -261,18 +261,22 @@ if (NV.on) {
 
 /* Vorlesen: Stimmen des Systems. Ohne eigene Wahl nimmt das System seine Standardstimme für die Sprache. */
 const nvTts = {
-  list: [], ls: [], told: false,
+  list: [], ls: [], told: false, busy: false, late: null,
   getVoices() { return this.list; },
-  cancel() { nvQuiet('TextToSpeech', 'stop'); },
+  cancel() { this.late = null; if (!this.busy) nvQuiet('TextToSpeech', 'stop'); },
   speak(u) {
     if (!u || !String(u.text).trim() || u.volume === 0) return;
+    if (this.busy) { this.late = { u, at: Date.now() }; return; }      // iPhone: Solange iOS die Stimmen lädt, hielte jede Ansage auch die Sicherung auf
     const i = u.voice && u.voice.voiceURI === S.profile.settings.callerVoice ? this.list.indexOf(u.voice) : -1;
     nvCall('TextToSpeech', 'speak', { text: u.text, lang: (u.lang || 'de-DE').replace('_', '-'), rate: u.rate || 1, pitch: u.pitch || 1, volume: 1, queueStrategy: 1, ...(i >= 0 ? { voice: i } : {}) })
       .catch(() => { if (!this.told) { this.told = true; toast(esc(nvT('tts')), null, 6000); } });
   },
   addEventListener(ev, f) { if (ev === 'voiceschanged') this.ls.push(f); },
   async load(tries = 4) {
-    const r = await nvQuiet('TextToSpeech', 'getSupportedVoices'), v = r && Array.isArray(r.voices) ? r.voices : [];
+    const own = NV.ios && !!CAP.Plugins.Stimmen; this.busy = own;          // eigener Baustein (CapacitorView.swift), blockiert die anderen nicht
+    const r = own ? await nvQuiet('Stimmen', 'liste') : await nvQuiet('TextToSpeech', 'getSupportedVoices'), l = this.late; this.busy = false; this.late = null;
+    if (l && Date.now() - l.at < 2500) this.speak(l.u);
+    const v = r && Array.isArray(r.voices) ? r.voices : [];
     if (v.length) { this.list = v.map(x => ({ voiceURI: String(x.voiceURI || x.name), name: String(x.name || x.voiceURI), lang: String(x.lang || '') })); this.ls.forEach(f => f()); }
     else if (tries > 1) setTimeout(() => this.load(tries - 1), 1500);          // Android: Der Sprachdienst startet erst
   }

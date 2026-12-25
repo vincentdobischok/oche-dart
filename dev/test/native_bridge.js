@@ -20,6 +20,7 @@ function geraet(o = {}) {
     SpeechRecognition: { available: () => ({ available: D.avail }), checkPermissions: () => ({ speechRecognition: D.perm }), requestPermissions: () => { D.perm = D.grant ? 'granted' : 'denied'; return { speechRecognition: D.perm }; },
       start: () => D.platform === 'ios' ? {} : typeof D.speech === 'string' ? err(D.speech) : { matches: D.speech }, stop: () => ({}) },
     SystemBars: { setStyle: () => ({}) }, SplashScreen: { hide: () => ({}) }, Keyboard: { setStyle: () => ({}) },
+    ...(D.platform === 'ios' ? { Stimmen: { liste: () => ({ voices: D.voices }) } } : {}),      // eigener Baustein, mobile/ios/App/App/CapacitorView.swift
   };
   D.names = n => D.calls.filter(c => c[0] === n).map(c => c[1]);
   D.stand = () => { const k = [...D.files.keys()].find(x => x.endsWith('stand/stand.json')); return k ? JSON.parse(D.files.get(k)) : null; };

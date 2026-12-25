@@ -511,3 +511,4 @@ DartPath gibt es jetzt als echte App (Ordner `mobile/`, Capacitor). Aussehen, Fu
 - Behoben: Die Kurzanleitung im ersten Spiel lag beim Kaltstart auf dem iPhone über der Kopfzeile, weil sie ihre Lage nur einmal maß. Schritt 1 verdeckt außerdem nicht mehr die Restpunkte, die er erklärt.
 - Behoben: Beim Mitspielen riet die App, „die App zu öffnen“.
 - Rauchtest Android: wartet, bis der Emulator ruhig ist, und meldet Hänger und Abstürze der App als Fehler.
+- Behoben (iPhone): Die Liste der Stimmen kann auf einem frisch eingerichteten Gerät über 20 Sekunden dauern. Solange warteten auch die zweite Sicherung und das Ausblenden des Startbilds, weil alle Bausteine eine Warteschlange teilen. Die Abfrage läuft jetzt als eigener kleiner Baustein daneben (`StimmenPlugin` in `CapacitorView.swift`).
