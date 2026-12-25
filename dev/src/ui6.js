@@ -289,7 +289,7 @@ function aboutHtml() {
     <div class="about">
       <div class="set-row"><span>${esc(t('about.version'))}</span><b class="num">${/*<native>*/esc(nvVer()) + ' · ' + /*</native>*/esc(APP_BUILD)}</b></div>
       <h3>${esc(t('about.privacy'))}</h3><p>${esc(IS_ARTIFACT ? t('about.privacy.artifact') : /*<pwa>*/ACCT_ON ? acT('privacy') : /*</pwa>*/t('about.privacy.pwa'))}</p>${/*<pwa>*/lgFoot() + /*</pwa>*/''}
-      <h3>${esc(t('about.licenses'))}</h3><p>${esc(t('about.licenses.text'))}${IS_ARTIFACT ? '' : ` <a href="fonts/OFL.txt" target="_blank" rel="noopener">${esc(t('about.ofl'))}</a>`}</p>${/*<native>*/`<p>${esc(t('nv.oss'))} <a href="lizenzen">${esc(t('nv.oss.a'))}</a></p>` + /*</native>*/''}
+      <h3>${esc(t('about.licenses'))}</h3><p>${esc(t('about.licenses.text'))}${IS_ARTIFACT ? '' : ` <a href="fonts/OFL.txt" target="_blank" rel="noopener">${esc(t('about.ofl'))}</a>`}</p>${/*<native>*/`<p>${esc(nvT('oss'))} <a href="lizenzen">${esc(nvT('oss.a'))}</a></p>` + /*</native>*/''}
     </div>
     <div class="stack"><button class="btn ghost" data-act="closeSheet">${esc(t('about.close'))}</button></div>`;
 }

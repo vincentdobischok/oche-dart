@@ -54,7 +54,7 @@ function viewWelcome() {
   let body = '';
   if (s === 0) {
     body = `<div class="ob-hero">${chalkBoard()}<h1>${esc(t('ob.hello'))}</h1><p>${esc(t('ob.hello.sub'))}</p></div>
-      <div class="ob-lang">${langSeg()}</div>${/*<pwa>*/acWelcome() + /*</pwa>*/''}${/*<native>*/`<button class="link-btn nv-move" data-act="help" data-arg="move">${esc(t('nv.move'))}</button>` + /*</native>*/''}
+      <div class="ob-lang">${langSeg()}</div>${/*<pwa>*/acWelcome() + /*</pwa>*/''}${/*<native>*/`<button class="link-btn nv-move" data-act="help" data-arg="move">${esc(nvT('move'))}</button>` + /*</native>*/''}
       <h2 class="ob-q">${esc(t('ob.q1'))}</h2>
       <div class="ob-opts">
         ${obOpt('ob.goal', 'train', OB.goal, 'path', t('ob.goal.train'), t('ob.goal.train.sub'))}
