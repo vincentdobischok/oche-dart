@@ -505,3 +505,9 @@ DartPath gibt es jetzt als echte App (Ordner `mobile/`, Capacitor). Aussehen, Fu
 - Startete ein neues Spiel, während das alte gerade fertig wurde, beendete das alte das neue (Fehlerkarte). Jetzt wird das alte zuerst gespeichert.
 
 **Tests:** `dev/test/qa_phase_m.js`. In `qa_phase_j.js` prüft die Zufallsfolge das von selbst erscheinende Ergebnis und den einen Schritt vom Match-Ergebnis zu Start jetzt genau, dazu ein eigener Test für „letzter Dart, dann Zurück“.
+
+### Erste Läufe im Emulator und im iPhone-Simulator (25.12.2026)
+- Android 16 (Emulator) und iPhone 17 (Simulator, iOS 26.5): Start, ein Leg 501, Neustart, Wiederherstellung aus der zweiten Sicherung, Einstellungen, Rechtstexte – alles grün.
+- Behoben: Die Kurzanleitung im ersten Spiel lag beim Kaltstart auf dem iPhone über der Kopfzeile, weil sie ihre Lage nur einmal maß. Schritt 1 verdeckt außerdem nicht mehr die Restpunkte, die er erklärt.
+- Behoben: Beim Mitspielen riet die App, „die App zu öffnen“.
+- Rauchtest Android: wartet, bis der Emulator ruhig ist, und meldet Hänger und Abstürze der App als Fehler.

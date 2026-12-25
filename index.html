@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- pwa:head -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Du+i1owGNsfJWPOqP4/DiqXNPpoU9RLWA1r8b6nlj0Q=' 'sha256-i39D+SMkCp8isdguiIbrTPnglgHp3/88nfNU2OAMj88='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://xonzuiaqfwdfbkljsale.supabase.co; media-src 'self' blob:; worker-src 'self'; child-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YIasWO9yneTSz/lUO86pCbo+VEzGzr/+TbYPzMyVj6s=' 'sha256-i39D+SMkCp8isdguiIbrTPnglgHp3/88nfNU2OAMj88='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://xonzuiaqfwdfbkljsale.supabase.co; media-src 'self' blob:; worker-src 'self'; child-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Kostenlose Dart-App: Punkte zählen für 501, Cricket und mehr, mit 300 Trainings-Leveln, Technik-Schule und Statistik. Ohne Werbung, auch offline.">
 <meta property="og:type" content="website">
@@ -2089,7 +2089,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 <script>
 {
 'use strict';
-const APP_BUILD = 'bca4660516';
+const APP_BUILD = '188eefd9fd';
 const ACCT_CFG = {"url": "https://xonzuiaqfwdfbkljsale.supabase.co", "key": "sb_publishable_GG_J5BMRRrcMqiq3INbQmQ_xP5ZWd1t"}, ACCT_ON = !!(ACCT_CFG.url && ACCT_CFG.key);
 /* ===== Daten: 300 Level (aus levels.json) ===== */
 const LEVELS = [
@@ -13880,7 +13880,8 @@ function obFinish(skip) {
 /* Coach-Hinweise beim ersten Spiel (C1): nicht modal, über der Anzeige, das Deck bleibt bedienbar */
 let coachStep = 0;
 function coachTour() {
-  if (noIntro() || S.profile.coachTips !== 1 || route !== 'game' || !G || $('#layer .coach-tour')) return;
+  if (noIntro() || S.profile.coachTips !== 1 || route !== 'game' || !G) return;
+  const da = $('#layer .coach-tour'); if (da) { da.place(); return; }
   const steps = ['coach.t1', 'coach.t2', 'coach.t3'];
   const el = document.createElement('div');
   el.className = 'coach-tour'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', t('coach.title'));
@@ -13891,12 +13892,20 @@ function coachTour() {
   draw();
   el.addEventListener('click', e => {
     const b = e.target.closest('[data-ct]'); if (!b) return;
-    if (b.dataset.ct === 'next') { coachStep++; draw(); return; }
+    if (b.dataset.ct === 'next') { coachStep++; draw(); el.place(); return; }
     el.remove(); coachStep = 0; S.profile.coachTips = 2; commit();
   });
-  const bar = $('#view .topbar');
-  if (bar) { const r = bar.getBoundingClientRect(); el.style.top = Math.round(r.bottom + 6) + 'px'; el.style.left = Math.round(r.left + r.width / 2) + 'px'; el.style.maxWidth = Math.round(Math.min(440, r.width - 24)) + 'px'; }
-  $('#layer').appendChild(el);
+  // Schritt 1 erklärt die Restpunkte oben und steht darum unter ihnen, direkt über den Tasten. Die übrigen Schritte erklären die Tasten und stehen oben, damit die Eingabe sichtbar bleibt.
+  // Neu messen, sobald sich die Ansicht ändert: Beim Kaltstart auf dem iPhone kommt der Abstand zur Kamera-Insel erst nach dem ersten Zeichnen, auch Drehen verschiebt alles.
+  el.place = () => {
+    const bar = $('#view .topbar'), main = $('#view .play-main'); if (!bar) return;
+    const r = bar.getBoundingClientRect(), up = Math.round(r.bottom + 6);
+    el.style.left = Math.round(r.left + r.width / 2) + 'px'; el.style.maxWidth = Math.round(Math.min(440, r.width - 24)) + 'px';   // erst die Breite, sie bestimmt die Höhe
+    const low = main && !coachStep ? Math.round(Math.min(main.getBoundingClientRect().bottom, innerHeight - 6) - el.offsetHeight - 6) : 0;
+    el.style.top = Math.max(up, low) + 'px';
+  };
+  $('#layer').appendChild(el); el.place();
+  if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (el.isConnected) el.place(); else ro.disconnect(); }); ro.observe($('#view')); ro.observe(el); }
 }
 /* „Was ist neu“ (einmal für bestehende Nutzer) */
 function newsHtml(prev) {

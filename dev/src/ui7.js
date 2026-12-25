@@ -123,7 +123,8 @@ function obFinish(skip) {
 /* Coach-Hinweise beim ersten Spiel (C1): nicht modal, über der Anzeige, das Deck bleibt bedienbar */
 let coachStep = 0;
 function coachTour() {
-  if (noIntro() || S.profile.coachTips !== 1 || route !== 'game' || !G || $('#layer .coach-tour')) return;
+  if (noIntro() || S.profile.coachTips !== 1 || route !== 'game' || !G) return;
+  const da = $('#layer .coach-tour'); if (da) { da.place(); return; }
   const steps = ['coach.t1', 'coach.t2', 'coach.t3'];
   const el = document.createElement('div');
   el.className = 'coach-tour'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', t('coach.title'));
@@ -134,12 +135,20 @@ function coachTour() {
   draw();
   el.addEventListener('click', e => {
     const b = e.target.closest('[data-ct]'); if (!b) return;
-    if (b.dataset.ct === 'next') { coachStep++; draw(); return; }
+    if (b.dataset.ct === 'next') { coachStep++; draw(); el.place(); return; }
     el.remove(); coachStep = 0; S.profile.coachTips = 2; commit();
   });
-  const bar = $('#view .topbar');
-  if (bar) { const r = bar.getBoundingClientRect(); el.style.top = Math.round(r.bottom + 6) + 'px'; el.style.left = Math.round(r.left + r.width / 2) + 'px'; el.style.maxWidth = Math.round(Math.min(440, r.width - 24)) + 'px'; }
-  $('#layer').appendChild(el);
+  // Schritt 1 erklärt die Restpunkte oben und steht darum unter ihnen, direkt über den Tasten. Die übrigen Schritte erklären die Tasten und stehen oben, damit die Eingabe sichtbar bleibt.
+  // Neu messen, sobald sich die Ansicht ändert: Beim Kaltstart auf dem iPhone kommt der Abstand zur Kamera-Insel erst nach dem ersten Zeichnen, auch Drehen verschiebt alles.
+  el.place = () => {
+    const bar = $('#view .topbar'), main = $('#view .play-main'); if (!bar) return;
+    const r = bar.getBoundingClientRect(), up = Math.round(r.bottom + 6);
+    el.style.left = Math.round(r.left + r.width / 2) + 'px'; el.style.maxWidth = Math.round(Math.min(440, r.width - 24)) + 'px';   // erst die Breite, sie bestimmt die Höhe
+    const low = main && !coachStep ? Math.round(Math.min(main.getBoundingClientRect().bottom, innerHeight - 6) - el.offsetHeight - 6) : 0;
+    el.style.top = Math.max(up, low) + 'px';
+  };
+  $('#layer').appendChild(el); el.place();
+  if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (el.isConnected) el.place(); else ro.disconnect(); }); ro.observe($('#view')); ro.observe(el); }
 }
 /* „Was ist neu“ (einmal für bestehende Nutzer) */
 function newsHtml(prev) {

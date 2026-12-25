@@ -21,7 +21,7 @@ Eine kostenlose App zum Zählen und Trainieren beim Dart. Sie soll über **Googl
 | IP-Adresse beim Öffnen der Webseiten | GitHub (Hosting) | legt GitHub fest, keine Frist genannt | GitHub, USA/Niederlande |
 | E-Mail-Adresse, Benutzername, Spielstand mit Namen von Mitspielern | Datenbank bei Supabase, Region „Europa“ (Land noch offen) | bis der Nutzer das Konto löscht | Supabase, Singapur, mit weiteren Dienstleistern |
 | Anmeldungen: Zeit, IP-Adresse, Gerät oder Browser; Zähler gegen Missbrauch | wie oben | bis zur Löschung des Kontos | wie oben |
-| Technische Protokolle | Supabase | 1 oder 7 Tage abrufbar, je nach Tarif; intern länger möglich | wie oben |
+| Technische Protokolle | Supabase | 1 Tag abrufbar; intern länger möglich | wie oben |
 | E-Mail mit dem Anmeldecode | Mail-Dienst, zurzeit Gmail (nur für den Test) | noch festzulegen | Google; später ein anderer Dienst |
 | Ergebnisse gemeinsamer Spiele | Supabase | offen 30 Tage, beantwortet 14 Tage | der jeweilige Freund |
 | Spracheingabe | Sprachdienst des Handys (iPhone: Apple, Android: meist Google) | legt der Anbieter fest | Google oder Apple |

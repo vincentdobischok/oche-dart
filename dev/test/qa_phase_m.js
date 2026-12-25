@@ -218,6 +218,20 @@ const hash = s => { let a = 0x811c9dc5, b = 5381; for (let i = 0; i < s.length; 
     ok(`${pf}/${loc}: keine Browser-Begriffe oder Platzhalter`, !hits.length, hits.join(' | ')); await p.context().close();
   }
 
+  /* ================= Kurzanleitung im ersten Spiel: Kaltstart, der Abstand zur Kamera-Insel kommt verspätet ================= */
+  fs.writeFileSync(path.join(WWW, 'qa_i.html'), await (await fetch(URL_I)).text()); const URL_FI = (await serveDir(WWW, { intro: true })).url + 'qa_i.html';
+  for (const [w, h, t, bt] of [[402, 874, 62, 34], [375, 667, 20, 0], [360, 640, 24, 24], [874, 402, 0, 21]]) {
+    const p = await dev({ platform: 'ios', url: URL_FI, vp: { width: w, height: h }, scheme: 'light' }), o = [];
+    await p.evaluate(() => { const P = T.getS().profile; P.ob = 1; P.coachTips = 1; T.startGame(T.freeCfg('x01', { start: 501 })); }); await wait(p, 300);
+    if (!await p.locator('.coach-tour').count()) o.push('keine Anleitung');
+    const c = await p.context().newCDPSession(p); await c.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: t, bottom: bt, left: 0, right: 0 } }); await wait(p, 400);
+    const lage = s => p.evaluate(s => { const r = q => { const e = document.querySelector(q); return e ? e.getBoundingClientRect() : null; }, k = r('.coach-tour'), bar = r('#view .topbar'), rest = r('.play-main .rest'), ein = r('.play-main .entry'), hit = (a, b) => a && b && a.top < b.bottom - 1 && a.bottom > b.top + 1 && a.left < b.right - 1 && a.right > b.left + 1, x = [];
+      if (hit(k, bar)) x.push('verdeckt die Kopfzeile'); if (k.bottom > innerHeight || k.right > innerWidth + 1 || k.left < 0) x.push('ragt heraus'); if (innerHeight > 800 && hit(k, s ? ein : rest)) x.push(s ? 'verdeckt die Eingabe' : 'verdeckt den Rest'); return x.map(z => 'Schritt ' + (s + 1) + ': ' + z); }, s);
+    o.push(...await lage(0)); await p.screenshot({ path: path.join(SHOT, `anleitung-${w}x${h}-1.png`) });
+    await p.locator('.coach-tour [data-ct="next"]').click(); await wait(p, 120); o.push(...await lage(1)); await p.screenshot({ path: path.join(SHOT, `anleitung-${w}x${h}-2.png`) });
+    ok(`Kurzanleitung ${w}×${h}: liegt richtig, auch wenn der Abstand oben erst später kommt`, !o.length && !p.errs.length, o.concat(p.errs).join(' | ')); await p.context().close();
+  }
+
   await b.close(); M.close && M.close();
   console.log(R.join('\n')); const f = R.filter(x => x.startsWith('FAIL')).length; console.log(`${R.length - f}/${R.length} PASS`); process.exit(f ? 1 : 0);
 })().catch(e => { console.log(R.join('\n')); console.log('ABBRUCH', e.stack); process.exit(1); });
