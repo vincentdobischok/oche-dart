@@ -122,7 +122,9 @@ const PR = {};
 PR.cricket = {
   init: c => {
     const n = c.players.length, z = () => { const o = {}; CR_T.forEach(t => { o[t] = 0; }); return o; };
-    return { mk: Array.from({ length: n }, z), pts: Array(n).fill(0), eff: Array(n).fill(0), raw: Array(n).fill(0) };
+    const mk = Array.from({ length: n }, z);
+    if (isTeam(c)) { mk[2] = mk[0]; mk[3] = mk[1]; }      // 2 gegen 2: gemeinsame Marks
+    return { mk, pts: Array(n).fill(0), eff: Array(n).fill(0), raw: Array(n).fill(0) };
   },
   dpv: () => 3,
   dart(st, c, pi, seg) {
@@ -134,11 +136,11 @@ PR.cricket = {
     st.eff[pi] += used;
     if (extra > 0) {
       const open = [];
-      for (let j = 0; j < st.n; j++) if (j !== pi && st.mk[j][p.n] < 3) open.push(j);
+      for (let j = 0; j < st.n; j++) if (!sameSide(c, pi, j) && st.mk[j][p.n] < 3) open.push(j);
       if (open.length) {
         st.eff[pi] += extra;
         if (c.params.v === 'ct') open.forEach(j => { st.pts[j] += extra * p.n; });
-        else st.pts[pi] += extra * p.n;
+        else st.pts.forEach((x, j) => { if (sameSide(c, pi, j)) st.pts[j] += extra * p.n; });
       }
     }
     return PR.cricket.check(st, c, pi);
@@ -159,13 +161,13 @@ PR.cricket = {
     // Rundenlimit: Punkte entscheiden (Cut-Throat: wenigste), dann mehr Marks; sonst Unentschieden
     let w = bestOf(st, st.pts, c.params.v === 'ct');
     if (w.length > 1) { const mk = st.mk.map(o => sum(CR_T.map(t => o[t]))); const top = Math.max(...w.map(i => mk[i])); w = w.filter(i => mk[i] === top); }
-    finishWith(st, w);
+    finishWith(st, w.every(i => sameSide(c, w[0], i)) ? w.slice(0, 1) : w);
   },
   value: (st, c, i) => st.nv[i] ? Math.round(st.eff[i] / st.nv[i] * 100) / 100 : null,
   q(st, c, i) { const v = c.params.v === 'ct' ? 'ct' : 'std'; return { ['mk_' + v]: st.eff[i], ['rd_' + v]: st.nv[i] }; },
   aim(st, c, pi) {
     const me = st.mk[pi], ct = c.params.v === 'ct';
-    const opp = []; for (let j = 0; j < st.n; j++) if (j !== pi) opp.push(j);
+    const opp = []; for (let j = 0; j < st.n; j++) if (!sameSide(c, pi, j)) opp.push(j);
     const openFor = t => opp.some(j => st.mk[j][t] < 3);
     const tok = t => t === 25 ? 'BULL' : 'T' + t;
     const others = opp.map(j => st.pts[j]);
@@ -555,7 +557,7 @@ PR.score100 = vsRules({
 /* Kennzahlen eines Spielers (additiv, landen in sm.q): Spiele, Siege, Unentschieden, Darts + modusspezifisch */
 function partyQ(st, c, i, aborted) {
   const o = { n: 1, d: st.pd[i] };
-  if (!aborted && st.win) { if (st.win.length === 1 && st.win[0] === i) o.w = 1; else if (st.win.includes(i)) o.dr = 1; }
+  if (!aborted && st.win) { if (st.win.length === 1 && sameSide(c, st.win[0], i)) o.w = 1; else if (st.win.includes(i)) o.dr = 1; }
   if (aborted) o.ab = 1;
   const extra = PR[c.mode].q(st, c, i);
   for (const k in extra) { const v = extra[k]; if (typeof v === 'number' && isFinite(v) && v) o[qk(k)] = v; }
@@ -581,7 +583,7 @@ function partyParams(mode, P, n) {
   const o = { first: clamp(Math.round(num(P.first)), 0, n - 1), input: 'party' };
   const pick = (v, arr, d) => arr.includes(v) ? v : d;
   switch (mode) {
-    case 'cricket': o.v = pick(P.v, ['std', 'ct'], 'std'); o.rounds = pick(P.rounds, [0, 15, 20, 25], 20); break;
+    case 'cricket': o.v = pick(P.v, ['std', 'ct'], 'std'); o.rounds = pick(P.rounds, [0, 15, 20, 25], 20); if (P.team && n === 4) o.team = 1; break;
     case 'clock': {
       o.v = pick(P.v, ['any', 'single', 'double', 'triple'], 'any'); o.order = pick(P.order, ['up', 'down', 'rnd'], 'up');
       o.bull = P.bull !== false; o.skip = o.v === 'any' && !!P.skip;

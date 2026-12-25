@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- pwa:head -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2dEfyaxmsxAXiSygO0073bJqaPKjb9Ct7YbxNe89w3I=' 'sha256-i39D+SMkCp8isdguiIbrTPnglgHp3/88nfNU2OAMj88='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://xonzuiaqfwdfbkljsale.supabase.co; media-src 'self' blob:; worker-src 'self'; child-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-krEl9t0kjH3uO37G2PCkcWqkp9AiE71DSxo6ZhWtT7U=' 'sha256-i39D+SMkCp8isdguiIbrTPnglgHp3/88nfNU2OAMj88='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://xonzuiaqfwdfbkljsale.supabase.co; media-src 'self' blob:; worker-src 'self'; child-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Kostenlose Dart-App: Punkte zählen für 501, Cricket und mehr, mit 300 Trainings-Leveln, Technik-Schule und Statistik. Ohne Werbung, auch offline.">
 <meta property="og:type" content="website">
@@ -1981,6 +1981,14 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 @media (orientation: landscape) and (max-height: 500px){ .sf-grid{ grid-template-columns:repeat(4, minmax(0,1fr)); } }
 
 
+/* 2 gegen 2 */
+.team-field{ margin-bottom:var(--s3); }
+.team-tag{ color:var(--brass-hi); font-weight:700; }
+.pcard .pn-t b{ font-weight:800; color:var(--chalk); }
+.pcard.team .pn-t{ font-weight:500; }
+.mzone.duo.team .now-throw{ display:flex; } .mzone.duo.team .last-chips{ display:none; }
+@media (max-height: 700px){ .mzone.duo.team .now-throw{ display:none; } }      /* wenig Höhe: Der Name steht vorn auf der Karte */
+
 </style>
 <!-- pwa:head -->
 <style id="pwa-farben">
@@ -2089,7 +2097,7 @@ details.career[open] > summary .card-h > .icon{ transform:rotate(180deg); }
 <script>
 {
 'use strict';
-const APP_BUILD = '51e6b2ff88';
+const APP_BUILD = '13670f3dd9';
 const ACCT_CFG = {"url": "https://xonzuiaqfwdfbkljsale.supabase.co", "key": "sb_publishable_GG_J5BMRRrcMqiq3INbQmQ_xP5ZWd1t"}, ACCT_ON = !!(ACCT_CFG.url && ACCT_CFG.key);
 /* ===== Daten: 300 Level (aus levels.json) ===== */
 const LEVELS = [
@@ -3128,6 +3136,14 @@ const I18N = {
     'st.f.bo': 'Best of {n} Legs',
     'st.vsbot': 'gegen Bot',
     'st.nplayers': '{n} Spieler',
+    'st.team2': '2 gegen 2',
+    'mp.team': 'Spielart',
+    'mp.solo': 'Jeder für sich',
+    'mp.team.hint': 'Jedes Team teilt sich einen Punktestand. Geworfen wird abwechselnd in der Reihenfolge der Liste, mit den Pfeilen tauschst du die Teams.',
+    'mp.team.need': '2 gegen 2 braucht genau 4 Spieler, jetzt sind es {n}.',
+    'mp.team.n': 'Team {n}',
+    'mp.team.fr': 'Bei 2 gegen 2 wird das Ergebnis nicht an die Konten deiner Freunde geschickt.',
+    'g.winsN': '{name} gewinnen',
     'g.throwing': 'wirft',
     'g.check': 'Check {n}',
     'st.r.winner': 'Sieg {name}',
@@ -3778,7 +3794,7 @@ function stored(fn) {
 const tS = (key, vars) => stored(() => t(key, vars));
 /* Schlüssel, deren deutsche Fassung in gespeicherten Texten vorkommt. Platzhalter sind Zahlen, außer den hier genannten. */
 const LOC_KEYS = ['u.sum', 'u.marks', 'u.hits', 'u.progress', 'u.longestRun', 'u.countAtLeast', 'u.checkouts', 'u.darts', 'u.roundsSurvived', 'u.pts', 'u.avg', 'u.upto', 'u.oe', 'u.pct', 'cp.lvl',
-  'st.f.ft', 'st.f.bo', 'st.f.sets', 'st.vsbot', 'st.nplayers', 'st.r.winner', 'st.r.win', 'st.r.loss', 'st.r.winN', 'st.r.lostTo', 'st.r.mpr', 'st.x01', 'st.atc', 'st.drill', 'st.bobs', 'st.ladder', 'st.random', 'st.score', 'st.quiz',
+  'st.f.ft', 'st.f.bo', 'st.f.sets', 'st.vsbot', 'st.nplayers', 'st.team2', 'st.r.winner', 'st.r.win', 'st.r.loss', 'st.r.winN', 'st.r.lostTo', 'st.r.mpr', 'st.x01', 'st.atc', 'st.drill', 'st.bobs', 'st.ladder', 'st.random', 'st.score', 'st.quiz',
   'st.warmup', 'st.place', 'sch.exT', 'sch.tgt', 'st.atc.t', 'st.drill.t', 'st.random.t', 'st.score.t', 'st.quiz.t', 'st.wu.20', 'st.wu.19', 'st.wu.d16', 'st.wu.d20', 'st.wu.bull', 'st.leg1', 'st.d16', 'st.mylevel', 'pt.leg', 'pt.dbl',
   'pl.win', 'pl.lose', 'pl.draw', 'pl.loseN', 'pl.ab', 'p.lives', 'p.out', 'ko.ftN', 'u.mpr', 'ko.sum', 'lad.stage', 'cr.std', 'cr.ct', 'ck.any', 'ck.single', 'ck.double', 'ck.triple', 'ck.rnd', 'ck.skip', 'vs.coDarts', 'p.round',
   'pm.konter', 'pm.droute', 'bot.kneipe', 'bot.verein', 'bot.liga', 'bot.semi', 'bot.profi', 'bot.welt'];
@@ -3891,6 +3907,14 @@ Object.assign(I18N.en, {
   'st.f.bo': 'Best of {n} legs',
   'st.vsbot': 'v bot',
   'st.nplayers': '{n} players',
+  'st.team2': '2 v 2',
+  'mp.team': 'Play as',
+  'mp.solo': 'Every player alone',
+  'mp.team.hint': 'Each team shares one score. Players throw in the order of the list, taking turns; use the arrows to swap teams.',
+  'mp.team.need': '2 v 2 needs exactly 4 players, you have {n}.',
+  'mp.team.n': 'Team {n}',
+  'mp.team.fr': 'In 2 v 2 the result is not sent to your friends\' accounts.',
+  'g.winsN': '{name} win',
   'g.throwing': 'now',
   'g.check': 'Checkout {n}',
   'st.r.winner': '{name} won',
@@ -6115,7 +6139,7 @@ function cleanLastMatch(x) {
   const players = isObj(x) ? cleanLastPl(x.players, 2, 8) : null;
   if (!players) return null;
   return { vs: x.vs === 'bot' ? 'bot' : 'mp', players, start: [301, 501, 701].includes(x.start) ? x.start : 501, dOut: x.dOut === 'off' ? 'off' : 'on', dIn: x.dIn === 'on' ? 'on' : 'off',
-    fmt: x.fmt === 'bo' ? 'bo' : 'ft', legs: clamp(Math.round(num(x.legs, 3)), 1, 7), sets: [0, 3, 5].includes(x.sets) ? x.sets : 0, startMode: ['rnd', 'fix', 'bull'].includes(x.startMode) ? x.startMode : 'rnd', ts: cleanTs(x.ts) };
+    fmt: x.fmt === 'bo' ? 'bo' : 'ft', legs: clamp(Math.round(num(x.legs, 3)), 1, 7), sets: [0, 3, 5].includes(x.sets) ? x.sets : 0, startMode: ['rnd', 'fix', 'bull'].includes(x.startMode) ? x.startMode : 'rnd', ts: cleanTs(x.ts), ...(x.team && players.length === 4 ? { team: 1 } : {}) };
 }
 function cleanLastPl(list, min, max) {
   if (!Array.isArray(list) || list.length < min || list.length > max) return null;
@@ -6150,7 +6174,7 @@ function cleanLastGame(x) {
     if (!Array.isArray(X.own) || !X.own.length || X.own.length > ROUTE_MAX || !X.own.every(t => ALL_DOUBLES.includes(t))) return null;
     o.own = X.own.slice();
   }
-  return { m, vs: x.vs === 'bot' ? 'bot' : 'mp', players, o, startMode: ['rnd', 'fix', 'bull'].includes(x.startMode) ? x.startMode : 'rnd', ts: x.ts };
+  return { m, vs: x.vs === 'bot' ? 'bot' : 'mp', players, o, startMode: ['rnd', 'fix', 'bull'].includes(x.startMode) ? x.startMode : 'rnd', ts: x.ts, ...(x.team && m === 'cricket' && players.length === 4 ? { team: 1 } : {}) };
 }
 /* Beim Zusammenführen gilt das später gestartete Spiel; fehlt es auf einer Seite (ältere App-Version), bleibt das der anderen */
 const laterOf = (a, b) => !a ? b || null : !b ? a : b.ts > a.ts ? b : a;
@@ -7066,7 +7090,7 @@ function commitX01(st, v, c) {
   st.last = v;
   if (v.co) { st.rem = 0; st.checked = true; if (v.nd) st.log.coU++; else st.log.coL++; st.log.fin.push(v.pre); }
   else st.rem = v.b ? v.pre : v.pre - v.s;
-  if (st.checked || (c.params.maxDarts > 0 && st.darts >= c.params.maxDarts)) {
+  if (!c.params.team && (st.checked || (c.params.maxDarts > 0 && st.darts >= c.params.maxDarts))) {      // 2 gegen 2: Ein Leg gehört beiden, also keine Leg-Kennzahlen und -Rekorde
     st.log.legs.push({ start: c.params.start, darts: st.darts, checked: st.checked, f9: st.f9, f9n: st.nv });
   }
 }
@@ -7133,7 +7157,11 @@ TYPES.multi = {
 };
 /* Match: 2–8 Spieler (Du, Gäste, Bots), Legs/Sets, Anwurf wechselt pro Leg.
    Der Log des Hauptspielers ist st.log → nur seine Würfe fließen in die Statistik. */
-const matchLegCfg = c => ({ type: 'leg', params: { start: c.params.start, maxDarts: 0, doubleOut: c.params.dOut !== false, doubleIn: !!c.params.dIn, input: 'visit' } });
+const matchLegCfg = c => ({ type: 'leg', params: { start: c.params.start, maxDarts: 0, doubleOut: c.params.dOut !== false, doubleIn: !!c.params.dIn, input: 'visit', ...(c.params.team ? { team: 1 } : {}) } });
+/* 2 gegen 2 (params.team, X01 und Cricket): Spieler 1 und 3 gegen 2 und 4, jedes Team teilt sich den Punktestand. Würfe, Schnitt und Doppel zählen weiter je Spieler. */
+const isTeam = c => !!(c.params && c.params.team);
+const sameSide = (c, a, b) => a === b || (isTeam(c) && a >= 0 && b >= 0 && a % 2 === b % 2);
+const sideName = (c, i, f = p => p.nm) => isTeam(c) ? [i % 2, i % 2 + 2].map(k => f(c.players[k])).join(' & ') : f(c.players[i]);
 const legsNeed = p => p.fmt === 'ft' ? p.legs : Math.ceil(p.legs / 2);
 const setsNeed = p => p.sets > 0 ? Math.ceil(p.sets / 2) : 0;
 TYPES.match = {
@@ -7152,15 +7180,17 @@ TYPES.match = {
     const v = ls.visits[ls.visits.length - 1];
     st.lastV = { pi: i, s: v.s, b: v.b, co: v.co, pre: v.pre, g: v.g, d: v.d };
     st.hist.push({ pi: i, s: v.s, b: !!v.b, co: !!v.co, pre: v.pre, d: v.d, g: v.g, leg: st.legNo, set: st.setNo });
+    if (isTeam(c)) st.pl.forEach((p, j) => { if (j !== i && sameSide(c, i, j)) { p.rem = ls.rem; p.opened = ls.opened; } });
     if (!ls.checked) { st.cur = (i + 1) % st.n; return; }
     // Leg gewonnen
     st.legWins.push(i);
-    st.pl.forEach((p, j) => { if (j !== i) st.logs[j].legs.push({ start: c.params.start, darts: p.darts, checked: false, f9: p.f9, f9n: p.nv }); });
-    st.legW[i]++;
+    if (!isTeam(c)) st.pl.forEach((p, j) => { if (j !== i) st.logs[j].legs.push({ start: c.params.start, darts: p.darts, checked: false, f9: p.f9, f9n: p.nv }); });
+    const mine = a => a.forEach((x, j) => { if (sameSide(c, i, j)) a[j]++; });
+    mine(st.legW);
     const P = c.params;
     if (P.sets > 0) {
       if (st.legW[i] >= legsNeed(P)) {
-        st.setW[i]++;
+        mine(st.setW);
         if (st.setW[i] >= setsNeed(P)) { st.done = true; st.winner = i; return; }
         st.legW = st.legW.map(() => 0); st.setNo++;
         // neues Set: Anwurf hat der Nächste nach dem Anwerfer des letzten Sets
@@ -7193,7 +7223,7 @@ function matchStats(st, c) {
     let da = 0, dh = 0;
     for (const [, hit] of st.logs[i].dbl) { da++; if (hit) dh++; }
     return { nm: p.nm, k: p.k, avg: d ? pts / d * 3 : null, f9: f9n ? f9 / f9n * 3 : null, dq: da ? dh / da * 100 : null, da, dh,
-      h100, h140, h180, hf, legs: st.legWins.filter(w => w === i).length, sets: st.setW[i], pts, d, w: st.winner === i, v: h.map(x => x.b ? -1 : x.s) };
+      h100, h140, h180, hf, legs: st.legWins.filter(w => sameSide(c, w, i)).length, sets: st.setW[i], pts, d, w: st.winner != null && sameSide(c, st.winner, i), v: h.map(x => x.b ? -1 : x.s) };
   });
 }
 /* aktiver (innerster) Zustand + Konfiguration */
@@ -7714,7 +7744,9 @@ const PR = {};
 PR.cricket = {
   init: c => {
     const n = c.players.length, z = () => { const o = {}; CR_T.forEach(t => { o[t] = 0; }); return o; };
-    return { mk: Array.from({ length: n }, z), pts: Array(n).fill(0), eff: Array(n).fill(0), raw: Array(n).fill(0) };
+    const mk = Array.from({ length: n }, z);
+    if (isTeam(c)) { mk[2] = mk[0]; mk[3] = mk[1]; }      // 2 gegen 2: gemeinsame Marks
+    return { mk, pts: Array(n).fill(0), eff: Array(n).fill(0), raw: Array(n).fill(0) };
   },
   dpv: () => 3,
   dart(st, c, pi, seg) {
@@ -7726,11 +7758,11 @@ PR.cricket = {
     st.eff[pi] += used;
     if (extra > 0) {
       const open = [];
-      for (let j = 0; j < st.n; j++) if (j !== pi && st.mk[j][p.n] < 3) open.push(j);
+      for (let j = 0; j < st.n; j++) if (!sameSide(c, pi, j) && st.mk[j][p.n] < 3) open.push(j);
       if (open.length) {
         st.eff[pi] += extra;
         if (c.params.v === 'ct') open.forEach(j => { st.pts[j] += extra * p.n; });
-        else st.pts[pi] += extra * p.n;
+        else st.pts.forEach((x, j) => { if (sameSide(c, pi, j)) st.pts[j] += extra * p.n; });
       }
     }
     return PR.cricket.check(st, c, pi);
@@ -7751,13 +7783,13 @@ PR.cricket = {
     // Rundenlimit: Punkte entscheiden (Cut-Throat: wenigste), dann mehr Marks; sonst Unentschieden
     let w = bestOf(st, st.pts, c.params.v === 'ct');
     if (w.length > 1) { const mk = st.mk.map(o => sum(CR_T.map(t => o[t]))); const top = Math.max(...w.map(i => mk[i])); w = w.filter(i => mk[i] === top); }
-    finishWith(st, w);
+    finishWith(st, w.every(i => sameSide(c, w[0], i)) ? w.slice(0, 1) : w);
   },
   value: (st, c, i) => st.nv[i] ? Math.round(st.eff[i] / st.nv[i] * 100) / 100 : null,
   q(st, c, i) { const v = c.params.v === 'ct' ? 'ct' : 'std'; return { ['mk_' + v]: st.eff[i], ['rd_' + v]: st.nv[i] }; },
   aim(st, c, pi) {
     const me = st.mk[pi], ct = c.params.v === 'ct';
-    const opp = []; for (let j = 0; j < st.n; j++) if (j !== pi) opp.push(j);
+    const opp = []; for (let j = 0; j < st.n; j++) if (!sameSide(c, pi, j)) opp.push(j);
     const openFor = t => opp.some(j => st.mk[j][t] < 3);
     const tok = t => t === 25 ? 'BULL' : 'T' + t;
     const others = opp.map(j => st.pts[j]);
@@ -8147,7 +8179,7 @@ PR.score100 = vsRules({
 /* Kennzahlen eines Spielers (additiv, landen in sm.q): Spiele, Siege, Unentschieden, Darts + modusspezifisch */
 function partyQ(st, c, i, aborted) {
   const o = { n: 1, d: st.pd[i] };
-  if (!aborted && st.win) { if (st.win.length === 1 && st.win[0] === i) o.w = 1; else if (st.win.includes(i)) o.dr = 1; }
+  if (!aborted && st.win) { if (st.win.length === 1 && sameSide(c, st.win[0], i)) o.w = 1; else if (st.win.includes(i)) o.dr = 1; }
   if (aborted) o.ab = 1;
   const extra = PR[c.mode].q(st, c, i);
   for (const k in extra) { const v = extra[k]; if (typeof v === 'number' && isFinite(v) && v) o[qk(k)] = v; }
@@ -8173,7 +8205,7 @@ function partyParams(mode, P, n) {
   const o = { first: clamp(Math.round(num(P.first)), 0, n - 1), input: 'party' };
   const pick = (v, arr, d) => arr.includes(v) ? v : d;
   switch (mode) {
-    case 'cricket': o.v = pick(P.v, ['std', 'ct'], 'std'); o.rounds = pick(P.rounds, [0, 15, 20, 25], 20); break;
+    case 'cricket': o.v = pick(P.v, ['std', 'ct'], 'std'); o.rounds = pick(P.rounds, [0, 15, 20, 25], 20); if (P.team && n === 4) o.team = 1; break;
     case 'clock': {
       o.v = pick(P.v, ['any', 'single', 'double', 'triple'], 'any'); o.order = pick(P.order, ['up', 'down', 'rnd'], 'up');
       o.bull = P.bull !== false; o.skip = o.v === 'any' && !!P.skip;
@@ -8376,7 +8408,7 @@ function recordProfileMatch(R, i) {
   // Für „Letzte Eingabe korrigieren“: alten Stand merken, damit nichts doppelt gezählt wird
   (R.profUndo || (R.profUndo = [])).push([key, raw]);
   if (!T2) { T2 = freshState(); T2.profile.name = cleanName(p.nm); T2.profile.ob = 0; }
-  const ms = R.match, m = ms[i], log = st.logs[i], now = Date.now(), won = st.winner === i;
+  const ms = R.match, m = ms[i], log = st.logs[i], now = Date.now(), won = sameSide(c, st.winner, i);
   const sm = summarize(log);
   const label = stored(() => matchLabelFor(c, st, i));
   const sess = { id: uid(), ts: now, mode: c.mode, n: null, t: c.title, sm,
@@ -12316,7 +12348,7 @@ function botLabel(p) { return p.my ? t('st.mylevel') : (botPresetName(p.avg) || 
 function openMatchSetup(vs, keep) {
   const lm = S.profile.lastMatch;
   const keepGm = MPS && MPS.gm && MPS.gm !== 'botlad' ? MPS.gm : 'x01', keepPo = MPS && MPS.po;
-  MPS = { vs: vs === 'bot' ? 'bot' : 'mp', players: [{ nm: meName(), k: 'me' }], start: 501, dOut: 'on', dIn: 'off', fmt: 'ft', legs: 3, sets: 0, startMode: 'rnd', more: false, gm: keepGm, po: keepPo || poDefaults() };
+  MPS = { vs: vs === 'bot' ? 'bot' : 'mp', players: [{ nm: meName(), k: 'me' }], start: 501, dOut: 'on', dIn: 'off', fmt: 'ft', legs: 3, sets: 0, startMode: 'rnd', more: false, team: 0, gm: keepGm, po: keepPo || poDefaults() };
   // Regeln vom letzten Mal übernehmen, Spieler nicht (dafür gibt es „Nochmal wie zuletzt“)
   if (lm) for (const k of ['start', 'dOut', 'dIn', 'fmt', 'legs', 'sets', 'startMode']) MPS[k] = lm[k];
   if (MPS.vs === 'bot') MPS.players.push(mkBotPlayer(lastBotAvg(), null, false));
@@ -12336,6 +12368,11 @@ function playerColors(players) {
   let n = 0;
   return out.map(c => { if (c >= 0) return c + 1; while (used.has(n % 8) && used.size < 8) n++; const v = n % 8; used.add(v); n++; return v + 1; });
 }
+/* 2 gegen 2: X01 und Cricket mit Freunden (auch mit Bots in der Runde) */
+const TEAM_GM = ['x01', 'cricket'];
+const teamOn = () => !!MPS && !!MPS.team && MPS.vs !== 'bot' && TEAM_GM.includes(MPS.gm);
+const teamWhy = () => teamOn() && MPS.players.length !== 4 ? t('mp.team.need', { n: MPS.players.length }) : '';
+const sideColors = c => { const p = playerColors(c.players); return isTeam(c) ? p.map((x, i) => p[i % 2]) : p; };
 /* „Nochmal wie zuletzt“ (Phase J): lastMatch (X01-Match) oder lastGame (alles andere) – was später begonnen hat */
 function lastPlay() {
   const m = S.profile.lastMatch, g = S.profile.lastGame;
@@ -12344,8 +12381,8 @@ function lastPlay() {
 const lastPl = list => list.map(p => ({ k: p.k, nm: p.nm, pid: p.pid, avg: p.avg, dq: p.dq, my: p.my }));   // nur diese Felder: keine Freund-Kennung (fr/fo) im Spielstand
 const lastTs = () => { const p = S.profile; return Math.max(Date.now(), ...[p.lastMatch, p.lastGame].map(o => o ? o.ts + 1 : 0)); };   // auch bei falsch gehender Uhr eines anderen Geräts gilt das eben gestartete Spiel, hier und beim Abgleich
 /* Gestartetes Spiel merken; speichern muss der Aufrufer */
-function noteLast(m, o, players = [{ nm: meName(), k: 'me' }], vs = 'mp', startMode = 'rnd') {
-  const x = cleanLastGame({ m, o, players: lastPl(players), vs, startMode, ts: lastTs() });
+function noteLast(m, o, players = [{ nm: meName(), k: 'me' }], vs = 'mp', startMode = 'rnd', team = 0) {
+  const x = cleanLastGame({ m, o, players: lastPl(players), vs, startMode, ts: lastTs(), team });
   if (x) S.profile.lastGame = x;
 }
 /* Anzeige für „Start“ und „Spielen“: Farbe, Name, Regeln, Mitspieler */
@@ -12353,7 +12390,7 @@ function lastInfo() {
   const g = lastPlay();
   if (!g) return null;
   const nm = p => p.k === 'prof' && profById(p.pid) ? profName(profById(p.pid)) || p.nm : pn(p.k === 'me' ? { k: 'me', nm: meName() } : p);
-  let rules, who = g.players.length > 1 ? g.players.map(nm).join(' · ') : t('setup.vs.solo');
+  let rules, who = g.team ? [0, 1].map(i => `${nm(g.players[i])} & ${nm(g.players[i + 2])}`).join(' – ') : g.players.length > 1 ? g.players.map(nm).join(' · ') : t('setup.vs.solo');
   if (!g.m) rules = [g.start, formatText(g), g.dOut === 'off' ? t('w.sout') : '', g.dIn === 'on' ? t('w.din') : ''].filter(Boolean).join(' · ');
   else if (g.m === 'x01') rules = String(g.o.start);
   else if (g.m === 'botlad') { rules = t('lad.step', { n: g.o.i + 1 }); who = [nm(g.players[0]), BOT_LADDER[g.o.i].nm].join(' · '); }
@@ -12372,7 +12409,7 @@ function mpFromLast(lm) {
   }
   if (!players.some(p => p.k === 'me')) players.unshift({ nm: meName(), k: 'me' });
   uniqueBotNames(players);
-  return { vs: lm.vs, gm, po, players: players.slice(0, 8), start: R.start || 501, dOut: R.dOut || 'on', dIn: R.dIn || 'off', fmt: R.fmt || 'ft', legs: R.legs || 3, sets: R.sets || 0, startMode: lm.startMode, more: false };
+  return { vs: lm.vs, gm, po, players: players.slice(0, 8), start: R.start || 501, dOut: R.dOut || 'on', dIn: R.dIn || 'off', fmt: R.fmt || 'ft', legs: R.legs || 3, sets: R.sets || 0, startMode: lm.startMode, more: false, team: lm.team ? 1 : 0 };
 }
 /* „Nochmal wie zuletzt“: gleiches Spiel mit einem Tipp; was ausgelost wird (Killer-Zahlen, Checkouts …), wird neu ausgelost. Fehlt jemand (Profil gelöscht), erst die Spieler zeigen statt still zu dritt statt zu viert zu starten */
 function playLast() {
@@ -12431,11 +12468,11 @@ function mpSeg(key, options) {
 function viewMpSetup() {
   if (!MPS) openMatchSetup('mp', true);
   poGuard();
-  const s = MPS, bot = s.vs === 'bot', n = s.players.length, pcs = playerColors(s.players);
+  const s = MPS, bot = s.vs === 'bot', n = s.players.length, team = teamOn(), pc0 = playerColors(s.players), pcs = team ? pc0.map((x, i) => pc0[i % 2]) : pc0;
   const rows = s.players.map((p, i) => `<li class="prow ${p.k} pc${pcs[i]}">
       <span class="pdot" aria-hidden="true">${p.k === 'bot' ? icon('cpu') : esc((pn(p).trim()[0] || '?').toUpperCase())}</span>
-      ${p.k === 'bot' ? `<button class="pnm" data-act="mp.editBot" data-arg="${i}" aria-label="${t('mp.editBot')}"><b>${esc(pn(p))}</b><small>${t('mp.botInfo', { a: fmt(p.avg), b: fmt(p.dq, 0) })}</small></button>`
-        : `<span class="pnm"><b>${esc(pn(p))}</b><small>${esc(p.k === 'me' ? t('mp.me') : p.k === 'prof' ? t('mp.prof') : frSub(p) || t('mp.guest'))}</small></span>`}
+      ${p.k === 'bot' ? `<button class="pnm" data-act="mp.editBot" data-arg="${i}" aria-label="${t('mp.editBot')}"><b>${esc(pn(p))}</b><small>${team ? `<span class="team-tag">${esc(t('mp.team.n', { n: i % 2 + 1 }))}</span> · ` : ''}${t('mp.botInfo', { a: fmt(p.avg), b: fmt(p.dq, 0) })}</small></button>`
+        : `<span class="pnm"><b>${esc(pn(p))}</b><small>${team ? `<span class="team-tag">${esc(t('mp.team.n', { n: i % 2 + 1 }))}</span> · ` : ''}${esc(p.k === 'me' ? t('mp.me') : p.k === 'prof' ? t('mp.prof') : frSub(p) || t('mp.guest'))}</small></span>`}
       <button class="icon-btn sm" data-act="mp.move" data-arg="${i}:-1" aria-label="${t('mp.up')}" ${i === 0 ? 'disabled' : ''}>${icon('up')}</button>
       <button class="icon-btn sm" data-act="mp.move" data-arg="${i}:1" aria-label="${t('mp.down')}" ${i === n - 1 ? 'disabled' : ''}>${icon('down')}</button>
       ${p.k === 'me' ? '<span class="icon-sp"></span>' : `<button class="icon-btn sm" data-act="mp.del" data-arg="${i}" aria-label="${t('mp.remove')}">${icon('close')}</button>`}
@@ -12455,7 +12492,7 @@ function viewMpSetup() {
     ${(bot ? '' : frSetupBtn(n >= 8)) + ''}
     ${bot ? '' : `<button class="btn ghost" data-act="mp.botSheet" data-arg="-1" ${n >= 8 ? 'disabled' : ''}>${icon('cpu')}${t('mp.addBot')}</button>`}`;
   const h2h = isVs(s.gm) ? vsLine(s.gm, s.players) : s.gm && s.gm !== 'x01' ? '' : bot ? botRecordLine() : guestH2HLine();
-  const reason = n < 2 ? t('mp.need2') : '';
+  const reason = teamWhy() || (n < 2 ? t('mp.need2') : '');
   const starter = s.startMode === 'bull' ? t('mp.st.bull') : s.startMode === 'fix' ? t(isDu(s.players[0]) ? 'mp.st.fixed.me' : 'mp.st.fixed', { name: pn(s.players[0]) }) : t('mp.st.rnd');
   return `
   <header class="topbar">
@@ -12471,6 +12508,7 @@ function viewMpSetup() {
     ${s.gm === 'botlad' ? ladderCard() : ''}
     ${s.gm === 'botlad' ? '' : `    <section class="card">
       <div class="card-h"><span class="eyebrow">${t('mp.players', { a: n, b: s.gm === 'x01' ? 8 : pmMax(s.gm) })}</span>${bot ? `<button class="link-btn" data-act="mp.botSheet" data-arg="${s.players.findIndex(p => p.k === 'bot')}">${icon('cpu')}${t('mp.strength')}</button>` : ''}</div>
+      ${!bot && TEAM_GM.includes(s.gm) ? `<div class="field team-field"><span class="eyebrow">${esc(t('mp.team'))}</span>${mpSeg('team', [[0, esc(t('mp.solo'))], [1, esc(t('st.team2'))]])}${team ? `<p class="faint po-note">${esc(t('mp.team.hint'))}${s.players.some(p => p.fr) ? ' ' + esc(t('mp.team.fr')) : ''}</p>` : ''}</div>` : ''}
       <ol class="plist">${rows}</ol>
       ${add}
       ${h2h}
@@ -12487,7 +12525,7 @@ function viewMpSetup() {
   </div>
   ${s.gm === 'x01' ? `  <div class="play-foot">
     <p class="pf-sum">${s.start} · ${esc(formatText({ fmt: s.fmt, legs: +s.legs, sets: +s.sets }))} · ${s.dOut === 'on' ? t('w.dout') : t('w.sout')}${s.dIn === 'on' ? ` ${t('mp.din')}` : ''}<br><span class="faint">${esc(starter)}</span></p>
-    <button class="btn primary" data-act="mp.start" ${n < 2 ? 'disabled aria-describedby="pfWhy"' : ''}>${icon('play')}${t('mp.start')}</button>
+    <button class="btn primary" data-act="mp.start" ${reason ? 'disabled aria-describedby="pfWhy"' : ''}>${icon('play')}${t('mp.start')}</button>
     ${reason ? `<p class="pf-why" id="pfWhy">${esc(reason)}</p>` : ''}
   </div>` : s.gm === 'botlad' ? '' : partyFoot()}`;
 }
@@ -12553,9 +12591,11 @@ function startMatchFromSetup(first) {
   const s = MPS;
   if (s.gm && s.gm !== 'x01') { if (s.gm === 'botlad') return; startPartyFromSetup(first); return; }
   if (s.players.length < 2) { toast(t('mp.min2')); return; }
+  if (teamWhy()) { toast(esc(teamWhy())); return; }
+  const team = teamOn();
   if (s.startMode === 'bull' && first == null) { openBullSheet(); return; }
   const now = Date.now();
-  S.profile.lastMatch = cleanLastMatch({ vs: s.vs, players: lastPl(s.players), start: +s.start, dOut: s.dOut, dIn: s.dIn, fmt: s.fmt, legs: +s.legs, sets: +s.sets, startMode: s.startMode, ts: lastTs() });
+  S.profile.lastMatch = cleanLastMatch({ vs: s.vs, players: lastPl(s.players), start: +s.start, dOut: s.dOut, dIn: s.dIn, fmt: s.fmt, legs: +s.legs, sets: +s.sets, startMode: s.startMode, ts: lastTs(), team: team ? 1 : 0 });
   for (const p of s.players) if (p.k === 'guest') {
     const g = S.vs.guests[p.nm] || (S.vs.guests[p.nm] = { n: 0, w: 0, p: 0, d: 0, hw: 0, hl: 0, ts: now });
     g.ts = now;
@@ -12564,11 +12604,11 @@ function startMatchFromSetup(first) {
   const bots = s.players.filter(p => p.k === 'bot');
   const run = () => {
     for (const b of bots) Object.assign(b, calibrateBot(b.avg, b.dq));
-    const players = s.players.map(p => p.k === 'bot' ? { nm: p.nm, k: 'bot', avg: p.avg, dq: p.dq, my: p.my, sig: p.sig, sigD: p.sigD } : p.k === 'prof' ? { nm: p.nm, k: 'prof', pid: p.pid } : { nm: p.nm, k: p.k, ...frKeep(p) });
+    const players = s.players.map(p => p.k === 'bot' ? { nm: p.nm, k: 'bot', avg: p.avg, dq: p.dq, my: p.my, sig: p.sig, sigD: p.sigD } : p.k === 'prof' ? { nm: p.nm, k: 'prof', pid: p.pid } : { nm: p.nm, k: p.k, ...(team ? {} : frKeep(p)) });
     const n = players.length;
     const mode = s.vs === 'bot' || (n === 2 && bots.length === 1) ? 'bot' : 'mp';
-    startGame({ src: 'free', mode, type: 'match', free: true, title: `${s.start} · ${tS(mode === 'bot' ? 'st.vsbot' : 'st.nplayers', { n })}`, players,
-      params: { start: +s.start, dOut: s.dOut === 'on', dIn: s.dIn === 'on', fmt: s.fmt, legs: +s.legs, sets: +s.sets, first: first != null ? clamp(+first, 0, n - 1) : s.startMode === 'rnd' ? Math.floor(Math.random() * n) : 0, input: 'visit' } });
+    startGame({ src: 'free', mode, type: 'match', free: true, title: `${s.start} · ${tS(team ? 'st.team2' : mode === 'bot' ? 'st.vsbot' : 'st.nplayers', { n })}`, players,
+      params: { start: +s.start, dOut: s.dOut === 'on', dIn: s.dIn === 'on', fmt: s.fmt, legs: +s.legs, sets: +s.sets, first: first != null ? clamp(+first, 0, n - 1) : s.startMode === 'rnd' ? Math.floor(Math.random() * n) : 0, input: 'visit', ...(team ? { team: 1 } : {}) } });
   };
   run();   // Kalibrierung kommt aus der eingebetteten Tabelle → sofort
 }
@@ -12606,7 +12646,7 @@ function cleanMatchCfg(c) {
   const lad = Number.isInteger(c.lad) && c.lad >= 0 && c.lad < BOT_LADDER.length && players.length === 2 && players.some(p => p.k === 'bot') ? { lad: c.lad } : {};
   return { ...lad, src: 'free', mode: c.mode === 'bot' ? 'bot' : 'mp', type: 'match', free: true, title: str(c.title, 40) || STORED_MATCH, players,
     params: { start: [301, 501, 701].includes(P.start) ? P.start : 501, dOut: P.dOut !== false, dIn: !!P.dIn, fmt: P.fmt === 'ft' ? 'ft' : 'bo',
-      legs: clamp(Math.round(num(P.legs, 3)), 1, 7), sets: [0, 3, 5].includes(P.sets) ? P.sets : 0, first: clamp(Math.round(num(P.first)), 0, players.length - 1), input: 'visit' } };
+      legs: clamp(Math.round(num(P.legs, 3)), 1, 7), sets: [0, 3, 5].includes(P.sets) ? P.sets : 0, first: clamp(Math.round(num(P.first)), 0, players.length - 1), input: 'visit', ...(P.team && players.length === 4 ? { team: 1 } : {}) } };
 }
 /* Gespeicherte Eingabe-Events aller Spieltypen prüfen (T2, T16): unbekannte oder unmögliche Werte fallen weg */
 const HIT_VALUES = ['HIT', 'MISS', 'S', 'D', 'T', 'BULL', '25'];
@@ -12652,24 +12692,29 @@ function viewMatch() {
   const turnKey = cur + '|' + st.legNo + '|' + (hold ? 'h' : '');
   const turnIn = G.ui.turnKey !== turnKey && !hold;
   G.ui.turnKey = turnKey;
-  const duo = c.players.length === 2;
-  const pcs = playerColors(c.players), stI = st.legStarter;
-  const stMark = i => i === stI ? `<span class="st-mark" title="${esc(t('mp.starterNow'))}" aria-label="${esc(t('mp.starterNow'))}">${esc(t('mp.starterShort'))}</span>` : '';
+  const tm = isTeam(c), duo = tm || c.players.length === 2;      // 2 gegen 2: zwei Karten, eine je Team
+  const pcs = sideColors(c), stI = st.legStarter;
+  const stMark = i => !tm && i === stI ? `<span class="st-mark" title="${esc(t('mp.starterNow'))}" aria-label="${esc(t('mp.starterNow'))}">${esc(t('mp.starterShort'))}</span>` : '';
   const sugFor = i => {
     const L = st.pl[i];
     if (!S.profile.settings.checkoutHint || P.dOut === false || L.rem > 170) return null;
     if (!L.opened) return { note: t('g.din') };
     return suggestion(L.rem, i === st.cur && !hold ? 3 - L.vd : 3);
   };
-  const cards = c.players.map((p, i) => {
+  const cards = (tm ? c.players.slice(0, 2) : c.players).map((p, i) => {
+    let fi = i, a1 = ms[i].avg, d1 = ms[i].d, nmH = esc(pn(p));
+    if (tm) {      // vorn steht, wer wirft bzw. im Team als Nächstes dran ist
+      const g = i; i = cur % 2 === g ? cur : (cur + 1) % 4; p = c.players[i]; fi = [g, g + 2].find(k => tfEl(k) >= 0) ?? i;
+      d1 = ms[g].d + ms[g + 2].d; a1 = d1 ? (ms[g].pts + ms[g + 2].pts) / d1 * 3 : null; nmH = `<b>${esc(pn(p))}</b> & ${esc(pn(c.players[(i + 2) % 4]))}`;
+    }
     const rem = st.pl[i].rem, on = i === cur, sg = sugFor(i);
     const route = sg && sg.route ? `<span class="pco" role="group" aria-label="${esc(coAria(sg.route, sg.now))}">${routeChips(sg.route, sg.now)}</span>${duo && sg.alt ? `<span class="pco alt"><i>${esc(t('co.or.short'))}</i>${routeChips(sg.alt, sg.now)}</span>` : ''}`
       : duo ? `<span class="pco note">${sg ? esc(sg.note) : ''}</span>` : '';
-    if (duo) return `<div class="pcard big pc${pcs[i]} ${on ? 'on' : 'off'} ${p.k}${tfAttr(i)}" ${on ? 'aria-current="true"' : ''}>
-      <span class="pn">${p.k === 'bot' ? icon('cpu') : ''}<span class="pn-t">${esc(pn(p))}</span>${stMark(i)}${on ? `<em>${esc(t('g.throwing'))}</em>` : ''}</span>
-      <button class="pr num ${on ? 'flashable' : ''} ${on && G.ui.flash ? 'flash-' + G.ui.flash : ''}" data-act="g.big" aria-label="${esc(t('big.restOf', { n: rem, name: pn(p) }))}">${rem}</button>
-      <span class="pco-wrap">${route}</span>${tflashHtml(i)}
-      <span class="pm">${t('g.cardAvg', { a: fmt(ms[i].avg), b: ms[i].d })}</span>
+    if (duo) return `<div class="pcard big pc${pcs[i]} ${on ? 'on' : 'off'} ${tm ? 'team' : p.k}${tfAttr(fi)}" ${on ? 'aria-current="true"' : ''}>
+      <span class="pn">${p.k === 'bot' ? icon('cpu') : ''}<span class="pn-t">${nmH}</span>${stMark(i)}${on && !tm ? `<em>${esc(t('g.throwing'))}</em>` : ''}</span>
+      <button class="pr num ${on ? 'flashable' : ''} ${on && G.ui.flash ? 'flash-' + G.ui.flash : ''}" data-act="g.big" aria-label="${esc(t('big.restOf', { n: rem, name: sideName(c, i, pn) }))}">${rem}</button>
+      <span class="pco-wrap">${route}</span>${tflashHtml(fi)}
+      <span class="pm">${t('g.cardAvg', { a: fmt(a1), b: d1 })}</span>
       <span class="pm">${t('g.cardLegs', { a: P.sets ? `${t('g.cardSets', { n: st.setW[i] })} ` : '', b: st.legW[i] })}</span>
     </div>`;
     return `<div class="pcard pc${pcs[i]} ${on ? 'on' : ''} ${p.k}${tfAttr(i)}" ${on ? 'aria-current="true"' : ''}>
@@ -12701,7 +12746,7 @@ function viewMatch() {
     const top = kind === 'visit'
       ? `<div class="mrow">${restEl}<div class="mentry ${G.ui.err ? 'shake' : ''}" aria-live="polite"><span class="eyebrow">${t('w.visit')}</span><span class="num ${e ? '' : 'ph'}">${e || '0'}</span></div></div>`
       : `${restEl}`;
-    zone = `<div class="mzone ${turnIn ? 'turn-in' : ''} ${kind} ${duo ? 'duo' : ''}">
+    zone = `<div class="mzone ${turnIn ? 'turn-in' : ''} ${kind} ${duo ? 'duo' : ''} ${tm ? 'team' : ''}">
       <div class="now-throw pc${pcs[cur]}"><span class="eyebrow">${t('pl.now')}</span><b>${esc(pn(pl))}</b></div>
       ${lastChips(cur)}
       ${top}
@@ -12721,7 +12766,7 @@ function viewMatch() {
     <div class="title"><span class="eyebrow">${t('g.eb', { a: P.sets ? `${t('g.set', { n: st.setNo })} ` : '', legNo: st.legNo, b: esc(formatText(P)), c: esc(t('mp.starterIs', { name: pn(c.players[stI]) })) })}</span><h1>${esc(loc(c.title))}</h1></div>
     ${mic}
   </header>
-  <div class="pstrip ${c.players.length > 2 ? 'many' : 'duo'}" aria-label="${t('g.score.aria')}">${cards}</div>
+  <div class="pstrip ${duo ? 'duo' : 'many'}" aria-label="${t('g.score.aria')}">${cards}</div>
   ${zone}
   ${deck}`;
 }
@@ -12737,7 +12782,7 @@ function bigViewMatch() {
   const c = G.cfg, st = G.st, P = c.params, hold = G.ui.hold, cur = hold ? hold.pi : st.cur, L = st.pl[cur];
   let sug = null;
   if (S.profile.settings.checkoutHint && P.dOut !== false && L.rem <= 170) sug = !L.opened ? { note: t('g.din2') } : suggestion(L.rem, cur === st.cur && !hold ? 3 - L.vd : 3);
-  const opp = c.players.length === 2 ? c.players.map((p, i) => ({ nm: pn(p), rem: st.pl[i].rem, i })).filter(o => o.i !== cur) : [];
+  const opp = c.players.length === 2 ? c.players.map((p, i) => ({ nm: pn(p), rem: st.pl[i].rem, i })).filter(o => o.i !== cur) : isTeam(c) ? [{ nm: sideName(c, cur + 1, pn), rem: st.pl[(cur + 1) % 4].rem, i: (cur + 1) % 4 }] : [];
   return bigHtml({ title: loc(c.title), eyebrow: t('g.eb2', { a: P.sets ? `${t('g.set', { n: st.setNo })} ` : '', legNo: st.legNo, b: formatText(P) }), name: pn(c.players[cur]), rem: L.rem, sug, opp: opp[0] });
 }
 function mpAfter() {
@@ -12816,7 +12861,7 @@ function finishMatch(R, aborted) {
   const ms = matchStats(st, c);
   R.match = ms;
   const meI = c.players.findIndex(p => p.k === 'me');
-  const won = !aborted && st.winner === meI;
+  const won = !aborted && meI >= 0 && sameSide(c, st.winner, meI);
   R.passedMatch = aborted ? null : won;
   if (aborted) return;
   // Phase D: Bot-Leiter – Sieg schaltet den nächsten Gegner frei
@@ -12826,13 +12871,14 @@ function finishMatch(R, aborted) {
     if (p.k === 'guest') {
       const g = S.vs.guests[p.nm] || (S.vs.guests[p.nm] = { n: 0, w: 0, p: 0, d: 0, hw: 0, hl: 0, ts: now });
       g.n++; g.ts = now; g.p += ms[i].pts; g.d += ms[i].d;
-      if (st.winner === i) g.w++;
-      if (meI >= 0) { if (won) g.hw++; else if (st.winner === i) g.hl++; }
+      const w = sameSide(c, st.winner, i), mate = sameSide(c, meI, i);
+      if (w) g.w++;
+      if (meI >= 0 && !mate) { if (won) g.hw++; else if (w) g.hl++; }
     }
-    if (p.k === 'bot' && meI >= 0) {
+    if (p.k === 'bot' && meI >= 0 && !sameSide(c, meI, i)) {
       const k = String(Math.round(p.avg));
       const b = S.vs.bots[k] || (S.vs.bots[k] = { w: 0, l: 0 });
-      if (won) b.w++; else if (st.winner === i) b.l++;
+      if (won) b.w++; else if (sameSide(c, st.winner, i)) b.l++;
     }
   });
   // Eigene Profile, die mitgespielt haben: Würfe in ihren eigenen Stand (C3)
@@ -12847,25 +12893,25 @@ function matchLabel(c, st, aborted) {
 }
 /* Ergebnis-Text aus Sicht von Spieler meI (auch für Profil-Spieler) */
 function matchLabelFor(c, st, meI) {
-  const sc = c.params.sets ? st.setW : st.legWins.reduce((a, w) => (a[w]++, a), Array(c.players.length).fill(0));
-  if (meI < 0) return t('st.r.winner', { name: c.players[st.winner].nm });
-  if (c.players.length === 2) return t(st.winner === meI ? 'st.r.win' : 'st.r.loss', { a: sc[meI], b: sc[1 - meI] });
+  const sc = c.params.sets ? st.setW : c.players.map((p, i) => st.legWins.filter(w => sameSide(c, w, i)).length);
+  if (meI < 0) return t('st.r.winner', { name: sideName(c, st.winner) });
+  if (c.players.length === 2 || isTeam(c)) return t(sameSide(c, st.winner, meI) ? 'st.r.win' : 'st.r.loss', { a: sc[meI], b: sc[(meI + 1) % c.players.length] });
   return st.winner === meI ? t('st.r.winN', { n: c.players.length }) : t('st.r.lostTo', { name: c.players[st.winner].nm });
 }
 function viewMatchResult() {
   const R = RES, c = R.cfg, st = R.st, ms = R.match || matchStats(st, c);
-  const w = st.winner, wp = w != null ? c.players[w] : null;
-  const meWon = wp && wp.k === 'me';
+  const w = st.winner, wp = w != null ? c.players[w] : null, tm = isTeam(c);
+  const meWon = wp && sameSide(c, w, c.players.findIndex(p => p.k === 'me'));
   const sets = c.params.sets > 0;
-  const pcs = playerColors(c.players);
+  const pcs = sideColors(c);
   const order = ms.map((m, i) => i).sort((a, b) => (ms[b].w - ms[a].w) || (sets ? ms[b].sets - ms[a].sets : 0) || (ms[b].legs - ms[a].legs) || ((ms[b].avg || 0) - (ms[a].avg || 0)));
   const rowsH = order.map(i => {
     const m = ms[i];
     return `<tr class="${m.w ? 'win' : ''} ${m.k} pc${pcs[i]}"><th scope="row"><span class="mt-nm"><i class="pdot-s" aria-hidden="true"></i>${m.w ? icon('crown') : ''}${esc(pn(m))}</span><small>100+ ${m.h100} · 140+ ${m.h140} · 180 ${m.h180}</small></th><td>${sets ? m.sets + '/' : ''}${m.legs}</td><td>${fmt(m.avg)}</td><td>${fmt(m.f9)}</td><td>${m.dq != null ? fmt(m.dq, 0) + '%' : '–'}</td><td>${m.hf || '–'}</td></tr>`;
   }).join('');
-  const h = R.aborted ? t('res.aborted') : meWon ? t('pr.won') : t('g.wins', { name: esc(pn(wp)) });
+  const h = R.aborted ? t('res.aborted') : meWon ? t('pr.won') : t(tm ? 'g.winsN' : 'g.wins', { name: esc(sideName(c, w, pn)) });
   const recs = R.newRecords.map(r => `<div>${icon('trophy')}<span>${RECORDS[r.key].label}</span><div style="border:0;padding:0;display:block;text-align:right"><b>${esc(RECORDS[r.key].f(r.v))}</b><small>${t('res.prev', { n: esc(RECORDS[r.key].f(r.prev)) })}</small></div></div>`).join('');
-  const sc = c.players.length === 2 && !R.aborted ? `<div class="scoreline num">${sets ? ms[0].sets : ms[0].legs}<span>:</span>${sets ? ms[1].sets : ms[1].legs}</div><p class="muted">${esc(pn(c.players[0]))} – ${esc(pn(c.players[1]))}${sets ? ` ${t('g.inSets')}` : ` ${t('g.inLegs')}`}</p>` : `<p>${esc(loc(c.title))} · ${esc(formatText(c.params))}</p>`;
+  const sc = (tm || c.players.length === 2) && !R.aborted ? `<div class="scoreline num">${sets ? ms[0].sets : ms[0].legs}<span>:</span>${sets ? ms[1].sets : ms[1].legs}</div><p class="muted">${esc(sideName(c, 0, pn))} – ${esc(sideName(c, 1, pn))}${sets ? ` ${t('g.inSets')}` : ` ${t('g.inLegs')}`}</p>` : `<p>${esc(loc(c.title))} · ${esc(formatText(c.params))}</p>`;
   return `<div class="result">
     <div class="res-head">
       <div class="res-icon ${R.aborted ? 'neutral' : meWon ? '' : 'neutral'}">${icon(R.aborted ? 'close' : 'crown')}</div>
@@ -12901,7 +12947,7 @@ function matchVisitsHtml(R) {
 const MP_ACT = {
   'mp.vs': v => {
     if (!MPS || (v !== 'mp' && v !== 'bot') || MPS.vs === v) return;
-    MPS.vs = v;
+    MPS.vs = v; MPS.team = 0;
     if (v === 'bot') { MPS.players = MPS.players.filter(p => p.k === 'me'); MPS.players.push(mkBotPlayer(lastBotAvg(), null, false)); }
     render();
   },
@@ -12936,7 +12982,7 @@ const MP_ACT = {
   },
   'mp.start': () => startMatchFromSetup(),
   'mp.fast': () => { if (!isMatch() && !isParty()) return; if (G.ui.hold) { endHold(); return; } G.ui.fast = true; clearTimeout(G.botT); G.botT = null; scheduleBot(); render(); },
-  'mp.new': () => { const c = RES && RES.cfg; if (c && c.lad != null) { openPartySetup('botlad'); return; } openMatchSetup(c && c.mode === 'bot' ? 'bot' : 'mp'); if (c) { MPS.players = c.players.map(p => p.k === 'me' ? { nm: meName(), k: 'me' } : { ...p }); Object.assign(MPS, { gm: 'x01', start: c.params.start, dOut: c.params.dOut ? 'on' : 'off', dIn: c.params.dIn ? 'on' : 'off', fmt: c.params.fmt, legs: c.params.legs, sets: c.params.sets }); render(); } },
+  'mp.new': () => { const c = RES && RES.cfg; if (c && c.lad != null) { openPartySetup('botlad'); return; } openMatchSetup(c && c.mode === 'bot' ? 'bot' : 'mp'); if (c) { MPS.players = c.players.map(p => p.k === 'me' ? { nm: meName(), k: 'me' } : { ...p }); Object.assign(MPS, { gm: 'x01', start: c.params.start, dOut: c.params.dOut ? 'on' : 'off', dIn: c.params.dIn ? 'on' : 'off', fmt: c.params.fmt, legs: c.params.legs, sets: c.params.sets, team: c.params.team ? 1 : 0 }); render(); } },
   'mp.rematch': () => { const c = RES.cfg; startGame({ ...c, params: { ...c.params, first: (c.params.first + 1) % c.players.length } }); }
 };
 
@@ -14580,7 +14626,7 @@ function partyTitle(mode, P) {
   if (isVs(mode)) return freeCfgOf(mode, P).title;
   const n = pmName(mode);
   switch (mode) {
-    case 'cricket': return `${n} · ${t(P.v === 'ct' ? 'cr.ct' : 'cr.std')}`;
+    case 'cricket': return `${n} · ${t(P.v === 'ct' ? 'cr.ct' : 'cr.std')}${P.team ? ' · ' + t('st.team2') : ''}`;
     case 'clock': return `${n} · ${t('ck.' + P.v)}`;
     case 'shanghai': return `${n} · ${t('u.roundsSurvived', { n: P.rounds })}`;
     case 'konter': return `${n} · ${P.fmt === 'ft' ? t('ko.ftN', { n: P.n }) : t('u.roundsSurvived', { n: P.n })}`;
@@ -14713,13 +14759,14 @@ const halveLabel = x => x === 'D' ? t('ck.double') : x === 'T' ? t('ck.triple') 
 function partyWhy() {
   const gm = MPS.gm, n = MPS.players.length, mn = isVs(gm) ? 1 : PM_MIN[gm], mx = pmMax(gm);
   if (n < mn || n > mx) return mx >= 8 ? t('pm.needMin', { name: pmName(gm), min: mn }) : t('pm.need', { name: pmName(gm), min: mn, max: mx });
+  if (teamWhy()) return teamWhy();
   if (gm === 'droute' && MPS.po.droute.tpl === 'own' && !(MPS.po.droute.own || []).length) return t('rt.ownEmpty');
   return '';
 }
 function partyFoot() {
   const why = partyWhy(), n = MPS.players.length, solo = n === 1 && (isVs(MPS.gm) || PM_MIN[MPS.gm] === 1);
   return `<div class="play-foot">
-    <p class="pf-sum">${esc([pmName(MPS.gm), partyVariant({ mode: MPS.gm, params: partyParams(MPS.gm, poToParams(), Math.max(1, n)) })].filter(Boolean).join(' · '))}<br><span class="faint">${solo ? esc(t('pm.solo')) : n === 1 ? '' : esc(t('st.nplayers', { n }))}</span></p>
+    <p class="pf-sum">${esc([pmName(MPS.gm), partyVariant({ mode: MPS.gm, params: partyParams(MPS.gm, poToParams(), Math.max(1, n)) })].filter(Boolean).join(' · '))}<br><span class="faint">${solo ? esc(t('pm.solo')) : n === 1 ? '' : esc(teamOn() ? t('st.team2') : t('st.nplayers', { n }))}</span></p>
     <button class="btn primary ${pmCls(MPS.gm)}" data-act="mp.start" ${why ? 'disabled aria-describedby="pfWhy"' : ''}>${icon('play')}${esc(solo ? t('pm.solo') : t('pm.start'))}</button>
     ${why ? `<p class="pf-why" id="pfWhy">${esc(why)}</p>` : ''}
   </div>`;
@@ -14742,13 +14789,14 @@ function startPartyFromSetup(first) {
   if (s.startMode === 'bull' && first == null && n > 1) { openBullSheet(); return; }
   const players = s.players.map(p => {
     if (p.k === 'bot') { const cb = calibrateBot(p.avg, p.dq); return { nm: p.nm, k: 'bot', avg: p.avg, dq: p.dq, my: p.my, sig: cb.sig, sigD: cb.sigD }; }
-    return p.k === 'prof' ? { nm: p.nm, k: 'prof', pid: p.pid } : { nm: p.nm, k: p.k, ...frKeep(p) };
+    return p.k === 'prof' ? { nm: p.nm, k: 'prof', pid: p.pid } : { nm: p.nm, k: p.k, ...(teamOn() ? {} : frKeep(p)) };
   });
   const now = Date.now();
   for (const p of s.players) if (p.k === 'guest' && S.vs.guests[p.nm]) S.vs.guests[p.nm].ts = now;
   if (isVs(gm)) for (const p of s.players) if (p.k === 'guest' && S.vsg.guests[p.nm]) S.vsg.guests[p.nm].ts = now;
-  noteLast(gm, s.po[gm], s.players, s.vs, s.startMode); commit();
+  noteLast(gm, s.po[gm], s.players, s.vs, s.startMode, teamOn() ? 1 : 0); commit();
   const P = poToParams();
+  if (teamOn()) P.team = 1;
   P.first = first != null ? clamp(+first, 0, n - 1) : s.startMode === 'rnd' ? Math.floor(Math.random() * n) : 0;
   startGame(partyCfg(gm, players, P));
 }
@@ -14856,7 +14904,7 @@ const ckLabel = (v, n) => n === 25 ? 'Bull' : ({ any: '', single: 'S', double: '
 function pCard(c, st, i) {
   const P = c.params;
   switch (c.mode) {
-    case 'cricket': return { main: st.pts[i], sub: `${t('p.closed', { n: CR_T.filter(x => st.mk[i][x] >= 3).length })} · ${t('p.mpr')} ${fmt(PR.cricket.value(st, c, i), 2)}` };
+    case 'cricket': return { main: st.pts[i], sub: `${t('p.closed', { n: CR_T.filter(x => st.mk[i][x] >= 3).length })} · ${t('p.mpr')} ${fmt(isTeam(c) ? (st.nv[i] + st.nv[(i + 2) % 4] ? (st.eff[i] + st.eff[(i + 2) % 4]) / (st.nv[i] + st.nv[(i + 2) % 4]) : null) : PR.cricket.value(st, c, i), 2)}` };
     case 'clock': { const t0 = P.seq[Math.min(st.prog[i], P.seq.length - 1)]; return { main: st.prog[i] >= P.seq.length ? icon('check') : esc(ckLabel(P.v, t0)), sub: t('ck.prog', { a: st.prog[i], length: P.seq.length, b: st.pd[i] }) }; }
     case 'halveit': case 'shanghai': case 'droute': return { main: st.sc[i], sub: t('u.darts', { n: st.pd[i] }) };
     case 'killer': return { main: P.nums[i], sub: st.out[i] ? t('p.out') : `${st.kil[i] ? t('p.killer') + ' · ' : ''}${t('p.lives', { n: st.lv[i] })}` };
@@ -14896,15 +14944,16 @@ function crMarkSvg(m) {
 }
 function pPanel(c, st, cur) {
   if (st.subs) return vsPanel(c, st, cur);
-  const P = c.params, pcs = playerColors(c.players);
+  const P = c.params, pcs = sideColors(c);
   switch (c.mode) {
     case 'cricket': {
-      const head = c.players.map((p, i) => `<th scope="col" class="pc${pcs[i]} ${i === cur ? 'on' : ''}"><i class="pdot-s" aria-hidden="true"></i><span>${esc(pn(p))}</span></th>`).join('');
+      const cols = isTeam(c) ? c.players.slice(0, 2) : c.players;
+      const head = cols.map((p, i) => `<th scope="col" class="pc${pcs[i]} ${sameSide(c, i, cur) ? 'on' : ''}"><i class="pdot-s" aria-hidden="true"></i><span>${esc(sideName(c, i, pn))}</span></th>`).join('');
       const rows = CR_T.map(tg => {
         const dead = c.players.every((p, i) => st.mk[i][tg] >= 3);
-        return `<tr class="${dead ? 'dead' : ''}"><th scope="row" class="num">${tg === 25 ? 'Bull' : tg}</th>${c.players.map((p, i) => { const m = st.mk[i][tg]; return `<td class="m${m} ${i === cur ? 'on' : ''}" aria-label="${esc(pn(p))} ${tg === 25 ? 'Bull' : tg}: ${esc(m ? t('p.mark' + m) : '0')}">${crMarkSvg(m)}</td>`; }).join('')}</tr>`;
+        return `<tr class="${dead ? 'dead' : ''}"><th scope="row" class="num">${tg === 25 ? 'Bull' : tg}</th>${cols.map((p, i) => { const m = st.mk[i][tg]; return `<td class="m${m} ${sameSide(c, i, cur) ? 'on' : ''}" aria-label="${esc(sideName(c, i, pn))} ${tg === 25 ? 'Bull' : tg}: ${esc(m ? t('p.mark' + m) : '0')}">${crMarkSvg(m)}</td>`; }).join('')}</tr>`;
       }).join('');
-      return `<div class="cr-wrap"><table class="cr-tbl ${c.players.length > 3 ? 'many' : ''}"><thead><tr><th></th>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+      return `<div class="cr-wrap"><table class="cr-tbl ${cols.length > 3 ? 'many' : ''}"><thead><tr><th></th>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
     }
     case 'clock': {
       const i0 = Math.min(st.prog[cur], P.seq.length - 1), tg = P.seq[i0];
@@ -15051,11 +15100,13 @@ function viewParty() {
   const cur = hold ? hold.pi : st.cur, pl = c.players[cur];
   if (st.subs && !hold) { const k = pDeckKind(c, st, cur); if (k === 'visit' || k === 'dart') G.ui.mode = k; }
   const botTurn = !st.done && (!!hold || pl.k === 'bot');
-  const pcs = playerColors(c.players), n = c.players.length;
-  const cards = c.players.map((p, i) => {
+  const pcs = sideColors(c), n = c.players.length, tm = isTeam(c);
+  const cards = (tm ? c.players.slice(0, 2) : c.players).map((p, i) => {
+    let nmH = esc(pn(p));
+    if (tm) { i = cur % 2 === i ? cur : (cur + 1) % 4; p = c.players[i]; nmH = `<b>${esc(pn(p))}</b> & ${esc(pn(c.players[(i + 2) % 4]))}`; }      // vorn steht, wer wirft bzw. als Nächstes dran ist
     const k = pCard(c, st, i), on = i === cur && !st.done;
-    return `<div class="pcard pc${pcs[i]} ${on ? 'on' : ''} ${p.k} ${st.out[i] ? 'out' : ''} ${st.win && st.win.includes(i) ? 'win' : ''}" ${on ? 'aria-current="true"' : ''}>
-      <span class="pn">${p.k === 'bot' ? icon('cpu') : ''}<span class="pn-t">${esc(pn(p))}</span></span>
+    return `<div class="pcard pc${pcs[i]} ${on ? 'on' : ''} ${tm ? 'team' : p.k} ${st.out[i] ? 'out' : ''} ${st.win && st.win.some(w => sameSide(c, w, i)) ? 'win' : ''}" ${on ? 'aria-current="true"' : ''}>
+      <span class="pn">${p.k === 'bot' && !tm ? icon('cpu') : ''}<span class="pn-t">${nmH}</span></span>
       <span class="pr num">${k.main}</span><span class="pm">${esc(k.sub)}</span></div>`;
   }).join('');
   const turnKey = cur + '|' + st.rnd + '|' + (hold ? 'h' : '');
@@ -15089,7 +15140,7 @@ function viewParty() {
     <div class="title"><span class="eyebrow">${esc(pEyebrow(c, st))}</span><h1>${esc(pmName(c.mode))}</h1></div>
     <button class="icon-btn" data-act="help" data-arg="${c.mode}" aria-label="${esc(t('help.' + c.mode))}">${icon('info')}</button>
   </header>
-  <div class="pstrip ${n > 2 ? 'many' : n === 1 ? 'solo' : 'duo'} p-strip" aria-label="${t('g.score.aria')}">${cards}</div>
+  <div class="pstrip ${n > 2 && !tm ? 'many' : n === 1 ? 'solo' : 'duo'} p-strip" aria-label="${t('g.score.aria')}">${cards}</div>
   ${zone}
   ${deck}`;
 }
@@ -15217,6 +15268,7 @@ function partyLabelFor(c, st, i, aborted) {
   }
   if (!st.win || !st.win.length) return t('pl.draw');
   if (st.win.length > 1) return st.win.includes(i) ? t('pl.draw') : t('pl.loseN', { name: st.win.map(j => c.players[j].nm).join(' & ') });
+  if (isTeam(c)) return sameSide(c, st.win[0], i) ? t('pl.win') : t('pl.loseN', { name: sideName(c, st.win[0]) });
   return st.win[0] === i ? t('st.r.winN', { n }) : t('pl.lose', { name: c.players[st.win[0]].nm });
 }
 const P_PREFIX = { cricket: 'cr', clock: 'ck', halveit: 'hv', shanghai: 'sh', killer: 'kl', konter: 'ko', droute: 'rt', bobs: 'vb', drill: 'vd', atc: 'va', ladder: 'vl', random: 'vr', score100: 'vs' };
@@ -15229,7 +15281,7 @@ function partyQP(st, c, i, aborted) {
 }
 function partyPg(c, st, i, aborted) {
   return { v: stored(() => partyVariant(c)).slice(0, 40), dr: !aborted && st.win && st.win.length > 1 ? 1 : 0,
-    pl: c.players.map((p, j) => ({ nm: p.nm, k: j === i ? 'me' : p.k === 'me' ? 'prof' : p.k, w: !aborted && st.win && st.win.length === 1 && st.win[0] === j ? 1 : 0, v: PR[c.mode].value(st, c, j), d: st.pd[j], l: stored(() => pMainLabel(c, st, j)) })) };
+    pl: c.players.map((p, j) => ({ nm: p.nm, k: j === i ? 'me' : p.k === 'me' ? 'prof' : p.k, w: !aborted && st.win && st.win.length === 1 && sameSide(c, st.win[0], j) ? 1 : 0, v: PR[c.mode].value(st, c, j), d: st.pd[j], l: stored(() => pMainLabel(c, st, j)) })) };
 }
 function pMainLabel(c, st, i) {
   const v = PR[c.mode].value(st, c, i);
@@ -15257,7 +15309,7 @@ function pMainLabel(c, st, i) {
 function finishParty(R, aborted) {
   const c = R.cfg, st = R.st, meI = c.players.findIndex(p => p.k === 'me');
   const solo = c.players.length === 1;
-  R.passedMatch = aborted || solo || !st.win || !st.win.length ? null : st.win.length === 1 ? st.win[0] === meI : (st.win.includes(meI) ? null : false);
+  R.passedMatch = aborted || solo || !st.win || !st.win.length ? null : st.win.length === 1 ? sameSide(c, st.win[0], meI) : (st.win.includes(meI) ? null : false);
   R.partyQ = meI >= 0 ? partyQP(st, c, meI, aborted) : {};
   if (aborted) return;
   c.players.forEach((p, i) => { if (p.k === 'prof') recordProfileParty(R, i); });
@@ -15307,7 +15359,7 @@ function recordProfileParty(R, i) {
   catch (e) { T2 = null; if (raw) { try { localStorage.setItem(key + '.corrupt', raw); } catch (e2) { /* egal */ } } }
   (R.profUndo || (R.profUndo = [])).push([key, raw]);
   if (!T2) { T2 = freshState(); T2.profile.name = cleanName(p.nm); T2.profile.ob = 0; }
-  const log = st.logs[i], now = Date.now(), won = st.win && st.win.length === 1 && st.win[0] === i;
+  const log = st.logs[i], now = Date.now(), won = st.win && st.win.length === 1 && sameSide(c, st.win[0], i);
   const sm = summarize(log);
   sm.q = partyQP(st, c, i, false);
   const label = stored(() => partyLabelFor(c, st, i, false));
@@ -15354,15 +15406,15 @@ function pResTiles(R) {
   return '';
 }
 function viewPartyResult() {
-  const R = RES, c = R.cfg, st = R.st, n = c.players.length, pcs = playerColors(c.players);
+  const R = RES, c = R.cfg, st = R.st, n = c.players.length, pcs = sideColors(c);
   const meI = c.players.findIndex(p => p.k === 'me');
-  const win = st.win || [];
+  const win = (st.win || []).length === 1 ? c.players.map((p, i) => i).filter(i => sameSide(c, st.win[0], i)) : st.win || [], tie = (st.win || []).length > 1;
   let h, ic = 'crown', cls = '';
   if (R.aborted) { h = t('pr.ab'); ic = 'close'; cls = 'neutral'; }
   else if (n === 1) { h = t('pr.done'); ic = 'trophy'; cls = 'neutral'; }
-  else if (win.length > 1) { h = win.includes(meI) || meI < 0 ? t('pr.draw') : t('pr.share', { name: win.map(j => pn(c.players[j])).join(' & ') }); cls = 'neutral'; }
-  else if (win[0] === meI) h = t('pr.won');
-  else { h = t('pr.wins', { name: pn(c.players[win[0]]) }); cls = 'neutral'; }
+  else if (tie) { h = win.includes(meI) || meI < 0 ? t('pr.draw') : t('pr.share', { name: win.map(j => pn(c.players[j])).join(' & ') }); cls = 'neutral'; }
+  else if (sameSide(c, win[0], meI)) h = t('pr.won');
+  else { h = t(isTeam(c) ? 'g.winsN' : 'pr.wins', { name: sideName(c, win[0], pn) }); cls = 'neutral'; }
   const val = i => PR[c.mode].value(st, c, i);
   const order = c.players.map((p, i) => i).sort((a, b) => ((win.includes(b) ? 1 : 0) - (win.includes(a) ? 1 : 0)) || (PR[c.mode].cmp ? PR[c.mode].cmp(st, c, a, b) : c.mode === 'killer' ? (st.lv[b] - st.lv[a]) : c.mode === 'clock' ? (st.prog[b] - st.prog[a]) || ((val(a) ?? 1e9) - (val(b) ?? 1e9)) : c.mode === 'cricket' ? (c.params.v === 'ct' ? st.pts[a] - st.pts[b] : st.pts[b] - st.pts[a]) : ((val(b) || 0) - (val(a) || 0))));
   const rows = order.map((i, r) => `<tr class="${win.includes(i) && !R.aborted ? 'win' : ''} ${c.players[i].k} pc${pcs[i]}"><th scope="row"><span class="mt-nm"><i class="pdot-s" aria-hidden="true"></i>${win.includes(i) && !R.aborted && n > 1 ? icon('crown') : ''}<span class="nm-t">${esc(pn(c.players[i]))}</span></span></th><td>${esc(pMainLabel(c, st, i))}</td><td>${st.pd[i]}</td></tr>`).join('');
@@ -15527,7 +15579,7 @@ const D_ACT = {
     if (c.players.length > 1) P.first = (c.params.first + 1) % c.players.length;
     startGame(partyCfg(c.mode, c.players.map(p => ({ ...p })), P));
   },
-  'p.new': () => { const c = RES && RES.cfg; openMatchSetup(c && c.players.some(p => p.k === 'bot') ? 'bot' : 'mp', true); poGuard(); if (c) { MPS.gm = c.mode; MPS.players = c.players.map(p => p.k === 'me' ? { nm: meName(), k: 'me' } : { ...p }); } go('play'); },
+  'p.new': () => { const c = RES && RES.cfg; openMatchSetup(c && c.players.some(p => p.k === 'bot') ? 'bot' : 'mp', true); poGuard(); if (c) { MPS.gm = c.mode; MPS.players = c.players.map(p => p.k === 'me' ? { nm: meName(), k: 'me' } : { ...p }); MPS.team = c.params.team ? 1 : 0; } go('play'); },
   'p.solo': m => openPartySetup(m, true),
   'st.var': kv => { const [k, v] = kv.split('='); if (k in statsVar) { statsVar[k] = v; render(); } },
   'st.heat': v => { statsHeat = v === 'train' ? 'train' : 'match'; render(); }

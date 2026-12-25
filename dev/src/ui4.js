@@ -15,7 +15,7 @@ function botLabel(p) { return p.my ? t('st.mylevel') : (botPresetName(p.avg) || 
 function openMatchSetup(vs, keep) {
   const lm = S.profile.lastMatch;
   const keepGm = MPS && MPS.gm && MPS.gm !== 'botlad' ? MPS.gm : 'x01', keepPo = MPS && MPS.po;
-  MPS = { vs: vs === 'bot' ? 'bot' : 'mp', players: [{ nm: meName(), k: 'me' }], start: 501, dOut: 'on', dIn: 'off', fmt: 'ft', legs: 3, sets: 0, startMode: 'rnd', more: false, gm: keepGm, po: keepPo || poDefaults() };
+  MPS = { vs: vs === 'bot' ? 'bot' : 'mp', players: [{ nm: meName(), k: 'me' }], start: 501, dOut: 'on', dIn: 'off', fmt: 'ft', legs: 3, sets: 0, startMode: 'rnd', more: false, team: 0, gm: keepGm, po: keepPo || poDefaults() };
   // Regeln vom letzten Mal übernehmen, Spieler nicht (dafür gibt es „Nochmal wie zuletzt“)
   if (lm) for (const k of ['start', 'dOut', 'dIn', 'fmt', 'legs', 'sets', 'startMode']) MPS[k] = lm[k];
   if (MPS.vs === 'bot') MPS.players.push(mkBotPlayer(lastBotAvg(), null, false));
@@ -35,6 +35,11 @@ function playerColors(players) {
   let n = 0;
   return out.map(c => { if (c >= 0) return c + 1; while (used.has(n % 8) && used.size < 8) n++; const v = n % 8; used.add(v); n++; return v + 1; });
 }
+/* 2 gegen 2: X01 und Cricket mit Freunden (auch mit Bots in der Runde) */
+const TEAM_GM = ['x01', 'cricket'];
+const teamOn = () => !!MPS && !!MPS.team && MPS.vs !== 'bot' && TEAM_GM.includes(MPS.gm);
+const teamWhy = () => teamOn() && MPS.players.length !== 4 ? t('mp.team.need', { n: MPS.players.length }) : '';
+const sideColors = c => { const p = playerColors(c.players); return isTeam(c) ? p.map((x, i) => p[i % 2]) : p; };
 /* „Nochmal wie zuletzt“ (Phase J): lastMatch (X01-Match) oder lastGame (alles andere) – was später begonnen hat */
 function lastPlay() {
   const m = S.profile.lastMatch, g = S.profile.lastGame;
@@ -43,8 +48,8 @@ function lastPlay() {
 const lastPl = list => list.map(p => ({ k: p.k, nm: p.nm, pid: p.pid, avg: p.avg, dq: p.dq, my: p.my }));   // nur diese Felder: keine Freund-Kennung (fr/fo) im Spielstand
 const lastTs = () => { const p = S.profile; return Math.max(Date.now(), ...[p.lastMatch, p.lastGame].map(o => o ? o.ts + 1 : 0)); };   // auch bei falsch gehender Uhr eines anderen Geräts gilt das eben gestartete Spiel, hier und beim Abgleich
 /* Gestartetes Spiel merken; speichern muss der Aufrufer */
-function noteLast(m, o, players = [{ nm: meName(), k: 'me' }], vs = 'mp', startMode = 'rnd') {
-  const x = cleanLastGame({ m, o, players: lastPl(players), vs, startMode, ts: lastTs() });
+function noteLast(m, o, players = [{ nm: meName(), k: 'me' }], vs = 'mp', startMode = 'rnd', team = 0) {
+  const x = cleanLastGame({ m, o, players: lastPl(players), vs, startMode, ts: lastTs(), team });
   if (x) S.profile.lastGame = x;
 }
 /* Anzeige für „Start“ und „Spielen“: Farbe, Name, Regeln, Mitspieler */
@@ -52,7 +57,7 @@ function lastInfo() {
   const g = lastPlay();
   if (!g) return null;
   const nm = p => p.k === 'prof' && profById(p.pid) ? profName(profById(p.pid)) || p.nm : pn(p.k === 'me' ? { k: 'me', nm: meName() } : p);
-  let rules, who = g.players.length > 1 ? g.players.map(nm).join(' · ') : t('setup.vs.solo');
+  let rules, who = g.team ? [0, 1].map(i => `${nm(g.players[i])} & ${nm(g.players[i + 2])}`).join(' – ') : g.players.length > 1 ? g.players.map(nm).join(' · ') : t('setup.vs.solo');
   if (!g.m) rules = [g.start, formatText(g), g.dOut === 'off' ? t('w.sout') : '', g.dIn === 'on' ? t('w.din') : ''].filter(Boolean).join(' · ');
   else if (g.m === 'x01') rules = String(g.o.start);
   else if (g.m === 'botlad') { rules = t('lad.step', { n: g.o.i + 1 }); who = [nm(g.players[0]), BOT_LADDER[g.o.i].nm].join(' · '); }
@@ -71,7 +76,7 @@ function mpFromLast(lm) {
   }
   if (!players.some(p => p.k === 'me')) players.unshift({ nm: meName(), k: 'me' });
   uniqueBotNames(players);
-  return { vs: lm.vs, gm, po, players: players.slice(0, 8), start: R.start || 501, dOut: R.dOut || 'on', dIn: R.dIn || 'off', fmt: R.fmt || 'ft', legs: R.legs || 3, sets: R.sets || 0, startMode: lm.startMode, more: false };
+  return { vs: lm.vs, gm, po, players: players.slice(0, 8), start: R.start || 501, dOut: R.dOut || 'on', dIn: R.dIn || 'off', fmt: R.fmt || 'ft', legs: R.legs || 3, sets: R.sets || 0, startMode: lm.startMode, more: false, team: lm.team ? 1 : 0 };
 }
 /* „Nochmal wie zuletzt“: gleiches Spiel mit einem Tipp; was ausgelost wird (Killer-Zahlen, Checkouts …), wird neu ausgelost. Fehlt jemand (Profil gelöscht), erst die Spieler zeigen statt still zu dritt statt zu viert zu starten */
 function playLast() {
@@ -130,11 +135,11 @@ function mpSeg(key, options) {
 function viewMpSetup() {
   if (!MPS) openMatchSetup('mp', true);
   poGuard();
-  const s = MPS, bot = s.vs === 'bot', n = s.players.length, pcs = playerColors(s.players);
+  const s = MPS, bot = s.vs === 'bot', n = s.players.length, team = teamOn(), pc0 = playerColors(s.players), pcs = team ? pc0.map((x, i) => pc0[i % 2]) : pc0;
   const rows = s.players.map((p, i) => `<li class="prow ${p.k} pc${pcs[i]}">
       <span class="pdot" aria-hidden="true">${p.k === 'bot' ? icon('cpu') : esc((pn(p).trim()[0] || '?').toUpperCase())}</span>
-      ${p.k === 'bot' ? `<button class="pnm" data-act="mp.editBot" data-arg="${i}" aria-label="${t('mp.editBot')}"><b>${esc(pn(p))}</b><small>${t('mp.botInfo', { a: fmt(p.avg), b: fmt(p.dq, 0) })}</small></button>`
-        : `<span class="pnm"><b>${esc(pn(p))}</b><small>${esc(p.k === 'me' ? t('mp.me') : p.k === 'prof' ? t('mp.prof') : /*<pwa>*/frSub(p) || /*</pwa>*/t('mp.guest'))}</small></span>`}
+      ${p.k === 'bot' ? `<button class="pnm" data-act="mp.editBot" data-arg="${i}" aria-label="${t('mp.editBot')}"><b>${esc(pn(p))}</b><small>${team ? `<span class="team-tag">${esc(t('mp.team.n', { n: i % 2 + 1 }))}</span> · ` : ''}${t('mp.botInfo', { a: fmt(p.avg), b: fmt(p.dq, 0) })}</small></button>`
+        : `<span class="pnm"><b>${esc(pn(p))}</b><small>${team ? `<span class="team-tag">${esc(t('mp.team.n', { n: i % 2 + 1 }))}</span> · ` : ''}${esc(p.k === 'me' ? t('mp.me') : p.k === 'prof' ? t('mp.prof') : /*<pwa>*/frSub(p) || /*</pwa>*/t('mp.guest'))}</small></span>`}
       <button class="icon-btn sm" data-act="mp.move" data-arg="${i}:-1" aria-label="${t('mp.up')}" ${i === 0 ? 'disabled' : ''}>${icon('up')}</button>
       <button class="icon-btn sm" data-act="mp.move" data-arg="${i}:1" aria-label="${t('mp.down')}" ${i === n - 1 ? 'disabled' : ''}>${icon('down')}</button>
       ${p.k === 'me' ? '<span class="icon-sp"></span>' : `<button class="icon-btn sm" data-act="mp.del" data-arg="${i}" aria-label="${t('mp.remove')}">${icon('close')}</button>`}
@@ -154,7 +159,7 @@ function viewMpSetup() {
     ${/*<pwa>*/(bot ? '' : frSetupBtn(n >= 8)) + /*</pwa>*/''}
     ${bot ? '' : `<button class="btn ghost" data-act="mp.botSheet" data-arg="-1" ${n >= 8 ? 'disabled' : ''}>${icon('cpu')}${t('mp.addBot')}</button>`}`;
   const h2h = isVs(s.gm) ? vsLine(s.gm, s.players) : s.gm && s.gm !== 'x01' ? '' : bot ? botRecordLine() : guestH2HLine();
-  const reason = n < 2 ? t('mp.need2') : '';
+  const reason = teamWhy() || (n < 2 ? t('mp.need2') : '');
   const starter = s.startMode === 'bull' ? t('mp.st.bull') : s.startMode === 'fix' ? t(isDu(s.players[0]) ? 'mp.st.fixed.me' : 'mp.st.fixed', { name: pn(s.players[0]) }) : t('mp.st.rnd');
   return `
   <header class="topbar">
@@ -170,6 +175,7 @@ function viewMpSetup() {
     ${s.gm === 'botlad' ? ladderCard() : ''}
     ${s.gm === 'botlad' ? '' : `    <section class="card">
       <div class="card-h"><span class="eyebrow">${t('mp.players', { a: n, b: s.gm === 'x01' ? 8 : pmMax(s.gm) })}</span>${bot ? `<button class="link-btn" data-act="mp.botSheet" data-arg="${s.players.findIndex(p => p.k === 'bot')}">${icon('cpu')}${t('mp.strength')}</button>` : ''}</div>
+      ${!bot && TEAM_GM.includes(s.gm) ? `<div class="field team-field"><span class="eyebrow">${esc(t('mp.team'))}</span>${mpSeg('team', [[0, esc(t('mp.solo'))], [1, esc(t('st.team2'))]])}${team ? `<p class="faint po-note">${esc(t('mp.team.hint'))}${s.players.some(p => p.fr) ? ' ' + esc(t('mp.team.fr')) : ''}</p>` : ''}</div>` : ''}
       <ol class="plist">${rows}</ol>
       ${add}
       ${h2h}
@@ -186,7 +192,7 @@ function viewMpSetup() {
   </div>
   ${s.gm === 'x01' ? `  <div class="play-foot">
     <p class="pf-sum">${s.start} · ${esc(formatText({ fmt: s.fmt, legs: +s.legs, sets: +s.sets }))} · ${s.dOut === 'on' ? t('w.dout') : t('w.sout')}${s.dIn === 'on' ? ` ${t('mp.din')}` : ''}<br><span class="faint">${esc(starter)}</span></p>
-    <button class="btn primary" data-act="mp.start" ${n < 2 ? 'disabled aria-describedby="pfWhy"' : ''}>${icon('play')}${t('mp.start')}</button>
+    <button class="btn primary" data-act="mp.start" ${reason ? 'disabled aria-describedby="pfWhy"' : ''}>${icon('play')}${t('mp.start')}</button>
     ${reason ? `<p class="pf-why" id="pfWhy">${esc(reason)}</p>` : ''}
   </div>` : s.gm === 'botlad' ? '' : partyFoot()}`;
 }
@@ -252,9 +258,11 @@ function startMatchFromSetup(first) {
   const s = MPS;
   if (s.gm && s.gm !== 'x01') { if (s.gm === 'botlad') return; startPartyFromSetup(first); return; }
   if (s.players.length < 2) { toast(t('mp.min2')); return; }
+  if (teamWhy()) { toast(esc(teamWhy())); return; }
+  const team = teamOn();
   if (s.startMode === 'bull' && first == null) { openBullSheet(); return; }
   const now = Date.now();
-  S.profile.lastMatch = cleanLastMatch({ vs: s.vs, players: lastPl(s.players), start: +s.start, dOut: s.dOut, dIn: s.dIn, fmt: s.fmt, legs: +s.legs, sets: +s.sets, startMode: s.startMode, ts: lastTs() });
+  S.profile.lastMatch = cleanLastMatch({ vs: s.vs, players: lastPl(s.players), start: +s.start, dOut: s.dOut, dIn: s.dIn, fmt: s.fmt, legs: +s.legs, sets: +s.sets, startMode: s.startMode, ts: lastTs(), team: team ? 1 : 0 });
   for (const p of s.players) if (p.k === 'guest') {
     const g = S.vs.guests[p.nm] || (S.vs.guests[p.nm] = { n: 0, w: 0, p: 0, d: 0, hw: 0, hl: 0, ts: now });
     g.ts = now;
@@ -263,11 +271,11 @@ function startMatchFromSetup(first) {
   const bots = s.players.filter(p => p.k === 'bot');
   const run = () => {
     for (const b of bots) Object.assign(b, calibrateBot(b.avg, b.dq));
-    const players = s.players.map(p => p.k === 'bot' ? { nm: p.nm, k: 'bot', avg: p.avg, dq: p.dq, my: p.my, sig: p.sig, sigD: p.sigD } : p.k === 'prof' ? { nm: p.nm, k: 'prof', pid: p.pid } : { nm: p.nm, k: p.k/*<pwa>*/, ...frKeep(p)/*</pwa>*/ });
+    const players = s.players.map(p => p.k === 'bot' ? { nm: p.nm, k: 'bot', avg: p.avg, dq: p.dq, my: p.my, sig: p.sig, sigD: p.sigD } : p.k === 'prof' ? { nm: p.nm, k: 'prof', pid: p.pid } : { nm: p.nm, k: p.k/*<pwa>*/, ...(team ? {} : frKeep(p))/*</pwa>*/ });
     const n = players.length;
     const mode = s.vs === 'bot' || (n === 2 && bots.length === 1) ? 'bot' : 'mp';
-    startGame({ src: 'free', mode, type: 'match', free: true, title: `${s.start} · ${tS(mode === 'bot' ? 'st.vsbot' : 'st.nplayers', { n })}`, players,
-      params: { start: +s.start, dOut: s.dOut === 'on', dIn: s.dIn === 'on', fmt: s.fmt, legs: +s.legs, sets: +s.sets, first: first != null ? clamp(+first, 0, n - 1) : s.startMode === 'rnd' ? Math.floor(Math.random() * n) : 0, input: 'visit' } });
+    startGame({ src: 'free', mode, type: 'match', free: true, title: `${s.start} · ${tS(team ? 'st.team2' : mode === 'bot' ? 'st.vsbot' : 'st.nplayers', { n })}`, players,
+      params: { start: +s.start, dOut: s.dOut === 'on', dIn: s.dIn === 'on', fmt: s.fmt, legs: +s.legs, sets: +s.sets, first: first != null ? clamp(+first, 0, n - 1) : s.startMode === 'rnd' ? Math.floor(Math.random() * n) : 0, input: 'visit', ...(team ? { team: 1 } : {}) } });
   };
   run();   // Kalibrierung kommt aus der eingebetteten Tabelle → sofort
 }
@@ -305,7 +313,7 @@ function cleanMatchCfg(c) {
   const lad = Number.isInteger(c.lad) && c.lad >= 0 && c.lad < BOT_LADDER.length && players.length === 2 && players.some(p => p.k === 'bot') ? { lad: c.lad } : {};
   return { ...lad, src: 'free', mode: c.mode === 'bot' ? 'bot' : 'mp', type: 'match', free: true, title: str(c.title, 40) || STORED_MATCH, players,
     params: { start: [301, 501, 701].includes(P.start) ? P.start : 501, dOut: P.dOut !== false, dIn: !!P.dIn, fmt: P.fmt === 'ft' ? 'ft' : 'bo',
-      legs: clamp(Math.round(num(P.legs, 3)), 1, 7), sets: [0, 3, 5].includes(P.sets) ? P.sets : 0, first: clamp(Math.round(num(P.first)), 0, players.length - 1), input: 'visit' } };
+      legs: clamp(Math.round(num(P.legs, 3)), 1, 7), sets: [0, 3, 5].includes(P.sets) ? P.sets : 0, first: clamp(Math.round(num(P.first)), 0, players.length - 1), input: 'visit', ...(P.team && players.length === 4 ? { team: 1 } : {}) } };
 }
 /* Gespeicherte Eingabe-Events aller Spieltypen prüfen (T2, T16): unbekannte oder unmögliche Werte fallen weg */
 const HIT_VALUES = ['HIT', 'MISS', 'S', 'D', 'T', 'BULL', '25'];
@@ -351,24 +359,29 @@ function viewMatch() {
   const turnKey = cur + '|' + st.legNo + '|' + (hold ? 'h' : '');
   const turnIn = G.ui.turnKey !== turnKey && !hold;
   G.ui.turnKey = turnKey;
-  const duo = c.players.length === 2;
-  const pcs = playerColors(c.players), stI = st.legStarter;
-  const stMark = i => i === stI ? `<span class="st-mark" title="${esc(t('mp.starterNow'))}" aria-label="${esc(t('mp.starterNow'))}">${esc(t('mp.starterShort'))}</span>` : '';
+  const tm = isTeam(c), duo = tm || c.players.length === 2;      // 2 gegen 2: zwei Karten, eine je Team
+  const pcs = sideColors(c), stI = st.legStarter;
+  const stMark = i => !tm && i === stI ? `<span class="st-mark" title="${esc(t('mp.starterNow'))}" aria-label="${esc(t('mp.starterNow'))}">${esc(t('mp.starterShort'))}</span>` : '';
   const sugFor = i => {
     const L = st.pl[i];
     if (!S.profile.settings.checkoutHint || P.dOut === false || L.rem > 170) return null;
     if (!L.opened) return { note: t('g.din') };
     return suggestion(L.rem, i === st.cur && !hold ? 3 - L.vd : 3);
   };
-  const cards = c.players.map((p, i) => {
+  const cards = (tm ? c.players.slice(0, 2) : c.players).map((p, i) => {
+    let fi = i, a1 = ms[i].avg, d1 = ms[i].d, nmH = esc(pn(p));
+    if (tm) {      // vorn steht, wer wirft bzw. im Team als Nächstes dran ist
+      const g = i; i = cur % 2 === g ? cur : (cur + 1) % 4; p = c.players[i]; fi = [g, g + 2].find(k => tfEl(k) >= 0) ?? i;
+      d1 = ms[g].d + ms[g + 2].d; a1 = d1 ? (ms[g].pts + ms[g + 2].pts) / d1 * 3 : null; nmH = `<b>${esc(pn(p))}</b> & ${esc(pn(c.players[(i + 2) % 4]))}`;
+    }
     const rem = st.pl[i].rem, on = i === cur, sg = sugFor(i);
     const route = sg && sg.route ? `<span class="pco" role="group" aria-label="${esc(coAria(sg.route, sg.now))}">${routeChips(sg.route, sg.now)}</span>${duo && sg.alt ? `<span class="pco alt"><i>${esc(t('co.or.short'))}</i>${routeChips(sg.alt, sg.now)}</span>` : ''}`
       : duo ? `<span class="pco note">${sg ? esc(sg.note) : ''}</span>` : '';
-    if (duo) return `<div class="pcard big pc${pcs[i]} ${on ? 'on' : 'off'} ${p.k}${tfAttr(i)}" ${on ? 'aria-current="true"' : ''}>
-      <span class="pn">${p.k === 'bot' ? icon('cpu') : ''}<span class="pn-t">${esc(pn(p))}</span>${stMark(i)}${on ? `<em>${esc(t('g.throwing'))}</em>` : ''}</span>
-      <button class="pr num ${on ? 'flashable' : ''} ${on && G.ui.flash ? 'flash-' + G.ui.flash : ''}" data-act="g.big" aria-label="${esc(t('big.restOf', { n: rem, name: pn(p) }))}">${rem}</button>
-      <span class="pco-wrap">${route}</span>${tflashHtml(i)}
-      <span class="pm">${t('g.cardAvg', { a: fmt(ms[i].avg), b: ms[i].d })}</span>
+    if (duo) return `<div class="pcard big pc${pcs[i]} ${on ? 'on' : 'off'} ${tm ? 'team' : p.k}${tfAttr(fi)}" ${on ? 'aria-current="true"' : ''}>
+      <span class="pn">${p.k === 'bot' ? icon('cpu') : ''}<span class="pn-t">${nmH}</span>${stMark(i)}${on && !tm ? `<em>${esc(t('g.throwing'))}</em>` : ''}</span>
+      <button class="pr num ${on ? 'flashable' : ''} ${on && G.ui.flash ? 'flash-' + G.ui.flash : ''}" data-act="g.big" aria-label="${esc(t('big.restOf', { n: rem, name: sideName(c, i, pn) }))}">${rem}</button>
+      <span class="pco-wrap">${route}</span>${tflashHtml(fi)}
+      <span class="pm">${t('g.cardAvg', { a: fmt(a1), b: d1 })}</span>
       <span class="pm">${t('g.cardLegs', { a: P.sets ? `${t('g.cardSets', { n: st.setW[i] })} ` : '', b: st.legW[i] })}</span>
     </div>`;
     return `<div class="pcard pc${pcs[i]} ${on ? 'on' : ''} ${p.k}${tfAttr(i)}" ${on ? 'aria-current="true"' : ''}>
@@ -400,7 +413,7 @@ function viewMatch() {
     const top = kind === 'visit'
       ? `<div class="mrow">${restEl}<div class="mentry ${G.ui.err ? 'shake' : ''}" aria-live="polite"><span class="eyebrow">${t('w.visit')}</span><span class="num ${e ? '' : 'ph'}">${e || '0'}</span></div></div>`
       : `${restEl}`;
-    zone = `<div class="mzone ${turnIn ? 'turn-in' : ''} ${kind} ${duo ? 'duo' : ''}">
+    zone = `<div class="mzone ${turnIn ? 'turn-in' : ''} ${kind} ${duo ? 'duo' : ''} ${tm ? 'team' : ''}">
       <div class="now-throw pc${pcs[cur]}"><span class="eyebrow">${t('pl.now')}</span><b>${esc(pn(pl))}</b></div>
       ${lastChips(cur)}
       ${top}
@@ -420,7 +433,7 @@ function viewMatch() {
     <div class="title"><span class="eyebrow">${t('g.eb', { a: P.sets ? `${t('g.set', { n: st.setNo })} ` : '', legNo: st.legNo, b: esc(formatText(P)), c: esc(t('mp.starterIs', { name: pn(c.players[stI]) })) })}</span><h1>${esc(loc(c.title))}</h1></div>
     ${mic}
   </header>
-  <div class="pstrip ${c.players.length > 2 ? 'many' : 'duo'}" aria-label="${t('g.score.aria')}">${cards}</div>
+  <div class="pstrip ${duo ? 'duo' : 'many'}" aria-label="${t('g.score.aria')}">${cards}</div>
   ${zone}
   ${deck}`;
 }
@@ -436,7 +449,7 @@ function bigViewMatch() {
   const c = G.cfg, st = G.st, P = c.params, hold = G.ui.hold, cur = hold ? hold.pi : st.cur, L = st.pl[cur];
   let sug = null;
   if (S.profile.settings.checkoutHint && P.dOut !== false && L.rem <= 170) sug = !L.opened ? { note: t('g.din2') } : suggestion(L.rem, cur === st.cur && !hold ? 3 - L.vd : 3);
-  const opp = c.players.length === 2 ? c.players.map((p, i) => ({ nm: pn(p), rem: st.pl[i].rem, i })).filter(o => o.i !== cur) : [];
+  const opp = c.players.length === 2 ? c.players.map((p, i) => ({ nm: pn(p), rem: st.pl[i].rem, i })).filter(o => o.i !== cur) : isTeam(c) ? [{ nm: sideName(c, cur + 1, pn), rem: st.pl[(cur + 1) % 4].rem, i: (cur + 1) % 4 }] : [];
   return bigHtml({ title: loc(c.title), eyebrow: t('g.eb2', { a: P.sets ? `${t('g.set', { n: st.setNo })} ` : '', legNo: st.legNo, b: formatText(P) }), name: pn(c.players[cur]), rem: L.rem, sug, opp: opp[0] });
 }
 function mpAfter() {
@@ -515,7 +528,7 @@ function finishMatch(R, aborted) {
   const ms = matchStats(st, c);
   R.match = ms;
   const meI = c.players.findIndex(p => p.k === 'me');
-  const won = !aborted && st.winner === meI;
+  const won = !aborted && meI >= 0 && sameSide(c, st.winner, meI);
   R.passedMatch = aborted ? null : won;
   if (aborted) return;
   // Phase D: Bot-Leiter – Sieg schaltet den nächsten Gegner frei
@@ -525,13 +538,14 @@ function finishMatch(R, aborted) {
     if (p.k === 'guest') {
       const g = S.vs.guests[p.nm] || (S.vs.guests[p.nm] = { n: 0, w: 0, p: 0, d: 0, hw: 0, hl: 0, ts: now });
       g.n++; g.ts = now; g.p += ms[i].pts; g.d += ms[i].d;
-      if (st.winner === i) g.w++;
-      if (meI >= 0) { if (won) g.hw++; else if (st.winner === i) g.hl++; }
+      const w = sameSide(c, st.winner, i), mate = sameSide(c, meI, i);
+      if (w) g.w++;
+      if (meI >= 0 && !mate) { if (won) g.hw++; else if (w) g.hl++; }
     }
-    if (p.k === 'bot' && meI >= 0) {
+    if (p.k === 'bot' && meI >= 0 && !sameSide(c, meI, i)) {
       const k = String(Math.round(p.avg));
       const b = S.vs.bots[k] || (S.vs.bots[k] = { w: 0, l: 0 });
-      if (won) b.w++; else if (st.winner === i) b.l++;
+      if (won) b.w++; else if (sameSide(c, st.winner, i)) b.l++;
     }
   });
   // Eigene Profile, die mitgespielt haben: Würfe in ihren eigenen Stand (C3)
@@ -546,25 +560,25 @@ function matchLabel(c, st, aborted) {
 }
 /* Ergebnis-Text aus Sicht von Spieler meI (auch für Profil-Spieler) */
 function matchLabelFor(c, st, meI) {
-  const sc = c.params.sets ? st.setW : st.legWins.reduce((a, w) => (a[w]++, a), Array(c.players.length).fill(0));
-  if (meI < 0) return t('st.r.winner', { name: c.players[st.winner].nm });
-  if (c.players.length === 2) return t(st.winner === meI ? 'st.r.win' : 'st.r.loss', { a: sc[meI], b: sc[1 - meI] });
+  const sc = c.params.sets ? st.setW : c.players.map((p, i) => st.legWins.filter(w => sameSide(c, w, i)).length);
+  if (meI < 0) return t('st.r.winner', { name: sideName(c, st.winner) });
+  if (c.players.length === 2 || isTeam(c)) return t(sameSide(c, st.winner, meI) ? 'st.r.win' : 'st.r.loss', { a: sc[meI], b: sc[(meI + 1) % c.players.length] });
   return st.winner === meI ? t('st.r.winN', { n: c.players.length }) : t('st.r.lostTo', { name: c.players[st.winner].nm });
 }
 function viewMatchResult() {
   const R = RES, c = R.cfg, st = R.st, ms = R.match || matchStats(st, c);
-  const w = st.winner, wp = w != null ? c.players[w] : null;
-  const meWon = wp && wp.k === 'me';
+  const w = st.winner, wp = w != null ? c.players[w] : null, tm = isTeam(c);
+  const meWon = wp && sameSide(c, w, c.players.findIndex(p => p.k === 'me'));
   const sets = c.params.sets > 0;
-  const pcs = playerColors(c.players);
+  const pcs = sideColors(c);
   const order = ms.map((m, i) => i).sort((a, b) => (ms[b].w - ms[a].w) || (sets ? ms[b].sets - ms[a].sets : 0) || (ms[b].legs - ms[a].legs) || ((ms[b].avg || 0) - (ms[a].avg || 0)));
   const rowsH = order.map(i => {
     const m = ms[i];
     return `<tr class="${m.w ? 'win' : ''} ${m.k} pc${pcs[i]}"><th scope="row"><span class="mt-nm"><i class="pdot-s" aria-hidden="true"></i>${m.w ? icon('crown') : ''}${esc(pn(m))}</span><small>100+ ${m.h100} · 140+ ${m.h140} · 180 ${m.h180}</small></th><td>${sets ? m.sets + '/' : ''}${m.legs}</td><td>${fmt(m.avg)}</td><td>${fmt(m.f9)}</td><td>${m.dq != null ? fmt(m.dq, 0) + '%' : '–'}</td><td>${m.hf || '–'}</td></tr>`;
   }).join('');
-  const h = R.aborted ? t('res.aborted') : meWon ? t('pr.won') : t('g.wins', { name: esc(pn(wp)) });
+  const h = R.aborted ? t('res.aborted') : meWon ? t('pr.won') : t(tm ? 'g.winsN' : 'g.wins', { name: esc(sideName(c, w, pn)) });
   const recs = R.newRecords.map(r => `<div>${icon('trophy')}<span>${RECORDS[r.key].label}</span><div style="border:0;padding:0;display:block;text-align:right"><b>${esc(RECORDS[r.key].f(r.v))}</b><small>${t('res.prev', { n: esc(RECORDS[r.key].f(r.prev)) })}</small></div></div>`).join('');
-  const sc = c.players.length === 2 && !R.aborted ? `<div class="scoreline num">${sets ? ms[0].sets : ms[0].legs}<span>:</span>${sets ? ms[1].sets : ms[1].legs}</div><p class="muted">${esc(pn(c.players[0]))} – ${esc(pn(c.players[1]))}${sets ? ` ${t('g.inSets')}` : ` ${t('g.inLegs')}`}</p>` : `<p>${esc(loc(c.title))} · ${esc(formatText(c.params))}</p>`;
+  const sc = (tm || c.players.length === 2) && !R.aborted ? `<div class="scoreline num">${sets ? ms[0].sets : ms[0].legs}<span>:</span>${sets ? ms[1].sets : ms[1].legs}</div><p class="muted">${esc(sideName(c, 0, pn))} – ${esc(sideName(c, 1, pn))}${sets ? ` ${t('g.inSets')}` : ` ${t('g.inLegs')}`}</p>` : `<p>${esc(loc(c.title))} · ${esc(formatText(c.params))}</p>`;
   return `<div class="result">
     <div class="res-head">
       <div class="res-icon ${R.aborted ? 'neutral' : meWon ? '' : 'neutral'}">${icon(R.aborted ? 'close' : 'crown')}</div>
@@ -600,7 +614,7 @@ function matchVisitsHtml(R) {
 const MP_ACT = {
   'mp.vs': v => {
     if (!MPS || (v !== 'mp' && v !== 'bot') || MPS.vs === v) return;
-    MPS.vs = v;
+    MPS.vs = v; MPS.team = 0;
     if (v === 'bot') { MPS.players = MPS.players.filter(p => p.k === 'me'); MPS.players.push(mkBotPlayer(lastBotAvg(), null, false)); }
     render();
   },
@@ -635,6 +649,6 @@ const MP_ACT = {
   },
   'mp.start': () => startMatchFromSetup(),
   'mp.fast': () => { if (!isMatch() && !isParty()) return; if (G.ui.hold) { endHold(); return; } G.ui.fast = true; clearTimeout(G.botT); G.botT = null; scheduleBot(); render(); },
-  'mp.new': () => { const c = RES && RES.cfg; if (c && c.lad != null) { openPartySetup('botlad'); return; } openMatchSetup(c && c.mode === 'bot' ? 'bot' : 'mp'); if (c) { MPS.players = c.players.map(p => p.k === 'me' ? { nm: meName(), k: 'me' } : { ...p }); Object.assign(MPS, { gm: 'x01', start: c.params.start, dOut: c.params.dOut ? 'on' : 'off', dIn: c.params.dIn ? 'on' : 'off', fmt: c.params.fmt, legs: c.params.legs, sets: c.params.sets }); render(); } },
+  'mp.new': () => { const c = RES && RES.cfg; if (c && c.lad != null) { openPartySetup('botlad'); return; } openMatchSetup(c && c.mode === 'bot' ? 'bot' : 'mp'); if (c) { MPS.players = c.players.map(p => p.k === 'me' ? { nm: meName(), k: 'me' } : { ...p }); Object.assign(MPS, { gm: 'x01', start: c.params.start, dOut: c.params.dOut ? 'on' : 'off', dIn: c.params.dIn ? 'on' : 'off', fmt: c.params.fmt, legs: c.params.legs, sets: c.params.sets, team: c.params.team ? 1 : 0 }); render(); } },
   'mp.rematch': () => { const c = RES.cfg; startGame({ ...c, params: { ...c.params, first: (c.params.first + 1) % c.players.length } }); }
 };

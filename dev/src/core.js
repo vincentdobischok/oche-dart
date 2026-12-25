@@ -288,7 +288,7 @@ function cleanLastMatch(x) {
   const players = isObj(x) ? cleanLastPl(x.players, 2, 8) : null;
   if (!players) return null;
   return { vs: x.vs === 'bot' ? 'bot' : 'mp', players, start: [301, 501, 701].includes(x.start) ? x.start : 501, dOut: x.dOut === 'off' ? 'off' : 'on', dIn: x.dIn === 'on' ? 'on' : 'off',
-    fmt: x.fmt === 'bo' ? 'bo' : 'ft', legs: clamp(Math.round(num(x.legs, 3)), 1, 7), sets: [0, 3, 5].includes(x.sets) ? x.sets : 0, startMode: ['rnd', 'fix', 'bull'].includes(x.startMode) ? x.startMode : 'rnd', ts: cleanTs(x.ts) };
+    fmt: x.fmt === 'bo' ? 'bo' : 'ft', legs: clamp(Math.round(num(x.legs, 3)), 1, 7), sets: [0, 3, 5].includes(x.sets) ? x.sets : 0, startMode: ['rnd', 'fix', 'bull'].includes(x.startMode) ? x.startMode : 'rnd', ts: cleanTs(x.ts), ...(x.team && players.length === 4 ? { team: 1 } : {}) };
 }
 function cleanLastPl(list, min, max) {
   if (!Array.isArray(list) || list.length < min || list.length > max) return null;
@@ -323,7 +323,7 @@ function cleanLastGame(x) {
     if (!Array.isArray(X.own) || !X.own.length || X.own.length > ROUTE_MAX || !X.own.every(t => ALL_DOUBLES.includes(t))) return null;
     o.own = X.own.slice();
   }
-  return { m, vs: x.vs === 'bot' ? 'bot' : 'mp', players, o, startMode: ['rnd', 'fix', 'bull'].includes(x.startMode) ? x.startMode : 'rnd', ts: x.ts };
+  return { m, vs: x.vs === 'bot' ? 'bot' : 'mp', players, o, startMode: ['rnd', 'fix', 'bull'].includes(x.startMode) ? x.startMode : 'rnd', ts: x.ts, ...(x.team && m === 'cricket' && players.length === 4 ? { team: 1 } : {}) };
 }
 /* Beim Zusammenführen gilt das später gestartete Spiel; fehlt es auf einer Seite (ältere App-Version), bleibt das der anderen */
 const laterOf = (a, b) => !a ? b || null : !b ? a : b.ts > a.ts ? b : a;

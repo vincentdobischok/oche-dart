@@ -640,6 +640,14 @@ const I18N = {
     'st.f.bo': 'Best of {n} Legs',
     'st.vsbot': 'gegen Bot',
     'st.nplayers': '{n} Spieler',
+    'st.team2': '2 gegen 2',
+    'mp.team': 'Spielart',
+    'mp.solo': 'Jeder für sich',
+    'mp.team.hint': 'Jedes Team teilt sich einen Punktestand. Geworfen wird abwechselnd in der Reihenfolge der Liste, mit den Pfeilen tauschst du die Teams.',
+    'mp.team.need': '2 gegen 2 braucht genau 4 Spieler, jetzt sind es {n}.',
+    'mp.team.n': 'Team {n}',
+    'mp.team.fr': 'Bei 2 gegen 2 wird das Ergebnis nicht an die Konten deiner Freunde geschickt.',
+    'g.winsN': '{name} gewinnen',
     'g.throwing': 'wirft',
     'g.check': 'Check {n}',
     'st.r.winner': 'Sieg {name}',
@@ -1290,7 +1298,7 @@ function stored(fn) {
 const tS = (key, vars) => stored(() => t(key, vars));
 /* Schlüssel, deren deutsche Fassung in gespeicherten Texten vorkommt. Platzhalter sind Zahlen, außer den hier genannten. */
 const LOC_KEYS = ['u.sum', 'u.marks', 'u.hits', 'u.progress', 'u.longestRun', 'u.countAtLeast', 'u.checkouts', 'u.darts', 'u.roundsSurvived', 'u.pts', 'u.avg', 'u.upto', 'u.oe', 'u.pct', 'cp.lvl',
-  'st.f.ft', 'st.f.bo', 'st.f.sets', 'st.vsbot', 'st.nplayers', 'st.r.winner', 'st.r.win', 'st.r.loss', 'st.r.winN', 'st.r.lostTo', 'st.r.mpr', 'st.x01', 'st.atc', 'st.drill', 'st.bobs', 'st.ladder', 'st.random', 'st.score', 'st.quiz',
+  'st.f.ft', 'st.f.bo', 'st.f.sets', 'st.vsbot', 'st.nplayers', 'st.team2', 'st.r.winner', 'st.r.win', 'st.r.loss', 'st.r.winN', 'st.r.lostTo', 'st.r.mpr', 'st.x01', 'st.atc', 'st.drill', 'st.bobs', 'st.ladder', 'st.random', 'st.score', 'st.quiz',
   'st.warmup', 'st.place', 'sch.exT', 'sch.tgt', 'st.atc.t', 'st.drill.t', 'st.random.t', 'st.score.t', 'st.quiz.t', 'st.wu.20', 'st.wu.19', 'st.wu.d16', 'st.wu.d20', 'st.wu.bull', 'st.leg1', 'st.d16', 'st.mylevel', 'pt.leg', 'pt.dbl',
   'pl.win', 'pl.lose', 'pl.draw', 'pl.loseN', 'pl.ab', 'p.lives', 'p.out', 'ko.ftN', 'u.mpr', 'ko.sum', 'lad.stage', 'cr.std', 'cr.ct', 'ck.any', 'ck.single', 'ck.double', 'ck.triple', 'ck.rnd', 'ck.skip', 'vs.coDarts', 'p.round',
   'pm.konter', 'pm.droute', 'bot.kneipe', 'bot.verein', 'bot.liga', 'bot.semi', 'bot.profi', 'bot.welt'];

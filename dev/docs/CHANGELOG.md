@@ -512,3 +512,10 @@ DartPath gibt es jetzt als echte App (Ordner `mobile/`, Capacitor). Aussehen, Fu
 - Behoben: Beim Mitspielen riet die App, „die App zu öffnen“.
 - Rauchtest Android: wartet, bis der Emulator ruhig ist, und meldet Hänger und Abstürze der App als Fehler.
 - Behoben (iPhone): Die Liste der Stimmen kann auf einem frisch eingerichteten Gerät über 20 Sekunden dauern. Solange warteten auch die zweite Sicherung und das Ausblenden des Startbilds, weil alle Bausteine eine Warteschlange teilen. Die Abfrage läuft jetzt als eigener kleiner Baustein daneben (`StimmenPlugin` in `CapacitorView.swift`).
+
+## 2 gegen 2 (25.12.2026)
+- **X01 und Cricket als Teamspiel:** Schalter „Jeder für sich / 2 gegen 2“ in der Spielerauswahl (genau 4 Spieler, Bots dürfen dabei sein). Spieler 1 und 3 spielen gegen 2 und 4, geworfen wird in der Reihenfolge der Liste; mit den Pfeilen tauscht man die Teams.
+- **Regeln:** Jedes Team hat einen gemeinsamen Rest (bei Double-In auch gemeinsam geöffnet) bzw. gemeinsame Marks und Punkte. Der Anwurf wechselt Leg für Leg durch alle vier.
+- **Statistik:** Aufnahmen, Schnitt, Doppel und Finish zählen je Spieler. Ein Leg gehört beiden, deshalb entstehen aus Teamspielen keine Leg-Kennzahlen und keine Leg-Rekorde (wenigste Darts, bester 501-Schnitt, First 9). Der Partner zählt nicht als Gegner in der direkten Bilanz.
+- **Grenze:** Ergebnisse von Teamspielen werden nicht an Freundeskonten geschickt; die App sagt das in der Auswahl.
+- Technik: `params.team`, Helfer `isTeam`/`sameSide`/`sideName` in `engine.js`. Test: `dev/test/team.js` (140 Spiele gegen einen eigenen Zähler, Oberfläche in fünf Größen, deutsch und englisch).

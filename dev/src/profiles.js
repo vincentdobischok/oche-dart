@@ -156,7 +156,7 @@ function recordProfileMatch(R, i) {
   // Für „Letzte Eingabe korrigieren“: alten Stand merken, damit nichts doppelt gezählt wird
   (R.profUndo || (R.profUndo = [])).push([key, raw]);
   if (!T2) { T2 = freshState(); T2.profile.name = cleanName(p.nm); T2.profile.ob = 0; }
-  const ms = R.match, m = ms[i], log = st.logs[i], now = Date.now(), won = st.winner === i;
+  const ms = R.match, m = ms[i], log = st.logs[i], now = Date.now(), won = sameSide(c, st.winner, i);
   const sm = summarize(log);
   const label = stored(() => matchLabelFor(c, st, i));
   const sess = { id: uid(), ts: now, mode: c.mode, n: null, t: c.title, sm,

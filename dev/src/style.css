@@ -1984,3 +1984,11 @@ a, img, svg{ -webkit-user-drag:none; }
   transform:translateX(calc(-48px + 64px * var(--p, 0))); opacity:calc(.3 + .7 * var(--p, 0)); }
 .nv-swipe.go{ background:var(--brass); color:var(--on-brass); }
 /*</native>*/
+
+/* 2 gegen 2 */
+.team-field{ margin-bottom:var(--s3); }
+.team-tag{ color:var(--brass-hi); font-weight:700; }
+.pcard .pn-t b{ font-weight:800; color:var(--chalk); }
+.pcard.team .pn-t{ font-weight:500; }
+.mzone.duo.team .now-throw{ display:flex; } .mzone.duo.team .last-chips{ display:none; }
+@media (max-height: 700px){ .mzone.duo.team .now-throw{ display:none; } }      /* wenig Höhe: Der Name steht vorn auf der Karte */

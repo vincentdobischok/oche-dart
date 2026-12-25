@@ -84,7 +84,7 @@ function partyTitle(mode, P) {
   if (isVs(mode)) return freeCfgOf(mode, P).title;
   const n = pmName(mode);
   switch (mode) {
-    case 'cricket': return `${n} · ${t(P.v === 'ct' ? 'cr.ct' : 'cr.std')}`;
+    case 'cricket': return `${n} · ${t(P.v === 'ct' ? 'cr.ct' : 'cr.std')}${P.team ? ' · ' + t('st.team2') : ''}`;
     case 'clock': return `${n} · ${t('ck.' + P.v)}`;
     case 'shanghai': return `${n} · ${t('u.roundsSurvived', { n: P.rounds })}`;
     case 'konter': return `${n} · ${P.fmt === 'ft' ? t('ko.ftN', { n: P.n }) : t('u.roundsSurvived', { n: P.n })}`;
@@ -217,13 +217,14 @@ const halveLabel = x => x === 'D' ? t('ck.double') : x === 'T' ? t('ck.triple') 
 function partyWhy() {
   const gm = MPS.gm, n = MPS.players.length, mn = isVs(gm) ? 1 : PM_MIN[gm], mx = pmMax(gm);
   if (n < mn || n > mx) return mx >= 8 ? t('pm.needMin', { name: pmName(gm), min: mn }) : t('pm.need', { name: pmName(gm), min: mn, max: mx });
+  if (teamWhy()) return teamWhy();
   if (gm === 'droute' && MPS.po.droute.tpl === 'own' && !(MPS.po.droute.own || []).length) return t('rt.ownEmpty');
   return '';
 }
 function partyFoot() {
   const why = partyWhy(), n = MPS.players.length, solo = n === 1 && (isVs(MPS.gm) || PM_MIN[MPS.gm] === 1);
   return `<div class="play-foot">
-    <p class="pf-sum">${esc([pmName(MPS.gm), partyVariant({ mode: MPS.gm, params: partyParams(MPS.gm, poToParams(), Math.max(1, n)) })].filter(Boolean).join(' · '))}<br><span class="faint">${solo ? esc(t('pm.solo')) : n === 1 ? '' : esc(t('st.nplayers', { n }))}</span></p>
+    <p class="pf-sum">${esc([pmName(MPS.gm), partyVariant({ mode: MPS.gm, params: partyParams(MPS.gm, poToParams(), Math.max(1, n)) })].filter(Boolean).join(' · '))}<br><span class="faint">${solo ? esc(t('pm.solo')) : n === 1 ? '' : esc(teamOn() ? t('st.team2') : t('st.nplayers', { n }))}</span></p>
     <button class="btn primary ${pmCls(MPS.gm)}" data-act="mp.start" ${why ? 'disabled aria-describedby="pfWhy"' : ''}>${icon('play')}${esc(solo ? t('pm.solo') : t('pm.start'))}</button>
     ${why ? `<p class="pf-why" id="pfWhy">${esc(why)}</p>` : ''}
   </div>`;
@@ -246,13 +247,14 @@ function startPartyFromSetup(first) {
   if (s.startMode === 'bull' && first == null && n > 1) { openBullSheet(); return; }
   const players = s.players.map(p => {
     if (p.k === 'bot') { const cb = calibrateBot(p.avg, p.dq); return { nm: p.nm, k: 'bot', avg: p.avg, dq: p.dq, my: p.my, sig: cb.sig, sigD: cb.sigD }; }
-    return p.k === 'prof' ? { nm: p.nm, k: 'prof', pid: p.pid } : { nm: p.nm, k: p.k/*<pwa>*/, ...frKeep(p)/*</pwa>*/ };
+    return p.k === 'prof' ? { nm: p.nm, k: 'prof', pid: p.pid } : { nm: p.nm, k: p.k/*<pwa>*/, ...(teamOn() ? {} : frKeep(p))/*</pwa>*/ };
   });
   const now = Date.now();
   for (const p of s.players) if (p.k === 'guest' && S.vs.guests[p.nm]) S.vs.guests[p.nm].ts = now;
   if (isVs(gm)) for (const p of s.players) if (p.k === 'guest' && S.vsg.guests[p.nm]) S.vsg.guests[p.nm].ts = now;
-  noteLast(gm, s.po[gm], s.players, s.vs, s.startMode); commit();
+  noteLast(gm, s.po[gm], s.players, s.vs, s.startMode, teamOn() ? 1 : 0); commit();
   const P = poToParams();
+  if (teamOn()) P.team = 1;
   P.first = first != null ? clamp(+first, 0, n - 1) : s.startMode === 'rnd' ? Math.floor(Math.random() * n) : 0;
   startGame(partyCfg(gm, players, P));
 }
@@ -360,7 +362,7 @@ const ckLabel = (v, n) => n === 25 ? 'Bull' : ({ any: '', single: 'S', double: '
 function pCard(c, st, i) {
   const P = c.params;
   switch (c.mode) {
-    case 'cricket': return { main: st.pts[i], sub: `${t('p.closed', { n: CR_T.filter(x => st.mk[i][x] >= 3).length })} · ${t('p.mpr')} ${fmt(PR.cricket.value(st, c, i), 2)}` };
+    case 'cricket': return { main: st.pts[i], sub: `${t('p.closed', { n: CR_T.filter(x => st.mk[i][x] >= 3).length })} · ${t('p.mpr')} ${fmt(isTeam(c) ? (st.nv[i] + st.nv[(i + 2) % 4] ? (st.eff[i] + st.eff[(i + 2) % 4]) / (st.nv[i] + st.nv[(i + 2) % 4]) : null) : PR.cricket.value(st, c, i), 2)}` };
     case 'clock': { const t0 = P.seq[Math.min(st.prog[i], P.seq.length - 1)]; return { main: st.prog[i] >= P.seq.length ? icon('check') : esc(ckLabel(P.v, t0)), sub: t('ck.prog', { a: st.prog[i], length: P.seq.length, b: st.pd[i] }) }; }
     case 'halveit': case 'shanghai': case 'droute': return { main: st.sc[i], sub: t('u.darts', { n: st.pd[i] }) };
     case 'killer': return { main: P.nums[i], sub: st.out[i] ? t('p.out') : `${st.kil[i] ? t('p.killer') + ' · ' : ''}${t('p.lives', { n: st.lv[i] })}` };
@@ -400,15 +402,16 @@ function crMarkSvg(m) {
 }
 function pPanel(c, st, cur) {
   if (st.subs) return vsPanel(c, st, cur);
-  const P = c.params, pcs = playerColors(c.players);
+  const P = c.params, pcs = sideColors(c);
   switch (c.mode) {
     case 'cricket': {
-      const head = c.players.map((p, i) => `<th scope="col" class="pc${pcs[i]} ${i === cur ? 'on' : ''}"><i class="pdot-s" aria-hidden="true"></i><span>${esc(pn(p))}</span></th>`).join('');
+      const cols = isTeam(c) ? c.players.slice(0, 2) : c.players;
+      const head = cols.map((p, i) => `<th scope="col" class="pc${pcs[i]} ${sameSide(c, i, cur) ? 'on' : ''}"><i class="pdot-s" aria-hidden="true"></i><span>${esc(sideName(c, i, pn))}</span></th>`).join('');
       const rows = CR_T.map(tg => {
         const dead = c.players.every((p, i) => st.mk[i][tg] >= 3);
-        return `<tr class="${dead ? 'dead' : ''}"><th scope="row" class="num">${tg === 25 ? 'Bull' : tg}</th>${c.players.map((p, i) => { const m = st.mk[i][tg]; return `<td class="m${m} ${i === cur ? 'on' : ''}" aria-label="${esc(pn(p))} ${tg === 25 ? 'Bull' : tg}: ${esc(m ? t('p.mark' + m) : '0')}">${crMarkSvg(m)}</td>`; }).join('')}</tr>`;
+        return `<tr class="${dead ? 'dead' : ''}"><th scope="row" class="num">${tg === 25 ? 'Bull' : tg}</th>${cols.map((p, i) => { const m = st.mk[i][tg]; return `<td class="m${m} ${sameSide(c, i, cur) ? 'on' : ''}" aria-label="${esc(sideName(c, i, pn))} ${tg === 25 ? 'Bull' : tg}: ${esc(m ? t('p.mark' + m) : '0')}">${crMarkSvg(m)}</td>`; }).join('')}</tr>`;
       }).join('');
-      return `<div class="cr-wrap"><table class="cr-tbl ${c.players.length > 3 ? 'many' : ''}"><thead><tr><th></th>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+      return `<div class="cr-wrap"><table class="cr-tbl ${cols.length > 3 ? 'many' : ''}"><thead><tr><th></th>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
     }
     case 'clock': {
       const i0 = Math.min(st.prog[cur], P.seq.length - 1), tg = P.seq[i0];
@@ -555,11 +558,13 @@ function viewParty() {
   const cur = hold ? hold.pi : st.cur, pl = c.players[cur];
   if (st.subs && !hold) { const k = pDeckKind(c, st, cur); if (k === 'visit' || k === 'dart') G.ui.mode = k; }
   const botTurn = !st.done && (!!hold || pl.k === 'bot');
-  const pcs = playerColors(c.players), n = c.players.length;
-  const cards = c.players.map((p, i) => {
+  const pcs = sideColors(c), n = c.players.length, tm = isTeam(c);
+  const cards = (tm ? c.players.slice(0, 2) : c.players).map((p, i) => {
+    let nmH = esc(pn(p));
+    if (tm) { i = cur % 2 === i ? cur : (cur + 1) % 4; p = c.players[i]; nmH = `<b>${esc(pn(p))}</b> & ${esc(pn(c.players[(i + 2) % 4]))}`; }      // vorn steht, wer wirft bzw. als Nächstes dran ist
     const k = pCard(c, st, i), on = i === cur && !st.done;
-    return `<div class="pcard pc${pcs[i]} ${on ? 'on' : ''} ${p.k} ${st.out[i] ? 'out' : ''} ${st.win && st.win.includes(i) ? 'win' : ''}" ${on ? 'aria-current="true"' : ''}>
-      <span class="pn">${p.k === 'bot' ? icon('cpu') : ''}<span class="pn-t">${esc(pn(p))}</span></span>
+    return `<div class="pcard pc${pcs[i]} ${on ? 'on' : ''} ${tm ? 'team' : p.k} ${st.out[i] ? 'out' : ''} ${st.win && st.win.some(w => sameSide(c, w, i)) ? 'win' : ''}" ${on ? 'aria-current="true"' : ''}>
+      <span class="pn">${p.k === 'bot' && !tm ? icon('cpu') : ''}<span class="pn-t">${nmH}</span></span>
       <span class="pr num">${k.main}</span><span class="pm">${esc(k.sub)}</span></div>`;
   }).join('');
   const turnKey = cur + '|' + st.rnd + '|' + (hold ? 'h' : '');
@@ -593,7 +598,7 @@ function viewParty() {
     <div class="title"><span class="eyebrow">${esc(pEyebrow(c, st))}</span><h1>${esc(pmName(c.mode))}</h1></div>
     <button class="icon-btn" data-act="help" data-arg="${c.mode}" aria-label="${esc(t('help.' + c.mode))}">${icon('info')}</button>
   </header>
-  <div class="pstrip ${n > 2 ? 'many' : n === 1 ? 'solo' : 'duo'} p-strip" aria-label="${t('g.score.aria')}">${cards}</div>
+  <div class="pstrip ${n > 2 && !tm ? 'many' : n === 1 ? 'solo' : 'duo'} p-strip" aria-label="${t('g.score.aria')}">${cards}</div>
   ${zone}
   ${deck}`;
 }
@@ -721,6 +726,7 @@ function partyLabelFor(c, st, i, aborted) {
   }
   if (!st.win || !st.win.length) return t('pl.draw');
   if (st.win.length > 1) return st.win.includes(i) ? t('pl.draw') : t('pl.loseN', { name: st.win.map(j => c.players[j].nm).join(' & ') });
+  if (isTeam(c)) return sameSide(c, st.win[0], i) ? t('pl.win') : t('pl.loseN', { name: sideName(c, st.win[0]) });
   return st.win[0] === i ? t('st.r.winN', { n }) : t('pl.lose', { name: c.players[st.win[0]].nm });
 }
 const P_PREFIX = { cricket: 'cr', clock: 'ck', halveit: 'hv', shanghai: 'sh', killer: 'kl', konter: 'ko', droute: 'rt', bobs: 'vb', drill: 'vd', atc: 'va', ladder: 'vl', random: 'vr', score100: 'vs' };
@@ -733,7 +739,7 @@ function partyQP(st, c, i, aborted) {
 }
 function partyPg(c, st, i, aborted) {
   return { v: stored(() => partyVariant(c)).slice(0, 40), dr: !aborted && st.win && st.win.length > 1 ? 1 : 0,
-    pl: c.players.map((p, j) => ({ nm: p.nm, k: j === i ? 'me' : p.k === 'me' ? 'prof' : p.k, w: !aborted && st.win && st.win.length === 1 && st.win[0] === j ? 1 : 0, v: PR[c.mode].value(st, c, j), d: st.pd[j], l: stored(() => pMainLabel(c, st, j)) })) };
+    pl: c.players.map((p, j) => ({ nm: p.nm, k: j === i ? 'me' : p.k === 'me' ? 'prof' : p.k, w: !aborted && st.win && st.win.length === 1 && sameSide(c, st.win[0], j) ? 1 : 0, v: PR[c.mode].value(st, c, j), d: st.pd[j], l: stored(() => pMainLabel(c, st, j)) })) };
 }
 function pMainLabel(c, st, i) {
   const v = PR[c.mode].value(st, c, i);
@@ -761,7 +767,7 @@ function pMainLabel(c, st, i) {
 function finishParty(R, aborted) {
   const c = R.cfg, st = R.st, meI = c.players.findIndex(p => p.k === 'me');
   const solo = c.players.length === 1;
-  R.passedMatch = aborted || solo || !st.win || !st.win.length ? null : st.win.length === 1 ? st.win[0] === meI : (st.win.includes(meI) ? null : false);
+  R.passedMatch = aborted || solo || !st.win || !st.win.length ? null : st.win.length === 1 ? sameSide(c, st.win[0], meI) : (st.win.includes(meI) ? null : false);
   R.partyQ = meI >= 0 ? partyQP(st, c, meI, aborted) : {};
   if (aborted) return;
   c.players.forEach((p, i) => { if (p.k === 'prof') recordProfileParty(R, i); });
@@ -811,7 +817,7 @@ function recordProfileParty(R, i) {
   catch (e) { T2 = null; if (raw) { try { localStorage.setItem(key + '.corrupt', raw); } catch (e2) { /* egal */ } } }
   (R.profUndo || (R.profUndo = [])).push([key, raw]);
   if (!T2) { T2 = freshState(); T2.profile.name = cleanName(p.nm); T2.profile.ob = 0; }
-  const log = st.logs[i], now = Date.now(), won = st.win && st.win.length === 1 && st.win[0] === i;
+  const log = st.logs[i], now = Date.now(), won = st.win && st.win.length === 1 && sameSide(c, st.win[0], i);
   const sm = summarize(log);
   sm.q = partyQP(st, c, i, false);
   const label = stored(() => partyLabelFor(c, st, i, false));
@@ -858,15 +864,15 @@ function pResTiles(R) {
   return '';
 }
 function viewPartyResult() {
-  const R = RES, c = R.cfg, st = R.st, n = c.players.length, pcs = playerColors(c.players);
+  const R = RES, c = R.cfg, st = R.st, n = c.players.length, pcs = sideColors(c);
   const meI = c.players.findIndex(p => p.k === 'me');
-  const win = st.win || [];
+  const win = (st.win || []).length === 1 ? c.players.map((p, i) => i).filter(i => sameSide(c, st.win[0], i)) : st.win || [], tie = (st.win || []).length > 1;
   let h, ic = 'crown', cls = '';
   if (R.aborted) { h = t('pr.ab'); ic = 'close'; cls = 'neutral'; }
   else if (n === 1) { h = t('pr.done'); ic = 'trophy'; cls = 'neutral'; }
-  else if (win.length > 1) { h = win.includes(meI) || meI < 0 ? t('pr.draw') : t('pr.share', { name: win.map(j => pn(c.players[j])).join(' & ') }); cls = 'neutral'; }
-  else if (win[0] === meI) h = t('pr.won');
-  else { h = t('pr.wins', { name: pn(c.players[win[0]]) }); cls = 'neutral'; }
+  else if (tie) { h = win.includes(meI) || meI < 0 ? t('pr.draw') : t('pr.share', { name: win.map(j => pn(c.players[j])).join(' & ') }); cls = 'neutral'; }
+  else if (sameSide(c, win[0], meI)) h = t('pr.won');
+  else { h = t(isTeam(c) ? 'g.winsN' : 'pr.wins', { name: sideName(c, win[0], pn) }); cls = 'neutral'; }
   const val = i => PR[c.mode].value(st, c, i);
   const order = c.players.map((p, i) => i).sort((a, b) => ((win.includes(b) ? 1 : 0) - (win.includes(a) ? 1 : 0)) || (PR[c.mode].cmp ? PR[c.mode].cmp(st, c, a, b) : c.mode === 'killer' ? (st.lv[b] - st.lv[a]) : c.mode === 'clock' ? (st.prog[b] - st.prog[a]) || ((val(a) ?? 1e9) - (val(b) ?? 1e9)) : c.mode === 'cricket' ? (c.params.v === 'ct' ? st.pts[a] - st.pts[b] : st.pts[b] - st.pts[a]) : ((val(b) || 0) - (val(a) || 0))));
   const rows = order.map((i, r) => `<tr class="${win.includes(i) && !R.aborted ? 'win' : ''} ${c.players[i].k} pc${pcs[i]}"><th scope="row"><span class="mt-nm"><i class="pdot-s" aria-hidden="true"></i>${win.includes(i) && !R.aborted && n > 1 ? icon('crown') : ''}<span class="nm-t">${esc(pn(c.players[i]))}</span></span></th><td>${esc(pMainLabel(c, st, i))}</td><td>${st.pd[i]}</td></tr>`).join('');
@@ -1031,7 +1037,7 @@ const D_ACT = {
     if (c.players.length > 1) P.first = (c.params.first + 1) % c.players.length;
     startGame(partyCfg(c.mode, c.players.map(p => ({ ...p })), P));
   },
-  'p.new': () => { const c = RES && RES.cfg; openMatchSetup(c && c.players.some(p => p.k === 'bot') ? 'bot' : 'mp', true); poGuard(); if (c) { MPS.gm = c.mode; MPS.players = c.players.map(p => p.k === 'me' ? { nm: meName(), k: 'me' } : { ...p }); } go('play'); },
+  'p.new': () => { const c = RES && RES.cfg; openMatchSetup(c && c.players.some(p => p.k === 'bot') ? 'bot' : 'mp', true); poGuard(); if (c) { MPS.gm = c.mode; MPS.players = c.players.map(p => p.k === 'me' ? { nm: meName(), k: 'me' } : { ...p }); MPS.team = c.params.team ? 1 : 0; } go('play'); },
   'p.solo': m => openPartySetup(m, true),
   'st.var': kv => { const [k, v] = kv.split('='); if (k in statsVar) { statsVar[k] = v; render(); } },
   'st.heat': v => { statsHeat = v === 'train' ? 'train' : 'match'; render(); }

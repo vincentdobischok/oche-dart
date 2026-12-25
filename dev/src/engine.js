@@ -265,7 +265,7 @@ function commitX01(st, v, c) {
   st.last = v;
   if (v.co) { st.rem = 0; st.checked = true; if (v.nd) st.log.coU++; else st.log.coL++; st.log.fin.push(v.pre); }
   else st.rem = v.b ? v.pre : v.pre - v.s;
-  if (st.checked || (c.params.maxDarts > 0 && st.darts >= c.params.maxDarts)) {
+  if (!c.params.team && (st.checked || (c.params.maxDarts > 0 && st.darts >= c.params.maxDarts))) {      // 2 gegen 2: Ein Leg gehört beiden, also keine Leg-Kennzahlen und -Rekorde
     st.log.legs.push({ start: c.params.start, darts: st.darts, checked: st.checked, f9: st.f9, f9n: st.nv });
   }
 }
@@ -332,7 +332,11 @@ TYPES.multi = {
 };
 /* Match: 2–8 Spieler (Du, Gäste, Bots), Legs/Sets, Anwurf wechselt pro Leg.
    Der Log des Hauptspielers ist st.log → nur seine Würfe fließen in die Statistik. */
-const matchLegCfg = c => ({ type: 'leg', params: { start: c.params.start, maxDarts: 0, doubleOut: c.params.dOut !== false, doubleIn: !!c.params.dIn, input: 'visit' } });
+const matchLegCfg = c => ({ type: 'leg', params: { start: c.params.start, maxDarts: 0, doubleOut: c.params.dOut !== false, doubleIn: !!c.params.dIn, input: 'visit', ...(c.params.team ? { team: 1 } : {}) } });
+/* 2 gegen 2 (params.team, X01 und Cricket): Spieler 1 und 3 gegen 2 und 4, jedes Team teilt sich den Punktestand. Würfe, Schnitt und Doppel zählen weiter je Spieler. */
+const isTeam = c => !!(c.params && c.params.team);
+const sameSide = (c, a, b) => a === b || (isTeam(c) && a >= 0 && b >= 0 && a % 2 === b % 2);
+const sideName = (c, i, f = p => p.nm) => isTeam(c) ? [i % 2, i % 2 + 2].map(k => f(c.players[k])).join(' & ') : f(c.players[i]);
 const legsNeed = p => p.fmt === 'ft' ? p.legs : Math.ceil(p.legs / 2);
 const setsNeed = p => p.sets > 0 ? Math.ceil(p.sets / 2) : 0;
 TYPES.match = {
@@ -351,15 +355,17 @@ TYPES.match = {
     const v = ls.visits[ls.visits.length - 1];
     st.lastV = { pi: i, s: v.s, b: v.b, co: v.co, pre: v.pre, g: v.g, d: v.d };
     st.hist.push({ pi: i, s: v.s, b: !!v.b, co: !!v.co, pre: v.pre, d: v.d, g: v.g, leg: st.legNo, set: st.setNo });
+    if (isTeam(c)) st.pl.forEach((p, j) => { if (j !== i && sameSide(c, i, j)) { p.rem = ls.rem; p.opened = ls.opened; } });
     if (!ls.checked) { st.cur = (i + 1) % st.n; return; }
     // Leg gewonnen
     st.legWins.push(i);
-    st.pl.forEach((p, j) => { if (j !== i) st.logs[j].legs.push({ start: c.params.start, darts: p.darts, checked: false, f9: p.f9, f9n: p.nv }); });
-    st.legW[i]++;
+    if (!isTeam(c)) st.pl.forEach((p, j) => { if (j !== i) st.logs[j].legs.push({ start: c.params.start, darts: p.darts, checked: false, f9: p.f9, f9n: p.nv }); });
+    const mine = a => a.forEach((x, j) => { if (sameSide(c, i, j)) a[j]++; });
+    mine(st.legW);
     const P = c.params;
     if (P.sets > 0) {
       if (st.legW[i] >= legsNeed(P)) {
-        st.setW[i]++;
+        mine(st.setW);
         if (st.setW[i] >= setsNeed(P)) { st.done = true; st.winner = i; return; }
         st.legW = st.legW.map(() => 0); st.setNo++;
         // neues Set: Anwurf hat der Nächste nach dem Anwerfer des letzten Sets
@@ -392,7 +398,7 @@ function matchStats(st, c) {
     let da = 0, dh = 0;
     for (const [, hit] of st.logs[i].dbl) { da++; if (hit) dh++; }
     return { nm: p.nm, k: p.k, avg: d ? pts / d * 3 : null, f9: f9n ? f9 / f9n * 3 : null, dq: da ? dh / da * 100 : null, da, dh,
-      h100, h140, h180, hf, legs: st.legWins.filter(w => w === i).length, sets: st.setW[i], pts, d, w: st.winner === i, v: h.map(x => x.b ? -1 : x.s) };
+      h100, h140, h180, hf, legs: st.legWins.filter(w => sameSide(c, w, i)).length, sets: st.setW[i], pts, d, w: st.winner != null && sameSide(c, st.winner, i), v: h.map(x => x.b ? -1 : x.s) };
   });
 }
 /* aktiver (innerster) Zustand + Konfiguration */
