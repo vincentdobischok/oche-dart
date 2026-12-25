@@ -18,7 +18,7 @@ env:
 jobs:
   iphone:
     if: inputs.ziel == 'iphone'
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
