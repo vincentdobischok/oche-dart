@@ -1,6 +1,11 @@
-# DartPath – Dart-Training (PWA)
+# DartPath – Dart-Training
 
-Installierbare Version der Dart-Trainings-App. Läuft nach dem ersten Öffnen komplett offline.
+App für **Android und iPhone** (Ordner `mobile/`), dazu eine Fassung im Browser zum Testen. Beide haben dieselbe Oberfläche aus `dev/src/` und laufen ohne Internet.
+
+- **In die Stores, aufs eigene iPhone, Test-APK:** `dev/docs/store.md`
+- **App bauen:** `cd mobile && npm ci && npm run bereit` (Node 24), dann `cd android && ./gradlew assembleProbe`. Auf GitHub baut und testet `mobile.yml` beide Fassungen; `store.yml` signiert sie.
+
+Der Rest dieser Seite beschreibt die Fassung im Browser (PWA).
 
 ## Installieren
 
@@ -47,11 +52,12 @@ Manifest-Screenshots neu erzeugen: `node dev/tools/shots.js`.
 | Datei | Zweck |
 |---|---|
 | `index.html` | App (gebaut, nicht direkt bearbeiten) |
-| `impressum.html`, `datenschutz.html`, `nutzungsbedingungen.html` | Rechtsseiten (gebaut aus `dev/pwa/recht/` und `dev/pwa/betreiber.json`; zurzeit Entwürfe) |
+| `impressum.html`, `datenschutz.html`, `nutzungsbedingungen.html`, `konto-loeschen.html` | Rechtsseiten (gebaut aus `dev/pwa/recht/` und `dev/pwa/betreiber.json`; zurzeit Entwürfe) |
 | `manifest.webmanifest` | Name, Icons, Shortcuts, Screenshots (Vorlage: `dev/pwa/manifest.webmanifest`) |
 | `sw.js` | Service Worker (Offline-Cache, Updates; Vorlage: `dev/pwa/sw.js`) |
 | `icon.svg`, `icon-*.png`, `apple-touch-icon.png`, `favicon-32.png` | Icons |
 | `fonts/` | Barlow und Barlow Condensed lokal (woff2), Lizenz in `fonts/OFL.txt` |
 | `screenshots/` | Bilder für den Installationsdialog (nicht im Offline-Cache) |
+| `mobile/` | App für Android und iPhone (Capacitor): Projekte, Kennung und Version (`app.json`), Rauchtests (`test/`), Store-Bilder (`store/`) |
 | `dev/` | Quellcode (`src/`), Daten, Build (`tools/`, `pwa/`), Tests (`test/`, `qa/`), Konzepte (`docs/`) |
 | `.nojekyll` | GitHub Pages liefert die Dateien unverändert aus |

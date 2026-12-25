@@ -232,9 +232,17 @@ const EXTRA = ['NV', 'NV_PAGES', 'APP_VER', 'APP_WEB', 'BK', 'bkDepth', 'PROF', 
     await p.evaluate(() => { const G = T.getG(); if (G) T.finishGame(true); T.closeLayer(); T.go('home'); });
     await p.evaluate(() => { T.schOpen('lesson', T.LESSONS[0].id, true); }); await wait(p, 150); ok2('Technik-Schule', await p.locator('.sf').count() >= 1); await p.evaluate(() => T.go('settings')); await cl(p, 'lg.export'); await node(() => p.D.names('Share.share').length); ok2('Daten exportieren', p.D.names('Share.share').length === 1);
     await p.evaluate(() => T.speak('180')); await wait(p, 80); ok2('Ansager', p.D.names('TextToSpeech.speak').length >= 1);
-    await re2(p); async function re2(p) { await flush(p); await p.context().setOffline(false); await re(p); await p.context().setOffline(true); } ok2('Neustart: Stand da', await num(p) === n + 1, await num(p) + '/' + (n + 1));
+    const n1 = await num(p); await re2(p); async function re2(p) { await flush(p); await p.context().setOffline(false); await re(p); await p.context().setOffline(true); } ok2('Neustart: Stand da', await num(p) === n1, await num(p) + '/' + n1);
     await set(p); await cl(p, 'ac.open'); await p.fill('#acMail', 'offline@example.com'); await cl(p, 'ac.send'); await wait(p, 300); ok2('Konto ohne Netz: verständliche Meldung', (en ? /You are offline/ : /Du bist offline/).test(await txt(p, '.sheet')), (await txt(p, '.sheet')).slice(0, 120)); await p.evaluate(() => T.closeLayer());
     ok(L + 'kein einziger Aufruf nach außen', !p.ext.length, p.ext[0]);
+  }
+
+  /* ================= Der Rauchtest für echte Geräte (mobile/test) läuft auch gegen die Attrappe ================= */
+  for (const pf of ['android', 'ios']) {
+    const D = geraet({ platform: pf }), c = await b.newContext({ locale: 'en-US', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), { ablauf, SEITE } = await import('file://' + path.join(REPO, 'mobile/test/pruefen.mjs')), URL_R = await testHtml([], HTML, { intro: true }); let p; const log = console.log, zeilen = [];
+    const auf = async () => { p = await c.newPage(); await D.attach(p); await p.goto(URL_R); await wait(p, 400); }; await auf();
+    const g = { schnell: true, js: async x => { const t = await p.evaluate(`(${SEITE.replace(/^\/\*[\s\S]*?\*\/\s*/, '')})(${js(x)})`); return JSON.parse(t); }, bild: async () => {}, neustart: async () => { await p.close({ runBeforeUnload: false }); await auf(); }, ...(pf === 'android' ? { zurueck: async () => { await fire(p, 'App:backButton', {}); await wait(p, 300); }, vorn: async () => !D.names('App.minimizeApp').length, link: async u => fire(p, 'App:appUrlOpen', { url: u }) } : {}) };
+    let f = -1; console.log = x => zeilen.push(x); try { f = await ablauf(g, pf); } catch (e) { zeilen.push(e.message); } finally { console.log = log; } ok(`${pf}: Rauchtest-Ablauf`, f === 0, zeilen.filter(x => !/^PASS|^Gerät|GRÜN/.test(x)).join(' | '));
   }
 
   /* ================= 8. Projekte für Android und iOS ================= */

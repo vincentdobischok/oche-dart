@@ -473,3 +473,18 @@ Nur PWA und Server; im Artifact ändert sich nur der Name.
 - **CI:** holt die ganze Historie, sonst wurde die Update-Prüfung dort still übersprungen.
 
 **Tests:** `dev/test/qa_phase_h4.js` (Update der ausgelieferten Dateien vom Stand 82fedd1 unter `/oche-dart/`), `dev/test/sql_qa_h4.sh`.
+
+## Phase M – App für Android und iPhone
+DartPath gibt es jetzt als echte App (Ordner `mobile/`, Capacitor). Aussehen, Funktionen und Daten sind gleich. Artifact und PWA verhalten sich wie bisher.
+- **Alles in der App:** Oberfläche, Schriften und Rechtsseiten sind eingebaut. Nur Konto, Abgleich und „Freund mit Konto“ brauchen Internet und sagen das ohne Netz.
+- **Zweite Sicherung:** Der Spielstand liegt zusätzlich als Datei auf dem Gerät. Räumt das Handy den Web-Speicher, ist beim nächsten Start alles wieder da, auch ein laufendes Spiel. Auch eigene Ansagen haben eine Kopie. In die Handy-Sicherung kommt nur der Spielstand, keine Anmelde-Schlüssel.
+- **Bedienung:** Zurück mit Taste und Geste (Android) oder Wischen vom linken Rand (iPhone), Abstände zu Kerbe und Gestenleiste, passende Statusleiste, Startbild ohne Aufblitzen, Bildschirm bleibt im Spiel an, Vibration.
+- **Teilen und Dateien** über das Menü des Handys. **Spracheingabe und Ansager** über die Dienste des Handys; die Berechtigung kommt erst beim Antippen des Mikrofons, der Hinweis nennt Google bzw. Apple.
+- **Freunde:** Der QR-Code führt weiter auf die kleine Seite im Web. Dort steht am Handy jetzt „In der App öffnen“.
+- **Weg fällt in der App** alles, was nur zur Browser-Fassung gehört. Dafür stehen Version und Baunummer in den Einstellungen und ein Hilfeabschnitt „Umzug“.
+- **Rechtstexte** gelten für App und Webseite (Stores, Handy-Sicherung, Sprachdienste). Neue Seite `konto-loeschen.html`.
+- **Bauen und testen auf GitHub:** `mobile.yml` baut Test-APK, AAB und die iPhone-Fassung und spielt im Emulator und Simulator ein Spiel. `store.yml` signiert für die Stores (noch nie gelaufen).
+- **Dokumente:** `store.md` (neu), `veroeffentlichung.md` und `pruefung-fuer-fachleute.md` auf die Store-App umgestellt.
+- Keine Werbung, keine Käufe eingebaut.
+
+**Tests:** `dev/test/phase_m.js` mit einer Attrappe der Handy-Schnittstelle.

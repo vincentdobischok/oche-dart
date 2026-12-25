@@ -239,6 +239,18 @@ Quellen: docs/review/ux.md (UX-xx), features.md (Fxx), tech.md (Txx). Der Nutzer
 - `NEWS_VER` = 11, ein Eintrag. **Tests:** `dev/test/phase_k.js`, `dev/test/qa_phase_k.js`.
 - **QA:** Zeichnungen und Übungstexte werden gerechnet geprüft (Pfeil im richtigen Feld, Text = Aufbau der Übung, Zahlen DE = EN). Jeder Seitenwechsel der Schule sperrt den zweiten Tipp eines Doppel-Tipps (`goT`).
 
+## Phase M – App für Google Play und App Store
+- **M1 Ziel:** DartPath ist eine App, keine Webseite. Die Fassung im Browser (PWA) bleibt vorerst zum Testen, die Rechtsseiten bleiben öffentlich. Aussehen, Funktionen und Daten sind in allen Fassungen gleich.
+- **M2 Bau:** drittes Bauziel „native“ (`dev/tools/build_native.py` → `mobile/www`). Marker `/*<native>*/…/*</native>*/` fällt in Artifact und PWA vollständig weg; `/*<pwa>*/` bleibt in der nativen Fassung erhalten. Hülle: Capacitor 9 in `mobile/`, alles gebündelt, nie `server.url`. `npm run bereit` überträgt Kennung, Name und Version (`mobile/app.json`, `dev/app-name.json`) nach iOS; Android liest sie selbst.
+- **M3 Kennungen:** Store `com.dartpath.app` (nach dem ersten Hochladen fest), Testfassung mit `.test`. Der Schlüssel der Testfassung ist absichtlich öffentlich (`probe.keystore`); Store-Schlüssel stehen nie im Repo.
+- **M4 Zweite Sicherung (`native.js`):** `stand/stand.json` neben dem Web-Speicher, geschrieben über `neu.json` mit Umbenennen, der Stand davor bleibt als `alt.json`. Marker `oche.nativ` = {Linie, Zähler}. Gleiche Linie: der höhere Zähler gilt. Andere Linie: zusammenführen. Nicht lesbar: nichts überschreiben, später erneut lesen. Nie in der Datei: Anmelde-Schlüssel, Abgleich-Basen, Fehlerbericht. Neue `oche.*`-Schlüssel mit Geheimnissen müssen in `NV_SKIP`.
+- **M5 Gerätesicherung:** Google/iCloud bekommt nur den Ordner `stand/`. Web-Speicher (Schlüssel) und Tonaufnahmen bleiben draußen.
+- **M6 Zurück:** Android-Taste und -Geste und auf dem iPhone das Wischen vom linken Rand gehen über `bkStep()`; auf „Start“ geht Android in den Hintergrund.
+- **M7 Links:** `dartpath://m/<8 Ziffern>` und sonst nichts. Das QR-Bild zeigt auf `web` aus `mobile/app.json`; die Seite dort bietet am Handy „In der App öffnen“ an.
+- **M8 Nicht enthalten:** Werbung, Käufe, Analyse. Andockpunkt später: beim Verlassen des Ergebnisbildschirms, nie blockierend, offline übersprungen (`store.md`, Teil H).
+- **Tests:** `dev/test/phase_m.js` mit Attrappe der Brücke (`native_bridge.js`); auf Emulator und Simulator `mobile/test/` über `.github/workflows/mobile.yml`. `store.yml` signiert und lädt hoch, bisher nie gelaufen.
+- **Anleitung für die Stores:** `dev/docs/store.md`.
+
 ## Abschluss jeder Phase
 1. Tests:
    - `dev/test/run_all.sh` grün.

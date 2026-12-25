@@ -1,0 +1,80 @@
+# Baut die App für Android und iPhone und probiert sie im Emulator bzw. Simulator aus. Braucht keine Geheimnisse, veröffentlicht nichts.
+# Ergebnis: Seite des Laufs → „Artifacts“ (Test-APK, unsigniertes AAB, Bilder). Hochladen in die Stores: store.yml, Anleitung: dev/docs/store.md
+name: App (Android und iPhone)
+on:
+  push:
+    branches: [main]
+    paths: ['dev/src/**', 'dev/data/**', 'dev/pwa/**', 'dev/tools/**', 'dev/app-name.json', 'mobile/**', '.github/workflows/mobile.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  BUILD_NUMBER: ${{ github.run_number }}
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - name: Oberfläche bauen und in das Android-Projekt kopieren
+        working-directory: mobile
+        run: npm ci && npm run bereit -- android
+      - name: Test-APK und App-Bundle bauen
+        working-directory: mobile/android
+        run: |
+          ./gradlew --no-daemon assembleProbe bundleRelease
+          mkdir -p "$RUNNER_TEMP/aus"
+          cp app/build/outputs/apk/probe/app-probe.apk "$RUNNER_TEMP/aus/DartPath-Test.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/aus/DartPath-unsigniert.aab"
+          ls -la "$RUNNER_TEMP/aus"
+      - uses: actions/upload-artifact@v7
+        with: { name: DartPath-Test-APK, path: '${{ runner.temp }}/aus/DartPath-Test.apk', if-no-files-found: error }
+      - uses: actions/upload-artifact@v7
+        with: { name: DartPath-AAB-unsigniert, path: '${{ runner.temp }}/aus/DartPath-unsigniert.aab', if-no-files-found: error }
+      - name: KVM für den Emulator freigeben
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Rauchtest im Emulator (Android 16)
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: node mobile/test/android.mjs "$RUNNER_TEMP/aus/DartPath-Test.apk" "$RUNNER_TEMP/bilder"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: Bilder-Android, path: '${{ runner.temp }}/bilder', if-no-files-found: ignore }
+  ios:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - name: Oberfläche bauen und in das iPhone-Projekt kopieren
+        working-directory: mobile
+        run: npm ci && npm run bereit -- ios
+      - name: Für den Simulator bauen (Debug, ohne Signatur)
+        working-directory: mobile/ios/App
+        run: |
+          xcodebuild -version
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" ARCHS=arm64 CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$BUILD_NUMBER" build
+      - name: Rauchtest im Simulator
+        run: node mobile/test/ios.mjs "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app" "$RUNNER_TEMP/bilder"
+      - name: Store-Fassung übersetzt ebenfalls (Release fürs Gerät, ohne Signatur)
+        working-directory: mobile/ios/App
+        run: xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: Bilder-iPhone, path: '${{ runner.temp }}/bilder', if-no-files-found: ignore }

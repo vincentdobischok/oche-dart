@@ -1,0 +1,73 @@
+# Baut die Store-Fassung und signiert sie. Nur von Hand (Actions → „Store-Fassung“ → Run workflow). NOCH NIE GELAUFEN: Dafür fehlen die Konten und Schlüssel.
+# Benötigte Geheimnisse (Settings → Secrets and variables → Actions), Schritt für Schritt in dev/docs/store.md:
+#   iPhone:  ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (Inhalt der .p8-Datei), APPLE_TEAM_ID         → lädt nach TestFlight hoch
+#   Android: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORT, ANDROID_KEY_ALIAS                → signiertes AAB als Artifact
+name: Store-Fassung
+on:
+  workflow_dispatch:
+    inputs:
+      ziel:
+        description: Was soll gebaut werden?
+        type: choice
+        options: [iphone, android]
+        required: true
+permissions:
+  contents: read
+env:
+  BUILD_NUMBER: ${{ github.run_number }}
+jobs:
+  iphone:
+    if: inputs.ziel == 'iphone'
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - name: Geheimnisse vorhanden?
+        env: { A: '${{ secrets.ASC_KEY_ID }}', B: '${{ secrets.ASC_ISSUER_ID }}', C: '${{ secrets.ASC_KEY_P8 }}', D: '${{ secrets.APPLE_TEAM_ID }}' }
+        run: '[ -n "$A" ] && [ -n "$B" ] && [ -n "$C" ] && [ -n "$D" ] || { echo "::error::Es fehlt mindestens eins der vier Apple-Geheimnisse, siehe dev/docs/store.md"; exit 1; }'
+      - working-directory: mobile
+        run: npm ci && npm run bereit -- ios
+      - name: Archiv bauen (noch ohne Signatur)
+        working-directory: mobile/ios/App
+        run: xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$BUILD_NUMBER" archive
+      - name: Signieren und zu TestFlight hochladen
+        env: { ASC_KEY_ID: '${{ secrets.ASC_KEY_ID }}', ASC_ISSUER_ID: '${{ secrets.ASC_ISSUER_ID }}', ASC_KEY_P8: '${{ secrets.ASC_KEY_P8 }}', APPLE_TEAM_ID: '${{ secrets.APPLE_TEAM_ID }}' }
+        run: |
+          umask 077; printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/schluessel.p8"; trap 'rm -f "$RUNNER_TEMP/schluessel.p8"' EXIT
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/aus" -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/schluessel.p8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+  android:
+    if: inputs.ziel == 'android'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - working-directory: mobile
+        run: npm ci && npm run bereit -- android
+      - name: Signiertes App-Bundle bauen
+        working-directory: mobile/android
+        env: { SCHLUESSEL: '${{ secrets.ANDROID_KEYSTORE_BASE64 }}', ANDROID_KEYSTORE_PASSWORT: '${{ secrets.ANDROID_KEYSTORE_PASSWORT }}', ANDROID_KEY_ALIAS: '${{ secrets.ANDROID_KEY_ALIAS }}' }
+        run: |
+          [ -n "$SCHLUESSEL" ] && [ -n "$ANDROID_KEYSTORE_PASSWORT" ] && [ -n "$ANDROID_KEY_ALIAS" ] || { echo "::error::Es fehlt mindestens eins der drei Android-Geheimnisse, siehe dev/docs/store.md"; exit 1; }
+          umask 077; export ANDROID_KEYSTORE_DATEI="$RUNNER_TEMP/store.jks"; printf '%s' "$SCHLUESSEL" | base64 -d > "$ANDROID_KEYSTORE_DATEI"; trap 'rm -f "$ANDROID_KEYSTORE_DATEI"' EXIT
+          ./gradlew --no-daemon bundleRelease
+          jarsigner -verify app/build/outputs/bundle/release/app-release.aab | grep -q 'jar verified'
+          cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/DartPath.aab"
+      - uses: actions/upload-artifact@v7
+        with: { name: DartPath-Store-AAB, path: '${{ runner.temp }}/DartPath.aab', if-no-files-found: error }

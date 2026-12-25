@@ -36,7 +36,7 @@ function geraet(o = {}) {
         Plugins[pl] = { addListener: (ev, f) => { const k = pl + ':' + ev; (L[k] = L[k] || []).push(f); return Promise.resolve({ remove: async () => { L[k] = L[k].filter(x => x !== f); } }); } };
         for (const fn of shape[pl]) Plugins[pl][fn] = a => window.__nv(pl, fn, a).then(r => { if (r && r.__err) { const e = new Error(r.__err); e.code = r.code; throw e; } return r; });
       }
-      window.Capacitor = { getPlatform: () => platform, isNativePlatform: () => true, Plugins };
+      window.Capacitor = { getPlatform: () => platform, isPluginAvailable: () => true, isNativePlatform: () => true, Plugins };
       window.__fire = (k, d) => (L[k] || []).forEach(f => f(d));
       window.__has = k => (L[k] || []).length;
     }, { platform: D.platform, shape: Object.fromEntries(Object.entries(P).map(([k, v]) => [k, Object.keys(v)])) });

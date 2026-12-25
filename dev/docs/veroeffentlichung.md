@@ -1,8 +1,8 @@
 # DartPath veröffentlichen – Checkliste
 
-DartPath läuft schon. Bevor du die Adresse öffentlich bewirbst, fehlen noch ein paar Dinge, die nur du erledigen kannst. Arbeite die Liste von oben nach unten ab.
+DartPath erscheint als **App bei Google Play und im App Store**. Diese Liste enthält, was vorher zu klären ist: Name, Angaben, Server, Rechtstexte. Den Weg in die Stores beschreibt **[store.md](store.md)**. Die Fassung im Browser bleibt nur zum Testen; die Rechtsseiten bleiben öffentlich, die Stores verlangen sie.
 
-**Wo stehe ich?** `dev/tools/release_check.sh` zeigt jederzeit, was noch offen ist. Solange etwas fehlt, steht auf den Rechtsseiten „Entwurf“.
+**Wo stehe ich?** `dev/tools/release_check.sh` zeigt jederzeit, was noch offen ist, mit `store` dahinter auch für die Stores. Solange etwas fehlt, steht auf den Rechtsseiten „Entwurf“.
 
 ## 0. Name prüfen – zuerst!
 Die App heißt jetzt vorläufig **DartPath**. Der alte Name „Oche“ ist nach unserer Recherche als Marke eines anderen Unternehmens eingetragen, unter anderem in den USA. „DartPath“ selbst ist noch **nicht geprüft**.
@@ -36,7 +36,7 @@ Leere freiwillige Felder erscheinen nicht.
 - Ein Kleingewerbe allein löst das nicht: Auch dort muss die Adresse stehen, unter der du erreichbar bist.
 - Lass die gewählte Lösung in Schritt 3 mitprüfen.
 
-**Gewerbe ja oder nein?** Solange DartPath nichts einbringt und nichts einbringen soll, ist nach unserer Recherche keine Anmeldung nötig. Mit Werbung, Abo oder Verkauf schon, und zwar ab dem Beginn. Eine Bedingung von Supabase spricht aber für eine berufliche Nutzung (siehe Schritt 2).
+**Gewerbe ja oder nein?** Werbung und Abo sind geplant, also besteht die Absicht, Geld zu verdienen. Damit spricht viel für eine Anmeldung **vor dem Store-Start**, spätestens vor der ersten Werbung. Frag beim Gewerbeamt oder der IHK nach dem Stichtag. Auch eine Bedingung von Supabase spricht für eine berufliche Nutzung (siehe Schritt 2).
 
 ## 2. Supabase einrichten
 - [ ] **Neues Skript ausführen:** Dashboard → SQL Editor → New query → ganzen Inhalt von `dev/supabase/konten_h4.sql` einfügen → Run. Es bremst Missbrauch und räumt beim Löschen gründlicher auf. Vorhandene Daten bleiben. Danach in `betreiber.json` `konten_h4_sql_ausgefuehrt` auf `true` setzen.
@@ -57,7 +57,7 @@ Leere freiwillige Felder erscheinen nicht.
 
 ## 3. Rechtstexte prüfen lassen
 - [ ] Zum Einstieg gibt es eine kurze Übersicht: `dev/docs/pruefung-fuer-fachleute.md`.
-- [ ] `impressum.html`, `datenschutz.html` und `nutzungsbedingungen.html` samt `dev/docs/recht-quellen.md` einer fachkundigen Person geben (Anwalt für IT-Recht, Verbraucherzentrale oder Datenschutz-Beratung). In `recht-quellen.md` steht, welche Aussagen noch ungeprüft sind.
+- [ ] `impressum.html`, `datenschutz.html`, `nutzungsbedingungen.html` und `konto-loeschen.html` samt `dev/docs/recht-quellen.md` einer fachkundigen Person geben (Anwalt für IT-Recht, Verbraucherzentrale oder Datenschutz-Beratung). In `recht-quellen.md` steht, welche Aussagen noch ungeprüft sind.
 - [ ] Änderungen in `dev/pwa/recht/` eintragen, immer deutsch **und** englisch. Dann `rechtstexte_geprueft` auf `true`.
 
 - [ ] **Aufsichtsbehörde:** Eingetragen ist die Landesbeauftragte für den Datenschutz Sachsen-Anhalt (Feld `aufsicht`). Prüfe Name und Anschrift auf [datenschutz.sachsen-anhalt.de](https://datenschutz.sachsen-anhalt.de) und merke dir, wo man Pannen meldet. Ziehst du in ein anderes Bundesland, ändert sich die Behörde.
@@ -79,6 +79,8 @@ Beides hängt zusammen: Für gute Mails brauchst du eine eigene Domain.
 - [ ] **Limits erhöhen:** Supabase → Authentication → Rate Limits. Mit eigenem Mail-Dienst sind anfangs 30 Mails pro Stunde erlaubt ([Quelle](https://supabase.com/docs/guides/auth/auth-smtp)).
 
 ### Umzug auf die eigene Domain – Vorsicht, Daten!
+Das betrifft nur die Fassung im Browser. In der Store-App hängen die Spielstände nicht an der Adresse. Der Umzug von der Browser-Fassung zur Store-App steht in `store.md`, Teil A7.
+
 Spielstände liegen im Browser und gehören zur Adresse. Unter der neuen Adresse startet DartPath leer. Deshalb:
 
 1. **Zuerst ankündigen.** Alle, die schon spielen, melden sich an **oder** speichern „Einstellungen → Daten → Alle meine Daten exportieren“.
@@ -92,6 +94,8 @@ Spielstände liegen im Browser und gehören zur Adresse. Unter der neuen Adresse
 Eigene Ansagen (Aufnahmen) sind nur in der Export-Datei enthalten, nicht im Konto.
 
 ## 5. Auf echten Handys testen
+Für die Store-App gilt die Tabelle in `store.md`, Teil I. Die folgende ist für die Fassung im Browser.
+
 Automatisch getestet ist nur Chrome. Diese Punkte bitte auf **einem iPhone (Safari)** und **einem Android-Handy (Chrome)** abhaken, wenn möglich auch in Firefox.
 
 | Schritt | Erwartung | iPhone | Android |
@@ -124,11 +128,11 @@ Automatisch getestet ist nur Chrome. Diese Punkte bitte auf **einem iPhone (Safa
 - [ ] Mails an deine Kontaktadresse innerhalb eines Monats beantworten, vor allem Fragen zu Daten.
 - [ ] **Neue Nutzungsbedingungen** gelten für bestehende Konten nur mit Zustimmung. Wer schon vor dieser Version ein Konto hatte, hat ihnen noch nicht zugestimmt.
 - [ ] Neue Funktion, neuer Anbieter oder neuer Tarif? Erst die Datenschutzerklärung anpassen.
-- [ ] **Soll DartPath Geld verdienen?** GitHub Pages ist nicht für Online-Geschäfte oder kommerzielle Dienste gedacht ([Quelle](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)). Dann brauchst du einen anderen Hoster und neue Rechtstexte.
+- [ ] **Bevor Werbung oder Abo dazukommen:** `store.md`, Teil H abarbeiten. GitHub Pages ist nicht für Online-Geschäfte gedacht ([Quelle](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)). Reine Rechts- und Hilfeseiten sind nach dem Wortlaut wohl in Ordnung; die spielbare Fassung im Browser solltest du dann abschalten oder umziehen.
 
 ## Lizenzen
 - **Schriften:** Barlow und Barlow Condensed, SIL Open Font License 1.1. Sie dürfen mit der App ausgeliefert werden, wenn der Lizenztext dabei ist. Er liegt in `fonts/OFL.txt` und ist unter „Über DartPath“ und im Impressum verlinkt.
 - **Töne:** Die App erzeugt sie selbst, es gibt keine Tondateien.
 - **Symbole und Zeichnungen:** stehen als eigener Code im Projekt, ohne Hinweis auf eine fremde Sammlung.
-- **Fremde Programmbibliotheken:** keine.
+- **Fremde Programmbibliotheken:** in der Browser-Fassung keine. In der Store-App Capacitor und Erweiterungen (MIT) sowie AndroidX und Kotlin (Apache 2.0). Die Liste steht in `mobile/lizenzen.json` und in der App unter „Über DartPath“ → Lizenzen.
 - **Eigener Code:** Im Repo steht keine Lizenz. Ist das Repo öffentlich, darf man den Code ansehen, aber nicht ohne Weiteres weiterverwenden. Willst du das anders, brauchst du eine LICENSE-Datei.

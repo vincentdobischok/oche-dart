@@ -24,7 +24,7 @@ jobs:
         run: bash dev/tools/build_all.sh
       - name: Gebaute PWA ist eingecheckt
         if: matrix.suite == 'quick'
-        run: git config --global --add safe.directory "$GITHUB_WORKSPACE" && git diff --exit-code -- index.html impressum.html datenschutz.html nutzungsbedingungen.html sw.js manifest.webmanifest
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE" && git diff --exit-code -- index.html impressum.html datenschutz.html nutzungsbedingungen.html konto-loeschen.html sw.js manifest.webmanifest
       - name: Tests
         run: |
           if [ "${{ matrix.suite }}" = "quick" ]; then bash dev/test/run_all.sh quick; else bash dev/test/run_all.sh ux; fi

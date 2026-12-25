@@ -19,5 +19,32 @@ class HuelleViewController: CAPBridgeViewController {
         webView?.backgroundColor = grund
         webView?.scrollView.backgroundColor = grund
         webView?.allowsLinkPreview = false
+        #if DEBUG
+        rauchtest()
+        #endif
     }
+
+    #if DEBUG
+    /// Nur im Debug-Bau und nur, wenn der Rauchtest (mobile/test/ios.mjs) beim Start den Pfad mitgibt:
+    /// führt die dort abgelegte Datei in der Seite aus und schreibt die Antwort als antwort.json daneben.
+    private func rauchtest() {
+        guard let pfad = ProcessInfo.processInfo.environment["DARTPATH_RAUCHTEST"] else { return }
+        let befehl = URL(fileURLWithPath: pfad)
+        let antwort = befehl.deletingLastPathComponent().appendingPathComponent("antwort.json")
+        Task { @MainActor [weak self] in
+            while let web = self?.webView {
+                try? await Task.sleep(nanoseconds: 200_000_000)
+                guard !web.isLoading, let code = try? String(contentsOf: befehl, encoding: .utf8) else { continue }
+                try? FileManager.default.removeItem(at: befehl)
+                var text: String
+                do {
+                    text = try await web.callAsyncJavaScript(code, arguments: [:], in: nil, contentWorld: .page) as? String ?? "{\"f\":\"leer\"}"
+                } catch {
+                    text = "{\"f\":\"Seite neu geladen oder Fehler im Skript\"}"
+                }
+                try? text.write(to: antwort, atomically: true, encoding: .utf8)
+            }
+        }
+    }
+    #endif
 }

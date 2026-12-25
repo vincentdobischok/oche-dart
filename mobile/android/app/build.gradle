@@ -33,7 +33,7 @@ android {
         }
         /* Store-Schlüssel: nie im Repo, nur über Umgebungsvariablen (Anleitung: dev/docs/store.md) */
         if (umgebung('ANDROID_KEYSTORE_DATEI')) {
-            store {
+            hochladen {
                 storeFile file(umgebung('ANDROID_KEYSTORE_DATEI'))
                 storePassword umgebung('ANDROID_KEYSTORE_PASSWORT')
                 keyAlias umgebung('ANDROID_KEY_ALIAS')
@@ -52,7 +52,7 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            if (umgebung('ANDROID_KEYSTORE_DATEI')) signingConfig signingConfigs.store        // sonst bleibt das Paket unsigniert
+            if (umgebung('ANDROID_KEYSTORE_DATEI')) signingConfig signingConfigs.hochladen        // sonst bleibt das Paket unsigniert
         }
         /* Testfassung: gebaut wie für den Store, eigene App-ID, öffentlicher Schlüssel, per USB-Kabel untersuchbar */
         probe {
