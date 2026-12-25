@@ -8,6 +8,11 @@ const [apk, bilder = 'bilder'] = process.argv.slice(2), ID = JSON.parse(fs.readF
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 1 << 26 }), sh = c => { try { return adb('shell', c); } catch (e) { return ''; } };
 fs.mkdirSync(bilder, { recursive: true });
 const starten = async () => { adb('shell', 'am', 'start', '-W', '-n', `${ID}/com.dartpath.app.MainActivity`); await warte(1500); };
+// Ein frisch gestarteter Emulator richtet sich minutenlang ein. Dabei reagiert jede App zu spät („… reagiert nicht“), das sagt nichts über DartPath.
+async function ruhe() {
+  let last = 99, i = 0; for (; i < 36; i++) { last = parseFloat(sh('cat /proc/loadavg')) || 0; if (last < 4) break; await warte(5000); }
+  console.log(`Gerät ist ruhig nach ${i * 5} s (Last ${last})`);
+}
 async function js(schritt) {
   let letzter;
   for (let i = 0; i < 30; i++) {
@@ -36,7 +41,9 @@ const g = {
 };
 if (apk) {
   let f = 1;
-  try { sh(`pm uninstall ${ID}`); console.log(adb('install', '-r', apk).trim()); adb('logcat', '-c'); await starten(); f = await ablauf(g, 'android'); }
+  try { sh(`pm uninstall ${ID}`); console.log(adb('install', '-r', apk).trim()); adb('logcat', '-c'); await ruhe(); await starten(); f = await ablauf(g, 'android'); }
   catch (e) { console.log('ABBRUCH', e.stack); await g.bild('abbruch').catch(() => {}); }
-  fs.writeFileSync(path.join(bilder, 'logcat.txt'), sh('logcat -d')); process.exit(f ? 1 : 0);
+  const log = sh('logcat -d'), haenger = log.split('\n').filter(z => /ANR in|FATAL EXCEPTION/.test(z) && z.includes(ID) || /E AndroidRuntime: Process: /.test(z) && z.includes(ID));
+  if (haenger.length) { f++; console.log('FAIL App hing oder stürzte ab – ' + haenger[0]); } else console.log('PASS Kein Hänger, kein Absturz');
+  fs.writeFileSync(path.join(bilder, 'logcat.txt'), log); process.exit(f ? 1 : 0);
 }

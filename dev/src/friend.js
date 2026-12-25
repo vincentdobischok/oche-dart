@@ -500,7 +500,7 @@ function frHtml() {
         <p class="faint ac-small">${esc(frT('host.ios'))}</p>${again}
         <div class="stack">${frBtn('ghost', 'fr.code', frT('host.new'))}${close}</div>`;
     }
-    case 'joinlogin': { const c = frLinkCode(); return `${head('join.h')}${p('join.login')}${c ? `<div class="fr-num solo"><span class="eyebrow">${esc(frT('host.c'))}</span><b class="num" role="img" aria-label="${esc(c.split('').join(' '))}">${frFmt(c)}</b></div><p class="muted">${esc(frT('join.app'))}</p>${frAppLink(c)}` : ''}<div class="stack">${login}${close}</div>`; }
+    case 'joinlogin': { const c = frLinkCode(); return `${head('join.h')}${p('join.login')}${c ? `<div class="fr-num solo"><span class="eyebrow">${esc(frT('host.c'))}</span><b class="num" role="img" aria-label="${esc(c.split('').join(' '))}">${frFmt(c)}</b></div>${/*<native>*/NV.on ? '' : /*</native>*/`<p class="muted">${esc(frT('join.app'))}</p>`}${frAppLink(c)}` : ''}<div class="stack">${login}${close}</div>`; }
     case 'join': return `${head('join.h')}${p('join.p')}<label class="eyebrow" for="frIn">${esc(frT('join.l'))}</label><input id="frIn" class="ac-code num" type="text" inputmode="numeric" autocomplete="off" maxlength="12" enterkeyhint="go" value="${esc(FR.host ? '' : FR.typed || '')}" ${FR.note ? 'aria-invalid="true" aria-describedby="frMsg"' : ''}>
       ${msg}<div class="stack">${frBtn('primary', 'fr.check', frT('join.go'))}${close}</div>`;
     case 'confirm': return `${head('ok.h', { name: FR.host })}${p('ok.p', { name: FR.host })}${msg}${frAppLink(FR.join)}<div class="stack">${frBtn('primary', 'fr.ok', frT('ok.go'))}${frBtn('ghost', 'closeSheet', acT('cancel'))}</div>`;

@@ -12,7 +12,7 @@
   "wirtschafts_id": "",
   "adresse_der_app": "",
   "server_region": "Europa",
-  "supabase_tarif": "",
+  "supabase_tarif": "free",
   "mail_dienst": "Gmail (Google)",
   "mail_kopien_tage": "",
   "stand": "",
