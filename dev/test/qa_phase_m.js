@@ -23,7 +23,12 @@ const hash = s => { let a = 0x811c9dc5, b = 5381; for (let i = 0; i < s.length; 
   const HTML = path.join(WWW, 'index.html'), URL_N = await testHtml(EXTRA, HTML), URL_I = await testHtml(EXTRA, HTML, { intro: true });
   // Darstellung mit den echten Schriften der App: Fassung mit Test-Export neben die Schriften legen
   fs.writeFileSync(path.join(WWW, 'qa.html'), await (await fetch(URL_N)).text()); const URL_F = (await serveDir(WWW)).url + 'qa.html';
-  const boot = async p => { await p.waitForFunction(() => document.body && document.body.dataset.route, null, { timeout: 25000 }); await wait(p, 200); };
+  // Warten per evaluate: waitForFunction braucht in älteren Playwright-Versionen eval, das verbietet die Content-Security-Policy der App
+  const wff = async (p, f, arg, ms) => { const end = Date.now() + ms; for (;;) { try { const v = await p.evaluate(f, arg); if (v) return v; } catch (e) { if (!/navigat|context was destroyed/i.test(e.message)) throw e; } if (Date.now() > end) throw new Error('Zeit abgelaufen: ' + f); await wait(p, 40); } };
+  // Ränder (Notch, Gestenleiste). Ältere Browser kennen den Befehl nicht: Dort kommen sie wie von Capacitor auf Android über die Variablen --safe-area-inset-*
+  const rand = (p, c, insets) => c.send('Emulation.setSafeAreaInsetsOverride', { insets }).catch(e => { if (!/wasn't found/.test(e.message)) throw e;
+    return p.evaluate(I => { for (const k in I) document.documentElement.style.setProperty('--safe-area-inset-' + k, I[k] + 'px'); }, insets); });
+  const boot = async p => { await wff(p, () => document.body && document.body.dataset.route, null, 25000); await wait(p, 200); };
   const dev = async (o = {}) => {
     const D = o.D || geraet({ platform: o.platform, ...o.g }), c = await b.newContext({ locale: o.locale || 'de-DE', viewport: o.vp || { width: 390, height: 844 }, colorScheme: o.scheme || 'dark', reducedMotion: 'reduce', hasTouch: true, isMobile: true }), p = await c.newPage();
     p.errs = []; p.ext = []; p.D = D; p.on('pageerror', e => p.errs.push(e.message)); p.on('dialog', d => { p.errs.push('Dialog ' + d.message()); d.dismiss(); });
@@ -35,7 +40,7 @@ const hash = s => { let a = 0x811c9dc5, b = 5381; for (let i = 0; i < s.length; 
     if (o.seed) { await p.evaluate(DEMO, { days: 12, ...o.seed }); await p.reload(); await boot(p); }
     return p;
   };
-  const until = async (p, f, arg, ms = 8000) => { try { await p.waitForFunction(f, arg, { timeout: ms, polling: 40 }); return true; } catch (e) { return false; } };
+  const until = async (p, f, arg, ms = 8000) => { try { await wff(p, f, arg, ms); return true; } catch (e) { return false; } };
   const node = async (f, ms = 6000) => { for (let i = 0; i < ms / 40; i++) { if (f()) return true; await new Promise(r => setTimeout(r, 40)); } return false; };
   const cl = async (p, a, arg) => { await p.locator(`[data-act="${a}"]${arg != null ? `[data-arg="${arg}"]` : ''}:not(.scrim):visible`).first().click({ timeout: 6000 }); await wait(p, 330); };
   const flush = async p => { await p.evaluate(() => T.nvSave()); await p.evaluate(() => T.nvSave()); await wait(p, 40); };
@@ -180,7 +185,7 @@ const hash = s => { let a = 0x811c9dc5, b = 5381; for (let i = 0; i < s.length; 
     const scheme = (i + (f > 100)) % 2 ? 'light' : 'dark', loc = i % 2 ? 'en-GB' : 'de-DE', p = await dev({ url: URL_F, platform: pf, vp: { width: w, height: h }, scheme, locale: loc, seed: {} }), o = [];
     // Ränder des Geräts; vor jeder eigenen Regel die Grundregel älterer WebViews (Tasten: align-items flex-start)
     const css = await p.evaluate(() => [...document.styleSheets].flatMap(s => [...s.cssRules].map(r => r.cssText)).join('\n').match(/env\(safe-area-inset-\w+[^)]*\)/g) || []);
-    const c = await p.context().newCDPSession(p); await c.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: ins[0], left: ins[3], bottom: ins[2], right: ins[1] } }).catch(e => o.push('Ränder: ' + e.message));
+    const c = await p.context().newCDPSession(p); await rand(p, c, { top: ins[0], left: ins[3], bottom: ins[2], right: ins[1] }).catch(e => o.push('Ränder: ' + e.message));
     await p.evaluate(f => { const s = document.createElement('style'); s.textContent = ':where(button){ align-items:flex-start }'; document.head.prepend(s); if (f > 100) document.documentElement.style.webkitTextSizeAdjust = '130%'; }, f);
     const look = async n => { await wait(p, 90); const x = await p.evaluate(([t, r, bt, l]) => {
       const o = [], W = innerWidth, H = innerHeight; if (document.documentElement.scrollWidth > W + 1) o.push('Seite breiter');
@@ -198,7 +203,7 @@ const hash = s => { let a = 0x811c9dc5, b = 5381; for (let i = 0; i < s.length; 
   }
   // Eingabe, Rest und Darts bleiben über den Tasten sichtbar – auch mit Statusleiste, drei Tasten unten und großer Schrift. Und die Tasten bleiben groß genug.
   for (const [nm, w, h, t, bt] of [['iPhone SE', 320, 568, 20, 0], ['Android klein', 360, 640, 24, 48], ['iPhone SE 3', 375, 667, 20, 0], ['iPhone mini', 375, 812, 50, 34]]) for (const f of [100, 130]) {
-    const p = await dev({ url: URL_F, vp: { width: w, height: h }, seed: {} }), o = [], c = await p.context().newCDPSession(p); await c.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: t, bottom: bt, left: 0, right: 0 } }); await p.evaluate(f => { document.documentElement.style.webkitTextSizeAdjust = f + '%'; }, f);
+    const p = await dev({ url: URL_F, vp: { width: w, height: h }, seed: {} }), o = [], c = await p.context().newCDPSession(p); await rand(p, c, { top: t, bottom: bt, left: 0, right: 0 }); await p.evaluate(f => { document.documentElement.style.webkitTextSizeAdjust = f + '%'; }, f);
     const modes = ['solo:sum', 'solo:dart', 'score100', 'bobs', 'mp2:sum', 'mp2:dart', 'mp4:sum', 'mp4:dart', ...await p.evaluate(() => T.GM_LIST.filter(x => x !== 'botlad' && x !== 'x01'))];
     for (const g of modes) {
       await p.evaluate(g => { T.closeLayer(); if (T.getG()) T.finishGame(true); const [m, v] = g.split(':'), n = m === 'mp4' ? 4 : 2; if (['solo', 'score100', 'bobs'].includes(m)) T.startGame(T.freeCfg(m === 'solo' ? 'x01' : m, { start: 501 })); else { const mp = /^mp/.test(m); (mp ? T.openMatchSetup : T.openPartySetup)(mp ? 'mp' : m); const P = T.getMPS(); if (mp) P.gm = 'x01'; while (P.players.length < n) P.players.push({ k: 'guest', nm: 'Gast ' + P.players.length }); P.startMode = 'fix'; T.startMatchFromSetup(); } if (v) { const b = [...document.querySelectorAll('.deck .seg button')][v === 'dart' ? 1 : 0]; if (b) b.click(); } }, g); await wait(p, 110);
@@ -224,7 +229,7 @@ const hash = s => { let a = 0x811c9dc5, b = 5381; for (let i = 0; i < s.length; 
     const p = await dev({ platform: 'ios', url: URL_FI, vp: { width: w, height: h }, scheme: 'light' }), o = [];
     await p.evaluate(() => { const P = T.getS().profile; P.ob = 1; P.coachTips = 1; T.startGame(T.freeCfg('x01', { start: 501 })); }); await wait(p, 300);
     if (!await p.locator('.coach-tour').count()) o.push('keine Anleitung');
-    const c = await p.context().newCDPSession(p); await c.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: t, bottom: bt, left: 0, right: 0 } }); await wait(p, 400);
+    const c = await p.context().newCDPSession(p); await rand(p, c, { top: t, bottom: bt, left: 0, right: 0 }); await wait(p, 400);
     const lage = s => p.evaluate(s => { const r = q => { const e = document.querySelector(q); return e ? e.getBoundingClientRect() : null; }, k = r('.coach-tour'), bar = r('#view .topbar'), rest = r('.play-main .rest'), ein = r('.play-main .entry'), hit = (a, b) => a && b && a.top < b.bottom - 1 && a.bottom > b.top + 1 && a.left < b.right - 1 && a.right > b.left + 1, x = [];
       if (hit(k, bar)) x.push('verdeckt die Kopfzeile'); if (k.bottom > innerHeight || k.right > innerWidth + 1 || k.left < 0) x.push('ragt heraus'); if (innerHeight > 800 && hit(k, s ? ein : rest)) x.push(s ? 'verdeckt die Eingabe' : 'verdeckt den Rest'); return x.map(z => 'Schritt ' + (s + 1) + ': ' + z); }, s);
     o.push(...await lage(0)); await p.screenshot({ path: path.join(SHOT, `anleitung-${w}x${h}-1.png`) });

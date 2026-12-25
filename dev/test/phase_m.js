@@ -15,6 +15,8 @@ const EXTRA = ['NV', 'NV_PAGES', 'APP_VER', 'APP_WEB', 'BK', 'bkDepth', 'PROF', 
   'openPick', 'installHintDue', 'NEWS_VER', 'chooseLang', 'importText', 'logError', 'getErrLog', 'saveLocal', 'acOpen', 'acSync', 'acOn', 'frJoinOpen', 'openLevel', 'safeStr', 'saveFile', 'currentLevel', 'APP_BUILD'];
 
 (async () => {
+  // Warten per evaluate: waitForFunction braucht in älteren Playwright-Versionen eval, das verbietet die Content-Security-Policy der App
+  const wff = async (p, f, arg, ms) => { const end = Date.now() + ms; for (;;) { try { const v = await p.evaluate(f, arg); if (v) return v; } catch (e) { if (!/navigat|context was destroyed/i.test(e.message)) throw e; } if (Date.now() > end) throw new Error('Zeit abgelaufen: ' + f); await wait(p, 40); } };
   const M = await mock(), b = await chromium.launch(), all = [], cfg = path.join(SHOT, 'cfg.json'), WWW = path.join(SHOT, 'www');
   fs.writeFileSync(cfg, js({ url: M.url, key: M.key }));
   const env = { ...process.env, OCHE_ACCT_CONFIG: cfg };
@@ -32,12 +34,12 @@ const EXTRA = ['NV', 'NV_PAGES', 'APP_VER', 'APP_WEB', 'BK', 'bkDepth', 'PROF', 
     p.on('request', q => { if (!/^(http:\/\/127\.0\.0\.1|data:|blob:|about:)/.test(q.url())) p.ext.push(q.url()); });
     await p.addInitScript(() => { window.__ocheSyncDelay = 120; window.__ocheSyncRetry = 400; window.__ocheBotDelay = 60; window.__ocheFriendPoll = 150; });
     if (!o.web) await D.attach(p);
-    await p.goto(o.url || URL_N); await p.waitForFunction(() => document.body.dataset.route, null, { timeout: 15000 }); await wait(p, 250);
+    await p.goto(o.url || URL_N); await wff(p, () => document.body && document.body.dataset.route, null, 15000); await wait(p, 250);
     if (o.seed !== false) { await p.evaluate(DEMO, { days: 12, ...o.seed }); if (!o.web) await p.evaluate(() => T.NV.id && 1); await re(p); }
     return p;
   };
-  const re = async p => { await p.reload(); await p.waitForFunction(() => document.body.dataset.route, null, { timeout: 15000 }); await wait(p, 350); };
-  const until = async (p, f, arg, ms = 8000) => { try { await p.waitForFunction(f, arg, { timeout: ms, polling: 40 }); return true; } catch (e) { return false; } };
+  const re = async p => { await p.reload(); await wff(p, () => document.body && document.body.dataset.route, null, 15000); await wait(p, 350); };
+  const until = async (p, f, arg, ms = 8000) => { try { await wff(p, f, arg, ms); return true; } catch (e) { return false; } };
   const node = async (f, ms = 8000) => { for (let i = 0; i < ms / 40; i++) { if (f()) return true; await new Promise(r => setTimeout(r, 40)); } return false; };
   const cl = async (p, a, arg) => { await p.locator(`[data-act="${a}"]${arg != null ? `[data-arg="${arg}"]` : ''}:not(.scrim):visible`).first().click({ timeout: 6000 }); await wait(p, 330); };
   const nav = async (p, r) => { await p.locator(`#nav [data-arg="${r}"]`).click(); await wait(p, 330); };
