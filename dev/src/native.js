@@ -385,7 +385,7 @@ function nvUrl(u) {
   if (NV.doc) nvDocClose();
   frLink(m[1]); return true;
 }
-const nvT = (k, o) => t('nv.' + k, o);
+const NV_TKEY = 'nv.', nvT = (k, o) => t(NV_TKEY + k, o);
 /* Texte: i18n_native.js */
 
 /* ---------- Start: erst die Sicherung prüfen, dann die App wie gewohnt starten ---------- */

@@ -201,6 +201,11 @@ const EXTRA = ['NV', 'NV_PAGES', 'APP_VER', 'APP_WEB', 'BK', 'bkDepth', 'PROF', 
     const hl = await p.evaluate(() => ({ ids: [...document.querySelectorAll('[data-act="help"]')].map(x => x.dataset.arg) })); await p.locator('[data-act="help"][data-arg="move"]').click(); await wait(p, 250); ok(`${pf}/${loc}: Hilfe zum Umzug`, (en ? /Save to Files/ : /In Dateien sichern/).test(await txt(p, '.sheet')), hl.ids.join());
     ok(`${pf}/${loc}: keine Installations-Hinweise`, await p.evaluate(() => { try { return !T.installHintDue(); } catch (e) { return false; } })); ok(`${pf}/${loc}: Keine Fehler, keine fremden Aufrufe`, !p.errs.length && !p.ext.length, p.errs[0] || p.ext[0]);
   }
+  { // Texte der nativen Fassung: jeder benutzte Schlüssel da, DE und EN vollständig
+    const p = await dev({ seed: false }), used = [...fs.readdirSync(path.join(DEV, 'src')).filter(f => /\.js$/.test(f)).map(f => fs.readFileSync(path.join(DEV, 'src', f), 'utf8')).join('\n').matchAll(/nvT\((?:NV\.hold \? )?'([\w.]+)'(?: : '([\w.]+)')?|NV\.note = 'nv\.(\w+)'/g)].flatMap(m => [m[1], m[2], m[3]]).filter(Boolean);
+    const I = await p.evaluate(() => { const o = {}; for (const l of ['de', 'en']) o[l] = Object.fromEntries(Object.entries(T.I18N[l]).filter(([k]) => /^(nv|ac)\.|^help\.move/.test(k))); return o; }), kd = Object.keys(I.de).sort(), ke = Object.keys(I.en).sort();
+    ok('Texte der App: alle benutzten Schlüssel da, DE = EN', used.length >= 8 && used.every(k => I.de['nv.' + k] && I.en['nv.' + k]) && kd.join() === ke.join() && kd.every(k => I.de[k] && I.en[k]), used.filter(k => !I.de['nv.' + k]).join() || used.length + ' / ' + kd.length);
+  }
   {
     const h = fs.readFileSync(HTML, 'utf8'); ok('Native Fassung: kein Service Worker, Manifest, Aktualisieren-Hinweis', !/serviceWorker|manifest\.webmanifest|pwa-toast|rel="manifest"|SKIP_WAITING|googleapis/.test(h)); ok('Native Fassung: strenge CSP', /default-src 'none'; script-src 'sha256-/.test(h) && !/unsafe-eval|script-src[^;]*unsafe-inline/.test(h) && /worker-src 'none'/.test(h)); ok('Native Fassung: kein Werbe- oder Analyse-Baustein', !/admob|googleads|google-analytics|gtag|firebase|crashlytics|adservices/i.test(h.replace(/NV_PAGES = .*/, '')));
     ok('Native Fassung: nur eigene Dateien', fs.readdirSync(WWW).sort().join() === 'alt.html,fonts,index.html', fs.readdirSync(WWW).join());
